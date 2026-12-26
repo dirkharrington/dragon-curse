@@ -1,28 +1,17 @@
 import { expect, test } from '@playwright/test';
 
-import { newHero, newPiece, powerOf, xpForLevel, type Hero } from '../../src/core/party/hero';
-import type { GameState } from '../../src/core/state/state';
-import { content, Player } from './player';
-
-const flags = (...names: readonly string[]): GameState['flags'] =>
-  Object.fromEntries(names.map((name) => [name, true]));
-
-/** A hero on a level, rested, in gear that has been upgraded as often. */
-const ready = (id: string, level: number, gear: Partial<Hero['gear']>): Hero => {
-  const fresh = newHero(content, id);
-  const hero = { ...fresh, xp: xpForLevel(level), gear: { ...fresh.gear, ...gear } };
-  const { maxHp, maxMp } = powerOf(content, hero);
-  return { ...hero, hp: maxHp, mp: maxMp };
-};
+import type { Hero } from '../../src/core/party/hero';
+import { flags, ready } from './party';
+import { Player } from './player';
 
 const rowan = (level: number): Hero =>
   ready('rowan', level, {
-    weapon: newPiece('dawnbrand'),
-    armour: newPiece('bark-mail'),
-    shield: newPiece('round-of-oak'),
+    weapon: 'dawnbrand',
+    armour: 'bark-mail',
+    shield: 'round-of-oak',
   });
 const wren = (level: number): Hero =>
-  ready('wren', level, { weapon: newPiece('yew-bow'), armour: newPiece('bark-mail') });
+  ready('wren', level, { weapon: 'yew-bow', armour: 'bark-mail' });
 
 const SENT_EAST = flags('has-blade', 'king-cursed', 'dawnbrand-mended', 'sent-east', 'chapter-two');
 const TOGETHER = { ...SENT_EAST, ...flags('walked-in-circle', 'wren-joined', 'saw-thornhollow') };

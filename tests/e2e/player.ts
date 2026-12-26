@@ -45,8 +45,9 @@ const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\
  * well, so the player always knows where the hero must be.
  */
 export class Player {
-  /** What everyone does in a round. A test may have other plans. */
-  plan: (state: GameState) => readonly Order[] = (state) => ordersFor(content, state);
+  /** What everyone does in a round. A test may have other plans, and look around first. */
+  plan: (state: GameState) => readonly Order[] | Promise<readonly Order[]> = (state) =>
+    ordersFor(content, state);
   #state: GameState;
 
   private constructor(
@@ -305,7 +306,7 @@ export class Player {
     await expect(this.spoken).toHaveText(/((appears?|blocks the way)!|\. Attack)$/);
     let after: readonly GameEvent[] = [];
     while (this.#state.battle !== null) {
-      const orders = this.plan(this.#state);
+      const orders = await this.plan(this.#state);
       const awake = orders.flatMap((_order, index) => (this.#isAwake(index) ? [index] : []));
       if (awake.length > 1 && this.#isPlain(orders)) {
         await this.#isAsked(awake[0] as number);

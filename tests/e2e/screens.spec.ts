@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { newPiece } from '../../src/core/party/hero';
 import type { GameState } from '../../src/core/state/state';
+import { flags, ready } from './party';
 import { Player } from './player';
 
 /** The name of a place is shown for this long. */
@@ -61,6 +62,18 @@ const PAIR: Partial<GameState> = {
     },
   ],
   bag: { potion: 3 },
+};
+
+/** All three of them, and strong enough for anything by the sea. */
+const TRIO: Partial<GameState> = {
+  chapter: 3,
+  flags: flags('has-blade', 'king-cursed', 'sent-east', 'wren-joined', 'osric-joined', 'sailed'),
+  party: [
+    ready('rowan', 40, { weapon: 'dawnbrand', armour: 'seal-coat', shield: 'whalebone-shield' }),
+    ready('wren', 40, { weapon: 'briar-bow', armour: 'seal-coat' }),
+    ready('osric', 40, { weapon: 'whalebone-staff', armour: 'bark-mail' }),
+  ],
+  bag: { potion: 5 },
 };
 
 /** The same person at the royal forge, some time later. */
@@ -268,6 +281,33 @@ test.describe('the screens look as approved', () => {
     await player.press('ArrowDown', 'Enter');
     await expect(player.spoken).toContainText('Pin Down');
     await picture(page, 'battle-second');
+  });
+
+  test('the ship', async ({ page }) => {
+    await Player.resume(page, {
+      ...TRIO,
+      position: { mapId: 'grey-sound', x: 21, y: 12, facing: 'right' },
+      untilBattle: 99,
+    });
+    await page.waitForTimeout(BANNER_MS);
+    await picture(page, 'ship');
+  });
+
+  test('a battle that changes with the light', async ({ page }) => {
+    const player = await Player.resume(page, {
+      ...TRIO,
+      position: { mapId: 'lamp-room', x: 11, y: 13, facing: 'up' },
+    });
+    const robot = player.plan;
+    player.plan = async (state) => {
+      const round = state.battle?.round ?? 0;
+      if (round === 1 || round === 4) {
+        await expect(player.spoken).toHaveText(/Rowan, .*\. Attack$/, { timeout: 20_000 });
+        await picture(page, round === 1 ? 'battle-light' : 'battle-dark');
+      }
+      return round < 4 ? state.party.map(() => ({ type: 'guard' })) : robot(state);
+    };
+    await player.visit('keeper-near-3');
   });
 
   test('the boss', async ({ page }) => {
