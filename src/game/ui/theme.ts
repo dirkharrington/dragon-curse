@@ -53,8 +53,8 @@ export const THEME = {
     detail: { x: 8, y: 155, width: 368, height: 53 },
     /** Between the title and the tabs, and from tab to tab. */
     tabGap: 12,
-    /** From one hero to the next, with two lines for each. */
-    heroHeight: 25,
+    /** From one hero to the next, with two lines for each. Three of them fill the window. */
+    heroHeight: 32,
   },
   battle: {
     message: { x: 8, y: 8, width: 368 },

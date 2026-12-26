@@ -294,6 +294,7 @@ describe('orders', () => {
     expect(labels(model)).toEqual(['Attack', 'All attack', 'Skills', 'Items', 'Defend', 'Flee']);
     go('down');
     expect(model.lines).toEqual(['Everyone strikes the first enemy still standing.']);
+    expect(model.words).toBe('All attack. Everyone strikes the first enemy still standing.');
     const orders = vi.spyOn(session, 'do');
     go('ok');
     expect(orders).toHaveBeenCalledWith({

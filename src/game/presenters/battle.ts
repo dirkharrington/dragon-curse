@@ -218,9 +218,10 @@ export class BattleModel {
     if (menu === undefined) {
       return this.#news.join(' ');
     }
-    const { label, value, reason, detail } = menu.model.selected;
+    const { id, label, value, reason, detail } = menu.model.selected;
     const line = value === undefined ? label : `${label}: ${value}`;
-    if (menu.kind !== 'root') {
+    // The question that stands above the other lines of the first menu goes without saying.
+    if (menu.kind !== 'root' || id === ALL_ATTACK) {
       return `${line}. ${reason ?? detail}`;
     }
     const card = this.#isIntroduced ? [] : [cardWords(this.#cards[this.#hero] as HeroCard)];

@@ -45,6 +45,8 @@ const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\
  * well, so the player always knows where the hero must be.
  */
 export class Player {
+  /** What everyone does in a round. A test may have other plans. */
+  plan: (state: GameState) => readonly Order[] = (state) => ordersFor(content, state);
   #state: GameState;
 
   private constructor(
@@ -303,10 +305,14 @@ export class Player {
     await expect(this.spoken).toHaveText(/((appears?|blocks the way)!|\. Attack)$/);
     let after: readonly GameEvent[] = [];
     while (this.#state.battle !== null) {
-      const orders = ordersFor(content, this.#state);
-      for (const [index, order] of orders.entries()) {
-        if (this.#isAwake(index)) {
-          await this.#give(index, order);
+      const orders = this.plan(this.#state);
+      const awake = orders.flatMap((_order, index) => (this.#isAwake(index) ? [index] : []));
+      if (awake.length > 1 && this.#isPlain(orders)) {
+        await this.#isAsked(awake[0] as number);
+        await this.press('ArrowDown', 'Enter');
+      } else {
+        for (const index of awake) {
+          await this.#give(index, orders, awake.length > 1 && index === awake[0] ? 1 : 0);
         }
       }
       const before = (await this.heard()).length;
@@ -347,28 +353,61 @@ export class Player {
     return hp > 0 && !ailments.some((status) => STATUS_RULES[status].skipsTurn);
   }
 
-  async #give(index: number, order: Order): Promise<void> {
-    await expect(this.spoken).toHaveText(/\. Attack$/, { timeout: 20_000 });
+  /** Whether everyone just strikes the first enemy, for which there is a line of its own. */
+  #isPlain(orders: readonly Order[]): boolean {
+    const first = (this.#state.battle as Battle).foes.findIndex(({ hp }) => hp > 0);
+    return orders.every(
+      (order, index) =>
+        !this.#isAwake(index) ||
+        (order.type === 'skill' && order.skillId === ATTACK && order.target === first),
+    );
+  }
+
+  /** Waits until a hero is asked for an order. */
+  async #isAsked(index: number): Promise<void> {
+    const { name } = lookup(content.heroes, (this.#state.party[index] as Hero).id, 'hero');
+    await expect(this.spoken).toHaveText(new RegExp(`${name}, .*\\. Attack$`), { timeout: 20_000 });
+  }
+
+  /**
+   * Gives a hero an order.
+   *
+   * @param extra How many lines more the menu has after the first: one, if it offers "All attack".
+   */
+  async #give(index: number, orders: readonly Order[], extra: number): Promise<void> {
+    const order = orders[index] as Order;
+    await this.#isAsked(index);
     const down = (count: number): Promise<void> => this.press(...Array<string>(count).fill('ArrowDown'));
     const hero = this.#state.party[index] as Hero;
+    const { party } = this.#state;
+    const pickHero = async (target: number): Promise<void> => {
+      await down((target - index + party.length) % party.length);
+      await this.press('Enter');
+    };
     if (order.type === 'guard') {
-      await down(3);
+      await down(3 + extra);
       await this.press('Enter');
       return;
     }
     if (order.type === 'item') {
+      // What the others have been told to use is not offered again.
+      const planned = (id: string): number =>
+        orders.slice(0, index).filter((one) => one.type === 'item' && one.itemId === id).length;
       const bag = Object.values(content.items).filter(
         (item) =>
-          item.kind === 'potion' && countOf(this.#state.bag, item.id) > 0 && worksIn(item, 'battle'),
+          item.kind === 'potion' &&
+          countOf(this.#state.bag, item.id) > planned(item.id) &&
+          worksIn(item, 'battle'),
       );
-      await down(2);
+      await down(2 + extra);
       await this.press('Enter');
       await down(bag.findIndex(({ id }) => id === order.itemId));
-      await this.press('Enter', 'Enter');
+      await this.press('Enter');
+      await pickHero(order.target);
       return;
     }
     if (order.skillId !== ATTACK) {
-      await down(1);
+      await down(1 + extra);
       await this.press('Enter');
       await down(skillsOf(content, hero).indexOf(order.skillId));
     }
@@ -378,7 +417,7 @@ export class Player {
       const isBefore = foes.filter(({ hp }, at) => hp > 0 && at < order.target);
       await this.press(...isBefore.map(() => 'ArrowRight'), 'Enter');
     } else if (lookup(content.skills, order.skillId, 'skill').target === 'one-ally') {
-      await this.press('Enter');
+      await pickHero(order.target);
     }
   }
 

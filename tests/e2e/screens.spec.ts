@@ -30,6 +30,39 @@ const SEASONED: Partial<GameState> = {
   gold: 230,
 };
 
+/** Two of them in the forest. */
+const PAIR: Partial<GameState> = {
+  chapter: 2,
+  flags: { 'has-blade': true, 'king-cursed': true, 'sent-east': true, 'wren-joined': true },
+  party: [
+    {
+      id: 'rowan',
+      xp: 3200,
+      hp: 91,
+      mp: 20,
+      gear: {
+        weapon: { itemId: 'dawnbrand', level: 2, temper: 'keen' },
+        armour: newPiece('guards-plate'),
+        shield: newPiece('kite-shield'),
+        charm: null,
+      },
+    },
+    {
+      id: 'wren',
+      xp: 3200,
+      hp: 74,
+      mp: 24,
+      gear: {
+        weapon: newPiece('hunters-bow'),
+        armour: newPiece('rangers-cloak'),
+        shield: null,
+        charm: null,
+      },
+    },
+  ],
+  bag: { potion: 3 },
+};
+
 /** The same person at the royal forge, some time later. */
 const SMITH: Partial<GameState> = {
   ...SEASONED,
@@ -200,6 +233,41 @@ test.describe('the screens look as approved', () => {
     await player.press('Escape', 'ArrowUp', 'Enter');
     await expect(player.spoken).not.toHaveText('Attack');
     await picture(page, 'battle-target');
+  });
+
+  test('a party of two', async ({ page }) => {
+    const player = await Player.resume(page, {
+      ...PAIR,
+      position: { mapId: 'thornwood', x: 9, y: 8, facing: 'left' },
+      untilBattle: 99,
+    });
+    for (let step = 0; step < 4; step += 1) {
+      await player.press('ArrowRight');
+      await page.waitForTimeout(200);
+    }
+    await page.waitForTimeout(BANNER_MS);
+    await picture(page, 'party-field');
+    await player.press('Escape');
+    await expect(player.spoken).toContainText('Items');
+    await picture(page, 'party-menu');
+  });
+
+  test('a battle of two', async ({ page }) => {
+    const player = await Player.resume(page, {
+      ...PAIR,
+      position: { mapId: 'thornwood', x: 13, y: 17, facing: 'up' },
+      untilBattle: 1,
+    });
+    await player.press('ArrowUp');
+    await expect(player.spoken).toHaveText(/\. Attack$/);
+    await player.press('ArrowDown');
+    await expect(player.spoken).toContainText('Everyone strikes');
+    await picture(page, 'battle-all');
+    await player.press('ArrowUp', 'Enter', 'Enter');
+    await expect(player.spoken).toHaveText(/Wren, .*\. Attack$/);
+    await player.press('ArrowDown', 'Enter');
+    await expect(player.spoken).toContainText('Pin Down');
+    await picture(page, 'battle-second');
   });
 
   test('the boss', async ({ page }) => {
