@@ -76,9 +76,29 @@ jobs:
     permissions:
       pages: write
       id-token: write
+    outputs:
+      address: ${{ steps.pages.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/deploy-pages@v5
         id: pages
+
+  # Opens the game at its real address, cuts the connection and plays on.
+  visit:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:e2e -- live.spec.ts --project desktop
+        env:
+          LIVE_SITE: ${{ needs.publish.outputs.address }}

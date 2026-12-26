@@ -77,6 +77,8 @@ The tests ask for less motion, so water, arrows and the logo stand still. The wo
 
 `offline.spec.ts` starts its own small web server, `site.ts`, which behaves like GitHub Pages. It then switches the server off, gives it a new version, or half of one, and looks at what the player gets. All other browser tests block the worker, so that they always see the files of the last build.
 
+After every push, `live.spec.ts` does the same with [the game that is online](hosting.md#github-pages). On your own computer it is skipped.
+
 ## Small worlds
 
 Tests of rules use the tiny map in `tests/helpers/world.ts`, not the real village. Changing the story therefore never breaks them.

@@ -8,6 +8,8 @@ Every push to `main` that passes the rules and the browser tests goes online at 
 
 The job `publish` in `.github/workflows/check.yml` does it. It uploads the very files that the browser tests have just played. It does not wait for the tests with deliberate faults, which take longer and are about the tests, not the game.
 
+The job `visit` then opens the game at its real address, checks that it is the version just tested, cuts the connection and plays on. If it fails, look at the site before anything else.
+
 **To switch it on**, for example in a copy of the repository: open **Settings**, then **Pages**, and choose **GitHub Actions** as the source. Do not choose a branch: the repository holds the source code, which browsers cannot run.
 
 **To take the game offline**, choose **Unpublish site** in the same place, and remove the job `publish`, or the next push puts it online again.
@@ -51,6 +53,7 @@ The worker knows the sum of every file (`sha256`), which the build writes into i
 | The list of files, and building the worker | `tools/vite/offlinePlugin.ts` |
 | Name, colours and icons on a home screen | `public/manifest.webmanifest`, `tools/art/icon.ts` |
 | Tests that switch the site off, change it and break it | `tests/e2e/offline.spec.ts` |
+| The visit to the real site | `tests/e2e/live.spec.ts`, which only runs when `LIVE_SITE` holds an address |
 
 The worker is not used by `npm run dev`, and not when the game is shown inside another page.
 
