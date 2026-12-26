@@ -115,7 +115,7 @@ export class FieldScene extends Phaser.Scene {
           this.#model.comeBack();
         });
         if (signal.page === 'chapter') {
-          this.#leaveFor(SCENES.chapter);
+          this.#fadeTo(SCENES.chapter);
         } else {
           this.#openPage(signal.page);
         }
@@ -177,6 +177,18 @@ export class FieldScene extends Phaser.Scene {
     this.scene.sleep(SCENES.hud);
     this.scene.pause();
     this.scene.launch(key, data);
+  }
+
+  /** Lets the map fade out before another screen, and in again after it. */
+  #fadeTo(key: string): void {
+    const camera = this.cameras.main;
+    camera.fadeOut(THEME.time.chapter);
+    this.time.delayedCall(THEME.time.chapter, () => {
+      this.events.once(Phaser.Scenes.Events.RESUME, () => {
+        camera.fadeIn(THEME.time.chapter);
+      });
+      this.#leaveFor(key);
+    });
   }
 
   #openBattle(start: BattleStart): void {

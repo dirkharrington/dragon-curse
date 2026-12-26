@@ -204,7 +204,7 @@ function reforge(
    state, 
    from, 
    to
-): GameState;
+): object;
 ```
 
 Turns one piece into another that keeps its level and its temper. If the party
@@ -220,7 +220,12 @@ does not have it, the new piece goes into the armoury.
 
 #### Returns
 
-[`GameState`](../state/state.md#gamestate)
+`object`
+
+| Name | Type |
+| ------ | ------ |
+| `piece` | [`GearPiece`](../party/hero.md#gearpiece) |
+| `state` | [`GameState`](../state/state.md#gamestate) |
 
 ***
 

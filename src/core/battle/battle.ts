@@ -42,6 +42,8 @@ export interface Enemy {
   readonly drop: { readonly itemId: string; readonly chance: number } | null;
   readonly moves: readonly Move[];
   readonly isBoss: boolean;
+  /** Whether the journal has a line for it. */
+  readonly isListed: boolean;
 }
 
 /** Who fights, and where. */

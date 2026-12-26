@@ -2,6 +2,20 @@
 
 Milestones are listed newest first.
 
+## Milestone 3: chapter 1 complete
+
+- The story of chapter 1 to its end: the road to the capital, the dragon, the king's curse, and the broken sword that turns out to have a name.
+- Twelve new places, from Aldermere Vale to the lowest floor of the Undercroft, with eight new wild creatures.
+- Sir Halvard, the second boss, whose shield has to be broken.
+- A forge: gear can be upgraded from +0 to +5 and tempered from +3 on. Materials come from creatures, chests and a scrap crate.
+- Six tempers, one of them hidden, and Dawnbrand, the sword that grows with the story.
+- A journal with quests, creatures and secrets. Three side quests, and four more secrets.
+- A new skill for Rowan, and new weapons, armour, shields and charms.
+- Scenes in which people walk, the view moves and the screen shakes, unless gentle effects are chosen.
+- Four new songs, and sounds for hammer, roar, stone and shattering steel.
+- Saves of milestone 2 can be played on.
+- Fixed: the arrow at the end of a long list covered the number beside it.
+
 ## Milestone 2: battle and growth
 
 - Battles in turns, with skills, elements, five statuses, critical hits, defending and fleeing.

@@ -39,6 +39,7 @@ const content = makeContent({
     Rat: { ...base.enemies['Rat'], about: 'It has teeth.', drop: { itemId: 'scrap', chance: 1 } } as never,
     Moth: base.enemies['Moth'] as never,
     Boss: base.enemies['Boss'] as never,
+    Legend: { ...base.enemies['Boss'], id: 'Legend', isListed: false } as never,
   },
 });
 
@@ -51,7 +52,7 @@ describe('the journal', () => {
     expect(view).toMatchObject({
       title: 'Journal',
       tabs: ['Quests', 'Creatures', 'Secrets'],
-      corner: '0 of 0 done',
+      corner: '',
       list: null,
       side: null,
       empty: 'Nobody has asked you for anything yet.',
@@ -70,13 +71,24 @@ describe('the journal', () => {
     expect(sounds(press(page, 'confirm'))).toEqual(['bump']);
   });
 
+  it('never ends a quest whose end is not written yet', () => {
+    const page = new JournalPage(
+      new Session(
+        { ...content, quests: content.quests.map((quest) => ({ ...quest, done: null })) },
+        makeState(content, { flags: { 'goose-asked': true, 'goose-done': true } }),
+      ),
+    );
+    expect(page.view.corner).toBe('0 of 1 done');
+    expect(rows(page.view)).toEqual([['The goose', undefined]]);
+  });
+
   it('describes the creatures that were beaten, and hides the others', () => {
     const page = open({ beaten: { Rat: 3, Moth: 1 } });
     press(page, 'right');
     expect(page.view.corner).toBe('2 of 3');
     expect(rows(page.view)).toEqual([
-      ['Rat', '3'],
-      ['Moth', '1'],
+      ['Rat', '3 beaten'],
+      ['Moth', '1 beaten'],
       ['???', undefined],
     ]);
     expect(page.view.detail).toBe('It has teeth.');

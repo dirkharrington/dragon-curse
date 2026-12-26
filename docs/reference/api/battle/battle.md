@@ -37,6 +37,7 @@ One kind of enemy.
 | <a id="property-id"></a> `id` | `readonly` | `string` | - |
 | <a id="property-immune"></a> `immune` | `readonly` | readonly (`"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"`)[] | - |
 | <a id="property-isboss"></a> `isBoss` | `readonly` | `boolean` | - |
+| <a id="property-islisted"></a> `isListed` | `readonly` | `boolean` | Whether the journal has a line for it. |
 | <a id="property-moves"></a> `moves` | `readonly` | readonly [`Move`](#move)[] | - |
 | <a id="property-name"></a> `name` | `readonly` | `string` | - |
 | <a id="property-wisdom"></a> `wisdom` | `readonly` | `number` | - |

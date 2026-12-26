@@ -6,6 +6,7 @@ import { musicOf, personInFront, visibleActors } from '../../core/world/explore'
 import type { WorldMap } from '../../core/world/map';
 import type { GameContent } from '../../content/types';
 import type { DialogueModel, Message } from './dialogue';
+import { pieceName } from './gear';
 import type { Session } from './session';
 import { cameraScroll, isBoxOnTop, TILE_SIZE } from './view';
 
@@ -86,7 +87,7 @@ export function messageOf(event: GameEvent, items: GameContent['items']): Messag
     case 'goldGained':
       return { speaker: null, text: `You get ${event.amount} gold.` };
     case 'reforged':
-      return { speaker: null, text: `Forged: ${lookup(items, event.itemId, 'item').name}.` };
+      return { speaker: null, text: `Forged: ${pieceName({ items }, event.piece)}.` };
     case 'repellentFaded':
       return { speaker: null, text: 'The smell of bitterroot has worn off.' };
     default:

@@ -483,6 +483,7 @@ export class PageNarrator {
   #tab = '';
   #question = '';
   #focus = '';
+  #line = 0;
   #side = '';
 
   /** What to say now, or null when nothing is new. */
@@ -492,18 +493,24 @@ export class PageNarrator {
     const question = view.question?.text ?? '';
     const focus = focusOf(view);
     const side = sideOf(view) ?? this.#side;
+    const line = view.list?.index ?? 0;
+    // Two lines can read the same. Their number tells that the cursor has moved.
+    const place =
+      focus === this.#focus && line !== this.#line ? `${line + 1} of ${view.list?.items.length}` : '';
     const isElsewhere = title !== this.#title || tab !== this.#tab || question !== this.#question;
     const news = [
       title === this.#title ? '' : title,
       tab === this.#tab ? '' : tab,
       question === this.#question ? '' : question,
-      focus === this.#focus && !isElsewhere ? '' : focus,
+      focus === this.#focus && place === '' && !isElsewhere ? '' : focus,
+      isElsewhere ? '' : place,
       side === this.#side ? '' : side,
     ];
     this.#title = title;
     this.#tab = tab;
     this.#question = question;
     this.#focus = focus;
+    this.#line = line;
     this.#side = side;
     return sentences(...news) || null;
   }

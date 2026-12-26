@@ -159,9 +159,16 @@ export function temper(
  * Turns one piece into another that keeps its level and its temper. If the party
  * does not have it, the new piece goes into the armoury.
  */
-export function reforge(state: GameState, from: string, to: string): GameState {
+export function reforge(
+  state: GameState,
+  from: string,
+  to: string,
+): { readonly state: GameState; readonly piece: GearPiece } {
   const place = gearPlaces(state).find((one) => pieceAt(state, one)?.itemId === from);
-  return place === undefined
-    ? { ...state, armoury: [...state.armoury, newPiece(to)] }
-    : withPiece(state, place, { ...(pieceAt(state, place) as GearPiece), itemId: to });
+  if (place === undefined) {
+    const piece = newPiece(to);
+    return { state: { ...state, armoury: [...state.armoury, piece] }, piece };
+  }
+  const piece = { ...(pieceAt(state, place) as GearPiece), itemId: to };
+  return { state: withPiece(state, place, piece), piece };
 }

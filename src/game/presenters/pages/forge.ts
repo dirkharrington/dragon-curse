@@ -10,7 +10,7 @@ import {
   type Price,
   type TemperPlan,
 } from '../../../core/forge/forge';
-import { countOf } from '../../../core/items/bag';
+import { countOf, type Material } from '../../../core/items/bag';
 import { bonusOf, type GearPiece, type Power } from '../../../core/party/hero';
 import { lookup } from '../../../core/state/lookup';
 import { pieceName, pieceWords, temperName } from '../gear';
@@ -193,22 +193,33 @@ export class ForgePage extends Page {
     return this.#tempers(piece).length === 0 ? 'Nobody knows how to temper this.' : null;
   }
 
-  /** What the party is short of, or null if it can pay. */
+  /** What the party is short of, or where to look for it. It is null if the party can pay. */
   #whyNot(price: Price): string | null {
     const { state } = this.session;
-    return canPay(state, price) ? null : `You still need ${this.#words(missingFor(state, price))}.`;
+    if (canPay(state, price)) {
+      return null;
+    }
+    const missing = missingFor(state, price);
+    const rare = Object.keys(missing.materials).flatMap((itemId) => {
+      const { name, foundIn } = this.#material(itemId);
+      return foundIn === undefined ? [] : [`${name} is only found in ${foundIn}.`];
+    });
+    return rare.length > 0 ? rare.join(' ') : `You still need ${this.#words(missing)}.`;
   }
 
-  /** A price in words, such as "3 Iron Scrap and 60 gold". */
+  /** A price in words, such as "60 gold and 3 Iron Scrap". */
   #words({ gold, materials }: Price): string {
     return listed([
-      ...Object.entries(materials).map(([itemId, count]) => `${count} ${this.#nameOf(itemId)}`),
       ...(gold > 0 ? [`${gold} gold`] : []),
+      ...Object.entries(materials).map(([itemId, count]) => {
+        const { name, plural = name } = this.#material(itemId);
+        return `${count} ${count === 1 ? name : plural}`;
+      }),
     ]);
   }
 
-  #nameOf(itemId: string): string {
-    return lookup(this.session.content.items, itemId, 'item').name;
+  #material(itemId: string): Material {
+    return lookup(this.session.content.items, itemId, 'item') as Material;
   }
 
   /** What a piece does for its wearer, and what it would do. */
@@ -232,8 +243,9 @@ export class ForgePage extends Page {
     return [
       fact('Gold', String(price.gold), gold >= price.gold),
       ...Object.entries(price.materials).map(([itemId, count]) => {
-        const had = Math.min(countOf(bag, itemId), count);
-        return fact(this.#nameOf(itemId), `${had} of ${count}`, had === count);
+        const had = countOf(bag, itemId);
+        const left = had > count ? `, ${had - count} left` : '';
+        return fact(this.#material(itemId).name, `${Math.min(had, count)} of ${count}${left}`, had >= count);
       }),
     ];
   }

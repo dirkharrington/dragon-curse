@@ -44,6 +44,18 @@ Each entry says what was decided, why, and what it costs.
 **Why:** Numbers that feel right to whoever wrote them are usually wrong, and a change to one sword can spoil a boss three chapters later.
 **Cost:** The robot has no fun. Whether a fight is a good one still has to be played by people.
 
+## The journal is worked out, not kept
+
+**Decided:** Quests and secrets are lists of texts with conditions. No progress is stored for them.
+**Why:** The story flags already say what has happened. A second record could contradict them, and every new quest would change the save format.
+**Cost:** A quest can only say what a flag knows, so some flags exist just for the journal.
+
+## An upgrade never fails
+
+**Decided:** The forge shows the exact result before it takes anything, and always delivers it.
+**Why:** Losing materials to bad luck makes people save and load, which is no fun and no challenge.
+**Cost:** Getting stronger has to be limited by materials instead. Each chapter brings the ones for the next level.
+
 ## Saves carry a version and a checksum
 
 **Decided:** A save says which format it has and whether it is whole. Old formats are upgraded step by step.

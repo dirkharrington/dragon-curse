@@ -59,10 +59,12 @@ Something to work with at a forge.
 | Property | Modifier | Type | Description | Inherited from |
 | ------ | ------ | ------ | ------ | ------ |
 | <a id="property-description-2"></a> `description` | `readonly` | `string` | - | `ItemBase.description` |
+| <a id="property-foundin"></a> `foundIn?` | `readonly` | `string` | The only place that has it, if it cannot be found everywhere. | - |
 | <a id="property-id-2"></a> `id` | `readonly` | `string` | - | `ItemBase.id` |
 | <a id="property-kind-2"></a> `kind` | `readonly` | `"material"` | - | - |
 | <a id="property-limit-1"></a> `limit` | `readonly` | `number` | - | - |
 | <a id="property-name-2"></a> `name` | `readonly` | `string` | - | `ItemBase.name` |
+| <a id="property-plural"></a> `plural?` | `readonly` | `string` | What several of them are called, if that is not simply its name. | - |
 | <a id="property-price-2"></a> `price` | `readonly` | `number` \| `null` | What it costs in a shop, or null for things that are never traded. | `ItemBase.price` |
 
 ***

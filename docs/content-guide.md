@@ -44,10 +44,12 @@ spots:
 | `exits` | Doors. `to` is the map, the square and the direction to face |
 | `spots` | Squares that run a script when stepped on (`touch`) or searched (`search`) |
 | `zones` | Optional. Which wild creatures live on which ground, such as `earth: old-barrow` |
+| `later` | Optional. Other music once something has happened: `{ music: silence, when: king-cursed }`. The last one that holds is played |
 
 - Squares are counted from 0, from the top left.
 - An exit must not arrive on top of another exit.
 - The `|2` keeps the spaces at the start of a grid.
+- Props with `hangs` in `src/content/props.ts`, such as banners, belong on a wall. All others need ground below them.
 
 ## Conditions
 
@@ -78,6 +80,7 @@ shed-chest:
 | `if`, `then`, `else` | Runs steps only when a condition holds |
 | `set`, `clear` | Changes a story flag |
 | `give`, `count`, `once` | Gives items. `once` sets a flag, but only if the items fitted into the bag, so nothing is ever lost |
+| `take`, `count`, `then`, `else` | Takes items out of the bag, and runs `then`. Runs `else` if there are too few |
 | `warp` | Moves the party: `[map, x, y, facing]` |
 | `sound` | Plays a sound from `src/content/music/sounds.yaml` |
 | `wait` | Pauses for a number of milliseconds |
@@ -86,8 +89,20 @@ shed-chest:
 | `pay`, `then`, `else` | Takes gold, and runs `then`. Runs `else` if there is too little |
 | `rest: everyone` | Gives back all health and magic |
 | `shrine: here` | The party wakes up here after a defeat |
-| `shop` | Opens a shop. The script goes on when the player leaves it |
+| `shop`, `forge: open` | Opens a shop or a forge. The script goes on when the player leaves it |
+| `reforge` | Turns one piece of gear into another: `[from, to]`. It keeps its level and its temper, wherever it is |
 | `battle`, `background` | Starts a battle against a list of enemies. The script goes on after a victory, and stops after a defeat |
+| `rounds` | Belongs to `battle`. It ends after so many rounds, nobody can fall, and the script goes on |
+| `chapter` | Begins a chapter and shows its card. Its name is in `src/content/chapters.ts` |
+
+These make a scene:
+
+| Step | What it does |
+|---|---|
+| `walk` | Sends someone along: `[id, up, right 4]`. The script waits until they are there |
+| `look` | Moves the view away from the hero, such as `up 2`. `hero` brings it back, and so does the end of the script |
+| `music` | Plays another song, or `none`. It lasts until the script ends or the map changes |
+| `shake`, `flash` | Shakes or lights up the screen for a number of milliseconds. Neither happens with gentle effects |
 
 **The first option of every question has to lead on.** The robot that [plays the game](testing.md#the-robot) always takes it.
 
@@ -96,6 +111,37 @@ shed-chest:
 Add an entry to `src/content/items.ts`. Potions have `effects`, and `limit` is the most the party can carry. Gear has a `slot`, a `bonus` and `wearers`, where `null` means everyone. Then run `npm run docs:build`, so that the [list of items](reference/items.md) knows it too.
 
 To sell something, add it to the `stock` of a shop in `src/content/shops.ts`.
+
+A test fails when something can neither be bought, found nor won. A material for a later chapter needs `foundIn`, such as `foundIn: 'Thornwood'`. The forge then tells players where to look for it.
+
+## The forge
+
+`src/content/forge.ts` says what each level costs and which tempers there are. **Materials** are items of the kind `material`. A temper with a `recipe` stays hidden until that story flag is set.
+
+What a temper does is a rule, so it is in `src/core/forge/tempers.ts`.
+
+## Quests and secrets
+
+Both are lists for the journal, in `src/content/quests.ts` and `src/content/secrets.ts`. They change nothing in the game: progress follows from the story flags that scripts set anyway.
+
+```ts
+{
+  id: 'hinges',
+  name: 'Hinges for Tilda',
+  from: 'Tilda',
+  notes: [
+    from('hinges-asked', 'The door of the mill squeaks. Two pieces of iron scrap and an anvil would help.'),
+    from('hinges-made', 'The hinges are ready. Take them to Tilda.'),
+    from('hinges-hung', 'The door of the mill is as quiet as the cellar.'),
+  ],
+  done: flags('hinges-hung'),
+}
+```
+
+- `done` is `null` for a quest whose end has not been written yet.
+- A quest appears with its first note. The last note that holds is shown, so write them in the order of the story.
+- A secret has a `place`, which is always shown, a flag that says it was `found`, and `clues` that work like notes. Begin with a `rumour`, which needs no flag.
+- Every text has to fit into three lines. A test checks this for every page.
 
 ## An enemy, step by step
 
@@ -133,6 +179,8 @@ To sell something, add it to the `stock` of a shop in `src/content/shops.ts`.
 | `moves` | What it does, more often the higher the `weight` |
 | `every` | Uses the move in every so many rounds, whatever its weight |
 | `below` | Only uses the move when it has less than this share of its health |
+
+The journal lists every creature. An enemy that nobody can beat yet needs `isListed: false`, or the list could never be completed.
 
 New moves go into `src/content/skills.ts`. A move that hurts a lot needs a warning: give it a `windUp` that names the real blow as `next`. The content check insists on one for every boss.
 

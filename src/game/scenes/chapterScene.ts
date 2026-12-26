@@ -52,6 +52,7 @@ export class ChapterScene extends Phaser.Scene {
     this.#more.setVisible(isLit(this.services.clock(time)));
     if (!this.#isLeaving && (actions.isFresh('confirm') || actions.isFresh('cancel'))) {
       this.#isLeaving = true;
+      this.services.announce('');
       this.cameras.main.fadeOut(THEME.time.chapter);
       this.time.delayedCall(THEME.time.chapter, () => {
         this.scene.resume(SCENES.field);

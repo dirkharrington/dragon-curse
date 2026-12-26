@@ -23,7 +23,7 @@ far-bank:
 
 thornwood-road:
   - The road goes on between the trees. A moment ago it went left. Now it goes right.
-  - Chapter 2 begins here, in the next version of the game. There may still be secrets behind you.
+  - Chapter 2 begins here, in the next version of the game. Behind you lie the first six of its fifty secrets.
 
 goose:
   - if: has-loaf
@@ -50,7 +50,7 @@ ember-goose:
     then:
       - There is a goose in the way. There is a goose in every direction.
     else:
-      - Under the feathers lies no egg at all, but a red stone. No wonder she would not leave it.
+      - Under the feathers lies no egg at all, but a red stone. No wonder it was never left alone.
       - sound: secret
       - { give: lost-ember, once: ember-goose }
       - It is as warm as a loaf.

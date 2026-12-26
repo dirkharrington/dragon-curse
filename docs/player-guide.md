@@ -10,9 +10,11 @@ How to play Dragon Curse, without spoiling the story. The controls are in the [R
 4. Go down into the cellars, fight a little, and come back up to rest. Nobody finishes them in one go.
 5. Buy better gear at the smithy before you go looking for whatever made the tunnel.
 
+Lost the thread? **Journal** in the menu says what you were asked to do, and where to go next.
+
 ## Battles
 
-Wild creatures turn up while you walk through cellars and caves, never in a village or a house. You give an order to each hero, and then the round plays out. Quicker fighters usually go first.
+Wild creatures turn up in cellars, caves and open country. You are safe on a road, in a town and in a house. You give an order to each hero, and then the round plays out. Quicker fighters usually go first.
 
 | Order | What it does |
 |---|---|
@@ -23,6 +25,8 @@ Wild creatures turn up while you walk through cellars and caves, never in a vill
 | Flee | Gets you out about every other time. Every further try is more likely to work. You cannot flee from a boss |
 
 **When an enemy draws breath, rears up or lies in wait, defend.** An exclamation mark above its head says the same. Its biggest attack comes in the next round.
+
+**When an enemy raises its shield, break it.** Behind it, blows do very little. Three of them wear it down, or a single Hammer Blow, and then the enemy loses its turn.
 
 Some creatures cannot stand fire, frost or storm, and some hardly notice them. The game says so when you try.
 
@@ -45,8 +49,19 @@ You wake up at the last shrine you touched or the last bed you slept in, healthy
 - **Levels** come from experience. They raise all your stats and teach you skills.
 - **Gear** goes on under Equipment in the menu. A green arrow means better, a red one worse.
 - **Shops** show what a piece would change before you pay. They buy things back for half the price.
+- **Forges** make gear better. An upgrade never fails, and the forge shows what it brings before you pay.
 
-Gear matters more than a level or two. If a boss keeps beating you, visit the smithy first.
+Gear matters more than a level or two. If a boss keeps beating you, visit a shop and a forge first.
+
+## The forge
+
+The first forge you can use is in the capital. Later Brannoc lets you work at his as well. Both do the same.
+
+- **Upgrade** takes gold and materials, from +0 to +5. Every level adds 8% to what a piece does, and at least 2 points. The last two levels need materials that only turn up in later chapters.
+- **Temper** gives a piece from +3 on something of its own, such as a blade that burns. A piece holds one temper. A new one replaces the old one.
+- **Materials** come from creatures, from chests, and from the scrap crate in the capital. The Journal says what a creature drops once you have beaten it.
+
+Upgrade what you will wear for a while. What was put into a piece is lost when you sell it.
 
 ## Staying alive
 
@@ -56,6 +71,8 @@ Gear matters more than a level or two. If a boss keeps beating you, visit the sm
 - Bitterroot keeps wild creatures away for 100 steps, which is enough to get home.
 
 ## Secrets
+
+The Journal counts them, says where each one is, and keeps the last clue you heard.
 
 Look behind things. Read books twice. Search walls that look newer than their neighbours, and listen to children. Every secret has a clue somewhere, and none of them can be missed for good.
 

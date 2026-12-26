@@ -52,7 +52,7 @@ export class ShopPage extends Page {
     const item = lookup(content.items, piece.itemId, 'item');
     const owned =
       item.kind === 'gear'
-        ? `${state.armoury.filter(({ itemId }) => itemId === item.id).length}`
+        ? `${state.armoury.filter((one) => this.#isLike(one, piece)).length}`
         : `${countOf(state.bag, item.id)} of ${item.limit}`;
     const inBag: Fact = { label: 'In the bag', value: owned };
     return {
@@ -88,6 +88,11 @@ export class ShopPage extends Page {
     };
     this.askCount(`Sell ${label}`, id.startsWith(PIECE) ? 1 : countOf(state.bag, id), price, sell);
     return [sound('confirm')];
+  }
+
+  /** Whether two pieces are the same thing: one off the shelf is, whatever a smith has done to it since. */
+  #isLike(one: GearPiece, piece: GearPiece): boolean {
+    return one.itemId === piece.itemId && (this.tab === 0 || one.level === piece.level);
   }
 
   /** What a line stands for. Everything but gear from the armoury is as good as new. */

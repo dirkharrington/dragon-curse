@@ -3,6 +3,7 @@ import type { Enemy } from '../../../core/battle/battle';
 import { ELEMENTS, type Element } from '../../../core/battle/effects';
 import { countFound, knownQuests, lastNote } from '../../../core/journal/journal';
 import { lookup } from '../../../core/state/lookup';
+import { STAT_WORDS } from '../party';
 import type { Session } from '../session';
 import { Page, sound, UNKNOWN, type Fact, type PageRow, type PageSignal, type SideView } from './page';
 
@@ -35,10 +36,11 @@ export class JournalPage extends Page {
     switch (this.tab) {
       case 0: {
         const quests = knownQuests(state.flags, content.quests);
-        return `${quests.filter(({ isDone }) => isDone).length} of ${quests.length} done`;
+        const done = quests.filter(({ isDone }) => isDone).length;
+        return quests.length === 0 ? '' : `${done} of ${quests.length} done`;
       }
       case 1: {
-        const enemies = Object.values(content.enemies);
+        const enemies = this.#listed;
         return `${enemies.filter((enemy) => this.#timesBeaten(enemy) > 0).length} of ${enemies.length}`;
       }
       default:
@@ -85,13 +87,17 @@ export class JournalPage extends Page {
     }));
   }
 
+  get #listed(): readonly Enemy[] {
+    return Object.values(this.session.content.enemies).filter(({ isListed }) => isListed);
+  }
+
   #creatures(): readonly Entry[] {
-    return Object.values(this.session.content.enemies).map((enemy) => {
+    return this.#listed.map((enemy) => {
       const { id, name, about } = enemy;
       const count = this.#timesBeaten(enemy);
       return count === 0
         ? { row: { id, label: UNKNOWN, detail: 'You have not beaten one of these yet.' }, facts: [] }
-        : { row: { id, label: name, value: String(count), detail: about }, facts: this.#factsOf(enemy) };
+        : { row: { id, label: name, value: `${count} beaten`, detail: about }, facts: this.#factsOf(enemy) };
     });
   }
 
@@ -107,9 +113,9 @@ export class JournalPage extends Page {
     const [weak, strong] = [those((share) => share > 1), those((share) => share < 1)];
     return [
       { label: 'HP', value: String(hp) },
-      { label: 'Attack', value: String(attack) },
-      { label: 'Defence', value: String(defence) },
-      { label: 'Agility', value: String(agility) },
+      { label: STAT_WORDS.attack, value: String(attack) },
+      { label: STAT_WORDS.defence, value: String(defence) },
+      { label: STAT_WORDS.agility, value: String(agility) },
       ...(weak === '' ? [] : [{ label: 'Weak to', value: weak }]),
       ...(strong === '' ? [] : [{ label: 'Resists', value: strong }]),
       ...(drop === null

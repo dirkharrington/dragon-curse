@@ -363,7 +363,7 @@ type GameEvent =
   type: "tempered";
 }
   | {
-  itemId: string;
+  piece: GearPiece;
   type: "reforged";
 }
   | {
@@ -666,7 +666,7 @@ Everyone has all their health and magic back.
 
 ```ts
 {
-  itemId: string;
+  piece: GearPiece;
   type: "reforged";
 }
 ```

@@ -144,7 +144,7 @@ describe('the words of the game', () => {
   /** Every flag that the journal looks at. */
   const everything = Object.fromEntries(
     [
-      ...content.quests.flatMap(({ notes, done }) => [...notes.flatMap(({ when }) => when), ...done]),
+      ...content.quests.flatMap(({ notes, done }) => [...notes.flatMap(({ when }) => when), ...(done ?? [])]),
       ...content.secrets.flatMap(({ found, clues }) => [
         { flag: found },
         ...clues.flatMap(({ when }) => when),
@@ -218,9 +218,6 @@ describe('the heroes', () => {
 });
 
 describe('everything that can be owned', () => {
-  /** Materials that only later chapters bring. Until then they keep gear at +3. */
-  const STILL_TO_COME = ['heartwood', 'sunsteel'];
-
   it('can be found, bought or won somewhere', () => {
     const lines = Object.values(content.scripts).flat();
     const foes = [
@@ -235,8 +232,9 @@ describe('everything that can be owned', () => {
       ...foes.flatMap((id) => content.enemies[id]?.drop?.itemId ?? []),
       ...Object.values(content.heroes).flatMap(({ gear }) => Object.values(gear)),
     ]);
-    const missing = Object.keys(content.items).filter((id) => !sources.has(id));
-    expect(missing.sort()).toEqual(STILL_TO_COME);
+    // Materials of later chapters say where they will be found. Until then they keep gear at +3.
+    const missing = Object.values(content.items).filter(({ id }) => !sources.has(id));
+    expect(missing.filter((item) => !('foundIn' in item)).map(({ id }) => id)).toEqual([]);
   });
 });
 

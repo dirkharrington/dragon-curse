@@ -1,7 +1,7 @@
 import type { BattleEvent, Order } from '../battle/battle';
 import type { GearPlace } from '../forge/forge';
 import type { TemperId } from '../forge/tempers';
-import type { GearSlot } from '../party/hero';
+import type { GearPiece, GearSlot } from '../party/hero';
 import type { Direction, Point } from '../world/direction';
 import type { Position } from '../world/map';
 import type { GameState } from './state';
@@ -77,7 +77,7 @@ export type GameEvent =
   | { readonly type: 'upgraded'; readonly itemId: string; readonly level: number }
   | { readonly type: 'tempered'; readonly itemId: string; readonly temper: TemperId }
   /** A piece of gear has become another one. */
-  | { readonly type: 'reforged'; readonly itemId: string }
+  | { readonly type: 'reforged'; readonly piece: GearPiece }
   /** An item or a skill would have changed nothing, so it was not used. */
   | { readonly type: 'hadNoEffect' }
   | { readonly type: 'repellentFaded' }

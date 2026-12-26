@@ -46,7 +46,7 @@ export const FORGE: ForgeBook = {
     {
       id: 'ward',
       name: 'Ward',
-      description: 'Takes a quarter off all damage by fire, frost and storm.',
+      description: 'Takes a quarter off all damage by fire, frost and storm. One piece is enough.',
       slots: WORN,
       price: { gold: 100, materials: { 'ember-glass': 1, 'frost-glass': 1, 'storm-glass': 1 } },
       recipe: null,
@@ -54,7 +54,7 @@ export const FORGE: ForgeBook = {
     {
       id: 'steadfast',
       name: 'Steadfast',
-      description: 'For those who stay at their post. Defend lets even less through.',
+      description: 'For those who stay at their post. Defend lets even less through. One piece is enough.',
       slots: WORN,
       price: { gold: 100, materials: { 'old-steel': 2 } },
       recipe: 'recipe-steadfast',

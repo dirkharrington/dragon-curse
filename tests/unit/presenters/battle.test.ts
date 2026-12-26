@@ -381,7 +381,7 @@ describe('the story of a round', () => {
     expect(model.foes[0]?.isPreparing).toBe(true);
     // The mark above its head is not the only thing that says so.
     go('ok');
-    expect(model.lines).toEqual(['Aim at Rat?', 'It is getting ready for something terrible.']);
+    expect(model.lines).toEqual(['Aim at Rat?', 'Getting ready for something terrible.']);
     expect(model.words).toBe('Rat, getting ready for something terrible');
     go('back', 'down', 'down', 'down', 'ok');
     listen();
@@ -402,7 +402,7 @@ describe('the story of a round', () => {
     listen();
     expect(model.foes[0]).toMatchObject({ isCovered: true, isPreparing: true });
     go('ok');
-    expect(model.lines[1]).toBe('It is behind a shield and getting ready for something terrible.');
+    expect(model.lines[1]).toBe('Behind a shield and getting ready for something terrible.');
     go('ok');
     expect(listen().join('\n')).toContain('The shield holds.');
     go('down', 'ok', 'ok', 'ok');

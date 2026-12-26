@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { perform } from '../../../src/core/engine';
+import { newPiece } from '../../../src/core/party/hero';
 import { chooseOption, continueScript, startScript } from '../../../src/core/script/run';
 import { compileSteps } from '../../../src/core/script/steps';
 import type { GameEvent } from '../../../src/core/state/events';
@@ -192,7 +193,7 @@ describe('scripts that change the party', () => {
     expect(after.party[0]?.gear.weapon?.itemId).toBe('sword');
     expect(events.slice(1)).toEqual([
       { type: 'itemTaken', itemId: 'relic', count: 1 },
-      { type: 'reforged', itemId: 'sword' },
+      { type: 'reforged', piece: newPiece('sword') },
     ]);
     expect(said(continueScript(content, after).events)).toEqual(['Done.']);
     const without = startScript(content, state, 'mending');

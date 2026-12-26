@@ -42,7 +42,7 @@ export const SECRETS: readonly Secret[] = [
     id: 'ember-goose',
     name: 'The Warm Nest',
     place: 'Aldermere Vale',
-    about: 'The goose was not guarding an egg. She only liked to be warm.',
+    about: 'The goose was not guarding an egg. It only liked to be warm.',
     found: 'ember-goose',
     clues: [
       rumour('Something steams beside the lake when it rains.'),

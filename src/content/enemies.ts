@@ -1,7 +1,7 @@
 import type { Enemy } from '../core/battle/battle';
 import { ATTACK } from '../core/battle/effects';
 
-const COMMON = { wisdom: 0, elements: {}, immune: [], drop: null, isBoss: false } as const;
+const COMMON = { wisdom: 0, elements: {}, immune: [], drop: null, isBoss: false, isListed: true } as const;
 
 /** Everything that fights back. The picture of an enemy has the same name. */
 export const ENEMIES: readonly Enemy[] = [
@@ -303,7 +303,7 @@ export const ENEMIES: readonly Enemy[] = [
     isBoss: true,
   },
 
-  // Not to be beaten, not yet
+  // Not to be beaten, and so not in the journal, before chapter 6
   {
     ...COMMON,
     id: 'cindermaw',
@@ -323,5 +323,6 @@ export const ENEMIES: readonly Enemy[] = [
       { skillId: ATTACK, weight: 1 },
     ],
     isBoss: true,
+    isListed: false,
   },
 ];

@@ -343,6 +343,10 @@ describe('going somewhere else', () => {
   it('says what a smith has made of an old piece', () => {
     const { model } = scripted('mending', { bag: { relic: 1 } });
     expect(model.dialogue.pageText).toBe('Forged: sword.');
+    const hammer = { itemId: 'hammer', level: 2, temper: null };
+    const party = makeState(makeContent()).party.map((one) => ({ ...one, gear: { ...one.gear, weapon: hammer } }));
+    const { model: kept } = scripted('mending', { bag: { relic: 1 }, party });
+    expect(kept.dialogue.pageText).toBe('Forged: sword +2.');
   });
 
   it('is worth a save', () => {

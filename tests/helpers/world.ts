@@ -106,6 +106,7 @@ const enemy = (id: string, changes: Partial<Enemy>): Enemy => ({
   drop: null,
   moves: [{ skillId: 'attack', weight: 1 }],
   isBoss: false,
+  isListed: true,
   ...changes,
 });
 

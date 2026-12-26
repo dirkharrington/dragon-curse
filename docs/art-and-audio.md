@@ -27,8 +27,9 @@ All pictures share the 32 colours in `src/content/palette.ts`. They come in fami
 | `canvas.ts` | Rectangles, lines, polygons, outlines, and pictures written as rows of letters |
 | `sculpt.ts` | Round things. You place balls of a material, and it lights and shades them |
 | `characters.ts` | People: a shared body, with hair, clothes and extras for each |
-| `props.ts`, `tiles.ts` | Things on the map, and the ground |
-| `enemies.ts`, `bosses.ts` | Everything that fights. The picture has the id of the enemy |
+| `props.ts`, `townProps.ts`, `castleProps.ts`, `valeProps.ts` | Things on the map |
+| `tiles.ts`, `castleTiles.ts`, `valeTiles.ts` | The ground. In the Vale, one tile stands for a whole field or hill |
+| `enemies.ts`, `roadEnemies.ts`, `cryptEnemies.ts`, `bosses.ts` | Everything that fights. The picture has the id of the enemy |
 | `backdrops.ts`, `title.ts` | Pictures that fill the screen |
 | `ui.ts` | Cursors, frames and marks |
 

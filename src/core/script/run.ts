@@ -83,10 +83,12 @@ function runFrom(content: Content, start: GameState, scriptId: string, from: num
       case 'forge':
         events.push({ type: 'forgeOpened' });
         return pause();
-      case 'reforge':
-        state = reforge(state, step.from, step.to);
-        events.push({ type: 'reforged', itemId: step.to });
+      case 'reforge': {
+        const made = reforge(state, step.from, step.to);
+        state = made.state;
+        events.push({ type: 'reforged', piece: made.piece });
         return pause();
+      }
       case 'chapter':
         state = { ...state, chapter: step.chapter };
         events.push({ type: 'chapterBegan', chapter: step.chapter });

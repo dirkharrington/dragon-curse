@@ -17,7 +17,7 @@ The rules of the game know nothing about the screen. A command goes in, and a ne
 
 | Folder | Holds | May use |
 |---|---|---|
-| `src/core` | Rules: walking, scripts, battles, items, shops, saves, randomness | Nothing else |
+| `src/core` | Rules: walking, scripts, battles, items, shops, the forge, saves, randomness | Nothing else |
 | `src/content` | Maps, dialogue, enemies, skills, items, music | Types from `core` |
 | `src/platform` | Storage, input and sound of the browser | `core` |
 | `src/game/presenters` | What a screen shows, as plain classes | `core`, `content` |
@@ -39,7 +39,7 @@ Two checks keep the layers apart. ESLint forbids imports that cross them, and `c
 
 `GameState` is plain data: the position, story flags, the bag, the running script and the position of every stream of randomness. It can be stored as text at any moment, even in the middle of a battle, and goes on exactly as before. Tests check this with random play. What players save is described in [save format](save-format.md).
 
-A battle, a running script and an open shop are part of the state. Whichever is going on decides which commands work: nobody walks during a battle. A command that does not fit does nothing.
+A battle, a running script, an open shop and an open forge are part of the state. Whichever is going on decides which commands work: nobody walks during a battle. A command that does not fit does nothing.
 
 ## Battles
 
@@ -50,15 +50,19 @@ A battle waits for one order from each hero. The `fight` command then plays a wh
 3. `beatOf` in `presenters/battleWords.ts` turns each event into words, a sound and a time.
 4. `BattleModel` plays these beats one by one, and `BattleScene` draws them.
 
+A battle that belongs to a scene has a number of `rounds`. It ends after them, and nobody can fall. It leaves no trace in the state but what the script does next.
+
 An enemy that prepares its biggest attack stores it in the state (`prepared`). This is how the warning a turn ahead can be shown, saved and tested.
 
 ## Pages
 
-The menu, items, equipment, skills, shops, saves and settings are one scene, `PageScene`. Each has a presenter based on `Page`, which says what the lines are and what choosing one does. A new page needs no drawing code.
+The menu, items, equipment, skills, the journal, shops, the forge, saves and settings are one scene, `PageScene`. Each has a presenter based on `Page`, which says what the lines are and what choosing one does. A new page needs no drawing code.
+
+The journal keeps nothing of its own. What it shows follows from the story flags and from the count of beaten creatures.
 
 ## Scripts
 
-Dialogue is written as nested steps and compiled into a flat list of lines with jumps. A running script is therefore only a name and a line number. See the [content guide](content-guide.md#scripts).
+Dialogue is written as nested steps and compiled into a flat list of lines with jumps. A running script is therefore only a name and a line number. In a scene, `FieldModel` plays the steps that take time, such as `walk` and `look`, and tells the script to go on when they are over. See the [content guide](content-guide.md#scripts).
 
 ## Randomness
 

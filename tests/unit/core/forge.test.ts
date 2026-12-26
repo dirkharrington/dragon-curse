@@ -192,11 +192,14 @@ describe('gear', () => {
 
   it('keeps its level and its temper when it is reforged', () => {
     const worn = holding(visit(), forged('hammer', 3, 'keen'));
-    expect(reforge(worn, 'hammer', 'sword').party[0]?.gear.weapon).toEqual(forged('sword', 3, 'keen'));
+    const mended = reforge(worn, 'hammer', 'sword');
+    expect(mended.piece).toEqual(forged('sword', 3, 'keen'));
+    expect(mended.state.party[0]?.gear.weapon).toEqual(mended.piece);
     const stored = visit({ armoury: [newPiece('vest'), forged('bow', 2)] });
-    expect(reforge(stored, 'bow', 'sword').armoury).toEqual([newPiece('vest'), forged('sword', 2)]);
-    expect(reforge(stored, 'pan', 'sword').armoury).toHaveLength(3);
-    expect(reforge(stored, 'pan', 'sword').armoury[2]).toEqual(newPiece('sword'));
+    expect(reforge(stored, 'bow', 'sword').state.armoury).toEqual([newPiece('vest'), forged('sword', 2)]);
+    const made = reforge(stored, 'pan', 'sword');
+    expect(made.piece).toEqual(newPiece('sword'));
+    expect(made.state.armoury).toEqual([...stored.armoury, newPiece('sword')]);
   });
 });
 

@@ -23,7 +23,7 @@ Something people ask of the hero.
 
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
-| <a id="property-done"></a> `done` | `readonly` | readonly [`Condition`](../state/conditions.md#condition)[] | - |
+| <a id="property-done"></a> `done` | `readonly` | readonly [`Condition`](../state/conditions.md#condition)[] \| `null` | What ends it, or null while its end has not been written yet. |
 | <a id="property-from"></a> `from` | `readonly` | `string` | Who asked for it. |
 | <a id="property-id"></a> `id` | `readonly` | `string` | - |
 | <a id="property-name"></a> `name` | `readonly` | `string` | - |

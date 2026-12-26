@@ -134,8 +134,8 @@ export class BattleModel {
         return [`For ${this.#cards[index]?.name as string}?`];
       }
       const foe = this.#foes[index] as Told;
-      const what = stance(foe);
-      return [`Aim at ${foe.name}?`, ...(what.length > 0 ? [`It is ${what.join(' and ')}.`] : [])];
+      const what = stance(foe).join(' and ');
+      return [`Aim at ${foe.name}?`, ...(what === '' ? [] : [`${what[0]?.toUpperCase()}${what.slice(1)}.`])];
     }
     const menu = this.#menus.at(-1);
     if (menu === undefined) {

@@ -18,9 +18,9 @@ const piece = (itemId: string, level: number, temper: GearPiece['temper'] = null
   temper,
 });
 
-const open = (weapon: GearPiece, changes: Partial<GameState> = {}) => {
+const open = (weapon: GearPiece, changes: Partial<GameState> = {}, rules = content) => {
   const session = new Session(
-    content,
+    rules,
     makeState(content, {
       party: [hero(content, 'rowan', 1, { gear: { ...NOTHING_ELSE, weapon } })],
       armoury: [newPiece('vest')],
@@ -50,15 +50,20 @@ describe('the forge', () => {
       ['vest', undefined],
     ]);
     expect(page.view.side).toMatchObject({ title: 'sword +1' });
-    expect(facts(page.view)).toEqual(['Attack 12 14 up', 'Gold 20', 'scrap 3 of 3']);
+    expect(facts(page.view)).toEqual(['Attack 12 14 up', 'Gold 20', 'scrap 3 of 3, 4 left']);
     press(page, 'down');
-    expect(facts(page.view)).toEqual(['Defence 6 8 up', 'Max HP 10 12 up', 'Gold 10', 'scrap 2 of 2']);
+    expect(facts(page.view)).toEqual([
+      'Defence 6 8 up',
+      'Max HP 10 12 up',
+      'Gold 10',
+      'scrap 2 of 2, 5 left',
+    ]);
   });
 
   it('asks first, and then makes the piece better', () => {
     const { page, session } = open(piece('sword', 1));
     expect(sounds(press(page, 'confirm'))).toEqual(['confirm']);
-    expect(page.view.question?.text).toBe('Forge it? That takes 3 scrap and 20 gold.');
+    expect(page.view.question?.text).toBe('Forge it? That takes 20 gold and 3 scrap.');
     expect(sounds(press(page, 'confirm'))).toEqual(['cancel']);
     expect(session.state.gold).toBe(100);
     press(page, 'confirm', 'down');
@@ -67,16 +72,44 @@ describe('the forge', () => {
     expect(session.state).toMatchObject({ gold: 80, bag: { scrap: 4, fang: 1 } });
     expect(rows(page.view)[0]).toEqual(['sword +2', 'Rowan']);
     press(page, 'confirm');
-    expect(page.view.question?.text).toBe('Forge it? That takes 1 scrap, 1 fang and 30 gold.');
+    expect(page.view.question?.text).toBe('Forge it? That takes 30 gold, 1 scrap and 1 fang.');
   });
 
   it('says what is missing', () => {
     const { page } = open(piece('sword', 2), { bag: {}, gold: 10 });
-    expect(page.view.list?.selected.reason).toBe(' You still need 1 scrap, 1 fang and 20 gold.');
+    expect(page.view.list?.selected.reason).toBe(' You still need 20 gold, 1 scrap and 1 fang.');
     expect(facts(page.view)).toEqual(['Attack 14 16 up', 'Gold 30 down', 'scrap 0 of 1 down', 'fang 0 of 1 down']);
     expect(sounds(press(page, 'confirm'))).toEqual(['bump']);
     const { page: poor } = open(piece('sword', 1), { gold: 0 });
     expect(poor.view.detail).toBe(' You still need 20 gold.');
+  });
+
+  it('speaks of several things the way people do', () => {
+    const fangs = makeContent({
+      items: { ...content.items, scrap: { ...content.items['scrap'], plural: 'scraps' } as never },
+    });
+    const { page } = open(piece('sword', 1), {}, fangs);
+    press(page, 'confirm');
+    expect(page.view.question?.text).toBe('Forge it? That takes 20 gold and 3 scraps.');
+    const { page: single } = open(piece('sword', 2), {}, fangs);
+    press(single, 'confirm');
+    expect(single.view.question?.text).toBe('Forge it? That takes 30 gold, 1 scrap and 1 fang.');
+  });
+
+  it('says where to look for what is found in one place only', () => {
+    const rare = makeContent({
+      items: {
+        ...content.items,
+        scrap: { ...content.items['scrap'], foundIn: 'the Woods' } as never,
+        fang: { ...content.items['fang'], foundIn: 'the Desert' } as never,
+      },
+    });
+    const { page } = open(piece('sword', 2), { bag: {}, gold: 0 }, rare);
+    expect(page.view.detail).toBe(' scrap is only found in the Woods. fang is only found in the Desert.');
+    const { page: near } = open(piece('sword', 2), { bag: { fang: 1 } }, rare);
+    expect(near.view.detail).toBe(' scrap is only found in the Woods.');
+    const { page: poor } = open(piece('sword', 2), { gold: 0 }, rare);
+    expect(poor.view.detail).toBe(' You still need 30 gold.');
   });
 
   it('knows when a piece is as good as it gets', () => {
@@ -104,7 +137,7 @@ describe('the forge', () => {
     expect(sounds(press(page, 'confirm'))).toEqual(['bump']);
 
     press(page, 'up', 'confirm');
-    expect(page.view.question?.text).toBe('Temper it? That takes 1 fang and 5 gold. Ember will be lost.');
+    expect(page.view.question?.text).toBe('Temper it? That takes 5 gold and 1 fang. Ember will be lost.');
     press(page, 'down');
     expect(sounds(press(page, 'confirm'))).toEqual(['confirm', 'hammer']);
     expect(session.state.party[0]?.gear.weapon).toEqual(piece('sword', 3, 'keen'));

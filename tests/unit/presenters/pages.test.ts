@@ -600,6 +600,19 @@ describe('a page with nothing on it', () => {
 });
 
 describe('PageNarrator', () => {
+  it('counts lines that say the same', () => {
+    const narrator = new PageNarrator();
+    const twins = [newPiece('vest'), newPiece('vest'), newPiece('vest')];
+    const page = new ItemsPage(sessionWith({ armoury: twins }));
+    press(page, 'right', 'right');
+    expect(narrator.tell(page.view)).toContain('vest');
+    press(page, 'down');
+    expect(narrator.tell(page.view)).toMatch(/^vest.* 2 of 3$/);
+    press(page, 'down');
+    expect(narrator.tell(page.view)).toMatch(/^vest.* 3 of 3$/);
+    expect(narrator.tell(page.view)).toBeNull();
+  });
+
   it('says only what is new', () => {
     const narrator = new PageNarrator();
     const session = sessionWith({ party: two({ hp: 5 }), bag: { 'minor-potion': 2 } });

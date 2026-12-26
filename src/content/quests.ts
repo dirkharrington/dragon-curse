@@ -27,14 +27,25 @@ export const QUESTS: readonly Quest[] = [
     name: 'The King in Stone',
     from: 'Queen Maren',
     notes: [
+      from('king-cursed', 'King Aldric stands in stone, and his heart still beats. Something must be able to undo it.'),
+      from('sent-east', 'The dragon flew east. Cross the mended bridge and find Thornhollow.'),
+      from('chapter-two', 'You have crossed into Thornwood, where the paths do not stay where they are.'),
+    ],
+    // It ends with the last chapter.
+    done: null,
+  },
+  {
+    id: 'broken-sword',
+    name: 'The Broken Sword',
+    from: 'Queen Maren',
+    notes: [
       from('king-cursed', 'Ask Ilse in the castle library what the broken sword is.'),
       from('knows-dawnbrand', 'The heart of Dawnbrand lies with Sir Halvard, in the Undercroft below the great hall.'),
       from('has-heart', 'Take the heart of the blade to Orla at the royal forge.'),
       from('dawnbrand-mended', 'Dawnbrand is mended. Show it to Queen Maren.'),
-      from('sent-east', 'The dragon flew east. Cross the mended bridge and find Thornhollow.'),
-      from('chapter-two', 'You have crossed into Thornwood, where the paths do not stay where they are.'),
+      from('sent-east', 'It was Dawnbrand, the only blade that ever wounded a dragon. Now it is whole again.'),
     ],
-    done: flags('chapter-two'),
+    done: flags('sent-east'),
   },
   {
     id: 'goose',

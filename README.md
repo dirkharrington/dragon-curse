@@ -4,7 +4,7 @@ A role-playing game for the browser, in the spirit of the 16-bit classics. Rowan
 
 ![The title screen: a dragon over a castle at dusk](tests/e2e/pictures/title.png)
 
-**The game is being built in milestones.** Right now you can explore Hearthmere and what lies under its mill, fight, level up, buy potions and gear, save, and beat the first boss. That takes about 30 to 45 minutes. [The changelog](CHANGELOG.md) says what works today.
+**The game is being built in milestones.** Right now you can play all of chapter 1, from the smithy to the bridge into Thornwood: two bosses, a forge to upgrade weapons and armour, three side quests and six secrets. That takes about an hour and a half. [The changelog](CHANGELOG.md) says what works today.
 
 ![A battle against Gnawbrand, a rat the size of a cart](tests/e2e/pictures/boss.png)
 
