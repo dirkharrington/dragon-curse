@@ -743,7 +743,7 @@ export const ENEMIES: readonly Enemy[] = [
     name: 'Ironmaw',
     about: 'The digging engine of Dunmarrow. For nineteen years she was the best-loved colleague of the whole shift.',
     hp: 2400,
-    attack: 195,
+    attack: 198,
     defence: 48,
     agility: 26,
     wisdom: 40,

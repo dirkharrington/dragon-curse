@@ -91,27 +91,35 @@ function landingsOn(content: Content, map: WorldMap, flags: Flags): Landings {
   return landings;
 }
 
-/** Where a step leads, through a door if there is one, or null if it is blocked. */
-function stepInto(content: Content, { flags }: GameState, from: Place, direction: Direction): Place | null {
-  const map = lookup(content.maps, from.mapId, 'map');
-  const to = stepFrom(from, direction);
-  return isInside(map, to) ? (landingsOn(content, map, flags)[to.y * map.width + to.x] as Place | null) : null;
-}
-
-interface Step {
-  readonly from: Place;
-  readonly direction: Direction;
+/** A place somebody can get to, and the step that leads there. */
+interface Found {
+  readonly place: Place;
+  /** Null where the search began. */
+  readonly step: { readonly from: Found; readonly direction: Direction } | null;
 }
 
 /** Everywhere somebody can go from one place, the nearest first, as far as anybody has looked. */
 interface Search {
   readonly content: Content;
+  readonly flags: Flags;
   readonly start: string;
-  /** Every place found so far, with the step that led there. */
-  readonly before: Map<string, Step | null>;
-  readonly found: Place[];
+  readonly found: Found[];
+  /** Where in that list each place stands. */
+  readonly order: Map<string, number>;
   /** How many of them have been looked around from. */
   done: number;
+  /** The landings of each map that has come up. */
+  readonly landings: Map<string, Landings>;
+}
+
+/** Where a step leads, through a door if there is one, or null if it is blocked. */
+function stepInto(search: Pick<Search, 'content' | 'flags' | 'landings'>, from: Place, direction: Direction) {
+  const { content, flags, landings } = search;
+  const map = lookup(content.maps, from.mapId, 'map');
+  const to = stepFrom(from, direction);
+  const known = landings.get(map.id) ?? landingsOn(content, map, flags);
+  landings.set(map.id, known);
+  return isInside(map, to) ? (known[to.y * map.width + to.x] as Place | null) : null;
 }
 
 /** The last search, so that somebody who looks for several things from one place looks only once. */
@@ -123,18 +131,46 @@ function searchFrom(content: Content, { flags, position }: GameState): Search {
   if (last?.content === content && last.start === start) {
     return last;
   }
-  const search = { content, start, before: new Map([[start, null]]), found: [position], done: 0 };
+  const search: Search = {
+    content,
+    flags,
+    start,
+    found: [{ place: position, step: null }],
+    order: new Map([[start, 0]]),
+    done: 0,
+    // The ground is the same from wherever somebody sets out.
+    landings: last?.content === content ? last.landings : new Map<string, Landings>(),
+  };
   searches.set(flags, search);
   return search;
 }
 
-/** The steps that led to a place, from the first to the last. */
-function trace(before: ReadonlyMap<string, Step | null>, goal: Place): readonly Direction[] {
-  const way: Direction[] = [];
-  for (let step = before.get(keyOf(goal)); step; step = before.get(keyOf(step.from))) {
-    way.unshift(step.direction);
+/** Looks around from the next place of a search. Tells whether there was one left. */
+function lookFurther(search: Search): boolean {
+  const { found, order } = search;
+  const from = found[search.done];
+  if (from === undefined) {
+    return false;
   }
-  return way;
+  for (const direction of DIRECTIONS) {
+    const place = stepInto(search, from.place, direction);
+    const key = place === null ? '' : keyOf(place);
+    if (place !== null && !order.has(key)) {
+      order.set(key, found.length);
+      found.push({ place, step: { from, direction } });
+    }
+  }
+  search.done += 1;
+  return true;
+}
+
+/** The steps that led to a place, from the first to the last. */
+function trace(goal: Found): readonly Direction[] {
+  const way: Direction[] = [];
+  for (let { step } = goal; step !== null; { step } = step.from) {
+    way.push(step.direction);
+  }
+  return way.reverse();
 }
 
 /** The shortest way to a place, over as many maps as it takes. Null if there is none. */
@@ -144,64 +180,85 @@ export function findWay(
   isGoal: (place: Place) => boolean,
 ): readonly Direction[] | null {
   const search = searchFrom(content, state);
-  const { before, found } = search;
-  for (const [index, here] of found.entries()) {
-    if (isGoal(here)) {
-      return trace(before, here);
-    }
-    if (index < search.done) {
-      continue;
-    }
-    for (const direction of DIRECTIONS) {
-      const next = stepInto(content, state, here, direction);
-      const key = next === null ? '' : keyOf(next);
-      if (next !== null && !before.has(key)) {
-        before.set(key, { from: here, direction });
-        // The loop goes on with whatever is added here.
-        found.push(next);
+  for (let index = 0; index < search.found.length || lookFurther(search); ) {
+    const here = search.found[index];
+    if (here !== undefined) {
+      if (isGoal(here.place)) {
+        return trace(here);
       }
+      index += 1;
     }
-    search.done = index + 1;
   }
   return null;
 }
 
+/** The nearest of several places, given by their keys, or null if nobody can get to any of them. */
+function nearestOf(search: Search, keys: Iterable<string>): Found | null {
+  const goals = [...keys];
+  for (;;) {
+    const at = Math.min(...goals.map((key) => search.order.get(key) ?? Infinity));
+    if (at < Infinity) {
+      return search.found[at] as Found;
+    }
+    if (!lookFurther(search)) {
+      return null;
+    }
+  }
+}
+
+/** Somebody or something to go to, and the map it is on. */
+interface Target extends Point {
+  readonly mapId: string;
+  readonly id: string;
+  readonly on?: 'touch' | 'search';
+}
+
+/** How to use something from a place next to it, or null if that does not work. */
+function useFrom(content: Content, state: GameState, target: Target, place: Place): Errand | null {
+  if (target.on === 'touch') {
+    // Nobody can stay there if it carries them off, so the way there ends one step before.
+    const onto = DIRECTIONS.find((direction) => same(stepFrom(place, direction), target));
+    const isOpen = onto !== undefined && stepInto(searchFrom(content, state), place, onto) !== null;
+    return isOpen ? { way: [onto], facing: null } : null;
+  }
+  const facing = DIRECTIONS.find((direction) =>
+    target.on === undefined
+      ? personInFront(content, { ...state, position: { ...place, facing: direction } })?.id === target.id
+      : same(stepFrom(place, direction), target),
+  );
+  return facing === undefined ? null : { way: [], facing };
+}
+
+/** The squares around something. A counter may lie in between, but nothing is used from further away. */
+const REACH = [-2, -1, 0, 1, 2].flatMap((x) =>
+  [-2, -1, 0, 1, 2].filter((y) => Math.abs(x) + Math.abs(y) <= 2).map((y) => ({ x, y })),
+);
+
 /** The shortest way to one of several people or things, or null if there is none to any of them. */
 export function nearestErrand(content: Content, state: GameState, ids: readonly string[]): Errand | null {
   const wanted = new Set(ids);
-  const targets = Object.values(content.maps).flatMap((map) =>
+  const targets: readonly Target[] = Object.values(content.maps).flatMap((map) =>
     [...map.spots.filter(({ when }) => meets(state.flags, when)), ...visibleActors(map, state.flags)]
       .filter(({ id }) => wanted.has(id))
-      .map((target) => ({ target, mapId: map.id })),
+      .map((target) => ({ ...target, mapId: map.id })),
   );
-  let facing: Direction | null = null;
-  /** The last step, onto something that happens by itself. */
-  let onto: readonly Direction[] = [];
-  const canUseFrom = (place: Place): boolean =>
-    targets.some(({ target, mapId }) => {
-      // A counter may lie in between, but nothing is used from further away.
-      if (mapId !== place.mapId || Math.abs(target.x - place.x) + Math.abs(target.y - place.y) > 2) {
-        return false;
+  const uses = new Map<string, Errand>();
+  for (const target of targets) {
+    for (const { x, y } of REACH) {
+      const place = { mapId: target.mapId, x: target.x + x, y: target.y + y };
+      const key = keyOf(place);
+      const use = uses.has(key) ? null : useFrom(content, state, target, place);
+      if (use !== null) {
+        uses.set(key, use);
       }
-      if ('on' in target && target.on === 'touch') {
-        // Nobody can stay there if it carries them off, so the way there ends one step before.
-        onto = DIRECTIONS.filter(
-          (direction) =>
-            same(stepFrom(place, direction), target) &&
-            stepInto(content, state, place, direction) !== null,
-        );
-        return onto.length > 0;
-      }
-      facing =
-        DIRECTIONS.find((direction) =>
-          'on' in target
-            ? same(stepFrom(place, direction), target)
-            : personInFront(content, { ...state, position: { ...place, facing: direction } }) === target,
-        ) ?? null;
-      return facing !== null;
-    });
-  const way = findWay(content, state, canUseFrom);
-  return way === null ? null : { way: [...way, ...onto], facing };
+    }
+  }
+  const goal = nearestOf(searchFrom(content, state), uses.keys());
+  if (goal === null) {
+    return null;
+  }
+  const { way, facing } = uses.get(keyOf(goal.place)) as Errand;
+  return { way: [...trace(goal), ...way], facing };
 }
 
 /** The way to a person, to something that can be searched, or onto a square that starts something. */
@@ -225,8 +282,9 @@ function isSwitch(script: readonly Instruction[]): boolean {
 
 /** How things stand after an errand has been done, with the first answer to every question. */
 function afterwards(content: Content, state: GameState, { way, facing }: Errand): GameState {
+  const search = searchFrom(content, state);
   const place = way.reduce<Place>(
-    (from, direction) => stepInto(content, state, from, direction) as Place,
+    (from, direction) => stepInto(search, from, direction) as Place,
     state.position,
   );
   const position = { ...place, facing: facing as Direction };
@@ -238,6 +296,19 @@ function afterwards(content: Content, state: GameState, { way, facing }: Errand)
   }
   return next;
 }
+
+/** How things stand after some switches have been used, the first of which is known. */
+interface Standing {
+  readonly state: GameState;
+  readonly first: Errand | null;
+  readonly search: Search;
+  /** The flags in one word, to compare them. */
+  readonly flags: string;
+}
+
+/** Whether somebody could walk to where another one stands, and find everything there just the same. */
+const leadsTo = (one: Standing, other: Standing): boolean =>
+  one.flags === other.flags && one.search.order.has(keyOf(other.state.position));
 
 /**
  * What to use first when there is no way to somewhere: the chain, the lever or the
@@ -253,26 +324,27 @@ export function switchTowards(
       .filter(({ on, script }) => on === 'search' && isSwitch(lookup(content.scripts, script, 'script')))
       .map(({ id }) => id),
   );
-  const seen = new Set<string>();
-  const open: { readonly state: GameState; readonly first: Errand | null }[] = [{ state, first: null }];
+  const standing = (at: GameState, first: Errand | null): Standing => {
+    const flags = Object.keys(at.flags).filter((flag) => at.flags[flag]);
+    return { state: at, first, search: searchFrom(content, at), flags: flags.sort().join() };
+  };
+  const open: Standing[] = [standing(state, null)];
   for (const here of open) {
     for (const id of ids) {
       const errand = nearestErrand(content, here.state, [id]);
       if (errand === null) {
         continue;
       }
-      const next = afterwards(content, here.state, errand);
-      const key = `${id} ${JSON.stringify(next.flags)}`;
-      if (seen.has(key)) {
+      const first = here.first ?? errand;
+      const next = standing(afterwards(content, here.state, errand), first);
+      if (open.some((one) => leadsTo(one, next))) {
         continue;
       }
-      seen.add(key);
-      const first = here.first ?? errand;
-      if (isOpen(next)) {
+      if (isOpen(next.state)) {
         return first;
       }
       // The loop goes on with whatever is added here.
-      open.push({ state: next, first });
+      open.push(next);
     }
   }
   return null;

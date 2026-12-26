@@ -40,10 +40,11 @@ const GOALS: Readonly<Record<string, (robot: Robot) => void>> = {
       'dawnbrand-mended': true,
       'names-back': true,
       'light-burns': true,
+      'miners-home': true,
     });
-    expect(state.party.map(({ id }) => id)).toEqual(['rowan', 'wren', 'osric']);
-    expect(state.position.mapId).toBe('dunmarrow-mole');
-    expect(state.chapter).toBe(3);
+    expect(state.party.map(({ id }) => id)).toEqual(['rowan', 'wren', 'osric', 'tamsin']);
+    expect(state.position.mapId).toBe('dunmarrow');
+    expect(state.chapter).toBe(4);
   },
   secrets: ({ state }) => {
     expect(Object.keys(state.flags).sort()).toEqual(flagsOfTheGame());
