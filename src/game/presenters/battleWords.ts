@@ -347,7 +347,7 @@ export function beatOf(
     case 'bagFull':
       return {
         ...QUIET,
-        lines: [(messageOf(event, content.items) as { text: string }).text],
+        lines: [(messageOf(event, content) as { text: string }).text],
         isNew: true,
         soundId: event.type === 'bagFull' ? 'no-effect' : 'item',
         time: 'press',

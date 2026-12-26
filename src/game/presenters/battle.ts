@@ -1,4 +1,4 @@
-import type { Battle, Conditions, Order, Who } from '../../core/battle/battle';
+import { phaseIn, type Battle, type Conditions, type Order, type Phase, type Who } from '../../core/battle/battle';
 import { ATTACK, STATUS_RULES, type Status, type Target } from '../../core/battle/effects';
 import { countOf, type Potion } from '../../core/items/bag';
 import { worksIn } from '../../core/items/use';
@@ -46,6 +46,9 @@ export interface Picking {
 }
 
 type MenuKind = 'root' | 'skills' | 'items';
+
+/** The line of the menu with which the whole party strikes at once. */
+const ALL_ATTACK = 'all-attack';
 
 interface OpenMenu {
   readonly kind: MenuKind;
@@ -98,6 +101,7 @@ export class BattleModel {
   readonly #foes: readonly Told[];
   readonly #heroes: readonly Told[];
   #cards: HeroCard[];
+  #background: string;
   #queue: GameEvent[];
   #lines: readonly string[] = [];
   /** What the latest event added to the lines. */
@@ -123,6 +127,10 @@ export class BattleModel {
     this.#cards = state.party.map((hero) => cardOf(content, hero));
     this.#foes = battle.foes.map(untold);
     this.#heroes = this.#cards.map(untold);
+    this.#background =
+      this.#enemyIds
+        .map((id) => this.#phaseOf(id, phaseIn(lookup(content.enemies, id, 'enemy'), battle.round)))
+        .find((phase) => phase !== undefined)?.background ?? battle.formation.background;
     this.#queue = [start];
   }
 
@@ -182,6 +190,11 @@ export class BattleModel {
   /** The party, as far as the story has been told. */
   get heroes(): readonly HeroCard[] {
     return this.#cards;
+  }
+
+  /** What is seen behind the fighters, as far as the story has been told. */
+  get background(): string {
+    return this.#background;
   }
 
   /** The enemies, as far as the story has been told. */
@@ -264,6 +277,10 @@ export class BattleModel {
       throw new Error('There is no battle to show');
     }
     return battle;
+  }
+
+  #phaseOf(enemyId: string, index: number): Phase | undefined {
+    return lookup(this.session.content.enemies, enemyId, 'enemy').phases?.list[index];
   }
 
   get #pickedName(): string {
@@ -367,6 +384,9 @@ export class BattleModel {
           'skill',
         ).effects.some(({ type }) => type === 'windUp');
         break;
+      case 'phaseBegan':
+        this.#background = (this.#phaseOf(event.enemyId, event.phase) as Phase).background;
+        break;
       case 'levelGained': {
         const hero = this.session.state.party[event.index] as Hero;
         this.#cards[event.index] = cardOf(this.session.content, hero);
@@ -380,8 +400,9 @@ export class BattleModel {
   #refreshCard({ side, index }: Who, changes: Partial<HeroCard>): void {
     if (side === 'party') {
       const card = this.#cards[index] as HeroCard;
-      const ailments = words(this.#heroes[index] as Told);
-      this.#cards[index] = { ...card, ailments, ...changes };
+      const told = this.#heroes[index] as Told;
+      const ailments = words(told).filter((word) => word !== STATUS_WORDS.shielded);
+      this.#cards[index] = { ...card, ailments, isShielded: told.ailments.has('shielded'), ...changes };
     }
   }
 
@@ -422,8 +443,13 @@ export class BattleModel {
     const { name } = this.#cards[this.#hero] as HeroCard;
     const detail = `What will ${name} do?`;
     const { canFlee } = this.#battle.formation;
+    const awake = this.session.state.party.filter((_hero, index) => this.#isAwake(index));
+    const canAllAttack = this.#before < 0 && awake.length > 1;
     return [
       { id: ATTACK, label: 'Attack', detail },
+      ...(canAllAttack
+        ? [{ id: ALL_ATTACK, label: 'All attack', detail: 'Everyone strikes the first enemy still standing.' }]
+        : []),
       {
         id: 'skills',
         label: 'Skills',
@@ -519,6 +545,12 @@ export class BattleModel {
     } else if (id === 'flee') {
       this.#menus = [];
       this.#queue.push(...this.session.do({ type: 'flee' }));
+    } else if (id === ALL_ATTACK) {
+      const target = this.#foes.findIndex(({ isStanding }) => isStanding);
+      this.#orders = this.#orders.map((_order, index) =>
+        this.#isAwake(index) ? { type: 'skill', skillId: ATTACK, target } : null,
+      );
+      this.#next(this.#orders.length);
     } else if (id === 'guard') {
       this.#order({ type: 'guard' });
     } else {

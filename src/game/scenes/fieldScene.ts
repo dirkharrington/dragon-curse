@@ -261,11 +261,11 @@ export class FieldScene extends Phaser.Scene {
   }
 
   #syncBodies(time: number): void {
-    const { hero, actors, listener, scroll } = this.#model;
+    const { hero, followers, actors, listener, scroll } = this.#model;
     const present = new Set<string>();
-    for (const figure of [...actors, hero]) {
+    for (const figure of [...actors, ...followers, hero]) {
       present.add(figure.id);
-      this.#place(figure);
+      this.#place(figure, followers.includes(figure) ? THEME.depth.follower : THEME.depth.person);
     }
     for (const [id, { sprite, shadow }] of this.#bodies) {
       if (!present.has(id)) {
@@ -284,14 +284,14 @@ export class FieldScene extends Phaser.Scene {
     this.cameras.main.setScroll(scroll.x, scroll.y);
   }
 
-  #place(figure: Figure): void {
+  #place(figure: Figure, depth: number): void {
     const body = this.#bodies.get(figure.id) ?? this.#addBody(figure.id);
     const x = Math.round(figure.x) + TILE_SIZE / 2;
     const y = Math.round(figure.y) + TILE_SIZE;
     body.sprite
       .setFrame(`character/${figure.sprite}/${figure.facing}/${figure.frame}`)
       .setPosition(x, y - FOOT_LIFT)
-      .setDepth(y + THEME.depth.person);
+      .setDepth(y + depth);
     body.shadow.setPosition(x, y - FOOT_LIFT).setDepth(y + THEME.depth.shadow);
   }
 

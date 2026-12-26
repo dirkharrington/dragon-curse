@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { newHero } from '../../../src/core/party/hero';
 import type { GameEvent } from '../../../src/core/state/events';
 import type { GameState } from '../../../src/core/state/state';
 import type { GameContent } from '../../../src/content/types';
@@ -427,11 +428,121 @@ describe('a scene', () => {
   });
 });
 
+describe('companions', () => {
+  const content = makeContent();
+  const party = ['rowan', 'wren', 'rowan'].map((id) => newHero(content, id));
+  const squares = (model: FieldModel) =>
+    model.followers.map(({ x, y, facing }) => [x / 16, y / 16, facing]);
+
+  it('step out from behind the hero, one after the other', () => {
+    const { model, run } = start({ ...at(2, 0, 'down'), party });
+    expect(model.followers).toEqual([]);
+    run(16, go('down'));
+    // The first one waits where the hero was and looks after them.
+    expect(squares(model)).toEqual([[2, 0, 'down']]);
+    expect(model.followers[0]).toMatchObject({ id: 'follower-wren', sprite: 'pip', frame: 0 });
+    run(STEP_MS, IDLE);
+    run(16, go('down'));
+    run(STEP_MS / 2, IDLE);
+    expect(squares(model)).toEqual([
+      [2, 0.5, 'down'],
+      [2, 0, 'down'],
+    ]);
+    expect(model.followers.map(({ frame }) => frame)).toEqual([model.hero.frame, 0]);
+    run(STEP_MS / 2, IDLE);
+    expect(squares(model)).toEqual([
+      [2, 1, 'down'],
+      [2, 0, 'down'],
+    ]);
+  });
+
+  it('go around corners in the footsteps of the one in front, and stand still with the hero', () => {
+    const { model, run } = start({ ...at(2, 0, 'down'), party });
+    for (const direction of ['down', 'down', 'left'] as const) {
+      run(16, go(direction));
+      run(STEP_MS, IDLE);
+    }
+    expect([model.hero.x / 16, model.hero.y / 16]).toEqual([1, 2]);
+    expect(squares(model)).toEqual([
+      [2, 2, 'down'],
+      [2, 1, 'down'],
+    ]);
+    // Bumping into the tree moves nobody.
+    run(16, go('up'));
+    expect(squares(model)).toEqual([
+      [2, 2, 'down'],
+      [2, 1, 'down'],
+    ]);
+    expect(model.followers.map(({ frame }) => frame)).toEqual([0, 0]);
+  });
+
+  it('never stand in the way', () => {
+    const { model, run } = start({ ...at(2, 0, 'down'), party });
+    run(16, go('down'));
+    run(STEP_MS, IDLE);
+    run(16, go('up'));
+    run(STEP_MS, IDLE);
+    expect([model.hero.x / 16, model.hero.y / 16]).toEqual([2, 0]);
+    expect(squares(model)[0]).toEqual([2, 1, 'down']);
+  });
+
+  it('gather behind the hero again after a door, and after a lost battle', () => {
+    const { model, run } = start({ ...at(1, 3, 'left'), party });
+    run(16, go('left'));
+    run(STEP_MS, IDLE);
+    expect(model.map.id).toBe('shed');
+    expect(model.followers).toEqual([]);
+    model.arrive();
+    run(16, go('up'));
+    run(STEP_MS, IDLE);
+    expect(model.followers).toHaveLength(1);
+
+    const base = makeContent();
+    const scripts = { ...base.scripts, leave: base.scripts['last-stand'] ?? [] };
+    const lost = start(
+      {
+        ...at(2, 2, 'down'),
+        party: party.map((one) => ({ ...one, hp: 1 })),
+        shrine: { mapId: 'shed', x: 1, y: 1, facing: 'down' },
+      },
+      [],
+      makeContent({ scripts }),
+    );
+    lost.run(16, go('down'));
+    lost.run(STEP_MS, IDLE);
+    lost.run(16, go('right'));
+    lost.run(STEP_MS * 3, IDLE);
+    lost.run(STEP_MS, IDLE);
+    expect(lost.model.followers).toHaveLength(2);
+    while (lost.session.state.battle !== null) {
+      lost.session.do({ type: 'fight', orders: party.map(() => ({ type: 'guard' })) });
+    }
+    lost.model.comeBack();
+    expect(lost.model.map.id).toBe('shed');
+    expect(lost.model.followers).toEqual([]);
+  });
+
+  it('are out of sight aboard a ship', () => {
+    const sea = map('id: sea\nname: Sea\nmusic: calm\ntravel: ship\nground: |2\n  ~~~\n  ~~~\n  ~~~\n');
+    const world = makeContent({ maps: { ...content.maps, sea } });
+    const { model, run } = start({ position: { mapId: 'sea', x: 2, y: 0, facing: 'down' }, party }, [], world);
+    run(16, go('down'));
+    expect(model.hero.sprite).toBe('ship');
+    expect(model.followers).toEqual([]);
+  });
+
+  it('are welcomed with a few notes', () => {
+    const { model, run } = start({}, [{ type: 'joined', heroId: 'wren' }]);
+    expect(sounds(run(16))).toContain('level-up');
+    expect(model.dialogue.pageText).toBe('Wren joins you!');
+  });
+});
+
 describe('messageOf', () => {
-  const { items } = makeContent();
+  const content = makeContent();
 
   it('counts what was found', () => {
-    expect(messageOf({ type: 'itemGained', itemId: 'minor-potion', count: 2 }, items)?.text).toBe(
+    expect(messageOf({ type: 'itemGained', itemId: 'minor-potion', count: 2 }, content)?.text).toBe(
       'Found: Minor Potion (2).',
     );
   });
@@ -447,6 +558,6 @@ describe('messageOf', () => {
     { type: 'waited', ms: 1 },
     { type: 'scriptEnded', scriptId: 'talk' },
   ])('has no words for $type', (event) => {
-    expect(messageOf(event, items)).toBeNull();
+    expect(messageOf(event, content)).toBeNull();
   });
 });

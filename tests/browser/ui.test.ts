@@ -26,7 +26,16 @@ const wordsIn = ({ list }: Phaser.GameObjects.Container): readonly string[] =>
     part instanceof Phaser.GameObjects.BitmapText && part.visible && part.text !== '' ? [part.text] : [],
   );
 
-const CARD: HeroCard = { name: 'Rowan', level: 3, hp: 12, maxHp: 40, mp: 2, maxMp: 9, ailments: [] };
+const CARD: HeroCard = {
+  name: 'Rowan',
+  level: 3,
+  hp: 12,
+  maxHp: 40,
+  mp: 2,
+  maxMp: 9,
+  ailments: [],
+  isShielded: false,
+};
 const FOE: FoeView = {
   name: 'Rat',
   enemyId: 'cellar-rat',
@@ -44,6 +53,21 @@ describe('what is wrong with someone', () => {
       'Poisoned Asleep',
     );
     expect(wordsIn(row.show({ ...CARD, hp: 0 }, null))).toContain('Fallen');
+  });
+
+  it('gives way to a small shield when it is nothing wrong at all', () => {
+    const row = new HeroRow(scene, 0, 0, 'wide');
+    const shields = () =>
+      row.list.filter(
+        (part) => part instanceof Phaser.GameObjects.Image && part.visible && part.frame.name === 'ui/shield',
+      );
+    row.show(CARD, null);
+    expect(shields()).toHaveLength(0);
+    row.show({ ...CARD, isShielded: true }, 'active');
+    expect(shields()).toHaveLength(1);
+    // The cursor needs the same place.
+    row.show({ ...CARD, isShielded: true }, 'cursor');
+    expect(shields()).toHaveLength(0);
   });
 
   it('is written below an enemy', () => {

@@ -1,9 +1,10 @@
 import type { Command, GameEvent } from '../../core/state/events';
 import { lookup } from '../../core/state/lookup';
 import { isFree, leaderOf, type GameState } from '../../core/state/state';
-import { stepFrom, type Direction, type Point } from '../../core/world/direction';
+import { directionTo, stepFrom, type Direction, type Point } from '../../core/world/direction';
 import { musicOf, personInFront, visibleActors } from '../../core/world/explore';
 import type { WorldMap } from '../../core/world/map';
+import type { Hero } from '../../core/party/hero';
 import type { GameContent } from '../../content/types';
 import type { DialogueModel, Message } from './dialogue';
 import { pieceName } from './gear';
@@ -70,7 +71,10 @@ export interface Figure extends Point {
 }
 
 /** What the dialogue box shows for an event, or null when it shows nothing. */
-export function messageOf(event: GameEvent, items: GameContent['items']): Message | null {
+export function messageOf(
+  event: GameEvent,
+  { items, heroes }: Pick<GameContent, 'items' | 'heroes'>,
+): Message | null {
   switch (event.type) {
     case 'said':
       return { speaker: event.speaker, text: event.text };
@@ -88,6 +92,8 @@ export function messageOf(event: GameEvent, items: GameContent['items']): Messag
       return { speaker: null, text: `You get ${event.amount} gold.` };
     case 'reforged':
       return { speaker: null, text: `Forged: ${pieceName({ items }, event.piece)}.` };
+    case 'joined':
+      return { speaker: null, text: `${lookup(heroes, event.heroId, 'hero').name} joins you!` };
     case 'repellentFaded':
       return { speaker: null, text: 'The smell of bitterroot has worn off.' };
     default:
@@ -109,6 +115,9 @@ interface Stroll {
   readonly way: readonly Direction[];
   elapsed: number;
 }
+
+/** What is seen of the party at sea. */
+const SHIP = 'ship';
 
 const AT_HERO: Point = { x: 0, y: 0 };
 /** The camera moves as fast as people walk, in pixels per millisecond. */
@@ -146,6 +155,8 @@ export class FieldModel {
   #mapId: string;
   #queue: GameEvent[];
   #step: { readonly from: Point; readonly to: Point; elapsed: number } | null = null;
+  /** The squares that the hero has left, the latest one first. The companions stand on them. */
+  #trail: readonly Point[] = [];
   #waiting = 0;
   /** Whether a script is waiting for the pause to end. */
   #isScriptWaiting = false;
@@ -212,19 +223,48 @@ export class FieldModel {
     return this.#travelling;
   }
 
-  /** The hero, part of the way between two squares while walking. */
+  /** The hero, or the ship at sea, part of the way between two squares while moving. */
   get hero(): Figure {
     const { position, steps } = this.state;
     const progress = this.#step === null ? 1 : Math.min(1, this.#step.elapsed / STEP_MS);
     const { from, to } = this.#step ?? { from: position, to: position };
     return {
       id: 'hero',
-      sprite: lookup(this.session.content.heroes, leaderOf(this.state).id, 'hero').sprite,
+      sprite:
+        this.map.travel === 'ship'
+          ? SHIP
+          : lookup(this.session.content.heroes, leaderOf(this.state).id, 'hero').sprite,
       x: (from.x + (to.x - from.x) * progress) * TILE_SIZE,
       y: (from.y + (to.y - from.y) * progress) * TILE_SIZE,
       facing: position.facing,
       frame: this.#step === null ? 0 : frameOf(steps, progress),
     };
+  }
+
+  /**
+   * The companions, each on the square that the one in front has just left. Those who have
+   * not left the square of the one in front yet cannot be seen. Aboard a ship, nobody can.
+   */
+  get followers(): readonly Figure[] {
+    if (this.map.travel === 'ship') {
+      return [];
+    }
+    const { party, position, steps } = this.state;
+    const progress = this.#step === null ? 1 : Math.min(1, this.#step.elapsed / STEP_MS);
+    return this.#trail.slice(0, party.length - 1).map((to, index) => {
+      const from = this.#trail[index + 1] ?? to;
+      const front = this.#trail[index - 1] ?? position;
+      const isWalking = this.#step !== null && from !== to;
+      const { id } = party[index + 1] as Hero;
+      return {
+        id: `follower-${id}`,
+        sprite: lookup(this.session.content.heroes, id, 'hero').sprite,
+        x: (from.x + (to.x - from.x) * progress) * TILE_SIZE,
+        y: (from.y + (to.y - from.y) * progress) * TILE_SIZE,
+        facing: from === to ? directionTo(to, front) : directionTo(from, to),
+        frame: isWalking ? frameOf(steps, progress) : 0,
+      };
+    });
   }
 
   /** Everyone else on the map. */
@@ -295,6 +335,7 @@ export class FieldModel {
     this.#isAway = false;
     if (this.#mapId !== this.state.position.mapId) {
       this.#mapId = this.state.position.mapId;
+      this.#trail = [];
       this.#forgetScene();
     }
     this.#queue.push(...events.filter(({ type }) => type !== 'mapChanged'));
@@ -470,6 +511,7 @@ export class FieldModel {
     switch (event.type) {
       case 'moved':
         this.#bumped = null;
+        this.#trail = [event.from, ...this.#trail].slice(0, this.state.party.length);
         this.#step = { from: event.from, to: event.to, elapsed: 0 };
         break;
       case 'blocked':
@@ -486,6 +528,7 @@ export class FieldModel {
           signals.push({ type: 'sound', soundId: 'door' });
         }
         this.#mapId = event.to.mapId;
+        this.#trail = [];
         this.#forgetScene();
         this.#glance = AT_HERO;
         signals.push({ type: 'mapChanged' });
@@ -524,7 +567,12 @@ export class FieldModel {
       case 'goldGained':
       case 'reforged':
       case 'repellentFaded':
-        this.dialogue.show(messageOf(event, this.session.content.items) as Message);
+        this.dialogue.show(messageOf(event, this.session.content) as Message);
+        this.#isReading = true;
+        break;
+      case 'joined':
+        signals.push({ type: 'sound', soundId: 'level-up' });
+        this.dialogue.show(messageOf(event, this.session.content) as Message);
         this.#isReading = true;
         break;
       case 'goldPaid':

@@ -48,6 +48,7 @@ export class BattleScene extends Phaser.Scene {
   readonly #menus = new Map<MenuModel, OpenMenu>();
   #said = '';
   #isLeaving = false;
+  #backdrop!: { readonly id: string; readonly image: Phaser.GameObjects.Image };
 
   constructor(private readonly services: Services) {
     super(SCENES.battle);
@@ -77,9 +78,7 @@ export class BattleScene extends Phaser.Scene {
       }
     });
 
-    this.add
-      .image(0, 0, 'sprites', `backdrop/${battle.formation.background}`)
-      .setOrigin(0, 0);
+    this.#backdrop = this.#paint(this.#model.background);
     this.#addFoes();
     this.#addMessage();
     this.#addParty();
@@ -112,6 +111,27 @@ export class BattleScene extends Phaser.Scene {
   }
 
   // Building
+
+  /** What is seen behind the fighters, and behind everything that is there already. */
+  #paint(id: string): { readonly id: string; readonly image: Phaser.GameObjects.Image } {
+    const image = this.add.image(0, 0, 'sprites', `backdrop/${id}`).setOrigin(0, 0);
+    this.children.sendToBack(image);
+    return { id, image };
+  }
+
+  /** Lets the light change: the old picture fades away in front of the new one. */
+  #repaint(id: string): void {
+    const { image } = this.#backdrop;
+    this.#backdrop = this.#paint(id);
+    this.tweens.add({
+      targets: image,
+      alpha: 0,
+      duration: TIME.fade * 2,
+      onComplete: () => {
+        image.destroy();
+      },
+    });
+  }
 
   #addFoes(): void {
     const { foes } = this.#model;
@@ -202,7 +222,10 @@ export class BattleScene extends Phaser.Scene {
   // Keeping up with the model
 
   #sync(now: number): void {
-    const { foes, heroes, picking, activeHero, isWaiting } = this.#model;
+    const { foes, heroes, picking, activeHero, isWaiting, background } = this.#model;
+    if (background !== this.#backdrop.id) {
+      this.#repaint(background);
+    }
     this.#foes.forEach((figure, index) => {
       figure.sync(
         foes[index] as (typeof foes)[number],

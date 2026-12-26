@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { startBattle } from '../../../src/core/battle/fight';
 import type { GameEvent } from '../../../src/core/state/events';
@@ -178,9 +178,9 @@ describe('the menu', () => {
     expect(model.canGoBack).toBe(false);
     listen();
     expect(model.canGoBack).toBe(false);
-    go('down', 'ok');
+    go('down', 'down', 'ok');
     expect(model.canGoBack).toBe(true);
-    go('back', 'up', 'ok');
+    go('back', 'up', 'up', 'ok');
     expect(model.canGoBack).toBe(true);
     // Back to the hero before.
     go('ok');
@@ -257,7 +257,7 @@ describe('orders', () => {
     });
     listen();
     // Bitterroot and keepsakes are of no use in a battle.
-    go('down', 'down', 'ok');
+    go('down', 'down', 'down', 'ok');
     expect(model.menu?.items.map(({ label, value }) => [label, value])).toEqual([['Minor Potion', '1']]);
     go('ok');
     expect(model.words).toBe('Rowan, 5 of 40 HP, 10 of 10 MP');
@@ -268,7 +268,7 @@ describe('orders', () => {
     // Going back takes the first order back as well.
     expect(sounds(go('back'))).toEqual(['cancel']);
     expect(model.activeHero).toBe(0);
-    go('down', 'down', 'ok', 'ok', 'down', 'ok', 'down', 'down', 'down', 'ok');
+    go('down', 'down', 'down', 'ok', 'ok', 'down', 'ok', 'down', 'down', 'down', 'ok');
     const told = listen();
     expect(told).toContain('Rowan uses: Minor Potion. / Wren recovers 21 HP.');
     expect(session.state.bag['minor-potion']).toBeUndefined();
@@ -284,6 +284,87 @@ describe('orders', () => {
     go('down', 'ok', 'down', 'down', 'ok');
     expect(model.menu).toBeNull();
     expect(listen().join('\n')).toMatch(/That|takes \d+ damage/);
+  });
+
+  it('can send everyone at the first enemy still standing', () => {
+    const content = calm();
+    const party = [hero(content, 'rowan'), hero(content, 'wren')];
+    const { model, session, listen, go } = start({ content, foes: ['Rat', 'Rat'], party });
+    listen();
+    expect(labels(model)).toEqual(['Attack', 'All attack', 'Skills', 'Items', 'Defend', 'Flee']);
+    go('down');
+    expect(model.lines).toEqual(['Everyone strikes the first enemy still standing.']);
+    const orders = vi.spyOn(session, 'do');
+    go('ok');
+    expect(orders).toHaveBeenCalledWith({
+      type: 'fight',
+      orders: [
+        { type: 'skill', skillId: 'attack', target: 0 },
+        { type: 'skill', skillId: 'attack', target: 0 },
+      ],
+    });
+    expect(model.menu).toBeNull();
+    const told = listen().join('\n');
+    expect(told).toContain('Rowan');
+    expect(told).toContain('Wren');
+  });
+
+  it('go to the next enemy when the first has fallen', () => {
+    const content = calm();
+    const party = [hero(content, 'rowan', 9), hero(content, 'wren', 9)];
+    const { session, model, listen, go } = start({ content, foes: ['Rat', 'Rat'], party });
+    const { battle } = session.state;
+    if (battle === null) throw new Error('no battle');
+    const beaten = { ...battle, foes: battle.foes.map((foe, index) => (index === 0 ? { ...foe, hp: 0 } : foe)) };
+    const later = new BattleModel(
+      new Session(content, { ...session.state, battle: beaten }),
+      { type: 'fleeFailed' },
+    );
+    while (later.menu === null) later.update(BEAT, IDLE, BEAT);
+    later.update(16, { ...IDLE, cursor: 'down' }, BEAT);
+    later.update(16, OK, BEAT);
+    expect(later.foes.map(({ isStanding }) => isStanding)).toEqual([false, true]);
+    listen();
+    go('ok');
+    expect(model.picking).toEqual({ side: 'foes', index: 0 });
+  });
+
+  it('are given together only by the first who can act, and only to more than one', () => {
+    const content = calm();
+    const [rowan, wren] = [hero(content, 'rowan'), hero(content, 'wren')];
+    const both = start({ content, party: [rowan, wren] });
+    both.listen();
+    both.go('ok', 'ok');
+    expect(both.model.activeHero).toBe(1);
+    expect(labels(both.model)).not.toContain('All attack');
+    both.go('back');
+    expect(labels(both.model)).toContain('All attack');
+    const alone = start({ content, party: [rowan, { ...wren, hp: 0 }] });
+    alone.listen();
+    expect(labels(alone.model)).not.toContain('All attack');
+    const second = start({ content, party: [{ ...rowan, hp: 0 }, wren, rowan] });
+    second.listen();
+    expect(second.model.activeHero).toBe(1);
+    expect(labels(second.model)).toContain('All attack');
+  });
+
+  it('leave out whoever sleeps when everyone attacks', () => {
+    const content = calm();
+    const party = [hero(content, 'rowan'), hero(content, 'wren'), hero(content, 'rowan')];
+    const ready = start({ content, party });
+    const { battle } = ready.session.state;
+    if (battle === null) throw new Error('no battle');
+    const session = new Session(content, {
+      ...ready.session.state,
+      battle: { ...battle, conditions: [{}, { sleep: 3 }, {}] },
+    });
+    const model = new BattleModel(session, { type: 'fleeFailed' });
+    while (model.menu === null) model.update(BEAT, IDLE, BEAT);
+    model.update(16, { ...IDLE, cursor: 'down' }, BEAT);
+    const orders = vi.spyOn(session, 'do');
+    model.update(16, OK, BEAT);
+    const attack = { type: 'skill', skillId: 'attack', target: 0 };
+    expect(orders).toHaveBeenCalledWith({ type: 'fight', orders: [attack, { type: 'guard' }, attack] });
   });
 
   it('skip heroes who have fallen or sleep', () => {
@@ -410,6 +491,43 @@ describe('the story of a round', () => {
     expect(told).toContain('The shield breaks, and Rat stumbles!');
     expect(sounds(signals)).toContain('break');
     expect(model.foes[0]).toMatchObject({ isPreparing: false });
+  });
+
+  it('changes the light when the story gets there, not before', () => {
+    const phase = { moves: [{ skillId: 'attack', weight: 1 }], steel: 1, magic: 1 };
+    const content = calm({
+      phases: {
+        rounds: 1,
+        list: [
+          { ...phase, background: 'lit', nears: 'It flares up.', begins: 'It is lit.' },
+          { ...phase, background: 'dark', nears: 'It flickers.', begins: 'It is dark.' },
+        ],
+      },
+    });
+    const { model, listen, go } = start({ content });
+    expect(model.background).toBe('lit');
+    listen();
+    go('ok', 'ok');
+    expect(model.background).toBe('lit');
+    expect(listen()).toEqual(expect.arrayContaining(['It is dark.', 'It flares up.']));
+    expect(model.background).toBe('dark');
+    expect(start().model.background).toBe('cellar');
+  });
+
+  it('marks who is shielded, but does not call it an ailment', () => {
+    const content = calm();
+    const shelter = { ...content.skills['choir'], cost: 0, effects: [{ type: 'afflict', status: 'shielded', chance: 1 }] };
+    const world = {
+      ...content,
+      skills: { ...content.skills, smash: { ...shelter, id: 'smash', target: 'all-allies' } },
+    } as GameContent;
+    const { model, listen, go } = start({ content: world });
+    listen();
+    expect(model.heroes[0]?.isShielded).toBe(false);
+    go('down', 'ok', 'ok');
+    listen();
+    expect(model.heroes[0]).toMatchObject({ ailments: [], isShielded: true });
+    expect(model.words).toContain('Shielded');
   });
 
   it('spends magic, and brings the fallen back', () => {

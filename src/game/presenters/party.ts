@@ -14,6 +14,8 @@ export interface HeroCard {
   readonly maxMp: number;
   /** Words for everything that ails the hero. */
   readonly ailments: readonly string[];
+  /** Whether something takes the edge off every blow. */
+  readonly isShielded: boolean;
 }
 
 /** One word for each status, because a colour alone does not reach everyone. */
@@ -38,7 +40,12 @@ export const STAT_WORDS: Readonly<Record<keyof Power, string>> = {
 };
 
 /** The card of one hero. */
-export function cardOf(content: GameContent, hero: Hero, ailments: readonly string[] = []): HeroCard {
+export function cardOf(
+  content: GameContent,
+  hero: Hero,
+  ailments: readonly string[] = [],
+  isShielded = false,
+): HeroCard {
   const { maxHp, maxMp } = powerOf(content, hero);
   return {
     name: lookup(content.heroes, hero.id, 'hero').name,
@@ -48,6 +55,7 @@ export function cardOf(content: GameContent, hero: Hero, ailments: readonly stri
     mp: hero.mp,
     maxMp,
     ailments,
+    isShielded,
   };
 }
 
@@ -58,12 +66,13 @@ export function partyCards(content: GameContent, { party }: GameState): readonly
 
 /** The card in words, for people who cannot see it. The level is left out unless it is asked for. */
 export function cardWords(card: HeroCard, hasLevel = false): string {
-  const { name, level, hp, maxHp, mp, maxMp, ailments } = card;
+  const { name, level, hp, maxHp, mp, maxMp, ailments, isShielded } = card;
   return [
     name,
     ...(hasLevel ? [`level ${level}`] : []),
     `${hp} of ${maxHp} HP`,
     `${mp} of ${maxMp} MP`,
     ...ailments,
+    ...(isShielded ? [STATUS_WORDS.shielded] : []),
   ].join(', ');
 }

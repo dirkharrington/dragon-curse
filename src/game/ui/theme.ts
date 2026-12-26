@@ -88,6 +88,8 @@ export const THEME = {
     flat: -10_000,
     /** Added to the lower edge: in a doorway, people stand in front of the house. */
     shadow: 0.4,
+    /** The hero stands in front of the companions when they pass each other. */
+    follower: 0.45,
     person: 0.5,
     prompt: 20_000,
     hud: 30_000,

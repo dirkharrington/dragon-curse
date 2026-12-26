@@ -198,7 +198,7 @@ export class Player {
   /** Checks that the game shows what the rules say, and goes on to the end of the script. */
   async #listen(events: readonly GameEvent[], answer = 0): Promise<void> {
     for (const event of events) {
-      const message = messageOf(event, content.items);
+      const message = messageOf(event, content);
       if (message !== null) {
         await this.#read(message, answer);
       } else if (event.type === 'rested') {

@@ -34,3 +34,11 @@ export function stepFrom(from: Point, direction: Direction): Point {
 export function opposite(direction: Direction): Direction {
   return OPPOSITES[direction];
 }
+
+/** The direction in which another square lies. Of two that would do, up and down come first. */
+export function directionTo(from: Point, to: Point): Direction {
+  if (from.y !== to.y) {
+    return to.y < from.y ? 'up' : 'down';
+  }
+  return to.x < from.x ? 'left' : 'right';
+}

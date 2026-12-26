@@ -5,7 +5,7 @@ import { cuesBetween, type Song } from '../../../src/core/music/song';
 import { meets, withFlag } from '../../../src/core/state/conditions';
 import { lookup } from '../../../src/core/state/lookup';
 import { BLOB_MASKS, blobIndex, neighbourMask, variantAt } from '../../../src/core/world/autotile';
-import { DIRECTIONS, opposite, stepFrom } from '../../../src/core/world/direction';
+import { DIRECTIONS, directionTo, opposite, stepFrom } from '../../../src/core/world/direction';
 
 describe('bag', () => {
   const potion: Potion = {
@@ -81,6 +81,7 @@ describe('directions', () => {
       const there = stepFrom({ x: 3, y: 3 }, direction);
       expect(there).not.toEqual({ x: 3, y: 3 });
       expect(stepFrom(there, opposite(direction))).toEqual({ x: 3, y: 3 });
+      expect(directionTo({ x: 3, y: 3 }, there)).toBe(direction);
     }
   });
 });

@@ -31,6 +31,7 @@ export class HeroRow extends Phaser.GameObjects.Container {
   readonly #mpGauge: Gauge;
   readonly #end: Label;
   readonly #cursor: Phaser.GameObjects.Image;
+  readonly #shield: Phaser.GameObjects.Image;
 
   constructor(
     scene: Phaser.Scene,
@@ -41,19 +42,21 @@ export class HeroRow extends Phaser.GameObjects.Container {
     super(scene, x, y);
     const { hp, mp, ailments, level } = LAYOUTS[layout];
     this.#cursor = new Phaser.GameObjects.Image(scene, 0, -1, 'sprites', 'ui/cursor').setOrigin(0, 0);
+    this.#shield = new Phaser.GameObjects.Image(scene, 0, -2, 'sprites', 'ui/shield').setOrigin(0, 0);
     this.#name = new Label(scene, THEME.space.cursor, 0, '');
     this.#hp = new Label(scene, hp[0], hp[1], '');
     this.#mp = new Label(scene, mp[0], mp[1], '');
     this.#hpGauge = new Gauge(scene, hp[0], hp[1] + GAUGE_DROP, HP_WIDTH, 'hp');
     this.#mpGauge = new Gauge(scene, mp[0], mp[1] + GAUGE_DROP, MP_WIDTH, 'mp');
     this.#end = new Label(scene, ailments?.[0] ?? level ?? 0, 0, '', 'quiet').setOrigin(1, 0);
-    this.add([this.#cursor, this.#name, this.#hp, this.#mp, this.#hpGauge, this.#mpGauge, this.#end]);
+    this.add([this.#shield, this.#cursor, this.#name, this.#hp, this.#mp, this.#hpGauge, this.#mpGauge, this.#end]);
   }
 
   /** Shows a hero. The marked one is the one the cursor is on, or whose turn it is. */
   show(card: HeroCard, mark: 'cursor' | 'active' | null): this {
-    const { name, level, hp, maxHp, mp, maxMp, ailments } = card;
+    const { name, level, hp, maxHp, mp, maxMp, ailments, isShielded } = card;
     this.#cursor.setVisible(mark === 'cursor');
+    this.#shield.setVisible(isShielded && mark !== 'cursor');
     this.#name.setText(name).setTone(hp === 0 ? 'quiet' : mark === null ? 'normal' : 'accent');
     this.#hp.setText(`HP ${hp}/${maxHp}`).setTone(hp === 0 ? 'worse' : 'normal');
     this.#mp.setText(`MP ${mp}/${maxMp}`);
