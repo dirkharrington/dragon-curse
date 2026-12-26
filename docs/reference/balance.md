@@ -16,8 +16,8 @@ Each number is the share of 1000 fights that were won.
 
 | Boss | Level | With | As planned | Rounds | Unprepared | Stronger |
 | --- | --- | --- | --- | --- | --- | --- |
-| Gnawbrand | 6 | Iron Sword, Padded Coat, Oak Shield, 5 × Minor Potion | 74% | 13 | 3% without bought gear | 100% |
-| Sir Halvard | 10 | Steel Sword +1, Chain Shirt +1, Kite Shield +1, 5 × Minor Potion | 67% | 16 | 44% without upgrades | 100% |
+| Gnawbrand | 6 | Iron Sword, Padded Coat, Oak Shield, 5 × Minor Potion | 74% | 13 | 2% without bought gear | 100% |
+| Sir Halvard | 10 | Steel Sword +1, Chain Shirt +1, Kite Shield +1, 5 × Minor Potion | 67% | 16 | 43% without upgrades | 100% |
 
 ## Wild creatures
 
@@ -37,7 +37,7 @@ For a party that has just arrived, without potions, in 300 fights each. At least
 | old-barrow | 4 | Sporecap, Flour Moth | 100% | 33% | 3.9 |
 | old-barrow | 4 | Candlewisp | 100% | 28% | 2.1 |
 | old-barrow | 4 | Candlewisp, Cellar Rat | 100% | 44% | 3.1 |
-| old-barrow | 4 | Burrow Thief | 100% | 29% | 3.6 |
+| old-barrow | 4 | Burrow Thief | 100% | 28% | 3.5 |
 | vale-meadows | 7 | Hedge Wolf | 100% | 25% | 2.4 |
 | vale-meadows | 7 | Toll Goat | 100% | 46% | 5.0 |
 | vale-meadows | 7 | Hedge Wolf, Hedge Wolf | 100% | 35% | 5.4 |
@@ -47,7 +47,7 @@ For a party that has just arrived, without potions, in 300 fights each. At least
 | vale-woods | 7 | Sporecap, Sporecap | 100% | 18% | 4.0 |
 | vale-hills | 7 | Toll Goat | 100% | 46% | 5.0 |
 | vale-hills | 7 | Stormcrow, Stormcrow | 100% | 42% | 6.1 |
-| vale-hills | 7 | Toll Goat, Stormcrow | 100% | 29% | 12.0 |
+| vale-hills | 7 | Toll Goat, Stormcrow | 100% | 30% | 11.7 |
 | vale-fields | 7 | Strawman | 100% | 34% | 2.9 |
 | vale-fields | 7 | Strawman, Strawman | 100% | 36% | 8.3 |
 | vale-fields | 7 | Strawman, Stormcrow | 100% | 34% | 7.4 |
@@ -58,4 +58,4 @@ For a party that has just arrived, without potions, in 300 fights each. At least
 | undercroft-lower | 9 | Pale Squire, Ink Bat | 100% | 34% | 6.3 |
 | undercroft-lower | 9 | Shiver, Pale Squire | 100% | 32% | 8.7 |
 | undercroft-lower | 9 | Pale Squire, Pale Squire | 100% | 35% | 8.9 |
-| undercroft-lower | 9 | Strongbox | 100% | 45% | 7.8 |
+| undercroft-lower | 9 | Strongbox | 100% | 45% | 7.9 |

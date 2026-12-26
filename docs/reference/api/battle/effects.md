@@ -28,11 +28,13 @@ How a status behaves.
 
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
+| <a id="property-deals"></a> `deals` | `readonly` | `number` | The share of all harm that its bearer does. |
 | <a id="property-endswhenhit"></a> `endsWhenHit` | `readonly` | `boolean` | Whether a blow ends it. |
 | <a id="property-hurts"></a> `hurts` | `readonly` | `number` | The share of all health it costs at the end of every round. |
 | <a id="property-mutes"></a> `mutes` | `readonly` | `boolean` | Whether it stops skills that cost magic. |
 | <a id="property-rounds"></a> `rounds` | `readonly` | readonly \[`number`, `number`\] | The fewest and the most rounds it lasts. |
 | <a id="property-skipsturn"></a> `skipsTurn` | `readonly` | `boolean` | Whether it costs the turn. |
+| <a id="property-takes"></a> `takes` | `readonly` | `number` | The share of all harm that gets through to its bearer. |
 
 ## Type Aliases
 
@@ -77,6 +79,9 @@ type Effect =
   | {
   blows: number;
   type: "cover";
+}
+  | {
+  type: "standBefore";
 }
   | {
   next: string;
@@ -202,6 +207,18 @@ Hides behind a shield that lets little through, until this many blows have worn 
 
 ```ts
 {
+  type: "standBefore";
+}
+```
+
+Steps in front of the others, behind a guard, and takes every blow that is meant for one of them.
+
+***
+
+##### Type Literal
+
+```ts
+{
   next: string;
   type: "windUp";
 }
@@ -287,7 +304,7 @@ The rules for every status.
 ### STATUSES
 
 ```ts
-const STATUSES: readonly ["poison", "burn", "sleep", "silence", "stun"];
+const STATUSES: readonly ["poison", "burn", "sleep", "silence", "stun", "weakened", "shielded"];
 ```
 
-What can be wrong with a fighter for a few rounds.
+What can be wrong with a fighter for a few rounds, and the one thing that can be right.

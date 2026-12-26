@@ -10,7 +10,7 @@ A battle between two rounds, waiting for orders.
 
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
-| <a id="property-conditions"></a> `conditions` | `readonly` | readonly `Readonly`\<`Partial`\<`Record`\<`"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"`, `number`\>\>\>[] | What each hero suffers from, in the order of the party. |
+| <a id="property-conditions"></a> `conditions` | `readonly` | readonly `Readonly`\<`Partial`\<`Record`\<`"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"weakened"` \| `"shielded"`, `number`\>\>\>[] | What each hero suffers from, in the order of the party. |
 | <a id="property-escapes"></a> `escapes` | `readonly` | `number` | - |
 | <a id="property-foes"></a> `foes` | `readonly` | readonly [`Foe`](#foe)[] | - |
 | <a id="property-formation"></a> `formation` | `readonly` | [`Formation`](#formation) | - |
@@ -35,11 +35,15 @@ One kind of enemy.
 | <a id="property-gold"></a> `gold` | `readonly` | `number` | - |
 | <a id="property-hp"></a> `hp` | `readonly` | `number` | - |
 | <a id="property-id"></a> `id` | `readonly` | `string` | - |
-| <a id="property-immune"></a> `immune` | `readonly` | readonly (`"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"`)[] | - |
+| <a id="property-immune"></a> `immune` | `readonly` | readonly (`"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"weakened"` \| `"shielded"`)[] | - |
 | <a id="property-isboss"></a> `isBoss` | `readonly` | `boolean` | - |
 | <a id="property-islisted"></a> `isListed` | `readonly` | `boolean` | Whether the journal has a line for it. |
 | <a id="property-moves"></a> `moves` | `readonly` | readonly [`Move`](#move)[] | - |
 | <a id="property-name"></a> `name` | `readonly` | `string` | - |
+| <a id="property-phases"></a> `phases?` | `readonly` | `object` | Ways of fighting that take turns, each for so many rounds. Their moves replace the others. |
+| `phases.list` | `readonly` | readonly [`Phase`](#phase)[] | - |
+| `phases.rounds` | `readonly` | `number` | - |
+| <a id="property-regrowth"></a> `regrowth?` | `readonly` | `number` | The share of all health that grows back every round, unless fire has touched it. |
 | <a id="property-wisdom"></a> `wisdom` | `readonly` | `number` | - |
 | <a id="property-xp"></a> `xp` | `readonly` | `number` | - |
 
@@ -92,6 +96,23 @@ Something an enemy may do in its turn.
 
 ***
 
+### Phase
+
+A way of fighting that lasts for some rounds, until the next one begins.
+
+#### Properties
+
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-background-1"></a> `background` | `readonly` | `string` | What is seen behind the fighters meanwhile. |
+| <a id="property-begins"></a> `begins` | `readonly` | `string` | What is said when it begins. |
+| <a id="property-magic"></a> `magic` | `readonly` | `number` | The share of a spell that gets through. |
+| <a id="property-moves-1"></a> `moves` | `readonly` | readonly [`Move`](#move)[] | - |
+| <a id="property-nears"></a> `nears` | `readonly` | `string` | What is said a round before it begins. |
+| <a id="property-steel"></a> `steel` | `readonly` | `number` | The share of a blow with a weapon that gets through. |
+
+***
+
 ### Who
 
 One fighter: a place in the party or among the foes.
@@ -113,7 +134,7 @@ An area with random battles.
 
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
-| <a id="property-background-1"></a> `background` | `readonly` | `string` | - |
+| <a id="property-background-2"></a> `background` | `readonly` | `string` | - |
 | <a id="property-groups"></a> `groups` | `readonly` | readonly `object`[] | - |
 | <a id="property-id-1"></a> `id` | `readonly` | `string` | - |
 | <a id="property-steps"></a> `steps` | `readonly` | readonly \[`number`, `number`\] | The fewest and the most steps from one battle to the next. |
@@ -193,6 +214,26 @@ type BattleEvent =
   status: Status;
   type: "cured";
   who: Who;
+}
+  | {
+  amount: number;
+  hp: number;
+  type: "regrew";
+  who: Who;
+}
+  | {
+  type: "regrowthStopped";
+  who: Who;
+}
+  | {
+  enemyId: string;
+  phase: number;
+  type: "phaseBegan";
+}
+  | {
+  enemyId: string;
+  phase: number;
+  type: "phaseNears";
 }
   | {
   left: number;
@@ -422,6 +463,58 @@ Something in the same round made the order impossible.
 
 ```ts
 {
+  amount: number;
+  hp: number;
+  type: "regrew";
+  who: Who;
+}
+```
+
+What was cut off has grown back, or could not because of the fire.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  type: "regrowthStopped";
+  who: Who;
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  enemyId: string;
+  phase: number;
+  type: "phaseBegan";
+}
+```
+
+Another way of fighting begins with the next round, or with the one after it.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  enemyId: string;
+  phase: number;
+  type: "phaseNears";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
   left: number;
   type: "coverRaised";
   who: Who;
@@ -589,3 +682,44 @@ type Resistance = Readonly<Partial<Record<Element, 0.5 | 1.5>>>;
 ```
 
 Elements that do half as much as usual, or half as much again.
+
+## Functions
+
+### movesOf()
+
+```ts
+function movesOf(__namedParameters): readonly Move[];
+```
+
+Everything an enemy may ever do.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `__namedParameters` | [`Enemy`](#enemy) |
+
+#### Returns
+
+readonly [`Move`](#move)[]
+
+***
+
+### phaseIn()
+
+```ts
+function phaseIn(__namedParameters, round): number;
+```
+
+Which of its ways of fighting an enemy has in a round, or -1 if it only has one.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `__namedParameters` | [`Enemy`](#enemy) |
+| `round` | `number` |
+
+#### Returns
+
+`number`

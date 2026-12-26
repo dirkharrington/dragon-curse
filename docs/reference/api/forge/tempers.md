@@ -13,6 +13,8 @@ What the gear of a fighter does apart from its numbers.
 | <a id="property-critical"></a> `critical` | `readonly` | `number` | How often a blow is a critical hit. |
 | <a id="property-element"></a> `element` | `readonly` | `"fire"` \| `"frost"` \| `"storm"` \| `null` | What the weapon is made of, apart from plain steel. |
 | <a id="property-guard"></a> `guard` | `readonly` | `number` | The share of the damage that a guard lets through. |
+| <a id="property-thorns"></a> `thorns` | `readonly` | `number` | The share of every blow that hurts whoever struck it. |
+| <a id="property-tide"></a> `tide` | `readonly` | `number` | The share of every blow that heals whoever struck it. |
 | <a id="property-ward"></a> `ward` | `readonly` | `number` | The share of every element that gets through. |
 
 ## Type Aliases
@@ -80,10 +82,30 @@ The same in steadfast gear.
 ### TEMPERS
 
 ```ts
-const TEMPERS: readonly ["keen", "ember", "frost", "storm", "ward", "steadfast"];
+const TEMPERS: readonly ["keen", "ember", "frost", "storm", "ward", "steadfast", "thorn", "tide"];
 ```
 
 What a finished piece can be tempered with, once it is good enough.
+
+***
+
+### THORNS
+
+```ts
+const THORNS: 0.25 = 0.25;
+```
+
+The share of a blow that thorny gear gives back.
+
+***
+
+### TIDE
+
+```ts
+const TIDE: 0.125 = 0.125;
+```
+
+The share of a blow that comes back as health to a weapon with the tide in it.
 
 ***
 

@@ -6,7 +6,8 @@
 
 ```ts
 type PlainLine = Extract<Instruction, {
-  op:   | "forge"
+  op:   | "join"
+     | "forge"
      | "reforge"
      | "chapter"
      | "music"

@@ -12,7 +12,7 @@ One piece of gear. Two swords of the same kind are two pieces.
 | ------ | ------ | ------ | ------ |
 | <a id="property-itemid"></a> `itemId` | `readonly` | `string` | - |
 | <a id="property-level"></a> `level` | `readonly` | `number` | How often it was improved at a forge. |
-| <a id="property-temper"></a> `temper` | `readonly` | `"frost"` \| `"storm"` \| `"keen"` \| `"ember"` \| `"ward"` \| `"steadfast"` \| `null` | - |
+| <a id="property-temper"></a> `temper` | `readonly` | \| `"frost"` \| `"storm"` \| `"keen"` \| `"ember"` \| `"ward"` \| `"steadfast"` \| `"thorn"` \| `"tide"` \| `null` | - |
 
 ***
 
@@ -57,6 +57,7 @@ How a hero starts and grows. Written in advance.
 | <a id="property-gear-1"></a> `gear` | `readonly` | `Partial`\<`Record`\<[`GearSlot`](#gearslot), `string`\>\> | - |
 | <a id="property-growth"></a> `growth` | `readonly` | [`Stats`](#stats) | What every level adds. Fractions add up over several levels. |
 | <a id="property-id-1"></a> `id` | `readonly` | `string` | - |
+| <a id="property-joinsat"></a> `joinsAt?` | `readonly` | `number` | The least level somebody has who joins later. |
 | <a id="property-name"></a> `name` | `readonly` | `string` | - |
 | <a id="property-skills"></a> `skills` | `readonly` | readonly `object`[] | - |
 | <a id="property-sprite"></a> `sprite` | `readonly` | `string` | - |
@@ -221,6 +222,32 @@ The entry of a piece of gear.
 #### Returns
 
 [`Gear`](../items/bag.md#gear)
+
+***
+
+### joining()
+
+```ts
+function joining(
+   content, 
+   heroId, 
+   leader
+): Hero;
+```
+
+Somebody who joins the party, with as much experience as whoever leads it.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `content` | [`HeroContent`](#herocontent) |
+| `heroId` | `string` |
+| `leader` | [`Hero`](#hero) |
+
+#### Returns
+
+[`Hero`](#hero)
 
 ***
 

@@ -114,6 +114,10 @@ type Instruction =
   to: string;
 }
   | {
+  heroId: string;
+  op: "join";
+}
+  | {
   background: string;
   foes: readonly string[];
   op: "battle";
@@ -375,6 +379,19 @@ A forge to work at.
 ```
 
 Turns a piece of gear into another one that keeps its level and its temper.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  heroId: string;
+  op: "join";
+}
+```
+
+Somebody joins the party for good, on the level of whoever leads it.
 
 ***
 

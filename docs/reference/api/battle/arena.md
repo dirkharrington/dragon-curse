@@ -83,7 +83,7 @@ Whether one side has nobody left.
 endRound(): void;
 ```
 
-What poison and fire do at the end of a round.
+What poison and fire do at the end of a round, and what grows back in spite of them.
 
 ###### Returns
 
@@ -149,7 +149,7 @@ Takes a round off a status, and ends it when none are left.
 | Parameter | Type |
 | ------ | ------ |
 | `fighter` | [`Fighter`](#fighter) |
-| `status` | `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` |
+| `status` | `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"weakened"` \| `"shielded"` |
 | `left` | `number` |
 
 ###### Returns
@@ -170,11 +170,16 @@ Someone who takes part, with everything about them that a round can change.
 | <a id="property-cover"></a> `cover` | `public` | `number` | How many more blows a raised shield can take, or 0 without one. |
 | <a id="property-elements"></a> `elements` | `readonly` | [`Resistance`](battle.md#resistance) | - |
 | <a id="property-hp"></a> `hp` | `public` | `number` | - |
-| <a id="property-immune"></a> `immune` | `readonly` | readonly (`"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"`)[] | - |
+| <a id="property-immune"></a> `immune` | `readonly` | readonly (`"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"weakened"` \| `"shielded"`)[] | - |
 | <a id="property-isguarding"></a> `isGuarding` | `public` | `boolean` | - |
+| <a id="property-isinfront"></a> `isInFront` | `public` | `boolean` | Whether this one stands in front of the others in this round. |
+| <a id="property-isscorched"></a> `isScorched` | `public` | `boolean` | Whether fire has touched this one in this round. |
+| <a id="property-magic"></a> `magic` | `readonly` | `number` | - |
 | <a id="property-mp"></a> `mp` | `public` | `number` | - |
 | <a id="property-power"></a> `power` | `readonly` | [`Power`](../party/hero.md#power) | - |
 | <a id="property-prepared"></a> `prepared` | `public` | `string` \| `null` | - |
+| <a id="property-regrowth"></a> `regrowth` | `readonly` | `number` | The share of all health that grows back every round. |
+| <a id="property-steel"></a> `steel` | `readonly` | `number` | The share of a blow with a weapon, and of a spell, that gets through. |
 | <a id="property-traits"></a> `traits` | `readonly` | [`Traits`](../forge/tempers.md#traits) | - |
 | <a id="property-who"></a> `who` | `readonly` | [`Who`](battle.md#who) | - |
 

@@ -124,11 +124,12 @@ One type of ground.
 
 #### Properties
 
-| Property | Modifier | Type |
-| ------ | ------ | ------ |
-| <a id="property-id-3"></a> `id` | `readonly` | `string` |
-| <a id="property-kind"></a> `kind` | `readonly` | [`TerrainKind`](#terrainkind) |
-| <a id="property-walkable"></a> `walkable` | `readonly` | `boolean` |
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-id-3"></a> `id` | `readonly` | `string` | - |
+| <a id="property-kind"></a> `kind` | `readonly` | [`TerrainKind`](#terrainkind) | - |
+| <a id="property-sailable"></a> `sailable?` | `readonly` | `true` | Whether a ship can sail here. |
+| <a id="property-walkable"></a> `walkable` | `readonly` | `boolean` | - |
 
 ***
 
@@ -150,6 +151,7 @@ One area of the game, ready to be walked on.
 | <a id="property-props"></a> `props` | `readonly` | readonly [`PlacedProp`](#placedprop)[] | - |
 | <a id="property-spots"></a> `spots` | `readonly` | readonly [`Spot`](#spot)[] | - |
 | <a id="property-terrain"></a> `terrain` | `readonly` | readonly `string`[] | The terrain of every square, row by row. |
+| <a id="property-travel"></a> `travel` | `readonly` | `"foot"` \| `"ship"` | How the party gets around. At sea the water is open, and the land is not. |
 | <a id="property-width-1"></a> `width` | `readonly` | `number` | - |
 | <a id="property-zones"></a> `zones` | `readonly` | `Readonly`\<`Record`\<`string`, `string`\>\> | Where wild creatures live: the area for each terrain that has any. |
 

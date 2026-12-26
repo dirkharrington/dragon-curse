@@ -345,6 +345,10 @@ type GameEvent =
   type: "equipped";
 }
   | {
+  heroId: string;
+  type: "joined";
+}
+  | {
   count: number;
   itemId: string;
   type: "itemTaken";
@@ -613,6 +617,19 @@ Everyone has all their health and magic back.
   type: "equipped";
 }
 ```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  heroId: string;
+  type: "joined";
+}
+```
+
+Somebody belongs to the party from now on.
 
 ***
 

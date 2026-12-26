@@ -43,6 +43,27 @@ The four ways a character can face.
 
 ## Functions
 
+### directionTo()
+
+```ts
+function directionTo(from, to): "up" | "down" | "left" | "right";
+```
+
+The direction in which another square lies. Of two that would do, up and down come first.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `from` | [`Point`](#point) |
+| `to` | [`Point`](#point) |
+
+#### Returns
+
+`"up"` \| `"down"` \| `"left"` \| `"right"`
+
+***
+
 ### opposite()
 
 ```ts
