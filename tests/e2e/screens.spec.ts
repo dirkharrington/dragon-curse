@@ -30,6 +30,35 @@ const SEASONED: Partial<GameState> = {
   gold: 230,
 };
 
+/** The same person at the royal forge, some time later. */
+const SMITH: Partial<GameState> = {
+  ...SEASONED,
+  position: { mapId: 'royal-forge', x: 7, y: 3, facing: 'left' },
+  flags: Object.fromEntries(
+    [
+      ...['has-blade', 'cellar-open', 'beat-gnawbrand', 'has-scabbard', 'met-orla', 'hinges-asked'],
+      ...['hinges-made', 'hinges-hung', 'goose-heard', 'goose-met', 'ember-behind-smithy', 'cellar-wall'],
+    ].map((flag) => [flag, true]),
+  ),
+  party: [
+    {
+      id: 'rowan',
+      xp: 900,
+      hp: 58,
+      mp: 14,
+      gear: {
+        weapon: { itemId: 'iron-sword', level: 2, temper: null },
+        armour: { itemId: 'padded-coat', level: 1, temper: null },
+        shield: newPiece('oak-shield'),
+        charm: null,
+      },
+    },
+  ],
+  armoury: [newPiece('boar-spear'), { itemId: 'smiths-hammer', level: 3, temper: null }],
+  bag: { 'minor-potion': 4, 'iron-scrap': 1, 'sharp-fang': 3, 'old-steel': 2 },
+  beaten: { 'cellar-rat': 14, 'flour-moth': 9, candlewisp: 3, gnawbrand: 1 },
+};
+
 test.describe('the screens look as approved', () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.setFixedTime('2026-01-05T09:30:00Z');
@@ -73,7 +102,7 @@ test.describe('the screens look as approved', () => {
     await player.press('Escape', 'Escape', 'ArrowDown', 'Enter');
     await expect(player.spoken).toContainText('Hammer Blow');
     await picture(page, 'skills');
-    await player.press('Escape', 'ArrowDown', 'Enter', 'Enter');
+    await player.press('Escape', 'ArrowDown', 'ArrowDown', 'Enter', 'Enter');
     await expect(player.spoken).toContainText('Saved.');
     await picture(page, 'save');
     await player.press('Enter');
@@ -99,6 +128,61 @@ test.describe('the screens look as approved', () => {
     await player.press('ArrowUp', 'ArrowUp', 'Enter', 'ArrowUp');
     await expect(player.spoken).toContainText('Buy Boar Spear: 2');
     await picture(page, 'shop-count');
+  });
+
+  test('the forge', async ({ page }) => {
+    const player = await Player.resume(page, SMITH);
+    await player.press('Enter');
+    await expect(player.spoken).toContainText('Hot enough for you?');
+    await player.press('Enter');
+    await expect(player.spoken).toContainText('To the forge');
+    await player.press('Enter');
+    await expect(player.spoken).toContainText('Iron Sword +2: Rowan');
+    await picture(page, 'forge');
+    await player.press('ArrowDown');
+    await expect(player.spoken).toContainText('You still need');
+    await picture(page, 'forge-missing');
+    await player.press('ArrowUp', 'Enter');
+    await expect(player.spoken).toContainText('Forge it?');
+    await picture(page, 'forge-question');
+    await player.press('Escape', 'ArrowRight', 'ArrowUp', 'Enter');
+    await expect(player.spoken).toContainText('Keen');
+    await picture(page, 'forge-temper');
+  });
+
+  test('the journal', async ({ page }) => {
+    const player = await Player.resume(page, SMITH);
+    await player.press('Escape', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter');
+    await expect(player.spoken).toContainText('Journal. ');
+    await picture(page, 'journal-quests');
+    await player.press('ArrowRight', 'ArrowDown');
+    await expect(player.spoken).toContainText('Weak to');
+    await picture(page, 'journal-creatures');
+    await player.press('ArrowRight', 'ArrowDown', 'ArrowDown');
+    await expect(player.spoken).toContainText('Unknown');
+    await picture(page, 'journal-secrets');
+  });
+
+  test('the card between chapters', async ({ page }) => {
+    const player = await Player.resume(page, {
+      ...SMITH,
+      position: { mapId: 'vale', x: 53, y: 22, facing: 'right' },
+      flags: { 'has-blade': true, 'king-cursed': true, 'sent-east': true },
+    });
+    await page.waitForTimeout(BANNER_MS);
+    await picture(page, 'vale');
+    await player.press('ArrowRight');
+    await expect(player.spoken).toContainText('smell of resin');
+    await page.waitForTimeout(40);
+    await player.press('Enter');
+    await expect(player.spoken).toContainText('it is suddenly quiet');
+    await page.waitForTimeout(40);
+    await player.press('Enter');
+    await expect(player.spoken).toHaveText('Chapter 2. The Forest That Forgets.');
+    await page.waitForTimeout(700);
+    await picture(page, 'chapter');
+    await player.press('Enter');
+    await expect(player.spoken).toHaveText('');
   });
 
   test('a battle', async ({ page }) => {

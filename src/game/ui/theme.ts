@@ -80,6 +80,8 @@ export const THEME = {
     rise: 14,
   },
   title: { logoY: 27, logoDrop: 60, menuX: 150, menuY: 170 },
+  /** The two lines on the card between chapters. */
+  chapter: { numberY: 84, nameY: 100 },
   /** What lies in front of what. Things on the map use their lower edge instead. */
   depth: {
     ground: -20_000,
@@ -99,6 +101,7 @@ export const THEME = {
     banner: 2200,
     bannerSlide: 220,
     logoDrop: 700,
+    chapter: 500,
     water: 420,
     bob: 220,
     /** Half of the time that something which blinks takes for a round. */

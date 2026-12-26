@@ -1,8 +1,9 @@
 import { countOf, type Gear } from '../../../core/items/bag';
 import { canWear } from '../../../core/items/use';
-import { gearOf, newPiece, powerOf, powerWith, type Power } from '../../../core/party/hero';
+import { gearOf, newPiece, powerOf, powerWith, type GearPiece, type Power } from '../../../core/party/hero';
 import { mostToBuy, openShop, sellingPrice, type Shop } from '../../../core/shop/shop';
 import { lookup } from '../../../core/state/lookup';
+import { pieceName, pieceWords } from '../gear';
 import { STAT_WORDS } from '../party';
 import type { Session } from '../session';
 import { goldWords } from './mainMenu';
@@ -47,7 +48,8 @@ export class ShopPage extends Page {
       return null;
     }
     const { content, state } = this.session;
-    const item = lookup(content.items, this.#itemId(row.id), 'item');
+    const piece = this.#pieceOf(row.id);
+    const item = lookup(content.items, piece.itemId, 'item');
     const owned =
       item.kind === 'gear'
         ? `${state.armoury.filter(({ itemId }) => itemId === item.id).length}`
@@ -55,17 +57,17 @@ export class ShopPage extends Page {
     const inBag: Fact = { label: 'In the bag', value: owned };
     return {
       kind: 'facts',
-      title: item.name,
-      facts: item.kind === 'gear' ? [inBag, ...this.#wearers(item)] : [inBag],
+      title: row.label,
+      facts: item.kind === 'gear' ? [inBag, ...this.#wearers(item, piece)] : [inBag],
     };
   }
 
-  protected pick({ id }: PageRow): readonly PageSignal[] {
+  protected pick({ id, label }: PageRow): readonly PageSignal[] {
     const { content, state } = this.session;
-    const item = lookup(content.items, this.#itemId(id), 'item');
+    const item = lookup(content.items, this.#pieceOf(id).itemId, 'item');
     if (this.tab === 0) {
       const { count } = mostToBuy(content, state, id);
-      this.askCount(`Buy ${item.name}`, count, item.price as number, (chosen) => {
+      this.askCount(`Buy ${label}`, count, item.price as number, (chosen) => {
         this.session.do({ type: 'buy', itemId: id, count: chosen });
         this.say(
           item.kind === 'gear' ? 'Bought! You can put it on under Equipment in the menu.' : 'Bought!',
@@ -84,14 +86,15 @@ export class ShopPage extends Page {
       this.say('Sold!');
       return [sound('coin')];
     };
-    this.askCount(`Sell ${item.name}`, id.startsWith(PIECE) ? 1 : countOf(state.bag, id), price, sell);
+    this.askCount(`Sell ${label}`, id.startsWith(PIECE) ? 1 : countOf(state.bag, id), price, sell);
     return [sound('confirm')];
   }
 
-  #itemId(id: string): string {
+  /** What a line stands for. Everything but gear from the armoury is as good as new. */
+  #pieceOf(id: string): GearPiece {
     return id.startsWith(PIECE)
-      ? (this.session.state.armoury[Number(id.slice(PIECE.length))]?.itemId as string)
-      : id;
+      ? (this.session.state.armoury[Number(id.slice(PIECE.length))] as GearPiece)
+      : newPiece(id);
   }
 
   #stock(): readonly PageRow[] {
@@ -126,13 +129,20 @@ export class ShopPage extends Page {
       const price = sellingPrice(gear);
       return price === null
         ? []
-        : [{ id: `${PIECE}${index}`, label: gear.name, value: String(price), detail: gear.description }];
+        : [
+            {
+              id: `${PIECE}${index}`,
+              label: pieceName(content, piece),
+              value: String(price),
+              detail: pieceWords(content, piece),
+            },
+          ];
     });
     return [...potions, ...pieces];
   }
 
   /** Who could wear a piece, and what it would change. */
-  #wearers(gear: Gear): readonly Fact[] {
+  #wearers(gear: Gear, piece: GearPiece): readonly Fact[] {
     const { content, state } = this.session;
     return state.party.map((hero): Fact => {
       const { name } = lookup(content.heroes, hero.id, 'hero');
@@ -142,7 +152,7 @@ export class ShopPage extends Page {
       const now = powerOf(content, hero);
       const then = powerWith(content, hero.id, hero.xp, {
         ...hero.gear,
-        [gear.slot]: newPiece(gear.id),
+        [gear.slot]: piece,
       });
       const stat = mainStat(gear);
       const [before, after] = [now[stat], then[stat]];

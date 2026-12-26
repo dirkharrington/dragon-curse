@@ -7,12 +7,7 @@ import type { GameState } from '../../../src/core/state/state';
 import { EquipmentPage } from '../../../src/game/presenters/pages/equipment';
 import { ItemsPage } from '../../../src/game/presenters/pages/items';
 import { MainMenuPage } from '../../../src/game/presenters/pages/mainMenu';
-import {
-  Page,
-  PageNarrator,
-  type PageSignal,
-  type PageView,
-} from '../../../src/game/presenters/pages/page';
+import { Page, PageNarrator } from '../../../src/game/presenters/pages/page';
 import { SettingsPage } from '../../../src/game/presenters/pages/settings';
 import { ShopPage } from '../../../src/game/presenters/pages/shop';
 import { SkillsPage } from '../../../src/game/presenters/pages/skills';
@@ -20,30 +15,13 @@ import { clockTime, LoadPage, SavePage } from '../../../src/game/presenters/page
 import { SaveSlots, toTransfer } from '../../../src/game/presenters/saves';
 import { Session } from '../../../src/game/presenters/session';
 import { DEFAULT_SETTINGS, type Settings } from '../../../src/game/presenters/settings';
-import type { Action } from '../../../src/platform/input/actions';
 import { hero } from '../../helpers/battle';
+import { facts, press, rows, sounds } from '../../helpers/pages';
 import { makeContent, makeState } from '../../helpers/world';
 
 const content = makeContent();
 const sessionWith = (changes: Partial<GameState> = {}): Session =>
   new Session(content, makeState(content, changes));
-
-/** Presses one button after the other and returns what the last one did. */
-const press = (page: Page, ...actions: Action[]): readonly PageSignal[] =>
-  actions.map((action) => page.press(action)).at(-1) ?? [];
-
-const sounds = (signals: readonly PageSignal[]): string[] =>
-  signals.flatMap((signal) => (signal.type === 'sound' ? [signal.soundId] : []));
-
-const rows = ({ list }: PageView): [string, string | undefined][] =>
-  (list?.items ?? []).map(({ label, value }) => [label, value]);
-
-const facts = ({ side }: PageView): string[] =>
-  side?.kind === 'facts'
-    ? side.facts.map(({ label, value, next, trend }) =>
-        [label, value, next, trend].filter((part) => part !== undefined).join(' '),
-      )
-    : [];
 
 const wearing = (weapon: string): Outfit => ({
   weapon: newPiece(weapon),
@@ -100,14 +78,14 @@ describe('items', () => {
   const full = (changes: Partial<GameState> = {}) =>
     sessionWith({
       party: two({ hp: 5 }),
-      bag: { 'minor-potion': 2, antidote: 1, bitterroot: 1, feast: 1, relic: 1 },
-      armoury: [newPiece('vest'), newPiece('sword')],
+      bag: { 'minor-potion': 2, antidote: 1, bitterroot: 1, feast: 1, relic: 1, scrap: 3 },
+      armoury: [newPiece('vest'), { itemId: 'sword', level: 3, temper: 'keen' }],
       ...changes,
     });
 
-  it('are sorted into potions, gear and keepsakes', () => {
+  it('are sorted into potions, materials, gear and keepsakes', () => {
     const page = new ItemsPage(full());
-    expect(page.view.tabs).toEqual(['Potions', 'Gear', 'Keepsakes']);
+    expect(page.view.tabs).toEqual(['Potions', 'Materials', 'Gear', 'Keepsakes']);
     expect(rows(page.view)).toEqual([
       ['Minor Potion', '2'],
       ['feast', '1'],
@@ -115,12 +93,16 @@ describe('items', () => {
       ['bitterroot', '1'],
     ]);
     expect(sounds(press(page, 'right'))).toEqual(['cursor']);
+    expect(rows(page.view)).toEqual([['scrap', '3']]);
+    expect(sounds(press(page, 'confirm'))).toEqual(['bump']);
+    expect(page.view.detail).toContain('A smith can use it.');
+    press(page, 'right');
     expect(rows(page.view)).toEqual([
-      ['sword', 'Weapon'],
+      ['sword +3', 'Weapon'],
       ['vest', 'Armour'],
     ]);
     expect(sounds(press(page, 'confirm'))).toEqual(['bump']);
-    expect(page.view.detail).toContain('under Equipment');
+    expect(page.view.detail).toContain('Keen: Sharp. Put it on under Equipment.');
     press(page, 'right');
     expect(rows(page.view)).toEqual([['Relic', '1']]);
     expect(page.view.detail).toBe('');
@@ -629,7 +611,7 @@ describe('PageNarrator', () => {
     press(page, 'confirm');
     expect(narrator.tell(page.view)).toBe('Rowan, 5 of 40 HP, 10 of 10 MP. Red.');
     press(page, 'cancel', 'right');
-    expect(narrator.tell(page.view)).toBe('Gear. Nothing here yet.');
+    expect(narrator.tell(page.view)).toBe('Materials. Nothing here yet.');
   });
 
   it('reads out questions, numbers and facts', () => {
@@ -640,7 +622,7 @@ describe('PageNarrator', () => {
     );
     press(menu, 'down');
     expect(narrator.tell(menu.view)).toBe('Equipment. Change weapons, armour, shields and charms.');
-    press(menu, 'down', 'down', 'down', 'down', 'confirm');
+    press(menu, 'down', 'down', 'down', 'down', 'down', 'confirm');
     expect(narrator.tell(menu.view)).toContain('Stop playing? Play on');
     press(menu, 'down');
     expect(narrator.tell(menu.view)).toBe('Stop');

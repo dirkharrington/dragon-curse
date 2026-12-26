@@ -62,7 +62,7 @@ export const QUESTS: readonly Quest[] = [
   },
   {
     id: 'flowers',
-    name: 'The Stone without a Name',
+    name: 'Flowers for Nobody',
     from: 'Elder Maud',
     notes: [
       from('flowers-asked', 'Dawnbells grow in the northern hills of the Vale. Maud wants some for a grave.'),

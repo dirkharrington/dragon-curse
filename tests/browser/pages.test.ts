@@ -48,10 +48,10 @@ describe('the menu', () => {
     await play.click(260, 50);
     await play.hears('recovers 40 HP');
     expect(now().party[0]?.hp).toBe((before.party[0]?.hp ?? 0) + 40);
-    await play.press('cancel', 'right');
+    await play.press('cancel', 'right', 'right');
     await play.hears('Gear.');
     // The tabs can be clicked too.
-    await play.click(185, 20);
+    await play.click(245, 20);
     await play.hears('Keepsakes');
     await play.press('cancel');
     await play.hears('Menu');
@@ -60,7 +60,7 @@ describe('the menu', () => {
   it('goes back when the arrow is tapped, wherever a long list has scrolled to', async () => {
     const pieces = ['pot-lid', 'boar-spear', 'iron-sword', 'padded-coat', 'oak-shield'];
     await openMenu({ armoury: [...pieces, ...pieces].map(newPiece) });
-    await play.press('confirm', 'right', 'up');
+    await play.press('confirm', 'right', 'right', 'up');
     await play.hears('Oak Shield');
     // The lines that have scrolled away must not lie in front of the title.
     await play.click(42, 20);
@@ -74,7 +74,7 @@ describe('the menu', () => {
   it('shows the rest of a long list with a mouse', async () => {
     const pieces = ['pot-lid', 'boar-spear', 'iron-sword', 'padded-coat', 'oak-shield'];
     await openMenu({ armoury: [...pieces, ...pieces].map(newPiece) });
-    await play.press('confirm', 'right');
+    await play.press('confirm', 'right', 'right');
     await play.hears('Boar Spear');
     // A click on what is in sight never moves the list away.
     await play.click(80, 132);
@@ -112,7 +112,7 @@ describe('the menu', () => {
 
   it('saves into a slot and hands over a text', async () => {
     await openMenu();
-    await play.press('down', 'down', 'down', 'confirm');
+    await play.press('down', 'down', 'down', 'down', 'confirm');
     await play.hears('Slot 1: Empty');
     await play.press('confirm');
     await play.hears('Saved.');
@@ -198,5 +198,65 @@ describe('a shop', () => {
     await play.hears('Brannoc: Look after it');
     await play.readOn();
     await play.until(() => play.game.field.isFree);
+  });
+});
+
+describe('the forge', () => {
+  it('upgrades and tempers with a mouse', async () => {
+    const hammer = { itemId: 'smiths-hammer', level: 2, temper: null };
+    const gear = { weapon: hammer, armour: null, shield: null, charm: null };
+    play = await Play.open({
+      state: {
+        ...STATE,
+        position: { mapId: 'royal-forge', x: 7, y: 3, facing: 'left' },
+        flags: { 'has-blade': true, 'met-orla': true },
+        gold: 300,
+        bag: { 'old-steel': 2, 'sharp-fang': 4 },
+        party: [{ id: 'rowan', xp: 600, hp: 9, mp: 14, gear }],
+      },
+    });
+    await play.press('confirm');
+    await play.hears('Hot enough');
+    await play.press('confirm');
+    await play.hears('To the forge');
+    await play.press('confirm');
+    await play.hears("Forge. 300 gold. Upgrade. Smith's Hammer +2: Rowan");
+    await play.click(80, 50);
+    await play.hears('Forge it?');
+    await play.press('down', 'confirm');
+    await play.hears("Done: Smith's Hammer +3.");
+    expect(now()).toMatchObject({ gold: 160, bag: { 'sharp-fang': 3 } });
+
+    // The second tab, the first piece, the first temper.
+    await play.click(155, 20);
+    await play.hears('Temper');
+    await play.click(80, 50);
+    await play.hears('Keen');
+    await play.click(80, 50);
+    await play.hears('Temper it?');
+    await play.press('down', 'confirm');
+    await play.hears('is tempered with Keen.');
+    expect(now()).toMatchObject({ gold: 40, bag: {} });
+    expect(now().party[0]?.gear.weapon).toEqual({ ...hammer, level: 3, temper: 'keen' });
+    await play.press('cancel');
+    await play.hears('Orla: Strike while');
+    await play.readOn();
+    await play.until(() => play.game.field.isFree);
+  });
+});
+
+describe('the journal', () => {
+  it('can be read from the menu', async () => {
+    await openMenu({ beaten: { 'cellar-rat': 3 }, flags: { 'has-blade': true } });
+    await play.press('down', 'down', 'down', 'confirm');
+    await play.hears('Journal. 0 of 1 done. Quests. A Sword for the King');
+    await play.press('right');
+    await play.hears('Creatures. Cellar Rat: 3');
+    await play.press('down');
+    await play.hears('Unknown');
+    await play.press('right');
+    await play.hears('0 of 50');
+    await play.press('cancel');
+    await play.hears('Menu');
   });
 });

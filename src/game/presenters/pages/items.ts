@@ -2,10 +2,11 @@ import { countOf, type Item, type Potion } from '../../../core/items/bag';
 import { worksIn } from '../../../core/items/use';
 import { gearOf, GEAR_SLOTS, type GearSlot } from '../../../core/party/hero';
 import { lookup } from '../../../core/state/lookup';
+import { pieceName, pieceWords } from '../gear';
 import { sound, type PageRow, type PageSignal } from './page';
 import { UsingPage } from './using';
 
-const KINDS = ['potion', 'gear', 'key'] as const satisfies readonly Item['kind'][];
+const KINDS = ['potion', 'material', 'gear', 'key'] as const satisfies readonly Item['kind'][];
 
 /** What the four places for gear are called. */
 export const SLOT_WORDS: Readonly<Record<GearSlot, string>> = {
@@ -20,7 +21,7 @@ export class ItemsPage extends UsingPage {
   protected readonly title = 'Items';
 
   protected override tabs(): readonly string[] {
-    return ['Potions', 'Gear', 'Keepsakes'];
+    return ['Potions', 'Materials', 'Gear', 'Keepsakes'];
   }
 
   protected rows(): readonly PageRow[] {
@@ -29,12 +30,14 @@ export class ItemsPage extends UsingPage {
   }
 
   protected pick({ id }: PageRow): readonly PageSignal[] {
+    if (KINDS[this.tab] === 'gear') {
+      // It says already where to put it on.
+      return [sound('bump')];
+    }
     const item = lookup(this.session.content.items, id, 'item');
     if (item.kind !== 'potion') {
-      // There is nothing to do with it but look. Gear says where it goes already.
-      if (item.kind === 'key') {
-        this.say(`${item.description} It cannot be used from the bag.`);
-      }
+      const why = item.kind === 'material' ? 'A smith can use it.' : 'It cannot be used from the bag.';
+      this.say(`${item.description} ${why}`);
       return [sound('bump')];
     }
     return this.use(
@@ -63,15 +66,15 @@ export class ItemsPage extends UsingPage {
   /** The pieces nobody wears, sorted by where they go. */
   #gearRows(): readonly PageRow[] {
     const { content, state } = this.session;
-    const pieces = state.armoury.map((piece) => gearOf(content.items, piece));
+    const pieces = state.armoury.map((piece, index) => ({ piece, id: String(index) }));
     return GEAR_SLOTS.flatMap((slot) =>
       pieces
-        .filter((gear) => gear.slot === slot)
-        .map((gear) => ({
-          id: gear.id,
-          label: gear.name,
+        .filter(({ piece }) => gearOf(content.items, piece).slot === slot)
+        .map(({ piece, id }) => ({
+          id,
+          label: pieceName(content, piece),
           value: SLOT_WORDS[slot],
-          detail: `${gear.description} Put it on under Equipment.`,
+          detail: `${pieceWords(content, piece)} Put it on under Equipment.`,
         })),
     );
   }

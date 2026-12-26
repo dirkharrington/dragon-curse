@@ -100,10 +100,12 @@ export class MenuList extends Phaser.GameObjects.Container {
       return { arrow: arrow.setOrigin(1, 0.5), zone };
     };
     const bottom = this.#fits * ROW_HEIGHT - 3;
+    // Clear of the value at the end of the last line.
+    const arrowBottom = bottom + 2;
     // One line stays in sight, so that nobody loses their place.
     const page = this.#fits - 1;
     const up = end(-4, -3 - EDGE / 2, () => Math.max(0, model.follow(this.#fits) - page));
-    const down = end(bottom, bottom + EDGE / 2, () =>
+    const down = end(arrowBottom, bottom + EDGE / 2, () =>
       Math.min(model.items.length - 1, model.follow(this.#fits) + page * 2),
     );
     up.arrow.setFlipY(true);

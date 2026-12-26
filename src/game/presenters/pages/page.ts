@@ -4,7 +4,7 @@ import { MenuModel, wrapAround, type MenuItem } from '../menu';
 import { cardWords, type HeroCard } from '../party';
 
 /** The pages that can be opened from another one. */
-export type PageId = 'items' | 'equipment' | 'skills' | 'save' | 'load' | 'settings';
+export type PageId = 'items' | 'equipment' | 'skills' | 'journal' | 'save' | 'load' | 'settings';
 
 /** Something the screen or the speakers have to do. */
 export type PageSignal =
@@ -26,7 +26,7 @@ export interface Fact {
   readonly value: string;
   /** What the value would become. */
   readonly next?: string;
-  /** Whether that is better or worse. */
+  /** Whether that is better or worse. With nothing to become, `down` marks what there is too little of. */
   readonly trend?: 'up' | 'down';
 }
 
@@ -99,6 +99,9 @@ interface Picker {
 
 /** Makes a sound by name. */
 export const sound = (soundId: string): PageSignal => ({ type: 'sound', soundId });
+
+/** Stands for the name of something that nobody has found yet. */
+export const UNKNOWN = '???';
 
 const YES = 'yes';
 
@@ -469,7 +472,8 @@ const focusOf = (view: PageView): string => {
   if (list === null) {
     return sentences(empty, detail);
   }
-  const { label, value } = list.selected;
+  const { value } = list.selected;
+  const label = list.selected.label === UNKNOWN ? 'Unknown' : list.selected.label;
   return sentences(value === undefined ? label : `${label}: ${value}`, detail, factsOf(view));
 };
 

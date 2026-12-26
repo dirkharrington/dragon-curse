@@ -14,7 +14,7 @@ export interface Checks {
 /** Checks what the journal and the forge say, and the people who walk in scenes. */
 export function checkStory(content: GameContent, checks: Checks): void {
   const { report, checkText, checkConditions, isEverOpen } = checks;
-  const { quests, secrets, forge, maps, scripts, songs } = content;
+  const { quests, secrets, chapters, forge, maps, scripts, songs } = content;
 
   for (const { id, name, from, notes, done } of quests) {
     const where = `quest ${id}`;
@@ -28,6 +28,9 @@ export function checkStory(content: GameContent, checks: Checks): void {
     if (clues.length === 0) {
       report(where, 'has no clue');
     }
+  }
+  for (const [number, name] of Object.entries(chapters)) {
+    checkText(`chapter ${number}`, name);
   }
   for (const { id, name, description, recipe } of forge.tempers) {
     checkText(`temper ${id}`, name + description);
@@ -55,6 +58,9 @@ export function checkStory(content: GameContent, checks: Checks): void {
     for (const line of script) {
       if (line.op === 'music' && line.songId !== null && !Object.hasOwn(songs, line.songId)) {
         report(where, `plays "${line.songId}", which does not exist`);
+      }
+      if (line.op === 'chapter' && !Object.hasOwn(chapters, line.chapter)) {
+        report(where, `begins chapter ${line.chapter}, which has no name`);
       }
       if (line.op === 'face' && !canWalk(line.actorId, [])) {
         report(where, `turns "${line.actorId}", who is on no map`);

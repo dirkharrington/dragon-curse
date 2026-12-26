@@ -11,6 +11,7 @@ import {
   type Hero,
   type Power,
 } from '../../../core/party/hero';
+import { pieceName, pieceWords } from '../gear';
 import { partyCards, STAT_WORDS } from '../party';
 import type { Session } from '../session';
 import { SLOT_WORDS } from './items';
@@ -122,12 +123,11 @@ export class EquipmentPage extends Page {
     const { gear } = this.#hero;
     return GEAR_SLOTS.map((slot) => {
       const piece = gear[slot];
-      const worn = piece === null ? null : gearOf(content.items, piece);
       return {
         id: slot,
         label: SLOT_WORDS[slot],
-        value: worn?.name ?? 'Empty',
-        detail: worn?.description ?? 'Nothing here.',
+        value: piece === null ? 'Empty' : pieceName(content, piece),
+        detail: piece === null ? 'Nothing here.' : pieceWords(content, piece),
       };
     });
   }
@@ -138,7 +138,7 @@ export class EquipmentPage extends Page {
     const choices = state.armoury.flatMap((piece, index) => {
       const gear = gearOf(content.items, piece);
       return gear.slot === slot && canWear(hero, gear)
-        ? [{ id: String(index), label: gear.name, detail: gear.description }]
+        ? [{ id: String(index), label: pieceName(content, piece), detail: pieceWords(content, piece) }]
         : [];
     });
     if (hero.gear[slot] === null) {

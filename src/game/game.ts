@@ -6,6 +6,7 @@ import { pollGamepads } from '../platform/input/devices';
 import { fitZoom, VIEW } from './presenters/view';
 import { BattleScene } from './scenes/battleScene';
 import { BootScene } from './scenes/bootScene';
+import { ChapterScene } from './scenes/chapterScene';
 import { FieldScene } from './scenes/fieldScene';
 import { HudScene } from './scenes/hudScene';
 import { SCENES } from './scenes/keys';
@@ -38,6 +39,7 @@ export function startGame(host: Host): Phaser.Game {
     game.scene.add(SCENES.hud, new HudScene(services));
     game.scene.add(SCENES.battle, new BattleScene(services));
     game.scene.add(SCENES.page, new PageScene(services));
+    game.scene.add(SCENES.chapter, new ChapterScene(services));
     host.onReady?.(services);
     game.scene.start(SCENES.title);
     game.scene.stop(SCENES.boot);

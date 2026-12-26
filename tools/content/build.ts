@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { CHAPTERS } from '../../src/content/chapters';
 import { ENEMIES } from '../../src/content/enemies';
 import { FORGE } from '../../src/content/forge';
 import { HEROES, STARTING_PARTY } from '../../src/content/heroes';
@@ -79,6 +80,7 @@ export function buildContent(dir: string = CONTENT_DIR): GameContent {
     forge: FORGE,
     quests: Object.values(indexById(QUESTS, 'quests')),
     secrets: Object.values(indexById(SECRETS, 'secrets')),
+    chapters: CHAPTERS,
     maps: indexById(maps, 'maps'),
     scripts: mergeTables(scripts, 'scripts'),
     songs: parseSongs('songs.yaml', read('songs.yaml')),

@@ -3,9 +3,10 @@ import { expect, type Page } from '@playwright/test';
 import type { Battle, Conditions, Order } from '../../src/core/battle/battle';
 import { ATTACK, STATUS_RULES, type Status } from '../../src/core/battle/effects';
 import { beginGame, perform } from '../../src/core/engine';
+import { gearPlaces, isForgeOpen, pieceAt } from '../../src/core/forge/forge';
 import { countOf } from '../../src/core/items/bag';
 import { worksIn } from '../../src/core/items/use';
-import { powerOf, skillsOf, type Hero } from '../../src/core/party/hero';
+import { powerOf, skillsOf, type GearPiece, type Hero } from '../../src/core/party/hero';
 import { readSave, writeSave } from '../../src/core/save/save';
 import { openShop } from '../../src/core/shop/shop';
 import type { Command, GameEvent } from '../../src/core/state/events';
@@ -15,12 +16,13 @@ import type { Direction } from '../../src/core/world/direction';
 import { currentMap } from '../../src/core/world/explore';
 import { beatOf } from '../../src/game/presenters/battleWords';
 import { LINES_PER_PAGE, type Message } from '../../src/game/presenters/dialogue';
-import { messageOf, REST_MS } from '../../src/game/presenters/field';
+import { messageOf, REST_MS, STEP_MS } from '../../src/game/presenters/field';
+import { pieceName } from '../../src/game/presenters/gear';
 import { paginate, wrap } from '../../src/game/presenters/text';
-import { DIALOGUE_LINE_WIDTH } from '../../src/game/ui/theme';
+import { DIALOGUE_LINE_WIDTH, THEME } from '../../src/game/ui/theme';
 import { fontWidths, GLYPHS } from '../../tools/art/font';
 import { buildContent } from '../../tools/content/build';
-import { ordersFor, shopping } from '../../tools/play/tactics';
+import { forging, ordersFor, shopping } from '../../tools/play/tactics';
 import { errandFor, findWay, type Place } from '../../tools/play/way';
 
 const KEYS: Readonly<Record<Direction, string>> = {
@@ -54,6 +56,15 @@ export class Player {
 
   /** Opens the page and waits for the title. */
   static async open(page: Page): Promise<void> {
+    // Remembers everything that is said, because some of it is gone in a moment.
+    await page.addInitScript(() => {
+      const heard: string[] = [];
+      Object.assign(window, { heard });
+      document.addEventListener('DOMContentLoaded', () => {
+        const spoken = document.querySelector('#spoken') as Element;
+        new MutationObserver(() => heard.push(spoken.textContent)).observe(spoken, { childList: true });
+      });
+    });
     await page.goto('/?seed=7');
     await expect(page.locator('#spoken')).toHaveText(/^(New Game|Continue)$/);
   }
@@ -101,6 +112,14 @@ export class Player {
   /** What the game says right now, as a screen reader would hear it. */
   get spoken(): ReturnType<Page['locator']> {
     return this.page.locator('#spoken');
+  }
+
+  /** Everything the game has said since a moment, and how much that is by now. */
+  async heard(since = 0): Promise<readonly string[]> {
+    return this.page.evaluate(
+      (from) => (window as unknown as { heard: readonly string[] }).heard.slice(from),
+      since,
+    );
   }
 
   /** What was saved, or null. */
@@ -184,6 +203,15 @@ export class Player {
         await this.#read(message, answer);
       } else if (event.type === 'rested') {
         await this.page.waitForTimeout(REST_MS);
+      } else if (event.type === 'waited') {
+        await this.page.waitForTimeout(event.ms);
+      } else if (event.type === 'actorWalked') {
+        await this.page.waitForTimeout(event.way.length * STEP_MS);
+      } else if (event.type === 'chapterBegan') {
+        const name = content.chapters[event.chapter] as string;
+        await expect(this.spoken).toHaveText(`Chapter ${event.chapter}. ${name}.`);
+        await this.press('Enter');
+        await this.page.waitForTimeout(THEME.time.chapter + CURTAIN_MS);
       }
     }
     const { battle, script } = this.#state;
@@ -192,6 +220,8 @@ export class Player {
     } else if (script !== null) {
       if (openShop(content, this.#state) !== null) {
         await this.#shop();
+      } else if (isForgeOpen(content, this.#state)) {
+        await this.#forge();
       }
       const line = lookup(content.scripts, script.scriptId, 'script')[script.line];
       await this.#listen(
@@ -244,6 +274,28 @@ export class Player {
     await this.press('Escape');
   }
 
+  /** Improves what the party wears for as long as it can pay. */
+  async #forge(): Promise<void> {
+    await expect(this.spoken).toContainText('Forge.');
+    let at = 0;
+    for (let wish = forging(content, this.#state); wish?.type === 'upgrade'; ) {
+      const { place } = wish;
+      const row = gearPlaces(this.#state).findIndex(
+        (one) => JSON.stringify(one) === JSON.stringify(place),
+      );
+      await this.press(...Array<string>(Math.abs(row - at)).fill(row > at ? 'ArrowDown' : 'ArrowUp'));
+      at = row;
+      await this.press('Enter');
+      await expect(this.spoken).toContainText('Forge it?');
+      await this.press('ArrowRight', 'Enter');
+      this.do(wish);
+      const better = pieceName(content, pieceAt(this.#state, place) as GearPiece);
+      await expect(this.spoken).toContainText(`Done: ${better}.`);
+      wish = forging(content, this.#state);
+    }
+    await this.press('Escape');
+  }
+
   // Battles
 
   async #fight(answer: number): Promise<void> {
@@ -257,18 +309,25 @@ export class Player {
           await this.#give(index, order);
         }
       }
+      const before = (await this.heard()).length;
       const events = this.do({ type: 'fight', orders });
       const end = events.findIndex(({ type }) => type === 'battleEnded');
       after = end < 0 ? [] : events.slice(end + 1);
-      await this.#watch(events);
+      await this.#watch(events, before);
     }
     await this.page.waitForTimeout(CURTAIN_MS);
     await this.#listen(after, answer);
   }
 
-  /** Reads everything that waits for a button. */
-  async #watch(events: readonly GameEvent[]): Promise<void> {
+  /** Checks all damage that is done, and reads everything that waits for a button. */
+  async #watch(events: readonly GameEvent[], since: number): Promise<void> {
     for (const event of events) {
+      if (event.type === 'hurt') {
+        const words = `${event.amount} ${event.by === null ? 'damage' : 'HP'}.`;
+        await expect
+          .poll(async () => (await this.heard(since)).join(' '), { timeout: 20_000 })
+          .toContain(words);
+      }
       // Only heroes are named in what waits for a button.
       const beat = beatOf(content, event, ({ index }) => {
         const { id } = this.#state.party[index] ?? { id: 'rowan' };

@@ -12,6 +12,7 @@ const ROWS: readonly PageRow[] = [
   { id: 'items', label: 'Items', detail: 'Use potions, and look at what is in the bag.' },
   { id: 'equipment', label: 'Equipment', detail: 'Change weapons, armour, shields and charms.' },
   { id: 'skills', label: 'Skills', detail: 'Look at what everyone has learned, and use it.' },
+  { id: 'journal', label: 'Journal', detail: 'What you were asked to do, have beaten and have found.' },
   { id: 'save', label: 'Save', detail: 'Write down how far you have come.' },
   { id: 'settings', label: 'Settings', detail: 'Text speed, volumes, battles and effects.' },
   { id: 'title', label: 'Back to title', detail: 'Stop playing for now.' },

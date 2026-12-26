@@ -1,0 +1,7 @@
+/**
+ * What every chapter is called, by its number. The name stands on the card that
+ * a script shows when the chapter begins. The first one begins without a card.
+ */
+export const CHAPTERS: Readonly<Record<number, string>> = {
+  2: 'The Forest That Forgets',
+};

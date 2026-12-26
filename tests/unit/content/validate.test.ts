@@ -99,6 +99,7 @@ describe('findProblems', () => {
     ],
     ['an unknown item', '{ give: moon }', 'gives "moon", which does not exist'],
     ['an unknown sound', '{ sound: moon }', 'plays "moon", which does not exist'],
+    ['a chapter without a name', '{ chapter: 7 }', 'begins chapter 7, which has no name'],
     ['unknown music', '{ music: moon }', 'plays "moon", which does not exist'],
     ['a stranger who turns', '{ face: [zed, up] }', 'turns "zed", who is on no map'],
     ['someone who walks into a tree', '{ walk: [child, right] }', 'sends "child" where nobody can walk'],

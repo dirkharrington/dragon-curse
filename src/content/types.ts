@@ -7,6 +7,8 @@ export interface GameContent extends Content {
   /** What people ask of the hero, in the order of the story. */
   readonly quests: readonly Quest[];
   readonly secrets: readonly Secret[];
+  /** What every chapter is called that a script begins, by its number. */
+  readonly chapters: Readonly<Record<number, string>>;
   readonly songs: Readonly<Record<string, Song>>;
   readonly sounds: Readonly<Record<string, Song>>;
 }

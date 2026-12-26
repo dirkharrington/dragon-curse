@@ -14,6 +14,7 @@ import { TILE_SIZE, VIEW } from '../presenters/view';
 import type { AnyPageId, Services } from '../services';
 import { THEME } from '../ui/theme';
 import { SCENES } from './keys';
+import type { PageOpening } from './pageScene';
 
 /** Characters stand a little above the lower edge of their square. */
 const FOOT_LIFT = 2;
@@ -110,14 +111,14 @@ export class FieldScene extends Phaser.Scene {
         this.#openPage('menu');
         break;
       case 'pageOpened':
-        if (signal.page !== 'shop') {
-          this.#model.comeBack();
-          break;
-        }
         this.events.once(Phaser.Scenes.Events.RESUME, () => {
           this.#model.comeBack();
         });
-        this.#openPage(signal.page);
+        if (signal.page === 'chapter') {
+          this.#leaveFor(SCENES.chapter);
+        } else {
+          this.#openPage(signal.page);
+        }
         break;
       case 'battleOpened':
         this.#openBattle(signal.start);
@@ -168,9 +169,14 @@ export class FieldScene extends Phaser.Scene {
   }
 
   #openPage(page: AnyPageId): void {
+    this.#leaveFor(SCENES.page, { page, from: SCENES.field } satisfies PageOpening);
+  }
+
+  /** Lets another screen lie over the map until it closes. */
+  #leaveFor(key: string, data?: object): void {
     this.scene.sleep(SCENES.hud);
     this.scene.pause();
-    this.scene.launch(SCENES.page, { page, from: SCENES.field });
+    this.scene.launch(key, data);
   }
 
   #openBattle(start: BattleStart): void {
@@ -189,9 +195,7 @@ export class FieldScene extends Phaser.Scene {
       this.events.once(Phaser.Scenes.Events.RESUME, () => {
         camera.fadeIn(THEME.time.fade * 2);
       });
-      this.scene.sleep(SCENES.hud);
-      this.scene.pause();
-      this.scene.launch(SCENES.battle, { start });
+      this.#leaveFor(SCENES.battle, { start });
     });
   }
 

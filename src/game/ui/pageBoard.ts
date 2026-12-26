@@ -157,7 +157,8 @@ export class PageBoard extends Phaser.GameObjects.Container {
     const right = window.width - padding;
     window.add(new Label(this.scene, padding, y, label, 'quiet'));
     if (next === undefined) {
-      window.add(new Label(this.scene, right, y, value).setOrigin(1, 0));
+      const tone = trend === 'down' ? 'worse' : 'normal';
+      window.add(new Label(this.scene, right, y, value, tone).setOrigin(1, 0));
       return;
     }
     const isBetter = trend === 'up';

@@ -9,7 +9,9 @@ import { DialogueModel } from './presenters/dialogue';
 import { FieldModel } from './presenters/field';
 import type { MenuModel } from './presenters/menu';
 import { EquipmentPage } from './presenters/pages/equipment';
+import { ForgePage } from './presenters/pages/forge';
 import { ItemsPage } from './presenters/pages/items';
+import { JournalPage } from './presenters/pages/journal';
 import { MainMenuPage } from './presenters/pages/mainMenu';
 import type { Page, PageId } from './presenters/pages/page';
 import { SettingsPage } from './presenters/pages/settings';
@@ -52,8 +54,8 @@ export interface Outside {
   readonly isCalm: boolean;
 }
 
-/** A page of the menu, or one of the two that other things open. */
-export type AnyPageId = PageId | 'menu' | 'shop';
+/** A page of the menu, or one that other things open. */
+export type AnyPageId = PageId | 'menu' | 'shop' | 'forge';
 
 /** A game being played, with the walk around its world. */
 export interface Game {
@@ -148,10 +150,14 @@ export class Services {
         return new EquipmentPage(this.#session);
       case 'skills':
         return new SkillsPage(this.#session);
+      case 'journal':
+        return new JournalPage(this.#session);
       case 'save':
         return new SavePage(this.#session, this.slots, formatDate, now);
       case 'shop':
         return new ShopPage(this.#session);
+      case 'forge':
+        return new ForgePage(this.#session);
     }
   }
 

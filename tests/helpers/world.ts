@@ -366,6 +366,7 @@ export function makeContent(changes: Partial<GameContent> = {}): GameContent {
     forge: FORGE,
     quests: [],
     secrets: [],
+    chapters: { 2: 'Further On' },
     shops: { stall: { id: 'stall', name: 'Stall', stock: ['minor-potion', 'sword', 'hammer'] } },
     maps: { field: map(FIELD), shed: map(SHED) },
     scripts: parseScripts('test.yaml', SCRIPTS),

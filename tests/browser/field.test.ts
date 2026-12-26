@@ -127,6 +127,27 @@ describe('the field', () => {
     expect(shake).toHaveBeenCalled();
   }, 60_000);
 
+  it('shows a card between two chapters', async () => {
+    play = await Play.open({
+      isCalm: false,
+      state: {
+        position: { mapId: 'vale', x: 53, y: 22, facing: 'right' },
+        flags: { 'king-cursed': true, 'sent-east': true },
+      },
+    });
+    await play.walk('right', 1);
+    await play.hears('smell of resin');
+    await play.press('confirm', 'confirm');
+    await play.hears('Chapter 2. The Forest That Forgets.');
+    expect(play.isActive(SCENES.field)).toBe(false);
+    // A tap goes on, and a second one changes nothing.
+    await play.click(200, 100);
+    await play.press('confirm');
+    await play.until(() => play.isActive(SCENES.field) && play.game.field.isFree);
+    expect(play.isActive(SCENES.chapter)).toBe(false);
+    expect(play.game.field.state.chapter).toBe(2);
+  });
+
   it('needs a game', async () => {
     play = await Play.open();
     const create = (key: string) => () => {
@@ -134,5 +155,6 @@ describe('the field', () => {
     };
     expect(create(SCENES.field)).toThrow('needs a game');
     expect(create(SCENES.battle)).toThrow('needs a battle');
+    expect(create(SCENES.chapter)).toThrow('needs a game');
   });
 });

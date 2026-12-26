@@ -3,15 +3,19 @@ import { describe, expect, it } from 'vitest';
 import { CHARACTERS } from '../../src/content/characters';
 import { TERRAINS } from '../../src/content/terrains';
 import { STATUS_WORDS } from '../../src/game/presenters/party';
+import { EquipmentPage } from '../../src/game/presenters/pages/equipment';
+import { ForgePage } from '../../src/game/presenters/pages/forge';
 import { ItemsPage } from '../../src/game/presenters/pages/items';
+import { JournalPage } from '../../src/game/presenters/pages/journal';
 import type { Page } from '../../src/game/presenters/pages/page';
 import { SkillsPage } from '../../src/game/presenters/pages/skills';
 import { Session } from '../../src/game/presenters/session';
 import { measure, wrap } from '../../src/game/presenters/text';
 import { planGround } from '../../src/game/presenters/tiles';
 import { THEME } from '../../src/game/ui/theme';
-import { newHero, newPiece, xpForLevel } from '../../src/core/party/hero';
-import { newGame } from '../../src/core/state/state';
+import type { TemperId } from '../../src/core/forge/tempers';
+import { newHero, xpForLevel } from '../../src/core/party/hero';
+import { newGame, type GameState } from '../../src/core/state/state';
 import { drawSprites } from '../../tools/art/build';
 import { artFacts } from '../../tools/art/facts';
 import { fontWidths, GLYPHS } from '../../tools/art/font';
@@ -68,28 +72,111 @@ describe('the words of the game', () => {
   const padding = THEME.space.window * 2;
   const linesOf = (text: string, width: number): number => wrap(text, widths, width - padding).length;
 
-  /** Everything a page can say about its lines. */
-  const details = (shown: Page): string[] =>
-    shown.view.tabs.flatMap((_tab, index) => {
-      shown.point('tab', index);
-      return (shown.view.list?.items ?? []).map(({ detail, reason }) => reason ?? detail);
-    });
+  const listRoom = page.list.width - padding - THEME.space.cursor;
+  const sideRoom = page.side.width - padding;
+  /** With the title, and with the last line clear of the edge. */
+  const factRoom = Math.floor((page.side.height - padding) / THEME.font.lineHeight) - 1;
 
-  it('fit into the window at the bottom of a page', () => {
+  /** Somebody who owns everything there is, and has done everything there is to do. */
+  const owner = (gold: number, level: number, temper: TemperId | null, flags: GameState['flags']): Session => {
     const items = Object.values(content.items);
-    const state = {
+    const slots = Object.fromEntries(
+      items.flatMap((item) =>
+        item.kind === 'gear' && item.wearers === null
+          ? [[item.slot, { itemId: item.id, level, temper }] as const]
+          : [],
+      ),
+    );
+    return new Session(content, {
       ...newGame(content, 1),
-      party: Object.keys(content.heroes).map((id) => ({
-        ...newHero(content, id),
-        xp: xpForLevel(50),
-        mp: 0,
-      })),
-      bag: Object.fromEntries(items.map(({ id }) => [id, 1])),
-      armoury: items.filter(({ kind }) => kind === 'gear').map(({ id }) => newPiece(id)),
+      flags,
+      gold,
+      party: Object.keys(content.heroes).map((id) => {
+        const hero = newHero(content, id);
+        return { ...hero, xp: xpForLevel(50), mp: 0, gear: { ...hero.gear, ...slots } };
+      }),
+      bag: gold === 0 ? {} : Object.fromEntries(items.map(({ id }) => [id, 9])),
+      armoury: items
+        .filter(({ kind }) => kind === 'gear')
+        .map(({ id }) => ({ itemId: id, level, temper })),
+      beaten: Object.fromEntries(Object.keys(content.enemies).map((id) => [id, 9999])),
+    });
+  };
+
+  /** All that is wrong with what a page shows, whatever line the cursor is on. */
+  const troubles = (shown: Page): readonly string[] => {
+    const found: string[] = [];
+    const check = (isFine: boolean, what: string, text: string): void => {
+      if (!isFine) {
+        found.push(`${shown.view.title}, ${what}: ${text}`);
+      }
     };
-    const session = new Session(content, state);
-    const texts = [...details(new ItemsPage(session)), ...details(new SkillsPage(session))];
+    shown.view.tabs.forEach((_tab, tab) => {
+      shown.point('tab', tab);
+      const { title, tabs, corner } = shown.view;
+      const bar = [title, ...tabs, corner].map((text) => measure(text, widths) + page.tabGap);
+      const edges = padding + THEME.space.cursor + page.tabGap;
+      check(bar.reduce((sum, width) => sum + width, edges) <= page.bar.width, 'bar', corner);
+      const lines = shown.view.list?.items ?? [];
+      lines.forEach(({ label, value, detail, reason }, row) => {
+        shown.point('row', row);
+        const gap = value === undefined ? 0 : THEME.space.gap;
+        const width = measure(label, widths) + measure(value ?? '', widths) + gap;
+        check(width <= listRoom, 'line', `${label} ${value ?? ''}`);
+        for (const text of [detail, reason ?? '', shown.view.detail]) {
+          check(linesOf(text, page.detail.width) <= 3, 'description', text);
+        }
+        const { side } = shown.view;
+        if (side?.kind === 'facts') {
+          check(measure(side.title, widths) <= sideRoom, 'title', side.title);
+          check(side.facts.length <= factRoom, 'number of facts', side.title);
+          for (const fact of side.facts) {
+            const next = fact.next === undefined ? 0 : measure(fact.next, widths) + THEME.space.gap * 4;
+            const wide = measure(fact.label, widths) + measure(fact.value, widths) + next + THEME.space.gap;
+            check(wide <= sideRoom, 'fact', `${fact.label} ${fact.value}`);
+          }
+        }
+      });
+    });
+    return [...new Set(found)];
+  };
+
+  /** Every flag that the journal looks at. */
+  const everything = Object.fromEntries(
+    [
+      ...content.quests.flatMap(({ notes, done }) => [...notes.flatMap(({ when }) => when), ...done]),
+      ...content.secrets.flatMap(({ found, clues }) => [
+        { flag: found },
+        ...clues.flatMap(({ when }) => when),
+      ]),
+    ].map(({ flag }) => [flag, true] as const),
+  );
+
+  it.each([
+    ['with everything', owner(99_999, 2, null, everything)],
+    ['with nothing to pay with', owner(0, 2, null, {})],
+    ['with a temper on everything', owner(99_999, 3, 'steadfast', everything)],
+    ['with the longest temper', owner(0, 3, 'keen', {})],
+    ['with the best of everything', owner(99_999, 5, 'ward', everything)],
+  ])('fit onto every page %s', (_how, session) => {
+    const pages = [ItemsPage, EquipmentPage, SkillsPage, JournalPage, ForgePage];
+    expect(pages.flatMap((Kind) => troubles(new Kind(session)))).toEqual([]);
+  });
+
+  it('fit for every step of a quest and every clue', () => {
+    const { quests, secrets, enemies } = content;
+    const texts = [
+      ...quests.flatMap(({ notes }) => notes.map(({ text }) => text)),
+      ...secrets.flatMap(({ about, clues }) => [about, ...clues.map(({ text }) => text)]),
+      ...Object.values(enemies).map(({ about }) => about),
+    ];
     expect(texts.filter((text) => linesOf(text, page.detail.width) > 3)).toEqual([]);
+  });
+
+  it('fit onto the card between chapters', () => {
+    const scale = THEME.font.large / THEME.font.size;
+    const names = Object.values(content.chapters);
+    expect(names.filter((name) => measure(name, widths) * scale > page.bar.width)).toEqual([]);
   });
 
   it('leave room for what comes of a skill in a battle', () => {
