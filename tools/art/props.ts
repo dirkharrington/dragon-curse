@@ -185,8 +185,9 @@ const well = (): Canvas => {
 };
 
 const marketStall = (): Canvas => {
-  const canvas = new Canvas(50, 42);
-  canvas.rect(3, 12, 2, 28, 'bark2').rect(45, 12, 2, 28, 'bark1');
+  // The posts are long enough to show a face between the goods and the awning.
+  const canvas = new Canvas(50, 56);
+  canvas.rect(3, 12, 2, 42, 'bark2').rect(45, 12, 2, 42, 'bark1');
   canvas.paint((x, y, current) => {
     if (x < 1 || x > 48 || y < 2 || y > 15) return current;
     const stripe = Math.floor((x - 1) / 6) % 2 === 0;
@@ -196,21 +197,14 @@ const marketStall = (): Canvas => {
     if (y > 10) return stripe ? 'fire0' : 'stone2';
     return stripe ? 'fire1' : 'stone3';
   });
-  canvas.box(1, 27, 48, 14, 'bark2', 'bark0').rect(2, 28, 46, 3, 'bark4').rect(2, 31, 46, 1, 'bark1');
-  for (let x = 9; x < 48; x += 8) canvas.rect(x, 32, 1, 8, 'bark1');
+  canvas.box(1, 41, 48, 14, 'bark2', 'bark0').rect(2, 42, 46, 3, 'bark4').rect(2, 45, 46, 1, 'bark1');
+  for (let x = 9; x < 48; x += 8) canvas.rect(x, 46, 1, 8, 'bark1');
   const goods: readonly (readonly [number, Colour, Colour])[] = [
     [6, 'fire1', 'fire2'], [11, 'fire1', 'fire2'], [17, 'leaf2', 'leaf3'], [22, 'leaf2', 'leaf3'],
     [28, 'sky1', 'sky3'], [33, 'plum1', 'plum2'], [39, 'fire3', 'fire4'], [44, 'fire3', 'fire4'],
   ];
-  for (const [x, dark, light] of goods) canvas.ellipse(x, 26, 2.4, 2.4, dark).rect(x - 1, 24, 1, 2, light);
-  canvas.outline('ink');
-  // Longer posts leave room for a face between the goods and the awning.
-  const lift = 14;
-  return new Canvas(50, 42 + lift)
-    .draw(canvas.cut(0, 15, 50, 8), 0, 15)
-    .draw(canvas.cut(0, 15, 50, 8), 0, 22)
-    .draw(canvas.cut(0, 15, 50, 27), 0, 15 + lift)
-    .draw(canvas.cut(0, 0, 50, 16), 0, 0);
+  for (const [x, dark, light] of goods) canvas.ellipse(x, 40, 2.4, 2.4, dark).rect(x - 1, 38, 1, 2, light);
+  return canvas.outline('ink');
 };
 
 const cart = (): Canvas => {
