@@ -41,45 +41,91 @@ function carriedFrom({ scripts }: Content, map: WorldMap, flags: Flags, at: Poin
   return null;
 }
 
-/** The free squares of each map, kept for as long as the story stands still. */
-const kept = new WeakMap<Flags, Map<WorldMap, readonly boolean[]>>();
+/** Where a step onto each square of a map leads, row by row. Null where nobody can go. */
+type Landings = readonly (Place | null)[];
 
-/** Which squares of a map can be entered, row by row. */
-function openSquares(content: Content, map: WorldMap, flags: Flags): readonly boolean[] {
-  const known = kept.get(flags) ?? new Map<WorldMap, readonly boolean[]>();
-  kept.set(flags, known);
-  const squares =
-    known.get(map) ??
-    Array.from({ length: map.width * map.height }, (_none, index) =>
-      canEnter(content, map, flags, { x: index % map.width, y: Math.floor(index / map.width) }),
-    );
-  known.set(map, squares);
-  return squares;
+/** What is known about a map: the flags that open and close ways on it, and its landings so far. */
+interface Survey {
+  readonly flags: readonly string[];
+  readonly landings: Map<string, Landings>;
 }
 
-/** The square next to a place, or null if it is blocked. */
-function besides(content: Content, state: GameState, from: Place, direction: Direction): Point | null {
-  const map = lookup(content.maps, from.mapId, 'map');
-  const to = stepFrom(from, direction);
-  return isInside(map, to) && openSquares(content, map, state.flags)[to.y * map.width + to.x] ? to : null;
+const surveys = new WeakMap<Content, Map<WorldMap, Survey>>();
+
+/** Every flag that decides who or what stands on a map, or where a step onto it leads. */
+const flagsThatMatter = ({ scripts }: Content, map: WorldMap): readonly string[] => {
+  const steps = map.spots
+    .filter(({ on }) => on === 'touch')
+    .flatMap(({ script }) => lookup(scripts, script, 'script'));
+  const conditions = [
+    ...[...map.props, ...map.actors, ...map.spots].flatMap(({ when }) => when),
+    ...steps.flatMap((step) => (step.op === 'unless' ? step.when : [])),
+  ];
+  return [...new Set(conditions.map(({ flag }) => flag))];
+};
+
+function surveyOf(content: Content, map: WorldMap): Survey {
+  const known = surveys.get(content) ?? new Map<WorldMap, Survey>();
+  surveys.set(content, known);
+  const survey = known.get(map) ?? { flags: flagsThatMatter(content, map), landings: new Map() };
+  known.set(map, survey);
+  return survey;
+}
+
+const landOn = (content: Content, map: WorldMap, flags: Flags, at: Point): Place | null =>
+  canEnter(content, map, flags, at)
+    ? (map.exits.find((one) => same(one, at))?.to ??
+      carriedFrom(content, map, flags, at) ?? { mapId: map.id, x: at.x, y: at.y })
+    : null;
+
+/** Works out the landings of a map only once for all times at which they are the same. */
+function landingsOn(content: Content, map: WorldMap, flags: Flags): Landings {
+  const survey = surveyOf(content, map);
+  const key = survey.flags.filter((flag) => flags[flag]).join();
+  const landings =
+    survey.landings.get(key) ??
+    Array.from({ length: map.width * map.height }, (_none, index) =>
+      landOn(content, map, flags, { x: index % map.width, y: Math.floor(index / map.width) }),
+    );
+  survey.landings.set(key, landings);
+  return landings;
 }
 
 /** Where a step leads, through a door if there is one, or null if it is blocked. */
-function stepInto(content: Content, state: GameState, from: Place, direction: Direction): Place | null {
-  const to = besides(content, state, from, direction);
-  if (to === null) {
-    return null;
-  }
+function stepInto(content: Content, { flags }: GameState, from: Place, direction: Direction): Place | null {
   const map = lookup(content.maps, from.mapId, 'map');
-  const exit = map.exits.find((one) => same(one, to));
-  return (
-    exit?.to ?? carriedFrom(content, map, state.flags, to) ?? { mapId: from.mapId, x: to.x, y: to.y }
-  );
+  const to = stepFrom(from, direction);
+  return isInside(map, to) ? (landingsOn(content, map, flags)[to.y * map.width + to.x] as Place | null) : null;
 }
 
 interface Step {
   readonly from: Place;
   readonly direction: Direction;
+}
+
+/** Everywhere somebody can go from one place, the nearest first, as far as anybody has looked. */
+interface Search {
+  readonly content: Content;
+  readonly start: string;
+  /** Every place found so far, with the step that led there. */
+  readonly before: Map<string, Step | null>;
+  readonly found: Place[];
+  /** How many of them have been looked around from. */
+  done: number;
+}
+
+/** The last search, so that somebody who looks for several things from one place looks only once. */
+const searches = new WeakMap<Flags, Search>();
+
+function searchFrom(content: Content, { flags, position }: GameState): Search {
+  const start = keyOf(position);
+  const last = searches.get(flags);
+  if (last?.content === content && last.start === start) {
+    return last;
+  }
+  const search = { content, start, before: new Map([[start, null]]), found: [position], done: 0 };
+  searches.set(flags, search);
+  return search;
 }
 
 /** The steps that led to a place, from the first to the last. */
@@ -97,21 +143,25 @@ export function findWay(
   state: GameState,
   isGoal: (place: Place) => boolean,
 ): readonly Direction[] | null {
-  const { position } = state;
-  const before = new Map<string, Step | null>([[keyOf(position), null]]);
-  const open: Place[] = [position];
-  for (const here of open) {
+  const search = searchFrom(content, state);
+  const { before, found } = search;
+  for (const [index, here] of found.entries()) {
     if (isGoal(here)) {
       return trace(before, here);
     }
+    if (index < search.done) {
+      continue;
+    }
     for (const direction of DIRECTIONS) {
       const next = stepInto(content, state, here, direction);
-      if (next !== null && !before.has(keyOf(next))) {
-        before.set(keyOf(next), { from: here, direction });
+      const key = next === null ? '' : keyOf(next);
+      if (next !== null && !before.has(key)) {
+        before.set(key, { from: here, direction });
         // The loop goes on with whatever is added here.
-        open.push(next);
+        found.push(next);
       }
     }
+    search.done = index + 1;
   }
   return null;
 }
@@ -135,10 +185,11 @@ export function nearestErrand(content: Content, state: GameState, ids: readonly 
       }
       if ('on' in target && target.on === 'touch') {
         // Nobody can stay there if it carries them off, so the way there ends one step before.
-        onto = DIRECTIONS.filter((direction) => {
-          const next = besides(content, state, place, direction);
-          return next !== null && same(next, target);
-        });
+        onto = DIRECTIONS.filter(
+          (direction) =>
+            same(stepFrom(place, direction), target) &&
+            stepInto(content, state, place, direction) !== null,
+        );
         return onto.length > 0;
       }
       facing =

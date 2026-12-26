@@ -173,6 +173,26 @@ describe('findProblems', () => {
     expect(problems(world(2))).toEqual(['map field: has a banner at 2, 0 on grass']);
   });
 
+  it('lets buoys float on every kind of water and nowhere else', () => {
+    const { terrains, props, maps } = makeContent();
+    const world = (water: string, x: number): Partial<GameContent> => {
+      const field = map(`${FIELD}place: [{ prop: buoy, at: [${x}, 3] }]\n`);
+      return {
+        terrains: { ...terrains, [water]: { id: water, kind: 'blob', walkable: false } },
+        props: { ...props, buoy: { ...(props['oak'] as GameContent['props'][string]), id: 'buoy' } },
+        maps: {
+          ...maps,
+          field: { ...field, terrain: field.terrain.map((id) => (id === 'water' ? water : id)) },
+        },
+      };
+    };
+    for (const water of ['water', 'brook', 'sea']) {
+      expect(problems(world(water, 5))).toEqual([]);
+    }
+    expect(problems(world('marsh', 5))).toEqual(['map field: has a buoy at 5, 3 on marsh']);
+    expect(problems(world('sea', 2))).toEqual(['map field: has a buoy at 2, 3 on grass']);
+  });
+
   it('notices people who are walled in', () => {
     const text = FIELD.replace('  ......\n  .T..C.', '  ...T..\n  .T..CT').replace('[0, 1], script', '[5, 0], script');
     const found = problems({ maps: { ...makeContent().maps, field: map(text) } });

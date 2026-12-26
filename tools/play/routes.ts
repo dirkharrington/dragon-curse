@@ -10,6 +10,8 @@ export type Stop =
     }
   /** Fights on a map until the hero in front has reached a level. */
   | { readonly train: number; readonly on: string }
+  /** Buys something for somebody else, unless there is enough of it in the bag. */
+  | { readonly buy: string; readonly enough: number; readonly at: string }
   /** Does something again and again until a flag is set. */
   | { readonly until: string; readonly stops: readonly Stop[] };
 
@@ -74,7 +76,8 @@ export const ROUTES: readonly Route[] = [
       ...visit('tilda', 'tilda', 'maud', 'brannoc', 'vale-shrine', 'goose', 'charred-tree', 'dawnbells'),
       ...visit('blue-door', 'barrow-stone-right', 'maud', 'vale-shrine', 'goose', 'ember-goose'),
       ...visit('vale-chest-woods', 'vale-chest-hills', 'nettie', 'hobb', 'scrap-crate', 'royal-anvil'),
-      ...visit('scrap-crate', 'orla'),
+      { buy: 'iron-scrap', enough: 2, at: 'scrap-crate' },
+      ...visit('orla'),
       { visit: 'orla', answer: 1 },
       ...visit('fenn', 'ottoline', 'jubilee', 'ilse', 'ilse', 'books-cookery'),
       ...visit('crypt-chest-potions', 'crypt-chest-steel', 'lever-crown'),
@@ -107,8 +110,8 @@ export const ROUTES: readonly Route[] = [
       ...visit('osric', 'posy'),
       { visit: 'thora', answer: 2 },
       { visit: 'thora', answer: 1 },
-      ...visit('thora', 'pell', 'pell-later', 'head-chest', 'keepers-log-one', 'chain-foot'),
-      ...visit('foot-chest', 'ember-stove', 'rooms-chest', 'keepers-log-two'),
+      ...visit('thora', 'pell', 'pell-later', 'head-chest', 'keepers-log-one', 'wax-foot'),
+      ...visit('chain-foot', 'rose-foot', 'foot-chest', 'ember-stove', 'rooms-chest', 'keepers-log-two'),
       { until: 'candle-store', stops: visit('chain-rooms-south', 'loose-boards') },
       ...visit('candle-chest', 'stair-chest-north', 'keepers-log-three', 'stair-chest-south'),
       { train: 19, on: 'lighthouse-stair' },
@@ -132,6 +135,8 @@ export function follow(robot: Robot, { stops }: { readonly stops: readonly Stop[
       robot.visit(stop.visit, stop.answer);
     } else if ('train' in stop) {
       robot.train(stop.train, stop.on);
+    } else if ('buy' in stop) {
+      robot.buy(stop.buy, stop.enough, stop.at);
     } else {
       while (robot.state.flags[stop.until] !== true) {
         follow(robot, stop);

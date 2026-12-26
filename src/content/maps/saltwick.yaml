@@ -125,7 +125,7 @@ spots:
   - { id: locked-house-east, at: [45, 9], on: search, script: net-house }
   - { id: gangway, at: [30, 31], on: search, script: gangway }
   - { id: gangway-below, at: [30, 32], on: search, script: gangway }
-  - { id: saltwick-first-10, at: [3, 10], on: touch, script: saltwick-first, when: '!saw-saltwick' }
-  - { id: saltwick-first-11, at: [3, 11], on: touch, script: saltwick-first, when: '!saw-saltwick' }
-  - { id: saltwick-first-12, at: [3, 12], on: touch, script: saltwick-first, when: '!saw-saltwick' }
-  - { id: saltwick-first-13, at: [3, 13], on: touch, script: saltwick-first, when: '!saw-saltwick' }
+  - { id: saltwick-first-1, at: [1, 10], on: touch, script: saltwick-first, when: '!saw-saltwick' }
+  - { id: saltwick-first-2, at: [2, 11], on: touch, script: saltwick-first, when: '!saw-saltwick' }
+  - { id: saltwick-first-3, at: [2, 12], on: touch, script: saltwick-first, when: '!saw-saltwick' }
+  - { id: saltwick-first-4, at: [1, 13], on: touch, script: saltwick-first, when: '!saw-saltwick' }

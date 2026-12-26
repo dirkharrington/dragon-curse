@@ -104,7 +104,5 @@ spots:
   - { id: coast-chest, at: [12, 20], on: search, script: coast-chest, when: '!coast-chest' }
   - { id: coast-chest-east, at: [56, 20], on: search, script: coast-chest-east, when: '!coast-chest-east' }
   - { id: coast-shrine, at: [42, 10], on: search, script: shrine }
-  - { id: first-sea, at: [9, 14], on: touch, script: first-sea, when: '!saw-the-sea' }
-  - { id: first-sea-below, at: [9, 15], on: touch, script: first-sea, when: '!saw-the-sea' }
-  - { id: first-sea-above, at: [9, 13], on: touch, script: first-sea, when: '!saw-the-sea' }
-  - { id: first-sea-lower, at: [9, 16], on: touch, script: first-sea, when: '!saw-the-sea' }
+  - { id: first-sea, at: [7, 14], on: touch, script: first-sea, when: '!saw-the-sea' }
+  - { id: first-sea-below, at: [7, 15], on: touch, script: first-sea, when: '!saw-the-sea' }

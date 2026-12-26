@@ -36,8 +36,13 @@ const flagsOfTheGame = (): readonly string[] => {
 /** What has to be true at the end of each route. */
 const GOALS: Readonly<Record<string, (robot: Robot) => void>> = {
   story: ({ state }) => {
-    expect(state.flags).toMatchObject({ 'dawnbrand-mended': true, 'names-back': true });
-    expect(state.party.map(({ id }) => id)).toEqual(['rowan', 'wren']);
+    expect(state.flags).toMatchObject({
+      'dawnbrand-mended': true,
+      'names-back': true,
+      'light-burns': true,
+    });
+    expect(state.party.map(({ id }) => id)).toEqual(['rowan', 'wren', 'osric']);
+    expect(state.position.mapId).toBe('dunmarrow-mole');
     expect(state.chapter).toBe(3);
   },
   secrets: ({ state }) => {

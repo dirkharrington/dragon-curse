@@ -70,7 +70,7 @@ const cliffFace = (): Canvas =>
     const tone = noise(along > 9 ? 1 : 0, row, 631);
     if (y > 11) return tone > 0.5 ? 'stone0' : 'dusk';
     if (step < 1) return 'stone2';
-    return tone > 0.5 || noise(x, y, 632) > 0.9 ? 'stone1' : 'stone0';
+    return noise(x, y, 632) > 0.9 ? 'stone0' : 'stone1';
   });
 
 /** The top of a cliff: short grass, bitten off by the wind. */

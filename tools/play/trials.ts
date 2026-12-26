@@ -212,10 +212,20 @@ function formationOf(content: Content, bossId: string): Formation {
   throw new Error(`No script leads to a battle against "${bossId}"`);
 }
 
-/** Fights every battle of the game many times over. */
-export function weigh(content: Content, fights: { readonly boss: number; readonly wild: number }): Balance {
+/** Which fights to weigh. All of them take a while. */
+export interface Trials {
+  readonly bosses: readonly BossTrial[];
+  readonly zones: typeof ZONE_TRIALS;
+}
+
+/** Fights every battle of the game many times over, or only some of them. */
+export function weigh(
+  content: Content,
+  fights: { readonly boss: number; readonly wild: number },
+  { bosses, zones }: Trials = { bosses: BOSS_TRIALS, zones: ZONE_TRIALS },
+): Balance {
   return {
-    bosses: BOSS_TRIALS.map(({ id, ready, without }) => {
+    bosses: bosses.map(({ id, ready, without }) => {
       const formation = formationOf(content, id);
       const go = (changes: Partial<Trial>): Outlook =>
         outlook(content, { ...ready, ...changes }, formation, fights.boss);
@@ -227,7 +237,7 @@ export function weigh(content: Content, fights: { readonly boss: number; readonl
         stronger: go({ level: ready.level + TARGETS.extraLevels }),
       };
     }),
-    wild: ZONE_TRIALS.flatMap(({ id, ready }) => {
+    wild: zones.flatMap(({ id, ready }) => {
       const { groups, background } = lookup(content.zones, id, 'zone');
       return groups.map(({ foes }) => ({
         id,

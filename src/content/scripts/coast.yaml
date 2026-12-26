@@ -2,7 +2,7 @@
 
 first-sea:
   - The forest ends as if somebody had drawn a line. Behind the line there is only sky, and below the sky something that moves.
-  - look: right 3
+  - look: right 5
   - Wren: "...It doesn't stop."
   - Wren: "Gran said it was a forest that has lain down. She never said that it was still breathing."
   - Far out on a rock stands a tower, red and white. Any lamp is dark at noon. This one looks darker than that.
@@ -52,7 +52,7 @@ old-boat:
 
 coast-chest:
   - sound: chest
-  - { give: potion, count: 3, once: coast-chest }
+  - { give: frost-glass, count: 2, once: coast-chest }
 
 coast-chest-east:
   - sound: chest

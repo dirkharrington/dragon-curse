@@ -100,7 +100,10 @@ describe('the words of the game', () => {
       armoury: items
         .filter(({ kind }) => kind === 'gear')
         .map(({ id }) => ({ itemId: id, level, temper })),
-      beaten: Object.fromEntries(Object.keys(content.enemies).map((id) => [id, 9999])),
+      // The story leads to every boss only once.
+      beaten: Object.fromEntries(
+        Object.values(content.enemies).map(({ id, isBoss }) => [id, isBoss ? 1 : 9999]),
+      ),
     });
   };
 

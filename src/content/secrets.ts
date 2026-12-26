@@ -150,7 +150,7 @@ export const SECRETS: readonly Secret[] = [
   },
   {
     id: 'ember-stove',
-    name: 'The Stove That Never Went Out',
+    name: 'The Patient Stove',
     place: 'Lighthouse',
     about: 'Three generations of Vanes warmed their feet on it, and never asked.',
     found: 'ember-stove',

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { errandFor, findWay, nearestErrand } from '../../../tools/play/way';
+import { errandFor, findWay, nearestErrand, switchTowards } from '../../../tools/play/way';
 import { parseScripts } from '../../../tools/content/scripts';
-import { makeContent, makeState } from '../../helpers/world';
+import { map, makeContent, makeState } from '../../helpers/world';
 
 const content = makeContent();
 const state = makeState(content);
@@ -99,5 +99,64 @@ describe('errandFor', () => {
     const later = makeState(content, { flags: { 'child-left': true } });
     expect(() => errandFor(content, later, 'child')).toThrow('no way to "child" from field 2,1');
     expect(errandFor(content, later, 'under-tree').facing).not.toBeNull();
+  });
+});
+
+describe('switchTowards', () => {
+  /** A quay with two gates of which only one is ever open, two levers, and a boat. */
+  const QUAY = `
+id: field
+name: Quay
+music: calm
+ground: |2
+  ,,,,,,
+  ~~~~~~
+place:
+  - { prop: oak, at: [2, 0], when: '!open' }
+  - { prop: oak, at: [4, 0], when: open }
+spots:
+  - { id: lever, at: [0, 1], on: search, script: lever }
+  - { id: far-lever, at: [3, 1], on: search, script: lever }
+  - { id: ambush, at: [1, 1], on: search, script: ambush }
+  - { id: boat, at: [5, 1], on: search, script: boat }
+`;
+  const LEVERS = `
+lever:
+  - ask: Pull it?
+    options:
+      - label: Yes
+        then:
+          - It creaks.
+          - if: open
+            then: [{ clear: open }]
+            else: [{ set: open }]
+      - { label: No, then: [Better not.] }
+boat:
+  - warp: [shed, 1, 1, down]
+ambush:
+  - battle: [Rat]
+    background: cellar
+  - warp: [shed, 1, 1, down]
+`;
+  const quay = makeContent({
+    maps: { ...content.maps, field: map(QUAY) },
+    scripts: { ...content.scripts, ...parseScripts('levers.yaml', LEVERS) },
+  });
+  const start = makeState(quay, { position: { mapId: 'field', x: 0, y: 0, facing: 'down' } });
+  const canReach = (isGoal: Parameters<typeof findWay>[2]) => (at: typeof start) =>
+    findWay(quay, at, isGoal) !== null;
+
+  it('finds what opens the way, over as many of them as it takes', () => {
+    const lever = { way: [], facing: 'down' };
+    expect(switchTowards(quay, start, canReach(({ x }) => x === 3))).toEqual(lever);
+    // The gate behind the first one is only open while the first one is shut.
+    expect(switchTowards(quay, start, canReach(({ x }) => x === 5))).toEqual(lever);
+    // And then there is a boat. Nobody would start a fight for the sake of a way.
+    expect(switchTowards(quay, start, canReach(({ mapId }) => mapId === 'shed'))).toEqual(lever);
+  });
+
+  it('says so when nothing helps', () => {
+    expect(switchTowards(quay, start, () => false)).toBeNull();
+    expect(switchTowards(content, state, () => false)).toBeNull();
   });
 });

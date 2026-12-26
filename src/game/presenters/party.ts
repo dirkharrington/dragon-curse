@@ -25,7 +25,7 @@ export const STATUS_WORDS: Readonly<Record<Status, string>> = {
   sleep: 'Asleep',
   silence: 'Silenced',
   stun: 'Stunned',
-  weakened: 'Weakened',
+  weakened: 'Weak',
   shielded: 'Shielded',
 };
 

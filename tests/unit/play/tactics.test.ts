@@ -157,6 +157,98 @@ describe('ordersFor', () => {
     });
   });
 
+  describe('with nothing getting through for now', () => {
+    const PHASE = { background: 'cellar', moves: [], nears: '', begins: '' };
+    /** The order of a hero whose blows and magic do a share of what they will do later. */
+    const orderAt = (share: number, changes: Partial<GameState> = {}) => {
+      const list = [
+        { ...PHASE, steel: share, magic: share },
+        { ...PHASE, steel: 1, magic: 1 },
+      ];
+      const Boss = { ...content.enemies['Boss'], phases: { rounds: 2, list } } as never;
+      const world = makeContent({ enemies: { ...content.enemies, Boss } });
+      return ordersFor(world, battleWith(world, ['Boss'], changes))[0];
+    };
+
+    it('saves its magic, and its strength when even a blow is in vain', () => {
+      expect(orderAt(0.5)).toMatchObject({ skillId: 'smash' });
+      expect(orderAt(0.25)).toEqual(HIT);
+      expect(orderAt(0.1)).toEqual({ type: 'guard' });
+    });
+
+    it('looks after smaller wounds in the meantime', () => {
+      const party = [hero(content, 'rowan', 1, { hp: 22 })];
+      expect(orderAt(1, { party })).toMatchObject({ skillId: 'smash' });
+      expect(orderAt(0.1, { party })).toMatchObject({ skillId: 'mend' });
+    });
+  });
+
+  describe('with somebody who looks after everyone', () => {
+    const plan = content.heroes['wren'] as NonNullable<(typeof content.heroes)[string]>;
+    const smash = content.skills['smash'] as NonNullable<(typeof content.skills)[string]>;
+    /** A world in which Wren knows a few skills more. */
+    const worldWhere = (...skills: string[]) =>
+      makeContent({
+        heroes: { ...content.heroes, wren: { ...plan, skills: skills.map((skillId) => ({ level: 1, skillId })) } },
+        skills: {
+          ...content.skills,
+          haven: {
+            ...smash,
+            id: 'haven',
+            target: 'all-allies',
+            effects: [{ type: 'afflict', status: 'shielded', chance: 1 }],
+          },
+          rouse: { ...smash, id: 'rouse', target: 'one-ally', effects: [{ type: 'revive', share: 0.5 }] },
+        },
+      });
+    const wren = (changes = {}) => hero(content, 'wren', 1, { mp: 9, ...changes });
+
+    it('helps everyone at once, if more than one needs it', () => {
+      const world = worldWhere('choir');
+      const ordersOf = (...hp: [number, number]) =>
+        ordersFor(
+          world,
+          battleWith(world, ['Rat'], { party: [wren({ hp: hp[0] }), hero(world, 'rowan', 1, { hp: hp[1] })] }),
+        );
+      expect(ordersOf(15, 10)).toEqual([{ type: 'skill', skillId: 'choir', target: 0 }, HIT]);
+      expect(ordersOf(30, 10)).toEqual([HIT, { type: 'skill', skillId: 'mend', target: 1 }]);
+      const hurt = battleWith(world, ['Rat'], {
+        party: [wren({ hp: 15 }), hero(world, 'rowan', 1, { hp: 10, mp: 0 })],
+      });
+      expect(ordersFor(world, suffering(hurt, { silence: 2 }, {}))).toEqual([HIT, HIT]);
+    });
+
+    it('keeps enough magic to do that again', () => {
+      const world = worldWhere('choir', 'smash');
+      const orderWith = (mp: number) =>
+        ordersFor(world, battleWith(world, ['Boss'], { party: [wren({ mp })] }))[0];
+      expect(orderWith(6)).toMatchObject({ skillId: 'smash' });
+      expect(orderWith(5)).toEqual(HIT);
+    });
+
+    it('finds shelter from a boss, once', () => {
+      const world = worldWhere('haven');
+      const against = (foe: string) => battleWith(world, [foe], { party: [wren(), wren()] });
+      const shelter = { type: 'skill', skillId: 'haven', target: 0 };
+      expect(ordersFor(world, against('Boss'))).toEqual([shelter, HIT]);
+      expect(ordersFor(world, against('Rat'))).toEqual([HIT, HIT]);
+      expect(ordersFor(world, suffering(against('Boss'), { shielded: 2 }, {}))).toEqual([HIT, HIT]);
+      expect(ordersFor(world, suffering(against('Boss'), { silence: 2 }, { silence: 2 }))).toEqual([HIT, HIT]);
+    });
+
+    it('wakes the fallen without a potion, if it can speak', () => {
+      const world = worldWhere('rouse');
+      const party = [hero(world, 'rowan', 1, { hp: 0 }), wren()];
+      const start = battleWith(world, ['Rat'], { party, bag: { emberwake: 1 } });
+      expect(ordersFor(world, start)[1]).toEqual({ type: 'skill', skillId: 'rouse', target: 0 });
+      expect(ordersFor(world, suffering(start, {}, { silence: 2 }))[1]).toEqual({
+        type: 'item',
+        itemId: 'emberwake',
+        target: 0,
+      });
+    });
+  });
+
   it('wakes whoever has fallen, once', () => {
     const party = [
       hero(content, 'rowan', 1, { hp: 4 }),
@@ -244,6 +336,21 @@ describe('dressing', () => {
     expect(dressing(content, { ...state, party })).toMatchObject({ slot: 'weapon', piece: 0 });
     expect(dressing(content, makeState(content))).toBeNull();
   });
+
+  it('knows that whoever lives by magic does not need a hard blow', () => {
+    const plan = content.heroes['rowan'] as NonNullable<(typeof content.heroes)[string]>;
+    const sage = { ...plan, growth: { ...plan.growth, wisdom: 3 }, gear: {} };
+    const staff = { ...content.items['sword'], id: 'staff', bonus: { attack: 1, wisdom: 4 } };
+    const world = (rowan: typeof plan) =>
+      makeContent({
+        heroes: { ...content.heroes, rowan },
+        items: { ...content.items, staff: staff as never },
+      });
+    const choice = (from: ReturnType<typeof world>) =>
+      dressing(from, makeState(from, { armoury: [newPiece('sword'), newPiece('staff')] }));
+    expect(choice(world(sage))).toMatchObject({ slot: 'weapon', piece: 1 });
+    expect(choice(world(plan))).toMatchObject({ slot: 'weapon', piece: 0 });
+  });
 });
 
 describe('forging', () => {
@@ -311,6 +418,11 @@ describe('shopping', () => {
     const stock = ['fang', 'scrap'];
     expect(buying({ gold: 55 }, stock)).toMatchObject({ itemId: 'scrap' });
     expect(buying({ gold: 55, bag: { scrap: 2 } }, stock)).toBeNull();
+    // What the first piece needs is not there for the second one any more.
+    const one = hero(content, 'rowan');
+    const party = [{ ...one, gear: { ...one.gear, armour: newPiece('vest') } }];
+    expect(buying({ gold: 55, party, bag: { scrap: 3 } }, stock)).toMatchObject({ itemId: 'scrap' });
+    expect(buying({ gold: 40, party, bag: { scrap: 3 } }, stock)).toBeNull();
   });
 
   it('wants nothing it has enough of or cannot use', () => {

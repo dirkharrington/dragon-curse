@@ -189,6 +189,70 @@ talk:
     expect(robot.state.flags).toEqual({ 'said-no': true, 'said-yes': true });
   });
 
+  it('does something again and again until it has worked', () => {
+    const knock = `
+trade:
+  - if: knocked
+    then: [{ set: opened }]
+    else: [{ set: knocked }]
+`;
+    const door = {
+      ...world,
+      maps: { ...world.maps, field: { ...world.maps['field'], zones: {} } as never },
+      scripts: { ...world.scripts, ...parseScripts('knock.yaml', knock) },
+    };
+    const robot = new Robot(door, 1);
+    follow(robot, { stops: [{ until: 'opened', stops: [{ visit: 'trader' }] }] });
+    expect(robot.state.flags).toEqual({ knocked: true, opened: true });
+  });
+
+  it('works a lever or takes a boat when there is no other way', () => {
+    const crossing = `
+bed:
+  - warp: [island, 1, 0, left]
+trade:
+  - set: arrived
+`;
+    const coast = {
+      ...world,
+      maps: {
+        ...world.maps,
+        field: {
+          ...world.maps['field'],
+          zones: {},
+          spots: [{ x: 5, y: 2, when: [], id: 'boat', on: 'search', script: 'bed' }],
+        } as never,
+      },
+      scripts: { ...world.scripts, ...parseScripts('crossing.yaml', crossing) },
+    };
+    const robot = new Robot(coast, 1);
+    robot.visit('hermit');
+    expect(robot.state.position.mapId).toBe('island');
+    expect(robot.state.flags).toEqual({ arrived: true });
+    // Nothing goes back from there.
+    expect(() => {
+      robot.visit('nurse');
+    }).toThrow('no way to "nurse" from island');
+  });
+
+  it('buys what somebody else needs, unless it has that already', () => {
+    const market = {
+      ...world,
+      items: { ...world.items, relic: { ...world.items['relic'], price: 5, limit: 3 } as never },
+      shops: { stall: { id: 'stall', name: 'Stall', stock: ['relic'] } },
+      maps: { ...world.maps, field: { ...world.maps['field'], zones: {} } as never },
+      scripts: { ...world.scripts, ...parseScripts('purse.yaml', 'opening:\n  - gold: 90') },
+    };
+    const robot = new Robot(market, 1);
+    robot.visit('trader');
+    expect(robot.state.bag).toEqual({});
+    const errand = { buy: 'relic', enough: 2, at: 'trader' };
+    follow(robot, { stops: [errand] });
+    expect(robot.state.bag).toEqual({ relic: 2 });
+    follow(robot, { stops: [errand] });
+    expect(robot.state.bag).toEqual({ relic: 2 });
+  });
+
   it('gives up when it gets nowhere', () => {
     const robot = new Robot(world, 1, 50);
     expect(() => {

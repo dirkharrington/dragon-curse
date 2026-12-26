@@ -43,6 +43,22 @@ describe('outlook', () => {
     expect(cold.rounds).toBeGreaterThan(outlook(small, grown, crowd, 20).rounds);
   });
 
+  it('can fight on as if nothing about the enemy ever changed', () => {
+    const phase = { background: 'cellar', moves: [{ skillId: 'attack', weight: 1 }], nears: '', begins: '' };
+    const list = [
+      { ...phase, steel: 0.05, magic: 0.05 },
+      { ...phase, steel: 1, magic: 1 },
+    ];
+    const boss = { ...small.enemies['Boss'], phases: { rounds: 2, list } } as never;
+    const world = { ...small, enemies: { ...small.enemies, Boss: boss } };
+    const strong = { ...ready, level: 9 };
+    const heedful = outlook(world, strong, against('Boss'), 20);
+    const heedless = outlook(world, { ...strong, isHeedless: true }, against('Boss'), 20);
+    // Whoever strikes at water has no magic left when it would help.
+    expect(heedless.hurt).toBeGreaterThan(heedful.hurt);
+    expect(outlook(small, { ...strong, isHeedless: true }, against('Rat'), 5).won).toBe(1);
+  });
+
   it('can be hopeless, or endless', () => {
     const hopeless = outlook(small, { level: 1, party: { rowan: {} }, bag: {} }, against('Boss', 'Boss', 'Boss'), 5);
     expect(hopeless).toMatchObject({ won: 0, hurt: 0 });

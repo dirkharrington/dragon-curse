@@ -1,4 +1,5 @@
 import { beginGame, perform } from '../../src/core/engine';
+import { countOf } from '../../src/core/items/bag';
 import { levelAt } from '../../src/core/party/hero';
 import type { Instruction } from '../../src/core/script/instructions';
 import { isForgeOpen } from '../../src/core/forge/forge';
@@ -60,6 +61,8 @@ export class Robot {
   #state: GameState;
   /** Whether it is on its way to a bed or a shop, and must not look for another one. */
   #isRetreating = false;
+  /** What it has been sent to buy, whether it wants that itself or not. */
+  #list: Extract<Command, { type: 'buy' }> | null = null;
 
   constructor(
     private readonly content: GameContent,
@@ -95,6 +98,17 @@ export class Robot {
       const { mapId, x, y } = this.#state.position;
       throw new Error(`There is no way to "${id}" from ${mapId} ${x},${y}`);
     }
+  }
+
+  /**
+   * Goes to a shop and sees to it that enough of something is in the bag afterwards.
+   *
+   * @param at The person or the thing that sells it.
+   */
+  buy(itemId: string, enough: number, at: string): void {
+    const count = enough - countOf(this.#state.bag, itemId);
+    this.#list = count > 0 ? { type: 'buy', itemId, count } : null;
+    this.visit(at);
   }
 
   /** Fights on a map until the hero in front has reached a level. */
@@ -268,6 +282,11 @@ export class Robot {
       return { type: 'fight', orders: ordersFor(this.content, this.#state) };
     }
     const shop = openShop(this.content, this.#state);
+    const errand = this.#list;
+    if (shop !== null && errand !== null) {
+      this.#list = null;
+      return errand;
+    }
     const wish =
       shop !== null
         ? shopping(this.content, this.#state, shop)

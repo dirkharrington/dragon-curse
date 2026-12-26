@@ -18,11 +18,10 @@ function report(routeId: string, seed: number): string {
   const robot = new Robot(buildContent(), seed);
   follow(robot, route);
   const { steps, battles, rests } = robot.diary;
-  const chapters = costOfChapters(robot.diary)
-    .slice(0, -1)
-    .map(({ defeats, seconds }, index) => {
-      return `chapter ${index + 1}: ${defeats} defeats, ${Math.round(seconds / 60)} minutes`;
-    });
+  const chapters = costOfChapters(robot.diary).map(
+    ({ defeats, seconds }, index) =>
+      `chapter ${index + 1}: ${defeats} defeats, ${Math.round(seconds / 60)} minutes`,
+  );
   return [`level ${robot.level}`, `${steps} steps`, `${battles} battles`, `${rests} rests`, ...chapters].join(', ');
 }
 
