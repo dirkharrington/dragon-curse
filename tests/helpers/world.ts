@@ -323,6 +323,9 @@ drama:
   - flash: 200
   - music: calm
   - chapter: 2
+welcome:
+  - join: wren
+  - And so there were two.
 reset:
   - warp: [field, 2, 2, up]
 last-stand:
@@ -344,7 +347,7 @@ export function makeContent(changes: Partial<GameContent> = {}): GameContent {
     opening: 'opening',
     terrains: {
       grass: { id: 'grass', kind: 'plain', walkable: true },
-      water: { id: 'water', kind: 'blob', walkable: false },
+      water: { id: 'water', kind: 'blob', walkable: false, sailable: true },
     },
     props: {
       oak: { id: 'oak', width: 1, height: 1, solid: ['#'], counter: false, flat: false },

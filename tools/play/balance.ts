@@ -2,17 +2,20 @@ import { startBattle } from '../../src/core/battle/fight';
 import type { Formation } from '../../src/core/battle/battle';
 import { perform } from '../../src/core/engine';
 import type { Bag } from '../../src/core/items/bag';
-import { newHero, newPiece, powerOf, rested, xpForLevel, type GearSlot, type Outfit } from '../../src/core/party/hero';
+import { GEAR_SLOTS, newHero, newPiece, powerOf, rested, xpForLevel, type GearSlot, type Outfit } from '../../src/core/party/hero';
 import type { Outcome } from '../../src/core/state/events';
 import { createRng } from '../../src/core/rng/rng';
 import { newGame, type Content, type GameState } from '../../src/core/state/state';
 import { ordersFor } from './tactics';
 
+/** What somebody wears. Empty places stay empty. */
+export type Wardrobe = Readonly<Partial<Record<GearSlot, string>>>;
+
 /** Who fights, and how well prepared. */
 export interface Trial {
   readonly level: number;
-  /** What everyone wears. Empty places stay empty. */
-  readonly gear: Partial<Record<GearSlot, string>>;
+  /** The heroes in their order, with what each of them wears. */
+  readonly party: Readonly<Record<string, Wardrobe>>;
   /** How often every piece was improved at a forge. */
   readonly forged?: number;
   readonly bag: Bag;
@@ -31,26 +34,18 @@ export interface Outlook {
 /** Fights that go on for longer than this are going nowhere. */
 const MOST_ROUNDS = 200;
 
-const partyFor = (content: Content, { level, gear, bag, forged = 0 }: Trial): GameState => {
-  const piece = (slot: GearSlot): Outfit[GearSlot] => {
-    const itemId = gear[slot];
-    return itemId === undefined ? null : { ...newPiece(itemId), level: forged };
-  };
-  const outfit = {
-    weapon: piece('weapon'),
-    armour: piece('armour'),
-    shield: piece('shield'),
-    charm: piece('charm'),
-  };
-  const fresh = newGame(content, 0);
-  return {
-    ...fresh,
-    bag,
-    party: content.startingParty.map((id) =>
-      rested(content, { ...newHero(content, id), xp: xpForLevel(level), gear: outfit }),
-    ),
-  };
-};
+const partyFor = (content: Content, { level, party, bag, forged = 0 }: Trial): GameState => ({
+  ...newGame(content, 0),
+  bag,
+  party: Object.entries(party).map(([id, wardrobe]) => {
+    const pieces = GEAR_SLOTS.map((slot) => {
+      const itemId = wardrobe[slot];
+      return [slot, itemId === undefined ? null : { ...newPiece(itemId), level: forged }];
+    });
+    const gear = Object.fromEntries(pieces) as Outfit;
+    return rested(content, { ...newHero(content, id), xp: xpForLevel(level), gear });
+  }),
+});
 
 /** What is left of everyone's health after a victory, before new levels add to it. */
 const healthAfter = ({ state, events }: Outcome): number => {

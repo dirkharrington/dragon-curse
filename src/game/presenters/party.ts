@@ -23,6 +23,8 @@ export const STATUS_WORDS: Readonly<Record<Status, string>> = {
   sleep: 'Asleep',
   silence: 'Silenced',
   stun: 'Stunned',
+  weakened: 'Weakened',
+  shielded: 'Shielded',
 };
 
 /** What a stat is called on the screen. */

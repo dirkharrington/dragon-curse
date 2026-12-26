@@ -2,7 +2,7 @@ import { startBattle } from '../battle/fight';
 import { reforge } from '../forge/forge';
 import { takeFromBag } from '../items/bag';
 import { gainItem } from '../items/gain';
-import { rested } from '../party/hero';
+import { joining, rested } from '../party/hero';
 import { meets, withFlag } from '../state/conditions';
 import type { GameEvent, Outcome } from '../state/events';
 import { lookup } from '../state/lookup';
@@ -89,6 +89,15 @@ function runFrom(content: Content, start: GameState, scriptId: string, from: num
         events.push({ type: 'reforged', piece: made.piece });
         return pause();
       }
+      case 'join':
+        if (!state.party.some(({ id }) => id === step.heroId)) {
+          const hero = joining(content, step.heroId, leaderOf(state));
+          state = { ...state, party: [...state.party, hero] };
+          events.push({ type: 'joined', heroId: step.heroId });
+          return pause();
+        }
+        line += 1;
+        break;
       case 'chapter':
         state = { ...state, chapter: step.chapter };
         events.push({ type: 'chapterBegan', chapter: step.chapter });

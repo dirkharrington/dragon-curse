@@ -1,7 +1,7 @@
 import { GEAR_SLOTS } from '../../src/core/party/hero';
 import type { Content } from '../../src/core/state/state';
 import { lookup } from '../../src/core/state/lookup';
-import type { Trial } from '../play/balance';
+import type { Trial, Wardrobe } from '../play/balance';
 import { FIGHTS, percent, TARGETS, type Balance } from '../play/trials';
 import { page, table } from './markdown';
 
@@ -10,13 +10,22 @@ export function balancePage(content: Content, { bosses, wild }: Balance): string
   const nameOfItem = (id: string): string => lookup(content.items, id, 'item').name;
   const nameOfEnemy = (id: string): string => lookup(content.enemies, id, 'enemy').name;
   const { boss, gearIsWorth, strong, extraLevels, wild: calm } = TARGETS;
-  const gearOf = ({ gear, bag, forged = 0 }: Trial): string =>
-    [
-      ...GEAR_SLOTS.flatMap((slot) =>
-        gear[slot] === undefined ? [] : [nameOfItem(gear[slot]) + (forged > 0 ? ` +${forged}` : '')],
+  const wardrobeOf = (wardrobe: Wardrobe, forged: number): string =>
+    GEAR_SLOTS.flatMap((slot) =>
+      wardrobe[slot] === undefined ? [] : [nameOfItem(wardrobe[slot]) + (forged > 0 ? ` +${forged}` : '')],
+    ).join(', ');
+  const gearOf = ({ party, bag, forged = 0 }: Trial): string => {
+    const wardrobes = Object.entries(party);
+    const isAlone = wardrobes.length === 1;
+    return [
+      ...wardrobes.map(([id, wardrobe]) =>
+        isAlone
+          ? wardrobeOf(wardrobe, forged)
+          : `${lookup(content.heroes, id, 'hero').name}: ${wardrobeOf(wardrobe, forged)}`,
       ),
       ...Object.entries(bag).map(([id, count]) => `${count} × ${nameOfItem(id)}`),
-    ].join(', ');
+    ].join(isAlone ? ', ' : '. ');
+  };
   return page(
     'Balance',
     `How hard the fights are. A robot of middling skill fights every battle many times over, with the

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Who } from '../../../src/core/battle/battle';
+import type { Enemy, Who } from '../../../src/core/battle/battle';
 import { STATUSES } from '../../../src/core/battle/effects';
 import type { GameEvent } from '../../../src/core/state/events';
 import { beatOf, type Beat } from '../../../src/game/presenters/battleWords';
@@ -89,6 +89,38 @@ describe('beatOf', () => {
       lines: ['The shield breaks, and Rat stumbles!'],
       soundId: 'break',
     });
+  });
+
+  it('shields somebody with another sound than a curse', () => {
+    expect(tell({ type: 'afflicted', who: rowan, status: 'shielded' })).toMatchObject({
+      soundId: 'guard',
+      look: { kind: 'guard' },
+    });
+    expect(tell({ type: 'afflicted', who: rat, status: 'weakened' })).toMatchObject({
+      soundId: 'curse',
+      look: { kind: 'curse' },
+    });
+  });
+
+  it('tells what grows back, and what the fire has stopped', () => {
+    expect(tell({ type: 'regrew', who: rat, amount: 9, hp: 20 })).toMatchObject({
+      lines: ['Rat grows back, and recovers 9 HP.'],
+      look: { kind: 'heal', amount: 9 },
+    });
+    expect(line({ type: 'regrowthStopped', who: rat })).toBe('The burnt parts of Rat do not grow back.');
+  });
+
+  it('announces another way of fighting in the words of the enemy', () => {
+    const phase = { background: 'cellar', moves: [], steel: 1, magic: 1 };
+    const boss = {
+      ...(content.enemies['Boss'] as Enemy),
+      phases: { rounds: 2, list: [{ ...phase, nears: 'It flickers.', begins: 'It is lit.' }] },
+    };
+    const world = makeContent({ enemies: { Boss: boss } });
+    const hear = (type: 'phaseNears' | 'phaseBegan') =>
+      beatOf(world, { type, enemyId: 'Boss', phase: 0 }, () => '').lines;
+    expect(hear('phaseNears')).toEqual(['It flickers.']);
+    expect(hear('phaseBegan')).toEqual(['It is lit.']);
   });
 
   it('tells who falls and what is lost', () => {

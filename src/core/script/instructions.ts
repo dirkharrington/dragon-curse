@@ -54,6 +54,8 @@ export type Instruction =
   | { readonly op: 'forge' }
   /** Turns a piece of gear into another one that keeps its level and its temper. */
   | { readonly op: 'reforge'; readonly from: string; readonly to: string }
+  /** Somebody joins the party for good, on the level of whoever leads it. */
+  | { readonly op: 'join'; readonly heroId: string }
   /** A battle that has to be won for the script to go on. With `rounds` it is only a scene. */
   | {
       readonly op: 'battle';

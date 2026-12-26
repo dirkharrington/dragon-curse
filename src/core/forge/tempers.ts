@@ -2,7 +2,16 @@ import type { Element } from '../battle/effects';
 import type { Outfit } from '../party/hero';
 
 /** What a finished piece can be tempered with, once it is good enough. */
-export const TEMPERS = ['keen', 'ember', 'frost', 'storm', 'ward', 'steadfast'] as const;
+export const TEMPERS = [
+  'keen',
+  'ember',
+  'frost',
+  'storm',
+  'ward',
+  'steadfast',
+  'thorn',
+  'tide',
+] as const;
 
 /** One of the tempers. A piece holds a single one. */
 export type TemperId = (typeof TEMPERS)[number];
@@ -17,6 +26,10 @@ export const GUARD = 0.5;
 export const STEADFAST_GUARD = 0.3;
 /** The share of every element that warded gear lets through. */
 export const WARD = 0.75;
+/** The share of a blow that thorny gear gives back. */
+export const THORNS = 0.25;
+/** The share of a blow that comes back as health to a weapon with the tide in it. */
+export const TIDE = 0.125;
 
 /** What the gear of a fighter does apart from its numbers. */
 export interface Traits {
@@ -28,10 +41,21 @@ export interface Traits {
   readonly ward: number;
   /** The share of the damage that a guard lets through. */
   readonly guard: number;
+  /** The share of every blow that hurts whoever struck it. */
+  readonly thorns: number;
+  /** The share of every blow that heals whoever struck it. */
+  readonly tide: number;
 }
 
 /** Creatures have no smith, and never land a critical hit. */
-export const NO_TRAITS: Traits = { critical: 0, element: null, ward: 1, guard: GUARD };
+export const NO_TRAITS: Traits = {
+  critical: 0,
+  element: null,
+  ward: 1,
+  guard: GUARD,
+  thorns: 0,
+  tide: 0,
+};
 
 const ELEMENT_OF: Partial<Readonly<Record<TemperId, Element>>> = {
   ember: 'fire',
@@ -48,5 +72,7 @@ export function traitsOf(outfit: Outfit): Traits {
     element: (inWeapon === null ? undefined : ELEMENT_OF[inWeapon]) ?? null,
     ward: worn.includes('ward') ? WARD : 1,
     guard: worn.includes('steadfast') ? STEADFAST_GUARD : GUARD,
+    thorns: worn.includes('thorn') ? THORNS : 0,
+    tide: inWeapon === 'tide' ? TIDE : 0,
   };
 }

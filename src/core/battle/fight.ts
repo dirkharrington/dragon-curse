@@ -7,7 +7,16 @@ import { lookup } from '../state/lookup';
 import type { GameEvent, Outcome } from '../state/events';
 import { MOST_GOLD, type Content, type GameState } from '../state/state';
 import { Arena, type Fighter } from './arena';
-import type { Battle, BattleResult, Enemy, Foe, Formation, Order, Who } from './battle';
+import {
+  phaseIn,
+  type Battle,
+  type BattleResult,
+  type Enemy,
+  type Foe,
+  type Formation,
+  type Order,
+  type Who,
+} from './battle';
 import { ATTACK, STATUS_RULES, STATUSES, type Skill, type Target } from './effects';
 
 /** The share of the gold that a defeat costs. */
@@ -54,6 +63,9 @@ const powerOfEnemy = ({ hp, attack, defence, agility, wisdom }: Enemy): Power =>
   wisdom,
 });
 
+/** What is the same for everybody at the beginning of a round. */
+const READY = { isGuarding: false, isInFront: false, isScorched: false } as const;
+
 /** Puts everyone in their places, as they were at the end of the last round. */
 export function enterArena(content: Content, state: GameState, battle: Battle | null): Arena {
   const party = state.party.map(
@@ -67,12 +79,17 @@ export function enterArena(content: Content, state: GameState, battle: Battle | 
       mp: hero.mp,
       conditions: { ...battle?.conditions[index] },
       prepared: null,
-      isGuarding: false,
       cover: 0,
+      steel: 1,
+      magic: 1,
+      regrowth: 0,
+      ...READY,
     }),
   );
   const foes = (battle?.foes ?? []).map((foe, index): Fighter => {
     const enemy = lookup(content.enemies, foe.enemyId, 'enemy');
+    const { steel = 1, magic = 1 } =
+      enemy.phases?.list[phaseIn(enemy, (battle as Battle).round)] ?? {};
     return {
       who: { side: 'foes', index },
       power: powerOfEnemy(enemy),
@@ -83,8 +100,11 @@ export function enterArena(content: Content, state: GameState, battle: Battle | 
       mp: 0,
       conditions: { ...foe.conditions },
       prepared: foe.prepared,
-      isGuarding: false,
       cover: foe.cover,
+      steel,
+      magic,
+      regrowth: enemy.regrowth ?? 0,
+      ...READY,
     };
   });
   return new Arena(new Dice(state.rng), party, foes, battle?.formation.rounds === undefined ? 0 : 1);
@@ -148,17 +168,15 @@ class Round {
   /** Lets everyone act in turn. Without orders, only the foes do. */
   play(orders: readonly Order[] | null): Arena {
     const arena = this.#arena;
-    for (const hero of orders === null ? [] : arena.living('party')) {
-      const isAwake = STATUSES.every(
-        (status) => hero.conditions[status] === undefined || !STATUS_RULES[status].skipsTurn,
-      );
-      if (orders?.[hero.who.index]?.type === 'guard' && isAwake) {
-        hero.isGuarding = true;
-        arena.events.push({ type: 'guarded', who: hero.who });
-      }
+    const party = orders === null ? [] : arena.living('party');
+    const orderOf = ({ who }: Fighter): Order => (orders as readonly Order[])[who.index] as Order;
+    // Whoever protects somebody has to be there before the blow is.
+    const early = party.filter((hero) => this.#isQuick(orderOf(hero)) && !this.#sleeps(hero));
+    for (const hero of early) {
+      this.#carryOut(hero, orderOf(hero));
     }
 
-    const queue = [...(orders === null ? [] : arena.living('party')), ...arena.living('foes')]
+    const queue = [...party.filter((hero) => !early.includes(hero)), ...arena.living('foes')]
       .map((fighter) => ({
         fighter,
         speed: fighter.power.agility * (0.75 + arena.dice.fraction('battle') * 0.5),
@@ -172,11 +190,48 @@ class Round {
       if (fighter.who.side === 'foes') {
         this.#moveFoe(fighter);
       } else {
-        this.#carryOut(fighter, (orders as readonly Order[])[fighter.who.index] as Order);
+        this.#carryOut(fighter, orderOf(fighter));
       }
     }
     arena.endRound();
+    this.#announcePhases();
     return arena;
+  }
+
+  /** Whether an order is carried out before anybody else moves. */
+  #isQuick(order: Order): boolean {
+    return (
+      order.type === 'guard' ||
+      (order.type === 'skill' &&
+        lookup(this.content.skills, order.skillId, 'skill').effects.some(
+          ({ type }) => type === 'standBefore',
+        ))
+    );
+  }
+
+  #sleeps({ conditions }: Fighter): boolean {
+    return STATUSES.some(
+      (status) => conditions[status] !== undefined && STATUS_RULES[status].skipsTurn,
+    );
+  }
+
+  /** Says which way of fighting comes next, and warns a round before that. */
+  #announcePhases(): void {
+    const { round } = this.battle;
+    for (const { who } of this.#arena.isOver ? [] : this.#arena.living('foes')) {
+      const enemy = this.#enemyOf(who);
+      const [now, next, after] = [0, 1, 2].map((later) => phaseIn(enemy, round + later)) as [
+        number,
+        number,
+        number,
+      ];
+      if (next !== now) {
+        this.#arena.events.push({ type: 'phaseBegan', enemyId: enemy.id, phase: next });
+      }
+      if (after !== next) {
+        this.#arena.events.push({ type: 'phaseNears', enemyId: enemy.id, phase: after });
+      }
+    }
   }
 
   #losesTurn(fighter: Fighter): boolean {
@@ -198,6 +253,10 @@ class Round {
   #carryOut(hero: Fighter, order: Order): void {
     const { events } = this.#arena;
     const { who } = hero;
+    if (order.type === 'guard') {
+      hero.isGuarding = true;
+      events.push({ type: 'guarded', who });
+    }
     if (order.type === 'skill') {
       const skill = lookup(this.content.skills, order.skillId, 'skill');
       if (skill.cost > 0 && this.#isMute(hero)) {
@@ -241,7 +300,8 @@ class Round {
       foe.prepared = null;
     } else {
       const share = foe.hp / foe.power.maxHp;
-      const open = enemy.moves.filter(
+      const moves = enemy.phases?.list[phaseIn(enemy, round)]?.moves ?? enemy.moves;
+      const open = moves.filter(
         ({ skillId, below }) =>
           share <= (below ?? 1) && !(this.#isMute(foe) && skillNamed(skillId).cost > 0),
       );
@@ -278,7 +338,8 @@ class Round {
       }
       case 'one-foe': {
         const standing = arena.living(foes);
-        const wanted = standing.find(({ who }) => who.index === chosen);
+        // Somebody who stands in front takes what was meant for the others.
+        const wanted = standing.find(({ who, isInFront }) => isInFront || who.index === chosen);
         return [
           wanted ??
             (chosen === null ? arena.dice.pick('battle', standing) : (standing[0] as Fighter)),

@@ -35,16 +35,16 @@ export const BOSS_TRIALS: readonly BossTrial[] = [
     id: 'gnawbrand',
     ready: {
       level: 6,
-      gear: { weapon: 'iron-sword', armour: 'padded-coat', shield: 'oak-shield' },
+      party: { rowan: { weapon: 'iron-sword', armour: 'padded-coat', shield: 'oak-shield' } },
       bag: { 'minor-potion': 5 },
     },
-    without: { what: 'bought gear', changes: { gear: STARTING_GEAR } },
+    without: { what: 'bought gear', changes: { party: { rowan: STARTING_GEAR } } },
   },
   {
     id: 'halvard',
     ready: {
       level: 10,
-      gear: { weapon: 'steel-sword', armour: 'chain-shirt', shield: 'kite-shield' },
+      party: { rowan: { weapon: 'steel-sword', armour: 'chain-shirt', shield: 'kite-shield' } },
       forged: 1,
       bag: { 'minor-potion': 5 },
     },
@@ -54,12 +54,12 @@ export const BOSS_TRIALS: readonly BossTrial[] = [
 
 /** Every area with wild creatures, with how strong the party is when it first gets there. */
 export const ZONE_TRIALS: readonly { readonly id: string; readonly ready: Trial }[] = [
-  { id: 'mill-cellar', ready: { level: 2, gear: STARTING_GEAR, bag: {} } },
+  { id: 'mill-cellar', ready: { level: 2, party: { rowan: STARTING_GEAR }, bag: {} } },
   {
     id: 'old-barrow',
     ready: {
       level: 4,
-      gear: { weapon: 'boar-spear', armour: 'leather-apron', shield: 'pot-lid' },
+      party: { rowan: { weapon: 'boar-spear', armour: 'leather-apron', shield: 'pot-lid' } },
       bag: {},
     },
   },
@@ -67,7 +67,7 @@ export const ZONE_TRIALS: readonly { readonly id: string; readonly ready: Trial 
     id,
     ready: {
       level: 7,
-      gear: { weapon: 'iron-sword', armour: 'padded-coat', shield: 'oak-shield' },
+      party: { rowan: { weapon: 'iron-sword', armour: 'padded-coat', shield: 'oak-shield' } },
       bag: {},
     },
   })),
@@ -75,7 +75,7 @@ export const ZONE_TRIALS: readonly { readonly id: string; readonly ready: Trial 
     id: 'undercroft-upper',
     ready: {
       level: 8,
-      gear: { weapon: 'iron-sword', armour: 'padded-coat', shield: 'oak-shield' },
+      party: { rowan: { weapon: 'iron-sword', armour: 'padded-coat', shield: 'oak-shield' } },
       forged: 1,
       bag: {},
     },
@@ -84,7 +84,7 @@ export const ZONE_TRIALS: readonly { readonly id: string; readonly ready: Trial 
     id: 'undercroft-lower',
     ready: {
       level: 9,
-      gear: { weapon: 'steel-sword', armour: 'chain-shirt', shield: 'oak-shield' },
+      party: { rowan: { weapon: 'steel-sword', armour: 'chain-shirt', shield: 'oak-shield' } },
       bag: {},
     },
   },

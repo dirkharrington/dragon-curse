@@ -4,8 +4,8 @@ export const ELEMENTS = ['fire', 'frost', 'storm'] as const;
 /** One of the elements. */
 export type Element = (typeof ELEMENTS)[number];
 
-/** What can be wrong with a fighter for a few rounds. */
-export const STATUSES = ['poison', 'burn', 'sleep', 'silence', 'stun'] as const;
+/** What can be wrong with a fighter for a few rounds, and the one thing that can be right. */
+export const STATUSES = ['poison', 'burn', 'sleep', 'silence', 'stun', 'weakened', 'shielded'] as const;
 
 /** One of the statuses. */
 export type Status = (typeof STATUSES)[number];
@@ -22,9 +22,20 @@ export interface StatusRule {
   readonly endsWhenHit: boolean;
   /** Whether it stops skills that cost magic. */
   readonly mutes: boolean;
+  /** The share of all harm that its bearer does. */
+  readonly deals: number;
+  /** The share of all harm that gets through to its bearer. */
+  readonly takes: number;
 }
 
-const HARMLESS = { hurts: 0, skipsTurn: false, endsWhenHit: false, mutes: false } as const;
+const HARMLESS = {
+  hurts: 0,
+  skipsTurn: false,
+  endsWhenHit: false,
+  mutes: false,
+  deals: 1,
+  takes: 1,
+} as const;
 
 /** The rules for every status. */
 export const STATUS_RULES: Readonly<Record<Status, StatusRule>> = {
@@ -33,6 +44,8 @@ export const STATUS_RULES: Readonly<Record<Status, StatusRule>> = {
   sleep: { ...HARMLESS, rounds: [2, 4], skipsTurn: true, endsWhenHit: true },
   silence: { ...HARMLESS, rounds: [3, 5], mutes: true },
   stun: { ...HARMLESS, rounds: [1, 1], skipsTurn: true },
+  weakened: { ...HARMLESS, rounds: [4, 5], deals: 0.75 },
+  shielded: { ...HARMLESS, rounds: [5, 5], takes: 0.75 },
 };
 
 /** One thing that a skill or an item does to its target. */
@@ -61,6 +74,8 @@ export type Effect =
   | { readonly type: 'revive'; readonly share: number }
   /** Hides behind a shield that lets little through, until this many blows have worn it down. */
   | { readonly type: 'cover'; readonly blows: number }
+  /** Steps in front of the others, behind a guard, and takes every blow that is meant for one of them. */
+  | { readonly type: 'standBefore' }
   /** Prepares another skill for the next round, as a warning. */
   | { readonly type: 'windUp'; readonly next: string }
   /** Keeps wild creatures away for a number of steps. Only works outside battles. */

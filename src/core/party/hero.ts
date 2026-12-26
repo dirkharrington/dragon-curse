@@ -49,6 +49,8 @@ export interface HeroPlan {
   readonly id: string;
   readonly name: string;
   readonly sprite: string;
+  /** The least level somebody has who joins later. */
+  readonly joinsAt?: number;
   /** The stats on level 1. */
   readonly base: Stats;
   /** What every level adds. Fractions add up over several levels. */
@@ -177,6 +179,15 @@ export function newHero(content: HeroContent, heroId: string): Hero {
   };
   const { maxHp, maxMp } = powerWith(content, heroId, 0, gear);
   return { id: heroId, xp: 0, hp: maxHp, mp: maxMp, gear };
+}
+
+/** Somebody who joins the party, with as much experience as whoever leads it. */
+export function joining(content: HeroContent, heroId: string, leader: Hero): Hero {
+  const { joinsAt = 1 } = lookup(content.heroes, heroId, 'hero');
+  return rested(content, {
+    ...newHero(content, heroId),
+    xp: Math.max(leader.xp, xpForLevel(joinsAt)),
+  });
 }
 
 /** What a hero gained by reaching another level. */

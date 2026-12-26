@@ -38,6 +38,11 @@ describe('parseMap', () => {
     ]);
   });
 
+  it('is crossed on foot unless it says otherwise', () => {
+    expect(map(BARE).travel).toBe('foot');
+    expect(map(`${BARE}travel: ship\n`).travel).toBe('ship');
+  });
+
   it('adds props that depend on the story', () => {
     const text = `${BARE}place:\n  - { prop: oak, at: [0, 1], when: a }\n`;
     expect(map(text).props).toEqual([{ prop: 'oak', x: 0, y: 1, when: [{ flag: 'a', isSet: true }] }]);

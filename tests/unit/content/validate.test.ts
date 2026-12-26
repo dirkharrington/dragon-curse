@@ -27,6 +27,7 @@ const SOUND: Partial<GameContent> = {
   scripts: parseScripts('t', SOUND_SCRIPTS),
   items: pick(base.items, 'minor-potion', 'hammer'),
   skills: pick(base.skills, 'attack', 'smash', 'mend', 'sparks', 'lullaby', 'breather', 'venom'),
+  heroes: pick(base.heroes, 'rowan'),
   enemies: {},
   zones: {},
   shops: {},
@@ -78,6 +79,14 @@ const wild = (changes: Partial<GameContent> = {}): Partial<GameContent> => ({
 });
 
 const rat = base.enemies['Rat'] as GameContent['enemies'][string];
+const night = {
+  background: 'moon',
+  moves: [{ skillId: 'howl', weight: 1 }],
+  steel: 1,
+  magic: 1,
+  nears: 'It is getting dark.',
+  begins: 'It is dark.',
+};
 const rowan = base.heroes['rowan'] as GameContent['heroes'][string];
 const wilds = base.zones['wilds'] as GameContent['zones'][string];
 
@@ -247,6 +256,18 @@ describe('findProblems', () => {
       'hero rowan: cannot wear "hammer" as shield',
     ],
     ['a hero nobody knows', { startingParty: ['zed'] }, 'begins with the hero "zed", who does not exist'],
+    ['a stranger who joins', withScript('{ join: zed }'), 'names the hero "zed", which does not exist'],
+    ['a companion who never joins', { heroes: base.heroes }, 'hero wren: is never used'],
+    [
+      'a way of fighting in front of nothing',
+      wild({ enemies: { ...base.enemies, Rat: { ...rat, phases: { rounds: 2, list: [night] } } } }),
+      'enemy Rat: is fought on "moon", which nobody has painted',
+    ],
+    [
+      'a way of fighting with a move nobody knows',
+      wild({ enemies: { ...base.enemies, Rat: { ...rat, phases: { rounds: 2, list: [night] } } } }),
+      'enemy Rat: names the skill "howl", which does not exist',
+    ],
     [
       'goods without a price',
       wild({ shops: { stall: { id: 'stall', name: 'Stall', stock: ['hammer'] } } }),

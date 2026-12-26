@@ -5,7 +5,7 @@ import type { GameState } from '../../../src/core/state/state';
 import type { Direction } from '../../../src/core/world/direction';
 import { currentMap, musicOf, visibleActors } from '../../../src/core/world/explore';
 import { terrainAt } from '../../../src/core/world/map';
-import { makeContent, makeState } from '../../helpers/world';
+import { makeContent, makeState, map } from '../../helpers/world';
 
 const content = makeContent();
 
@@ -59,6 +59,35 @@ describe('walking', () => {
     expect(state.position).toEqual({ mapId: 'field', x, y, facing: direction });
     expect(state.steps).toBe(0);
     expect(events).toEqual([{ type: 'blocked', direction }]);
+  });
+
+  it('sails where a ship can, and nowhere else', () => {
+    const sea = map(`
+id: sea
+name: Sea
+music: calm
+travel: ship
+ground: |2
+  ~~~,
+  ~~~~
+props: |2
+  .T..
+  ....
+exits:
+  - { at: [3, 1], to: [field, 2, 1, up] }
+`);
+    const world = makeContent({ maps: { ...content.maps, sea } });
+    const sail = (x: number, y: number, direction: Direction) =>
+      perform(world, makeState(world, { position: { mapId: 'sea', x, y, facing: 'up' } }), {
+        type: 'move',
+        direction,
+      });
+    expect(sail(0, 0, 'down').state.position).toMatchObject({ x: 0, y: 1 });
+    // Neither onto the land nor through a rock.
+    expect(sail(2, 0, 'right').events).toEqual([{ type: 'blocked', direction: 'right' }]);
+    expect(sail(0, 0, 'right').events).toEqual([{ type: 'blocked', direction: 'right' }]);
+    // A pier is a way out like any other.
+    expect(sail(2, 1, 'right').state.position).toEqual({ mapId: 'field', x: 2, y: 1, facing: 'up' });
   });
 
   it('walks where a person has left', () => {

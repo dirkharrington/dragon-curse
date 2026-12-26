@@ -72,6 +72,8 @@ export type GameEvent =
       readonly slot: GearSlot;
       readonly itemId: string | null;
     }
+  /** Somebody belongs to the party from now on. */
+  | { readonly type: 'joined'; readonly heroId: string }
   | { readonly type: 'itemTaken'; readonly itemId: string; readonly count: number }
   | { readonly type: 'forgeOpened' }
   | { readonly type: 'upgraded'; readonly itemId: string; readonly level: number }

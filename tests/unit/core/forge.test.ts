@@ -165,7 +165,7 @@ describe('what gear does apart from its numbers', () => {
   });
 
   it('is nothing special without a temper', () => {
-    const plain = { critical: 1 / 32, element: null, ward: 1, guard: 0.5 };
+    const plain = { critical: 1 / 32, element: null, ward: 1, guard: 0.5, thorns: 0, tide: 0 };
     expect(traitsOf(outfit({}))).toEqual(plain);
     expect(traitsOf(outfit({ weapon: forged('sword', 5), armour: forged('vest', 5) }))).toEqual(plain);
   });
@@ -178,7 +178,9 @@ describe('what gear does apart from its numbers', () => {
     for (const slot of ['armour', 'shield', 'charm'] as const) {
       expect(traitsOf(outfit({ [slot]: forged('vest', 3, 'ward') })).ward).toBe(0.75);
       expect(traitsOf(outfit({ [slot]: forged('vest', 3, 'steadfast') })).guard).toBe(0.3);
+      expect(traitsOf(outfit({ [slot]: forged('vest', 3, 'thorn') })).thorns).toBe(0.25);
     }
+    expect(traitsOf(outfit({ weapon: forged('sword', 3, 'tide') })).tide).toBe(0.125);
   });
 });
 

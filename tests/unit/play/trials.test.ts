@@ -7,7 +7,7 @@ import { buildContent } from '../../../tools/content/build';
 import { makeContent } from '../../helpers/world';
 
 const small = makeContent();
-const ready = { level: 3, gear: { weapon: 'sword' }, bag: {} };
+const ready = { level: 3, party: { rowan: { weapon: 'sword' } }, bag: {} };
 const against = (...foes: string[]) => ({ foes, background: 'cellar', canFlee: true });
 
 describe('outlook', () => {
@@ -28,8 +28,16 @@ describe('outlook', () => {
     );
   });
 
+  it('sends a whole party, each in their own gear', () => {
+    const party = { rowan: { weapon: 'sword' }, wren: { weapon: 'bow', armour: 'vest' } };
+    const alone = outlook(small, ready, against('Boss'), 20);
+    const together = outlook(small, { ...ready, party }, against('Boss'), 20);
+    expect(together.won).toBeGreaterThanOrEqual(alone.won);
+    expect(together.rounds).toBeLessThan(alone.rounds);
+  });
+
   it('can be hopeless, or endless', () => {
-    const hopeless = outlook(small, { level: 1, gear: {}, bag: {} }, against('Boss', 'Boss', 'Boss'), 5);
+    const hopeless = outlook(small, { level: 1, party: { rowan: {} }, bag: {} }, against('Boss', 'Boss', 'Boss'), 5);
     expect(hopeless).toMatchObject({ won: 0, hurt: 0 });
     const lazy = { ...small.enemies['Boss'], hp: 1e6, attack: 0, moves: [{ skillId: 'nap', weight: 1 }] };
     const endless = {
@@ -54,6 +62,16 @@ describe('the report', () => {
     expect(page).toContain('| Sir Halvard | 10 | Steel Sword +1, Chain Shirt +1, Kite Shield +1, 5');
     expect(page).toMatch(/\d+% without upgrades/);
     expect(page).toContain('| mill-cellar | 2 | Cellar Rat, Cellar Rat |');
+    const pair = {
+      level: 9,
+      party: { rowan: { weapon: 'iron-sword' }, ghost: { charm: 'silver-bell' } },
+      forged: 1,
+      bag: { potion: 2 },
+    };
+    const known = { ...content, heroes: { ...content.heroes, ghost: { ...content.heroes['rowan'], name: 'Ghost' } } };
+    const { bosses, wild } = weigh(content, { boss: 1, wild: 1 });
+    const page2 = balancePage(known as typeof content, { bosses: bosses.map((boss) => ({ ...boss, ready: pair })), wild });
+    expect(page2).toContain('| 9 | Rowan: Iron Sword +1. Ghost: Silver Bell +1. 2 × Potion |');
   });
 
   it('complains about everything that is out of balance', () => {

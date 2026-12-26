@@ -9,7 +9,7 @@ import { conditions, position, problemsOf } from './shapes';
 /** Words with a meaning of their own. Any other word before a colon is a speaker. */
 const KEYWORDS = [
   ...['ask', 'if', 'set', 'clear', 'give', 'warp', 'sound', 'wait', 'face'],
-  ...['gold', 'pay', 'take', 'rest', 'shrine', 'shop', 'forge', 'reforge', 'battle'],
+  ...['gold', 'pay', 'take', 'rest', 'shrine', 'shop', 'forge', 'reforge', 'battle', 'join'],
   ...['chapter', 'music', 'walk', 'look', 'shake', 'flash'],
 ] as const;
 
@@ -109,6 +109,7 @@ const stepShape: z.ZodType<Step> = z.union([
   z
     .strictObject({ reforge: z.tuple([id, id]) })
     .transform(({ reforge: [from, to] }) => plain({ op: 'reforge', from, to })),
+  z.strictObject({ join: id }).transform(({ join }) => plain({ op: 'join', heroId: join })),
   z
     .strictObject({ chapter: z.int().min(1).max(7) })
     .transform(({ chapter }) => plain({ op: 'chapter', chapter })),

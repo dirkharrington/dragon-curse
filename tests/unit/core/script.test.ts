@@ -219,6 +219,13 @@ describe('scripts that change the party', () => {
     expect(continueScript(content, card.state).state.script).toBeNull();
   });
 
+  it('let somebody join', () => {
+    const { state: after, events } = startScript(content, state, 'welcome');
+    expect(events.at(-1)).toEqual({ type: 'joined', heroId: 'wren' });
+    expect(after.party.map(({ id }) => id)).toEqual(['rowan', 'wren']);
+    expect(said(continueScript(content, after).events)).toEqual(['And so there were two.']);
+  });
+
   it('give gold', () => {
     const { state: after, events } = startScript(content, { ...state, gold: MOST_GOLD - 10 }, 'purse');
     expect(after.gold).toBe(MOST_GOLD);

@@ -43,10 +43,13 @@ const propsCovering = (
 
 /** Whether the ground and the props leave a square free, ignoring people. */
 export function isOpenGround(content: Content, map: WorldMap, flags: Flags, at: Point): boolean {
-  const terrain = terrainAt(map, at);
+  const id = terrainAt(map, at);
+  if (id === null) {
+    return false;
+  }
+  const { walkable, sailable = false } = lookup(content.terrains, id, 'terrain');
   return (
-    terrain !== null &&
-    lookup(content.terrains, terrain, 'terrain').walkable &&
+    (map.travel === 'ship' ? sailable : walkable) &&
     !propsCovering(content, map, flags, at).some(({ solid }) => solid)
   );
 }

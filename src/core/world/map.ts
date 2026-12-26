@@ -9,6 +9,8 @@ export interface Terrain {
   readonly id: string;
   readonly kind: TerrainKind;
   readonly walkable: boolean;
+  /** Whether a ship can sail here. */
+  readonly sailable?: true;
 }
 
 /** Something that stands on the ground, such as a tree, a table or a house. */
@@ -66,6 +68,8 @@ export interface WorldMap {
   readonly music: string;
   /** Other music for later in the story. The last one that fits counts. */
   readonly later: readonly { readonly music: string; readonly when: readonly Condition[] }[];
+  /** How the party gets around. At sea the water is open, and the land is not. */
+  readonly travel: 'foot' | 'ship';
   readonly width: number;
   readonly height: number;
   /** The terrain of every square, row by row. */

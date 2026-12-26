@@ -1,10 +1,11 @@
 import type { GameContent } from '../../src/content/types';
+import { movesOf } from '../../src/core/battle/battle';
 import { ATTACK } from '../../src/core/battle/effects';
 import type { Item } from '../../src/core/items/bag';
 import type { ArtFacts } from './validate';
 
 /** A part of the content that others can refer to. */
-type Table = 'items' | 'skills' | 'enemies' | 'zones' | 'shops';
+type Table = 'items' | 'skills' | 'enemies' | 'zones' | 'shops' | 'heroes';
 
 const NAMES: Readonly<Record<Table, string>> = {
   items: 'item',
@@ -12,6 +13,7 @@ const NAMES: Readonly<Record<Table, string>> = {
   enemies: 'enemy',
   zones: 'zone',
   shops: 'shop',
+  heroes: 'hero',
 };
 
 /**
@@ -30,6 +32,7 @@ export function findRuleProblems(
     enemies: new Set(),
     zones: new Set(),
     shops: new Set(),
+    heroes: new Set(content.startingParty),
   };
   const report = (where: string, what: string): void => {
     problems.push(`${where}: ${what}`);
@@ -68,6 +71,9 @@ export function findRuleProblems(
         checkGear(where, line.from, null);
         checkGear(where, line.to, null);
       }
+      if (line.op === 'join') {
+        use(where, 'heroes', line.heroId);
+      }
       if (line.op === 'shop') {
         use(where, 'shops', line.shopId);
       }
@@ -102,13 +108,18 @@ export function findRuleProblems(
     if (!art.enemyPictures.has(enemy.id)) {
       report(where, 'has no picture');
     }
-    enemy.moves.forEach(({ skillId }) => {
+    const moves = movesOf(enemy);
+    moves.forEach(({ skillId }) => {
       use(where, 'skills', skillId);
+    });
+    enemy.phases?.list.forEach(({ background, nears, begins }) => {
+      checkBackground(where, background);
+      checkText(where, nears + begins);
     });
     if (enemy.drop !== null) {
       use(where, 'items', enemy.drop.itemId);
     }
-    const warns = enemy.moves.some(({ skillId }) =>
+    const warns = moves.some(({ skillId }) =>
       skills[skillId]?.effects.some(({ type }) => type === 'windUp'),
     );
     if (enemy.isBoss && !warns) {

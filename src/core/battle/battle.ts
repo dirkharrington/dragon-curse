@@ -24,6 +24,21 @@ export interface Move {
   readonly below?: number;
 }
 
+/** A way of fighting that lasts for some rounds, until the next one begins. */
+export interface Phase {
+  /** What is seen behind the fighters meanwhile. */
+  readonly background: string;
+  readonly moves: readonly Move[];
+  /** The share of a blow with a weapon that gets through. */
+  readonly steel: number;
+  /** The share of a spell that gets through. */
+  readonly magic: number;
+  /** What is said a round before it begins. */
+  readonly nears: string;
+  /** What is said when it begins. */
+  readonly begins: string;
+}
+
 /** One kind of enemy. */
 export interface Enemy {
   readonly id: string;
@@ -41,9 +56,23 @@ export interface Enemy {
   readonly gold: number;
   readonly drop: { readonly itemId: string; readonly chance: number } | null;
   readonly moves: readonly Move[];
+  /** Ways of fighting that take turns, each for so many rounds. Their moves replace the others. */
+  readonly phases?: { readonly rounds: number; readonly list: readonly Phase[] };
+  /** The share of all health that grows back every round, unless fire has touched it. */
+  readonly regrowth?: number;
   readonly isBoss: boolean;
   /** Whether the journal has a line for it. */
   readonly isListed: boolean;
+}
+
+/** Which of its ways of fighting an enemy has in a round, or -1 if it only has one. */
+export function phaseIn({ phases }: Enemy, round: number): number {
+  return phases === undefined ? -1 : Math.floor((round - 1) / phases.rounds) % phases.list.length;
+}
+
+/** Everything an enemy may ever do. */
+export function movesOf({ moves, phases }: Enemy): readonly Move[] {
+  return [...moves, ...(phases?.list ?? []).flatMap((phase) => phase.moves)];
 }
 
 /** Who fights, and where. */
@@ -124,6 +153,12 @@ export type BattleEvent =
   | { readonly type: 'revived'; readonly who: Who; readonly hp: number }
   | { readonly type: 'afflicted'; readonly who: Who; readonly status: Status }
   | { readonly type: 'cured'; readonly who: Who; readonly status: Status }
+  /** What was cut off has grown back, or could not because of the fire. */
+  | { readonly type: 'regrew'; readonly who: Who; readonly amount: number; readonly hp: number }
+  | { readonly type: 'regrowthStopped'; readonly who: Who }
+  /** Another way of fighting begins with the next round, or with the one after it. */
+  | { readonly type: 'phaseBegan'; readonly enemyId: string; readonly phase: number }
+  | { readonly type: 'phaseNears'; readonly enemyId: string; readonly phase: number }
   /** A shield went up that can take so many blows. */
   | { readonly type: 'coverRaised'; readonly who: Who; readonly left: number }
   | { readonly type: 'coverHeld'; readonly who: Who; readonly left: number }

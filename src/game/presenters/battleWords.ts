@@ -1,5 +1,5 @@
 import type { GameContent } from '../../content/types';
-import type { Who } from '../../core/battle/battle';
+import type { Phase, Who } from '../../core/battle/battle';
 import type { Skill, Status } from '../../core/battle/effects';
 import type { Power, Stats } from '../../core/party/hero';
 import type { GameEvent } from '../../core/state/events';
@@ -44,6 +44,8 @@ const FELL_ILL: Readonly<Record<Status, string>> = {
   sleep: 'falls asleep!',
   silence: 'cannot make a sound any more!',
   stun: 'is stunned!',
+  weakened: 'feels weaker!',
+  shielded: 'is shielded!',
 };
 
 const GOT_WELL: Readonly<Record<Status, string>> = {
@@ -52,6 +54,8 @@ const GOT_WELL: Readonly<Record<Status, string>> = {
   sleep: 'wakes up.',
   silence: 'can speak again.',
   stun: 'can move again.',
+  weakened: 'is as strong as before.',
+  shielded: 'is no longer shielded.',
 };
 
 const LOST_TURN: Partial<Readonly<Record<Status, string>>> = {
@@ -221,8 +225,8 @@ export function beatOf(
       return {
         lines: [`${nameOf(event.who)} ${FELL_ILL[event.status]}`],
         isNew: false,
-        soundId: 'curse',
-        look: at(event.who, 'curse'),
+        soundId: event.status === 'shielded' ? 'guard' : 'curse',
+        look: at(event.who, event.status === 'shielded' ? 'guard' : 'curse'),
         time: 1,
       };
     case 'cured':
@@ -241,6 +245,34 @@ export function beatOf(
         look: at(event.who, 'nothing'),
         time: 1,
       };
+    case 'regrew':
+      return {
+        lines: [`${nameOf(event.who)} grows back, and recovers ${event.amount} HP.`],
+        isNew: true,
+        soundId: 'heal',
+        look: at(event.who, 'heal', event.amount),
+        time: 1.2,
+      };
+    case 'regrowthStopped':
+      return {
+        lines: [`The burnt parts of ${nameOf(event.who)} do not grow back.`],
+        isNew: true,
+        soundId: null,
+        look: at(event.who, 'nothing'),
+        time: 1.2,
+      };
+    case 'phaseBegan':
+    case 'phaseNears': {
+      const { phases } = lookup(content.enemies, event.enemyId, 'enemy');
+      const { begins, nears } = phases?.list[event.phase] as Phase;
+      return {
+        ...QUIET,
+        lines: [event.type === 'phaseBegan' ? begins : nears],
+        isNew: true,
+        soundId: 'warning',
+        time: 2,
+      };
+    }
     case 'coverRaised':
       return { ...QUIET, soundId: 'guard', look: at(event.who, 'guard'), time: 0.4 };
     case 'coverHeld':
