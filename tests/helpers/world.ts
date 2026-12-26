@@ -317,10 +317,18 @@ scene:
 drama:
   - music: none
   - walk: [smith, left 2, up]
+  - look: down 2
   - shake: 300
   - flash: 200
   - music: calm
   - chapter: 2
+reset:
+  - warp: [field, 2, 2, up]
+last-stand:
+  - music: none
+  - walk: [smith, left]
+  - battle: [Rat]
+    background: cellar
 `;
 
 /** Reads a map with the small set of letters used in the tests. */

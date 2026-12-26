@@ -24,6 +24,11 @@ export function visibleProps(map: WorldMap, flags: Flags): readonly PlacedProp[]
   return map.props.filter((prop) => meets(flags, prop.when));
 }
 
+/** The song that belongs to a map at this point of the story. */
+export function musicOf(map: WorldMap, flags: Flags): string {
+  return map.later.findLast(({ when }) => meets(flags, when))?.music ?? map.music;
+}
+
 const propsCovering = (
   content: Content,
   map: WorldMap,

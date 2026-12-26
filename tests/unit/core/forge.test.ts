@@ -80,6 +80,8 @@ describe('an upgrade', () => {
       sword: { ...content.items['sword'], bonus: { attack: 50, agility: 10 } } as never,
     };
     expect(bonusOf(heavy, forged('sword', 3))).toEqual({ attack: 62, agility: 16 });
+    const slow = { ...heavy, sword: { ...content.items['sword'], bonus: { attack: 50, agility: -3 } } as never };
+    expect(bonusOf(slow, forged('sword', 3))).toEqual({ attack: 62, agility: -3 });
     const strong = hero(content, 'rowan');
     const better = { ...strong, gear: { ...strong.gear, weapon: forged('hammer', 2) } };
     expect(powerOf(content, better).attack).toBe(powerOf(content, strong).attack + 4);

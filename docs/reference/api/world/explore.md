@@ -129,6 +129,27 @@ much the step counts towards the next battle.
 
 ***
 
+### musicOf()
+
+```ts
+function musicOf(map, flags): string;
+```
+
+The song that belongs to a map at this point of the story.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `map` | [`WorldMap`](map.md#worldmap) |
+| `flags` | [`Flags`](../state/conditions.md#flags) |
+
+#### Returns
+
+`string`
+
+***
+
 ### personInFront()
 
 ```ts

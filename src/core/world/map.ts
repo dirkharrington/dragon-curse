@@ -64,6 +64,8 @@ export interface WorldMap {
   readonly id: string;
   readonly name: string;
   readonly music: string;
+  /** Other music for later in the story. The last one that fits counts. */
+  readonly later: readonly { readonly music: string; readonly when: readonly Condition[] }[];
   readonly width: number;
   readonly height: number;
   /** The terrain of every square, row by row. */

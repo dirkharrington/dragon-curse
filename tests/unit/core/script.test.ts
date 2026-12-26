@@ -208,6 +208,7 @@ describe('scripts that change the party', () => {
     ]);
     const card = continueScript(content, walk.state);
     expect(card.events).toEqual([
+      { type: 'looked', way: ['down', 'down'] },
       { type: 'shook', ms: 300 },
       { type: 'flashed', ms: 200 },
       { type: 'musicChanged', songId: 'calm' },

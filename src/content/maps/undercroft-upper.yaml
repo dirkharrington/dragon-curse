@@ -1,0 +1,85 @@
+id: undercroft-upper
+name: The Undercroft
+music: cellar
+ground: |2
+  UUUUUUUUUUUUUUUUUUUUUUUUUUUUUU
+  UUUUUUUUUUUUUUUUUUUUUUUUUUUUUU
+  UUUUUUUUUUUUUUUUUUUUUUUUUUUUUU
+  UUUuuuuuuuUUUUUuuuuuuuuuUUuuuU
+  UUUuuuuuuuUUUUUuuuuuuuuuUUuuuU
+  UUUuuuuuuuuuuuuuuuuuuuuuuuuuuU
+  UUUuuuuuuuuuuuuuuuuuuuuuuuuuuU
+  UUUuuuuuuuUUUUUuuuuuuuuuUUuuuU
+  UUUUUuuUUUUUUUUuuuuuuuuuUUuuuU
+  UUUUUuuUUUUUUUUuuuuuuuuuUUUUUU
+  UUUUUuuUUUUUUUUUUUuuUUUUUUUUUU
+  UUUUUuuUUUUUUUUUUUuuUUUUUUUUUU
+  UUuuuuuuuuuuUUUUUUuuUUUUUUUUUU
+  UUuuuuuuuuuuUUUUUUuuUUUUUUUUUU
+  UUuuuuuuuuuuUUuuuuuuuuuuuuuUUU
+  UUuuuuuuuuuuUUuuuuuuuuuuuuuUUU
+  UUuuuuuuuuuuUUuuuuuuuuuuuuuUUU
+  UUuuuuuuuuuuUUuuuuuuuuuuuuuUUU
+  UUuuuuuuuuuuUUuuuuuuuuuuuuuUUU
+  UUUUUUUUUUUUUUuuuuuuuuuuuuuUUU
+  UUUUUUUUUUUUUUuuuuuuuuuuuuuUUU
+  UUUUUUUUUUUUUUuuuuuuuuuuuuuUUU
+  UUUUUUUUUUUUUUUUUUUUUUUUUUUUUU
+  UUUUUUUUUUUUUUUUUUUUUUUUUUUUUU
+  UUUUUUUUUUUUUUUUUUUUUUUUUUUUUU
+props: |2
+  ..............................
+  ..............................
+  ...N..J.N......N.J.N.J.N...N..
+  ............................y.
+  ....................n.........
+  ................D.....D.......
+  ........n.....................
+  ...y..........................
+  ................D.....D.......
+  ...............y..............
+  ..............................
+  ..N.J....J.N..................
+  ..y...........................
+  ................J...N...J.N...
+  ..........n...y...............
+  ..............................
+  ................D.......D.....
+  ....n.........................
+  ...........y.....n............
+  ..............................
+  ................D......n......
+  ..........................y...
+  ..............................
+  ..............................
+  ..............................
+zones:
+  crypt-floor: undercroft-upper
+place:
+  - { prop: stairs-up, at: [4, 3] }
+  - { prop: stairs-down, at: [24, 19] }
+  - { prop: sarcophagus, at: [18, 5] }
+  - { prop: sarcophagus, at: [18, 8] }
+  - { prop: portcullis, at: [18, 11], when: '!gate-open' }
+  - { prop: portcullis, at: [19, 11], when: '!gate-open' }
+  - { prop: lever, at: [4, 12] }
+  - { prop: lever, at: [6, 15] }
+  - { prop: lever, at: [9, 12], when: '!gate-open' }
+  - { prop: lever-pulled, at: [9, 12], when: gate-open }
+  - { prop: chest, at: [27, 4], when: '!crypt-chest-potions' }
+  - { prop: chest-open, at: [27, 4], when: crypt-chest-potions }
+  - { prop: chest, at: [3, 18], when: '!crypt-chest-steel' }
+  - { prop: chest-open, at: [3, 18], when: crypt-chest-steel }
+exits:
+  - { at: [4, 3], to: [great-hall, 18, 3, left] }
+  - { at: [24, 19], to: [undercroft-lower, 4, 4, down] }
+spots:
+  - { id: tomb-left, at: [18, 5], on: search, script: tomb-queen }
+  - { id: tomb-right, at: [18, 8], on: search, script: tomb-steward }
+  - { id: portcullis, at: [18, 11], on: search, script: portcullis, when: '!gate-open' }
+  - { id: portcullis-right, at: [19, 11], on: search, script: portcullis, when: '!gate-open' }
+  - { id: lever-crown, at: [4, 12], on: search, script: lever-crown, when: '!gate-open' }
+  - { id: lever-sword, at: [6, 15], on: search, script: lever-sword, when: '!gate-open' }
+  - { id: lever-post, at: [9, 12], on: search, script: lever-post, when: '!gate-open' }
+  - { id: crypt-chest-potions, at: [27, 4], on: search, script: crypt-chest-potions, when: '!crypt-chest-potions' }
+  - { id: crypt-chest-steel, at: [3, 18], on: search, script: crypt-chest-steel, when: '!crypt-chest-steel' }

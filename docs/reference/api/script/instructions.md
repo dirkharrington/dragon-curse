@@ -133,6 +133,10 @@ type Instruction =
   way: readonly Direction[];
 }
   | {
+  op: "look";
+  way: readonly Direction[];
+}
+  | {
   ms: number;
   op: "shake";
 }
@@ -424,6 +428,19 @@ Plays another song until the party goes somewhere else, or none at all.
 ```
 
 Lets somebody walk. They are back in their place when the script is over.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  op: "look";
+  way: readonly Direction[];
+}
+```
+
+Moves the camera away from the hero, until the script is over. No way at all leads back.
 
 ***
 

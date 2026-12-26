@@ -13,3 +13,13 @@ Everything that fights back. **Bosses are listed too**, so this page spoils who 
 | Candlewisp | The last light of someone who was buried here. | 17 | 14 | 10 | 16 | resists fire, weak to frost | Candle Flame, Attack | 13 | 9 | `candlewisp` |
 | Burrow Thief | A mole with a sack. The sack is never empty for long. | 26 | 20 | 10 | 10 |  | Attack, Lie in Wait | 18 | 22 | `burrow-thief` |
 | Gnawbrand (boss) | The barrow rat. Someone burned a letter into its side, and it has been growing ever since. | 115 | 51 | 12 | 9 | weak to fire | Rear Up, Attack, Gnaw, Sniff About, Tail Sweep | 90 | 120 | `gnawbrand` |
+| Hedge Wolf | Lies still between the bushes until you stop to admire the bushes. | 28 | 29 | 14 | 17 | weak to fire | Attack, Throat Bite | 20 | 18 | `hedge-wolf` |
+| Toll Goat | Demands a toll, and eats it. There was once a sign that explained why. | 46 | 36 | 16 | 9 |  | Attack, Lower Horns | 32 | 36 | `toll-goat` |
+| Stormcrow | It does not fly before the storm. It flies in front of it, and pulls. | 30 | 26 | 12 | 22 | weak to frost, resists storm | Attack, Static | 28 | 20 | `stormcrow` |
+| Strawman | The farmers say they only put up two of them. | 36 | 36 | 16 | 7 | weak to fire, resists storm | Attack, Pitchfork | 26 | 28 | `strawman` |
+| Pale Squire | Followed his knight everywhere, and nobody told him to stop. | 44 | 41 | 26 | 12 | resists frost | Attack, Shield Up | 38 | 30 | `pale-squire` |
+| Ink Bat | Lives on old books. Leaves spots on everything, chiefly on wizards. | 30 | 33 | 12 | 24 | weak to fire | Attack, Spill Ink | 26 | 22 | `ink-bat` |
+| Shiver | You know the feeling when somebody walks over your grave? This is that somebody. | 40 | 32 | 20 | 14 | resists frost, weak to fire | Cold Breath, Attack | 36 | 26 | `shiver` |
+| Strongbox | It was told to guard the gold. It was not told against whom. | 74 | 47 | 34 | 6 | weak to storm | Attack, Open Wide | 60 | 140 | `strongbox` |
+| Sir Halvard (boss) | Swore not to leave his post until he was relieved. For two hundred years nobody came. | 210 | 92 | 30 | 8 | resists frost | Raise Shield, Attack, Long Watch, Grave Chill | 240 | 200 | `halvard` |
+| Cindermaw (boss) | A dragon with an iron ring around its neck. It sings one note, over and over, and it is always the same wrong one. | 9000 | 90 | 400 | 60 | resists fire | Draw Breath, Tail Sweep, Attack | 0 | 0 | `cindermaw` |

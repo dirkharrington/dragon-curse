@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 
 import { Narrator } from '../presenters/narrator';
-import { isBoxOnTop, VIEW } from '../presenters/view';
+import { VIEW } from '../presenters/view';
 import type { Services } from '../services';
 import { DialogueBox } from '../ui/dialogueBox';
 import { Label } from '../ui/label';
@@ -39,10 +39,10 @@ export class HudScene extends Phaser.Scene {
     if (game === null) {
       return;
     }
-    const { dialogue, hero, scroll, place } = game.field;
+    const { dialogue, isBoxOnTop, place } = game.field;
     if (!dialogue.isOpen) {
       // The box stays where it is until the conversation is over.
-      this.#isOnTop = isBoxOnTop(hero.y - scroll.y);
+      this.#isOnTop = isBoxOnTop;
     }
     const isNewPlace = place !== null && place.id !== this.#place;
     if (isNewPlace) {

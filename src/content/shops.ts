@@ -11,4 +11,19 @@ export const SHOPS: readonly Shop[] = [
     name: 'Hearthmere Smithy',
     stock: ['boar-spear', 'iron-sword', 'padded-coat', 'oak-shield'],
   },
+  {
+    id: 'armoury',
+    name: "Hobb's Armoury",
+    stock: ['steel-sword', 'knights-mace', 'chain-shirt', 'guards-plate', 'kite-shield'],
+  },
+  {
+    id: 'apothecary',
+    name: "Nettie's Apothecary",
+    stock: ['minor-potion', 'potion', 'mana-tonic', 'antidote', 'salve', 'bitterroot'],
+  },
+  {
+    id: 'scrap-crate',
+    name: "Orla's Scrap",
+    stock: ['iron-scrap', 'sharp-fang', 'ember-glass'],
+  },
 ];

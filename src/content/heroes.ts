@@ -14,6 +14,7 @@ export const HEROES: readonly HeroPlan[] = [
       { level: 4, skillId: 'bind-wounds' },
       { level: 6, skillId: 'ringing-strike' },
       { level: 8, skillId: 'spark-shower' },
+      { level: 10, skillId: 'white-heat' },
     ],
     gear: { weapon: 'smiths-hammer', armour: 'leather-apron' },
   },

@@ -15,10 +15,18 @@ Everything the party can carry. Shops pay half the price.
 | Smith's Hammer | Gear | Made for horseshoes. It does not know the difference. | weapon: attack +5 | 20 | `smiths-hammer` |
 | Boar Spear | Gear | Keeps the boar at the other end. | weapon: attack +9 | 60 | `boar-spear` |
 | Iron Sword | Gear | Plain, straight and honest. You sharpened it yourself. | weapon: attack +14 | 140 | `iron-sword` |
+| Steel Sword | Gear | Bends a little, and comes back. So should you. | weapon: attack +20 | 320 | `steel-sword` |
+| Knight's Mace | Gear | For people who find swords too subtle. Slows you down. | weapon: attack +25, agility +-3 | 420 | `knights-mace` |
+| Broken Dawnbrand | Gear | Half a blade. It has cut a dragon, and it knows that. | weapon: attack +12 | - | `dawnbrand-broken` |
+| Dawnbrand | Gear | Mended once, not yet whole. It hums when something is about to lie. | weapon: attack +28, wisdom +3 | - | `dawnbrand` |
 | Leather Apron | Gear | Has stopped a thousand sparks and one angry goat. | armour: defence +3 | 10 | `leather-apron` |
 | Padded Coat | Gear | Wool, linen and more wool. Warm in summer, sadly. | armour: defence +8 | 70 | `padded-coat` |
+| Chain Shirt | Gear | Eleven thousand rings. Somebody counted, and then lay down. | armour: defence +14 | 260 | `chain-shirt` |
+| Guard's Plate | Gear | So heavy that you stay at your post out of convenience. | armour: defence +20, agility +-2 | 420 | `guards-plate` |
 | Pot Lid | Gear | A lid from a very large pot. Rings when it is hit. | shield: defence +3 | 16 | `pot-lid` |
 | Oak Shield | Gear | Oak planks with an iron rim. Heavier than it looks. | shield: defence +7 | 60 | `oak-shield` |
+| Kite Shield | Gear | Named after the bird. It has never flown, but people behind it have. | shield: defence +12 | 240 | `kite-shield` |
+| Silver Bell | Gear | It gives one clear note. A dragonkeeper once wore it on her belt. | charm: maxMp +12, wisdom +6 | 200 | `silver-bell` |
 | Lucky Horseshoe | Gear | The horse was very fast. Some of that is left. | charm: agility +6 | 90 | `lucky-horseshoe` |
 | Iron Scrap | Material | Bent nails and half a hinge. A smith sees a sword in it. | Up to 99 | 12 | `iron-scrap` |
 | Sharp Fang | Material | Ground to powder, it gives steel its bite. | Up to 99 | 24 | `sharp-fang` |
@@ -31,3 +39,8 @@ Everything the party can carry. Shops pay half the price.
 | King's Blade | Key item | A ceremonial sword for the king, wrapped in oilcloth. | Up to 1 | - | `kings-blade` |
 | King's Scabbard | Key item | Black leather and silver. There are tooth marks on it now. | Up to 1 | - | `kings-scabbard` |
 | Lost Ember | Key item | A warm red stone that never cools. Someone must collect these. | Up to 20 | - | `lost-ember` |
+| Letter of a Name | Key item | Dragon script, in the hand of Ilse. One letter of something longer. | Up to 7 | - | `name-letter` |
+| Heart of Dawnbrand | Key item | A piece of old steel. It glows like the first light under a door. | Up to 1 | - | `dawn-heart` |
+| Two Hinges | Key item | For the mill. They do not squeak. You are very proud of them. | Up to 1 | - | `door-hinges` |
+| Loaf for the Gate | Key item | Still warm. The note says who must not have it. | Up to 1 | - | `gate-loaf` |
+| Dawnbells | Key item | Small blue flowers that open when the sun comes up. | Up to 1 | - | `dawnbells` |

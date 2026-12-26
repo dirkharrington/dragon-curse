@@ -27,7 +27,14 @@ const wordsIn = ({ list }: Phaser.GameObjects.Container): readonly string[] =>
   );
 
 const CARD: HeroCard = { name: 'Rowan', level: 3, hp: 12, maxHp: 40, mp: 2, maxMp: 9, ailments: [] };
-const FOE: FoeView = { name: 'Rat', enemyId: 'cellar-rat', isStanding: true, isPreparing: false, ailments: [] };
+const FOE: FoeView = {
+  name: 'Rat',
+  enemyId: 'cellar-rat',
+  isStanding: true,
+  isPreparing: false,
+  isCovered: false,
+  ailments: [],
+};
 
 describe('what is wrong with someone', () => {
   it('is written next to a hero in words, not only shown in a colour', () => {

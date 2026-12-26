@@ -1,0 +1,145 @@
+# Under the castle, where somebody is still on duty.
+
+tomb-queen:
+  - '"QUEEN ISOLT THE BRIEF." Below, somebody has added: "It was a very good fortnight."'
+
+tomb-steward:
+  - '"OSWIN, STEWARD. He knew where everything was." The key in his hand fits nothing any more.'
+
+portcullis:
+  - Iron bars, as thick as your arm. On the lintel stands a question.
+  - '"WHAT DID HE NEVER LEAVE?"'
+
+lever-crown:
+  - A lever. Above it a crown is carved into the wall.
+  - ask: Pull it?
+    options:
+      - label: Pull
+        then:
+          - sound: door
+          - Something clicks. It is not the gate. It is the lid of a coffin.
+          - battle: [pale-squire, pale-squire]
+            background: crypt
+          - The lever slides back by itself, as if it were sorry.
+      - label: Leave it
+        then:
+          - You take your hand away again.
+
+lever-sword:
+  - A lever. Above it a sword is carved into the wall.
+  - ask: Pull it?
+    options:
+      - label: Pull
+        then:
+          - sound: door
+          - Something clicks. All the lights in the room go out, and come back closer.
+          - battle: [shiver, ink-bat]
+            background: crypt
+          - The lever slides back by itself, as if it were sorry.
+      - label: Leave it
+        then:
+          - You take your hand away again.
+
+lever-post:
+  - A lever. Above it a plain wooden post is carved into the wall. There is a bootprint in front of it, worn deep into the stone.
+  - ask: Pull it?
+    options:
+      - label: Pull
+        then:
+          - sound: door
+          - set: gate-open
+          - Far away iron grinds over stone.
+      - label: Leave it
+        then:
+          - You take your hand away again.
+
+crypt-chest-potions:
+  - sound: chest
+  - { give: potion, count: 2, once: crypt-chest-potions }
+
+crypt-chest-steel:
+  - sound: chest
+  - { give: old-steel, count: 2, once: crypt-chest-steel }
+
+crypt-chest-plate:
+  - sound: chest
+  - { give: guards-plate, once: crypt-chest-plate }
+
+crypt-chest-tonic:
+  - sound: chest
+  - { give: mana-tonic, once: crypt-chest-tonic }
+
+crypt-chest-bites:
+  - The chest is locked. The chest is also looking at you.
+  - sound: growl
+  - battle: [strongbox]
+    background: crypt
+  - set: crypt-chest-bites
+  - It coughs once, and spits out what it was guarding.
+  - { give: old-steel, count: 3 }
+
+crypt-stone:
+  - '"BEYOND THIS STONE ONE MAN STANDS WATCH. SPEAK LOW. HE IS TIRED."'
+
+tomb-twins:
+  - '"EDDA AND EDWY. They never agreed on anything, and asked to go on with it."'
+
+tomb-empty:
+  - The lid is open, and the coffin is empty. "SIR HALVARD", it says, and below that, freshly scratched - "NOT YET."
+
+last-post:
+  - if: halvard-relieved
+    then:
+      - '"SIR HALVARD, WHO STAYED." Somebody should bring him flowers, too.'
+    else:
+      - The knight stands in front of it. He has not moved, and he is watching you.
+
+# Boss 2
+
+halvard:
+  - Sir Halvard: "Halt."
+  - Under the dust stands a knight. Behind the visor there are two small lights, and nothing else.
+  - Sir Halvard: "The watch is mine until I am relieved. No one passes. Not friend, not king, not dragon."
+  - ask: "Who comes?"
+    by: Sir Halvard
+    options:
+      - label: A smith
+        then:
+          - Sir Halvard: "Then you know what steel is for. Raise it."
+      - label: The king needs you
+        then:
+          - Sir Halvard: "The king fell this morning. I was there. Now everyone who comes down here says that the king has sent them."
+          - Sir Halvard: "Raise your steel."
+  - battle: [halvard]
+    background: crypt
+  - The shield falls, and rings for a long time.
+  - Sir Halvard: "...Broken guard. It has been a while since anyone got that far."
+  - Sir Halvard: "Those are smith's hands. Tell me the hour, smith."
+  - ask: "How long have I stood here?"
+    by: Sir Halvard
+    options:
+      - label: Two hundred years
+        then:
+          - wait: 900
+          - Sir Halvard: "...Ah. I had wondered about the dust."
+      - label: Long enough
+        then:
+          - wait: 900
+          - Sir Halvard: "That is what I hoped. One does not like to ask."
+  - Sir Halvard: "The war. Did we win?"
+  - He looks at the broken sword on your back, and does not wait for the answer.
+  - Sir Halvard: "Then you will need the rest of it. I kept it warm. But I cannot leave. Nobody ever came."
+  - You think of the book on the lectern, and of the word that somebody underlined twice.
+  - wait: 700
+  - '"Sir Halvard," you say. "I relieve you."'
+  - wait: 1400
+  - Sir Halvard: "...Say it once more. I want to be sure."
+  - '"I relieve you. Go home."'
+  - sound: shrine
+  - flash: 900
+  - set: halvard-relieved
+  - wait: 1200
+  - The armour stands for a moment longer, out of habit. Then there is nobody inside.
+  - Where he stood lies a piece of steel. It glows like the first light under a door.
+  - sound: item
+  - { give: dawn-heart, once: has-heart }

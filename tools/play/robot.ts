@@ -1,16 +1,17 @@
 import { beginGame, perform } from '../../src/core/engine';
 import { levelAt } from '../../src/core/party/hero';
 import type { Instruction } from '../../src/core/script/instructions';
+import { isForgeOpen } from '../../src/core/forge/forge';
 import { openShop } from '../../src/core/shop/shop';
 import type { Command, GameEvent } from '../../src/core/state/events';
 import { lookup } from '../../src/core/state/lookup';
 import { isFree, leaderOf, type GameState } from '../../src/core/state/state';
-import { DIRECTIONS, opposite, stepFrom, type Direction } from '../../src/core/world/direction';
+import { DIRECTIONS, opposite, stepFrom, type Direction, type Point } from '../../src/core/world/direction';
 import { canEnter, currentMap } from '../../src/core/world/explore';
 import type { GameContent } from '../../src/content/types';
 import { beatOf } from '../../src/game/presenters/battleWords';
 import { beatMs } from '../../src/game/presenters/settings';
-import { careFor, dressing, needsRest, ordersFor, shopping } from './tactics';
+import { careFor, dressing, forging, needsRest, ordersFor, shopping } from './tactics';
 import { errandFor, findWay, nearestErrand, type Errand } from './way';
 
 /** What happened on the way through the game. */
@@ -30,8 +31,8 @@ const PATIENCE = 60_000;
 
 /**
  * Plays the game by the rules alone, without a screen. It goes where it is told,
- * fights what it meets, shops, and rests when it has to. The first answer to
- * every question is the one that leads on.
+ * fights what it meets, shops, forges, and rests when it has to. The first answer to
+ * every question is the one that leads on, so it gives that one unless told otherwise.
  */
 export class Robot {
   readonly diary: Diary = { steps: 0, battles: 0, defeats: 0, rests: 0, seconds: 0 };
@@ -61,22 +62,20 @@ export class Robot {
     return levelAt(leaderOf(this.#state).xp);
   }
 
-  /** Goes to a person or a thing and uses it, however many battles that takes. */
-  visit(id: string): void {
-    this.#go(() => errandFor(this.content, this.#state, id));
+  /**
+   * Goes to a person or a thing and uses it, however many battles that takes.
+   *
+   * @param answer Which answer it gives there, counted from 0.
+   */
+  visit(id: string, answer = 0): void {
+    this.#go(() => errandFor(this.content, this.#state, id), answer);
   }
 
   /** Fights on a map until the hero in front has reached a level. */
   train(level: number, mapId: string): void {
     while (this.level < level) {
       if (this.#state.position.mapId !== mapId) {
-        this.#go(() => {
-          const way = findWay(this.content, this.#state, (place) => place.mapId === mapId);
-          if (way === null) {
-            throw new Error(`There is no way to "${mapId}"`);
-          }
-          return { way, facing: null };
-        });
+        this.#go(() => ({ way: this.#wayTo(mapId), facing: null }));
       } else {
         this.#pace();
       }
@@ -96,7 +95,7 @@ export class Robot {
   }
 
   /** Walks to an errand and does it. Starts again if something carries it off on the way. */
-  #go(find: () => Errand): void {
+  #go(find: () => Errand, answer = 0): void {
     let errand = find();
     while (!this.#follow(errand)) {
       errand = find();
@@ -106,7 +105,7 @@ export class Robot {
         this.#do({ type: 'move', direction: errand.facing });
       }
       this.#do({ type: 'interact' });
-      this.#settle();
+      this.#settle(answer);
     }
   }
 
@@ -150,29 +149,58 @@ export class Robot {
     return true;
   }
 
-  /** Goes to the nearest shop that has something the robot wants and can pay for. */
+  /**
+   * Prepares for another try: goes to every shop that has something the robot wants
+   * and can pay for, to a forge, and back to sleep where it woke up.
+   */
   #restock(): void {
-    if (!this.#isRetreating) {
-      this.#retreatTo(
-        (line) =>
-          line.op === 'shop' &&
-          shopping(this.content, this.#state, lookup(this.content.shops, line.shopId, 'shop')) !== null,
-      );
+    if (this.#isRetreating) {
+      return;
+    }
+    const { shrine } = this.#state;
+    const isWanted = (line: Instruction): boolean =>
+      line.op === 'shop' &&
+      shopping(this.content, this.#state, lookup(this.content.shops, line.shopId, 'shop')) !== null;
+    while (this.#retreatTo(isWanted)) {
+      // The next shop may have something else.
+    }
+    if (forging(this.content, this.#state) !== null) {
+      this.#retreatTo(({ op }) => op === 'forge');
+    }
+    if (this.#wayTo(shrine.mapId, shrine).length > 0) {
+      this.#isRetreating = true;
+      this.#go(() => ({ way: this.#wayTo(shrine.mapId, shrine), facing: shrine.facing }));
+      this.#isRetreating = false;
     }
   }
 
-  /** Goes to the nearest person or thing whose script has a certain line, if there is any. */
-  #retreatTo(isWanted: (line: Instruction) => boolean): void {
+  /** The way to a map, or to one of its squares. */
+  #wayTo(mapId: string, at: Point | null = null): readonly Direction[] {
+    const way = findWay(
+      this.content,
+      this.#state,
+      (place) => place.mapId === mapId && (at === null || (place.x === at.x && place.y === at.y)),
+    );
+    if (way === null) {
+      throw new Error(`There is no way to "${mapId}"`);
+    }
+    return way;
+  }
+
+  /** Goes to the nearest person or thing whose script has a certain line. Tells whether there was any. */
+  #retreatTo(isWanted: (line: Instruction) => boolean): boolean {
     const ids = Object.values(this.content.maps)
       .flatMap(({ actors, spots }) => [...actors, ...spots])
       .filter(({ script }) => lookup(this.content.scripts, script, 'script').some(isWanted))
       .map(({ id }) => id);
     const nearest = (): Errand | null => nearestErrand(this.content, this.#state, ids);
-    if (nearest() !== null) {
-      this.#isRetreating = true;
-      this.#go(() => nearest() as Errand);
-      this.#isRetreating = false;
+    if (nearest() === null) {
+      return false;
     }
+    this.#isRetreating = true;
+    this.#go(() => nearest() as Errand);
+    this.#isRetreating = false;
+    return true;
   }
 
   /** Walks to and fro. */
@@ -190,9 +218,9 @@ export class Robot {
   }
 
   /** Goes on until the party is free to walk again, and wears what it has found. */
-  #settle(): void {
+  #settle(answer = 0): void {
     while (!isFree(this.#state)) {
-      this.#do(this.#answer());
+      this.#do(this.#reply(answer));
     }
     for (let gear = dressing(this.content, this.#state); gear !== null; ) {
       this.#do(gear);
@@ -200,21 +228,26 @@ export class Robot {
     }
   }
 
-  #answer(): Command {
+  #reply(answer: number): Command {
     const { battle, script } = this.#state;
     if (battle !== null) {
       this.diary.seconds += TIME.order * this.#state.party.length;
       return { type: 'fight', orders: ordersFor(this.content, this.#state) };
     }
     const shop = openShop(this.content, this.#state);
-    const purchase = shop === null ? null : shopping(this.content, this.#state, shop);
-    if (purchase !== null) {
+    const wish =
+      shop !== null
+        ? shopping(this.content, this.#state, shop)
+        : isForgeOpen(this.content, this.#state)
+          ? forging(this.content, this.#state)
+          : null;
+    if (wish !== null) {
       this.diary.seconds += TIME.order;
-      return purchase;
+      return wish;
     }
     const { scriptId, line } = script as NonNullable<GameState['script']>;
     const isQuestion = lookup(this.content.scripts, scriptId, 'script')[line]?.op === 'ask';
-    return isQuestion ? { type: 'choose', option: 0 } : { type: 'continue' };
+    return isQuestion ? { type: 'choose', option: answer } : { type: 'continue' };
   }
 
   #note(events: readonly GameEvent[]): void {

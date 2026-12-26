@@ -9,7 +9,7 @@ test('buy, fight, drink, save, and go on after closing the page', async ({ page 
   const player = await Player.begin(page);
   await player.visit('brannoc');
   await player.visit('joss');
-  expect(player.state.bag['minor-potion']).toBe(5);
+  expect(player.state.bag['minor-potion']).toBe(4);
   await player.visit('tilda');
   await player.visit('cellar-chest-lid');
   await player.visit('cellar-chest-coins');

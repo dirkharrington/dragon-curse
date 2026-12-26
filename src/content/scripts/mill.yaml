@@ -44,7 +44,28 @@ tilda:
                   - gold: 40
                   - Tilda: "It isn't much, but it's honest. Mostly it's flour."
                 else:
-                  - Tilda: "Best flour in the valley, and now with no rats in it."
+                  - if: '!hinges-asked'
+                    then:
+                      - Tilda: "Now it's so quiet that I can hear the DOOR. All night. Eeeee. Eeeee."
+                      - Tilda: "Brannoc has been promising me hinges since the spring before last. You're a smith too, aren't you?"
+                      - Tilda: "A bit of scrap iron and an anvil, that's all it takes. So he says. Every time."
+                      - set: hinges-asked
+                    else:
+                      - if: [hinges-made, '!hinges-hung']
+                        then:
+                          - take: door-hinges
+                            then:
+                              - Tilda: "Are those... Hold the door."
+                              - sound: door
+                              - wait: 700
+                              - Tilda: "...Nothing. Not a peep. Oh, I could cry."
+                              - set: hinges-hung
+                              - Tilda: "Take these. The glass was in the old ice box. It won't melt, and it won't leave my butter alone."
+                              - sound: item
+                              - { give: frost-glass, count: 2 }
+                              - { give: potion, count: 2 }
+                        else:
+                          - Tilda: "Best flour in the valley, and now with no rats in it."
 
 millstones:
   - The stones turn slowly, and the whole floor hums along.
@@ -99,7 +120,16 @@ barrow-stone-middle:
   - '"HERE LIES YSOLT, WHO KEPT THE FLAME."'
 
 barrow-stone-right:
-  - This name has been scratched out with great care. Someone brings flowers here all the same.
+  - if: [has-dawnbells, '!flowers-laid']
+    then:
+      - take: dawnbells
+        then:
+          - You lay the dawnbells down where the name used to be.
+          - set: flowers-laid
+          - sound: shrine
+          - It is always night down here. They open all the same.
+    else:
+      - This name has been scratched out with great care. Someone brings flowers here all the same.
 
 barrow-chest-potion:
   - sound: chest

@@ -33,6 +33,24 @@ export function buildUi(): Record<string, Canvas> {
       ],
       { k: 'ink', f: 'fire2', F: 'fire4' },
     ),
+    'ui/shield': new Canvas(11, 13).letters(
+      [
+        'kkkkkkkkkkk',
+        'kwwwwswwssk',
+        'kwsssfsssdk',
+        'kwsssfsssdk',
+        'kwsssfsssdk',
+        'kwffffffsdk',
+        'kwsssfsssdk',
+        'kwsssfsssdk',
+        '.kssssssdk.',
+        '.kssssssdk.',
+        '..kssssdk..',
+        '...kssdk...',
+        '....kkk....',
+      ],
+      { k: 'ink', w: 'stone4', s: 'stone3', d: 'stone2', f: 'fire3' },
+    ),
     'ui/talk': new Canvas(13, 12).letters(
       [
         '.kkkkkkkkkkk.',

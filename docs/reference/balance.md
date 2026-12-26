@@ -11,12 +11,13 @@ misses its target.
 Each number is the share of 1000 fights that were won.
 
 - **As planned**, at the level and with the gear given here: 60% to 85%.
-- **Without bought gear**, at the same level: at least 20% less.
+- **Unprepared**, at the same level but without what the table names: at least 20% less.
 - **Stronger**, 5 levels above: at least 95%.
 
-| Boss | Level | With | As planned | Rounds | Without bought gear | Stronger |
+| Boss | Level | With | As planned | Rounds | Unprepared | Stronger |
 | --- | --- | --- | --- | --- | --- | --- |
-| Gnawbrand | 6 | Iron Sword, Padded Coat, Oak Shield, 5 × Minor Potion | 74% | 13 | 3% | 100% |
+| Gnawbrand | 6 | Iron Sword, Padded Coat, Oak Shield, 5 × Minor Potion | 74% | 13 | 3% without bought gear | 100% |
+| Sir Halvard | 10 | Steel Sword +1, Chain Shirt +1, Kite Shield +1, 5 × Minor Potion | 67% | 16 | 44% without upgrades | 100% |
 
 ## Wild creatures
 
@@ -37,3 +38,24 @@ For a party that has just arrived, without potions, in 300 fights each. At least
 | old-barrow | 4 | Candlewisp | 100% | 28% | 2.1 |
 | old-barrow | 4 | Candlewisp, Cellar Rat | 100% | 44% | 3.1 |
 | old-barrow | 4 | Burrow Thief | 100% | 29% | 3.6 |
+| vale-meadows | 7 | Hedge Wolf | 100% | 25% | 2.4 |
+| vale-meadows | 7 | Toll Goat | 100% | 46% | 5.0 |
+| vale-meadows | 7 | Hedge Wolf, Hedge Wolf | 100% | 35% | 5.4 |
+| vale-meadows | 7 | Stormcrow | 100% | 32% | 2.5 |
+| vale-woods | 7 | Hedge Wolf, Hedge Wolf | 100% | 35% | 5.4 |
+| vale-woods | 7 | Hedge Wolf, Stormcrow | 100% | 40% | 5.7 |
+| vale-woods | 7 | Sporecap, Sporecap | 100% | 18% | 4.0 |
+| vale-hills | 7 | Toll Goat | 100% | 46% | 5.0 |
+| vale-hills | 7 | Stormcrow, Stormcrow | 100% | 42% | 6.1 |
+| vale-hills | 7 | Toll Goat, Stormcrow | 100% | 29% | 12.0 |
+| vale-fields | 7 | Strawman | 100% | 34% | 2.9 |
+| vale-fields | 7 | Strawman, Strawman | 100% | 36% | 8.3 |
+| vale-fields | 7 | Strawman, Stormcrow | 100% | 34% | 7.4 |
+| undercroft-upper | 8 | Pale Squire | 100% | 34% | 4.2 |
+| undercroft-upper | 8 | Ink Bat, Ink Bat | 100% | 50% | 4.0 |
+| undercroft-upper | 8 | Shiver | 100% | 38% | 2.9 |
+| undercroft-upper | 8 | Pale Squire, Ink Bat | 99% | 34% | 7.6 |
+| undercroft-lower | 9 | Pale Squire, Ink Bat | 100% | 34% | 6.3 |
+| undercroft-lower | 9 | Shiver, Pale Squire | 100% | 32% | 8.7 |
+| undercroft-lower | 9 | Pale Squire, Pale Squire | 100% | 35% | 8.9 |
+| undercroft-lower | 9 | Strongbox | 100% | 45% | 7.8 |

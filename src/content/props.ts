@@ -119,13 +119,13 @@ export const PROPS: readonly PropEntry[] = [
   // The castle
   { ...SOLID, id: 'pillar', letter: 'I' },
   { ...SOLID, id: 'pillar-broken' },
+  { ...SOLID, id: 'pillar-crypt', letter: 'D' },
   { ...SOLID, id: 'throne', width: 2, height: 1, solid: ['##'] },
   { ...HANGING, id: 'stained-glass', letter: 'G' },
   { ...HANGING, id: 'banner', letter: 'B' },
   { ...HANGING, id: 'torch', letter: 'j' },
   { ...HANGING, id: 'torch-blue', letter: 'J' },
   { ...HANGING, id: 'niche', letter: 'N' },
-  { ...HANGING, id: 'portcullis' },
   { ...SOLID, id: 'candelabra', letter: 'Y' },
   { ...SOLID, id: 'king-stone' },
   { ...SOLID, id: 'rubble', width: 2, height: 1, solid: ['##'] },
@@ -145,6 +145,7 @@ export const PROPS: readonly PropEntry[] = [
   // The Undercroft
   { ...SOLID, id: 'sarcophagus', width: 2, height: 1, solid: ['##'] },
   { ...OPEN, id: 'dawn-steel' },
+  { ...SOLID, id: 'portcullis' },
   { ...SOLID, id: 'lever' },
   { ...SOLID, id: 'lever-pulled' },
   { ...OPEN, id: 'cobweb', letter: 'y' },

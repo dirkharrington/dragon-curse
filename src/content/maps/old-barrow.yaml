@@ -60,6 +60,7 @@ place:
   - { prop: chest-open, at: [3, 19], when: barrow-chest-horseshoe }
   - { prop: chest, at: [11, 8], when: '!barrow-chest-tonic' }
   - { prop: chest-open, at: [11, 8], when: barrow-chest-tonic }
+  - { prop: grave-flowers, at: [18, 3], when: flowers-laid }
 exits:
   - { at: [3, 2], to: [mill-cellar, 20, 14, up] }
   - { at: [24, 15], to: [barrow-nest, 8, 11, up] }

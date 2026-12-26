@@ -6,11 +6,23 @@ Every area, with its size in tiles.
 
 | Name | Size | People | Leads to | Id |
 | --- | --- | --- | --- | --- |
+| Aldercrest | 43 x 46 | 5 | The Great Hall, The Royal Forge, Hobb's Armoury, Nettie's Apothecary, The House of Embers, The Sleeping Lion, Aldermere Vale | `aldercrest` |
+| Nettie's Apothecary | 11 x 9 | 1 | Aldercrest | `apothecary` |
+| Hobb's Armoury | 13 x 9 | 1 | Aldercrest | `armoury` |
 | The Nest | 17 x 13 | 0 | The Old Barrow | `barrow-nest` |
+| The House of Embers | 11 x 9 | 1 | Aldercrest | `ember-house` |
+| The Great Hall | 22 x 20 | 10 | Aldercrest, The Castle Library, The Undercroft | `great-hall` |
+| The Last Post | 17 x 15 | 1 | The Deep Undercroft | `halvards-tomb` |
 | Hearthmere | 50 x 30 | 3 | Hearthmere Smithy, The Copper Kettle, Elder Maud's Cottage, Hearthmere Mill | `hearthmere` |
 | The Copper Kettle | 14 x 9 | 1 | Hearthmere | `inn` |
+| The Castle Library | 19 x 14 | 1 | The Great Hall | `library` |
 | Elder Maud's Cottage | 11 x 8 | 1 | Hearthmere | `maud-cottage` |
 | Mill Cellars | 24 x 18 | 0 | Hearthmere Mill, The Old Barrow | `mill-cellar` |
 | Hearthmere Mill | 14 x 9 | 1 | Hearthmere, Mill Cellars | `mill` |
 | The Old Barrow | 28 x 23 | 0 | Mill Cellars, The Nest | `old-barrow` |
+| The Royal Forge | 14 x 9 | 1 | Aldercrest | `royal-forge` |
+| The Sleeping Lion | 14 x 9 | 1 | Aldercrest | `sleeping-lion` |
 | Hearthmere Smithy | 13 x 9 | 1 | Hearthmere | `smithy` |
+| The Deep Undercroft | 30 x 25 | 0 | The Undercroft, The Last Post | `undercroft-lower` |
+| The Undercroft | 30 x 25 | 0 | The Great Hall, The Deep Undercroft | `undercroft-upper` |
+| Aldermere Vale | 64 x 48 | 0 | Hearthmere, Aldercrest | `vale` |

@@ -6,9 +6,9 @@ const WORN = ['armour', 'shield', 'charm'] as const;
 /** What every smith of the kingdom asks for, and what can be done. */
 export const FORGE: ForgeBook = {
   upgrades: [
-    { gold: 40, materials: { 'iron-scrap': 2 } },
-    { gold: 80, materials: { 'iron-scrap': 3, 'sharp-fang': 1 } },
-    { gold: 160, materials: { 'old-steel': 2, 'sharp-fang': 1 } },
+    { gold: 30, materials: { 'iron-scrap': 2 } },
+    { gold: 60, materials: { 'iron-scrap': 3, 'sharp-fang': 1 } },
+    { gold: 140, materials: { 'old-steel': 2, 'sharp-fang': 1 } },
     // The last two need what only later chapters bring.
     { gold: 400, materials: { 'old-steel': 3, heartwood: 2 } },
     { gold: 900, materials: { heartwood: 2, sunsteel: 2 } },
@@ -50,6 +50,14 @@ export const FORGE: ForgeBook = {
       slots: WORN,
       price: { gold: 100, materials: { 'ember-glass': 1, 'frost-glass': 1, 'storm-glass': 1 } },
       recipe: null,
+    },
+    {
+      id: 'steadfast',
+      name: 'Steadfast',
+      description: 'For those who stay at their post. Defend lets even less through.',
+      slots: WORN,
+      price: { gold: 100, materials: { 'old-steel': 2 } },
+      recipe: 'recipe-steadfast',
     },
   ],
 };

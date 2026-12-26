@@ -1,11 +1,16 @@
 import Phaser from 'phaser';
 
-import type { GameEvent } from '../../core/state/events';
 import { visibleProps } from '../../core/world/explore';
-import { REST_MS, type FieldModel, type FieldSignal, type Figure } from '../presenters/field';
+import {
+  REST_MS,
+  type BattleStart,
+  type FieldModel,
+  type FieldSignal,
+  type Figure,
+} from '../presenters/field';
 import { encounterRate, lettersPerSecond } from '../presenters/settings';
 import { planGround, type AnimatedTile } from '../presenters/tiles';
-import { TILE_SIZE } from '../presenters/view';
+import { TILE_SIZE, VIEW } from '../presenters/view';
 import type { AnyPageId, Services } from '../services';
 import { THEME } from '../ui/theme';
 import { SCENES } from './keys';
@@ -104,14 +109,31 @@ export class FieldScene extends Phaser.Scene {
         this.services.playSound('confirm');
         this.#openPage('menu');
         break;
-      case 'shopOpened':
+      case 'pageOpened':
+        if (signal.page !== 'shop') {
+          this.#model.comeBack();
+          break;
+        }
         this.events.once(Phaser.Scenes.Events.RESUME, () => {
           this.#model.comeBack();
         });
-        this.#openPage('shop');
+        this.#openPage(signal.page);
         break;
       case 'battleOpened':
         this.#openBattle(signal.start);
+        break;
+      case 'musicChanged':
+        this.services.playMusic(this.#model.music);
+        break;
+      case 'shook':
+        if (!this.services.isGentle) {
+          this.cameras.main.shake(signal.ms, THEME.battle.shake / VIEW.width / 2);
+        }
+        break;
+      case 'flashed':
+        if (!this.services.isGentle) {
+          this.cameras.main.flash(signal.ms);
+        }
         break;
       case 'rested':
         this.cameras.main.fadeOut(THEME.time.fade);
@@ -151,9 +173,11 @@ export class FieldScene extends Phaser.Scene {
     this.scene.launch(SCENES.page, { page, from: SCENES.field });
   }
 
-  #openBattle(start: GameEvent): void {
+  #openBattle(start: BattleStart): void {
     const camera = this.cameras.main;
-    this.services.playMusic(null);
+    if (start.formation.rounds === undefined) {
+      this.services.playMusic(null);
+    }
     this.services.playSound('encounter');
     if (!this.services.isGentle) {
       camera.flash(THEME.time.fade);
@@ -191,7 +215,7 @@ export class FieldScene extends Phaser.Scene {
     }
     this.#bodies.clear();
     this.#drawProps();
-    this.services.playMusic(map.music);
+    this.services.playMusic(this.#model.music);
   }
 
   #drawProps(): void {

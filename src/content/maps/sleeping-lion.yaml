@@ -1,0 +1,38 @@
+id: sleeping-lion
+name: The Sleeping Lion
+music: capital
+later:
+  - { music: silence, when: king-cursed }
+ground: |2
+  ##############
+  ##############
+  #____________#
+  #____________#
+  #____________#
+  #____________#
+  #____________#
+  #____________#
+  ######_#######
+props: |2
+  ..............
+  ..............
+  ..k...........
+  ..............
+  ..CCC....s....
+  ............s.
+  ..............
+  .p..........p.
+  ......m.......
+place:
+  - { prop: hearth, at: [6, 2] }
+  - { prop: rug, at: [5, 5] }
+  - { prop: table, at: [10, 4] }
+  - { prop: table, at: [10, 6] }
+  - { prop: bed, at: [11, 2] }
+people:
+  - { id: dorrit, sprite: dorrit, at: [3, 3], script: dorrit }
+exits:
+  - { at: [6, 8], to: [aldercrest, 35, 30, down] }
+spots:
+  - { id: lion-hearth, at: [6, 2], on: search, script: lion-hearth }
+  - { id: lion-bed, at: [11, 3], on: search, script: lion-bed }

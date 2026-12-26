@@ -19,6 +19,7 @@ export class FoeFigure extends Phaser.GameObjects.Container {
   readonly #picture: Phaser.GameObjects.Image;
   readonly #cursor: Phaser.GameObjects.Image;
   readonly #warning: Phaser.GameObjects.Image;
+  readonly #shield: Phaser.GameObjects.Image;
   readonly #ailments: Label;
   readonly #top: number;
 
@@ -34,10 +35,11 @@ export class FoeFigure extends Phaser.GameObjects.Container {
       new Phaser.GameObjects.Image(scene, 0, this.#top - HEAD_ROOM, 'sprites', picture).setOrigin(0.5, 1);
     this.#cursor = above('ui/more');
     this.#warning = above('ui/warning').setX(Math.round(width / 3));
+    this.#shield = above('ui/shield').setX(-Math.round(width / 3));
     this.#ailments = new Label(scene, 0, HEAD_ROOM + 2, '', 'worse').setOrigin(0.5, 0);
     const shadow = new Phaser.GameObjects.Image(scene, 0, -1, 'sprites', 'ui/foe-shadow');
     shadow.setAlpha(THEME.alpha.shadow).setDisplaySize(Math.round(width * SHADOW_SHARE), shadow.height);
-    this.add([shadow, this.#picture, this.#ailments, this.#warning, this.#cursor]);
+    this.add([shadow, this.#picture, this.#ailments, this.#warning, this.#shield, this.#cursor]);
 
     this.#picture.setInteractive({ useHandCursor: true });
     this.#picture.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => {
@@ -55,9 +57,10 @@ export class FoeFigure extends Phaser.GameObjects.Container {
   }
 
   /** Brings the picture in line with what is known about the enemy. */
-  sync({ isPreparing, ailments, isStanding }: FoeView, isPicked: boolean): void {
+  sync({ isPreparing, isCovered, ailments, isStanding }: FoeView, isPicked: boolean): void {
     this.#cursor.setVisible(isPicked);
     this.#warning.setVisible(isPreparing && isStanding);
+    this.#shield.setVisible(isCovered && isStanding);
     this.#ailments.setText(ailments.join(' '));
   }
 

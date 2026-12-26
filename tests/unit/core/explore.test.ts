@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { beginGame, perform } from '../../../src/core/engine';
 import type { GameState } from '../../../src/core/state/state';
 import type { Direction } from '../../../src/core/world/direction';
-import { currentMap, visibleActors } from '../../../src/core/world/explore';
+import { currentMap, musicOf, visibleActors } from '../../../src/core/world/explore';
 import { terrainAt } from '../../../src/core/world/map';
 import { makeContent, makeState } from '../../helpers/world';
 
@@ -21,6 +21,21 @@ describe('beginGame', () => {
     expect(state.position).toEqual(content.start);
     expect(events[0]).toEqual({ type: 'scriptStarted', scriptId: 'opening' });
     expect(state.script).toEqual({ scriptId: 'opening', line: 0 });
+  });
+});
+
+describe('the music of a map', () => {
+  it('follows the story, and the last song that fits counts', () => {
+    const shed = {
+      ...currentMap(content, standing(0, 0, 'down')),
+      later: [
+        { music: 'fire', when: [{ flag: 'burning', isSet: true }] },
+        { music: 'grief', when: [{ flag: 'burned', isSet: true }] },
+      ],
+    };
+    expect(musicOf(shed, {})).toBe('calm');
+    expect(musicOf(shed, { burning: true })).toBe('fire');
+    expect(musicOf(shed, { burning: true, burned: true })).toBe('grief');
   });
 });
 

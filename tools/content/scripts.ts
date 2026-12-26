@@ -10,7 +10,7 @@ import { conditions, position, problemsOf } from './shapes';
 const KEYWORDS = [
   ...['ask', 'if', 'set', 'clear', 'give', 'warp', 'sound', 'wait', 'face'],
   ...['gold', 'pay', 'take', 'rest', 'shrine', 'shop', 'forge', 'reforge', 'battle'],
-  ...['chapter', 'music', 'walk', 'shake', 'flash'],
+  ...['chapter', 'music', 'walk', 'look', 'shake', 'flash'],
 ] as const;
 
 const id = z.string().min(1);
@@ -118,6 +118,9 @@ const stepShape: z.ZodType<Step> = z.union([
   z
     .strictObject({ walk: z.tuple([id], leg) })
     .transform(({ walk: [actorId, ...way] }) => plain({ op: 'walk', actorId, way: way.flat() })),
+  z
+    .strictObject({ look: z.union([z.literal('hero').transform((): readonly Direction[] => []), leg]) })
+    .transform((step) => plain({ op: 'look', way: step.look })),
   z.strictObject({ shake: time }).transform((step) => plain({ op: 'shake', ms: step.shake })),
   z.strictObject({ flash: time }).transform((step) => plain({ op: 'flash', ms: step.flash })),
   z.strictObject({ rest: z.literal('everyone') }).transform((): Step => ({ kind: 'rest' })),

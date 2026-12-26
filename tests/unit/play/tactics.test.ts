@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Battle, Conditions } from '../../../src/core/battle/battle';
 import { newPiece } from '../../../src/core/party/hero';
 import type { GameState } from '../../../src/core/state/state';
-import { careFor, dressing, needsRest, ordersFor, shopping } from '../../../tools/play/tactics';
+import { careFor, dressing, forging, needsRest, ordersFor, shopping } from '../../../tools/play/tactics';
 import { battleWith, hero } from '../../helpers/battle';
 import { makeContent, makeState } from '../../helpers/world';
 
@@ -48,6 +48,49 @@ describe('ordersFor', () => {
       party: [hero(content, 'rowan', 1, { hp: 0 }), hero(content, 'wren')],
     });
     expect(ordersFor(content, fallen)).toEqual([{ type: 'guard' }, HIT]);
+  });
+
+  it('breaks a raised shield if one blow can do it, and guards behind its own if not', () => {
+    const plan = content.heroes['rowan'] as NonNullable<(typeof content.heroes)[string]>;
+    const smith = makeContent({
+      heroes: {
+        ...content.heroes,
+        rowan: { ...plan, skills: [...plan.skills, { level: 1, skillId: 'breaker' }] },
+      },
+      skills: { ...content.skills, breaker: { ...content.skills['breaker'], cost: 2 } as never },
+    });
+    const orderBehind = (cover: number, prepared: string | null, from = smith, mp = 9) =>
+      ordersFor(
+        from,
+        changed(battleWith(from, ['Knight'], { party: [hero(from, 'rowan', 1, { mp })] }), ({ foes }) => ({
+          foes: foes.map((foe) => ({ ...foe, cover, prepared })),
+        })),
+      )[0];
+    expect(orderBehind(3, 'big-bite')).toMatchObject({ skillId: 'breaker' });
+    expect(orderBehind(3, null)).toMatchObject({ skillId: 'breaker' });
+    expect(orderBehind(1, 'big-bite')).toEqual(HIT);
+    expect(orderBehind(3, 'big-bite', smith, 1)).toEqual({ type: 'guard' });
+    expect(orderBehind(3, 'big-bite', content)).toEqual({ type: 'guard' });
+    const mute = suffering(battleWith(smith, ['Knight']), { silence: 2 });
+    const behind = changed(mute, ({ foes }) => ({ foes: foes.map((foe) => ({ ...foe, cover: 3 })) }));
+    expect(ordersFor(smith, behind)).toEqual([HIT]);
+  });
+
+  it('keeps enough magic to break the shield of a boss again', () => {
+    const plan = content.heroes['rowan'] as NonNullable<(typeof content.heroes)[string]>;
+    const smith = makeContent({
+      heroes: {
+        ...content.heroes,
+        rowan: { ...plan, skills: [...plan.skills, { level: 1, skillId: 'breaker' }] },
+      },
+      skills: { ...content.skills, breaker: { ...content.skills['breaker'], cost: 2 } as never },
+      enemies: { ...content.enemies, Knight: { ...content.enemies['Knight'], isBoss: true } as never },
+    });
+    const orderWith = (mp: number, foe = 'Knight') =>
+      ordersFor(smith, battleWith(smith, [foe], { party: [hero(smith, 'rowan', 1, { mp })] }))[0];
+    expect(orderWith(9)).toMatchObject({ skillId: 'smash' });
+    expect(orderWith(8)).toEqual(HIT);
+    expect(orderWith(8, 'Boss')).toMatchObject({ skillId: 'smash' });
   });
 
   it('helps with the smallest thing that is enough', () => {
@@ -125,6 +168,29 @@ describe('dressing', () => {
   });
 });
 
+describe('forging', () => {
+  const visiting = (changes: Partial<GameState>): GameState =>
+    makeState(content, { gold: 100, bag: { scrap: 9, fang: 2 }, ...changes });
+  const wearing = (weapon: number, armour: number): Partial<GameState> => {
+    const one = hero(content, 'rowan');
+    const [hammer, vest] = [newPiece('hammer'), newPiece('vest')];
+    const gear = { ...one.gear, weapon: { ...hammer, level: weapon }, armour: { ...vest, level: armour } };
+    return { party: [{ ...one, gear }] };
+  };
+
+  it('improves what is worn, the worst first', () => {
+    expect(forging(content, visiting({}))).toEqual({ type: 'upgrade', place: { hero: 0, slot: 'weapon' } });
+    expect(forging(content, visiting(wearing(1, 0)))).toMatchObject({ place: { slot: 'armour' } });
+    expect(forging(content, visiting(wearing(1, 5)))).toMatchObject({ place: { slot: 'weapon' } });
+  });
+
+  it('stops when something is missing, or the gold for a bed would go', () => {
+    expect(forging(content, visiting({ bag: {} }))).toBeNull();
+    expect(forging(content, visiting({ gold: 20 }))).toBeNull();
+    expect(forging(content, visiting(wearing(5, 5)))).toBeNull();
+  });
+});
+
 describe('shopping', () => {
   const shop = { id: 'stall', name: 'Stall', stock: ['minor-potion', 'sword', 'vest'] };
   const buying = (changes: Partial<GameState>, stock = shop.stock) =>
@@ -134,7 +200,13 @@ describe('shopping', () => {
     expect(buying({ gold: 100 })).toEqual({ type: 'buy', itemId: 'vest', count: 1 });
     expect(buying({ gold: 100, armoury: [newPiece('vest')] })).toMatchObject({ itemId: 'sword' });
     expect(buying({ gold: 55 })).toMatchObject({ itemId: 'minor-potion' });
-    expect(buying({ gold: 15 })).toBeNull();
+    expect(buying({ gold: 20 })).toBeNull();
+  });
+
+  it('buys what the next step at the forge still lacks', () => {
+    const stock = ['fang', 'scrap'];
+    expect(buying({ gold: 55 }, stock)).toMatchObject({ itemId: 'scrap' });
+    expect(buying({ gold: 55, bag: { scrap: 2 } }, stock)).toBeNull();
   });
 
   it('wants nothing it has enough of or cannot use', () => {

@@ -1,0 +1,80 @@
+id: undercroft-lower
+name: The Deep Undercroft
+music: cellar
+ground: |2
+  UUUUUUUUUUUUUUUUUUUUUUUUUUUUUU
+  UUUUUUUUUUUUUUUUUUUUUUUUUUUUUU
+  UUUUUUUUUUUUUUUUUUUUUUUUUUUUUU
+  UUUuuuuuuUUUUuuuuuuuuUUuuuuuUU
+  UUUuuuuuuUUUUuuuuuuuuuuuuuuuUU
+  UUUuuuuuuuuuuuuuuuuuuuuuuuuuUU
+  UUUuuuuuuuuuuuuuuuuuuUUuuuuuUU
+  UUUuuuuuuUUUUuuuuuuuuUUuuuuuUU
+  UUUuuuuuuUUUUuuuuuuuuUUuuuuuUU
+  UUUUUuuUUUUUUUUUuuUUUUUuuuuuUU
+  UUUUUuuUUUUUUUUUuuUUUUUUuuUUUU
+  UUUUUuuUUUUUUUUUuuUUUUUUuuUUUU
+  UUUUUuuUUUUUUuuuuuuuuUUUuuUUUU
+  UUuuuuuuuuUUUuuuuuuuuUUUuuUUUU
+  UUuuuuuuuuUUUuuuuuuuuUUuuuuuUU
+  UUuuuuuuuuUUUuuuuuuuuUUuuuuuUU
+  UUuuuuuuuuuuuuuuuuuuuUUuuuuuUU
+  UUuuuuuuuuuuuuuuuuuuuUUuuuuuUU
+  UUuuuuuuuuUUUuuuuuuuuUUuuuuuUU
+  UUuuuuuuuuUUUuuuuuuuuUUuuuuuUU
+  UUuuuuuuuuUUUuuuuuuuuUUuuuuuUU
+  UUUUUUUUUUUUUUUUUUUUUUUuuuuuUU
+  UUUUUUUUUUUUUUUUUUUUUUUUUUUUUU
+  UUUUUUUUUUUUUUUUUUUUUUUUUUUUUU
+  UUUUUUUUUUUUUUUUUUUUUUUUUUUUUU
+props: |2
+  ..............................
+  ..............................
+  ...N.J..N....N.J..J.N..N.J.N..
+  ........y..................y..
+  ................n.............
+  ..............D....D..........
+  ..............................
+  .......n......................
+  ..........................n...
+  ..............................
+  ..............................
+  .............N.J..J.N.........
+  ..N.J..J.N...y................
+  .......................J..J...
+  ..............D....D..........
+  ....n.........................
+  ..............................
+  ..............................
+  ..............D....D..........
+  ........n.......n.............
+  ..y.................y.........
+  ..............................
+  ..............................
+  ..............................
+  ..............................
+zones:
+  crypt-floor: undercroft-lower
+place:
+  - { prop: stairs-up, at: [4, 3] }
+  - { prop: stairs-down, at: [25, 20] }
+  - { prop: shrine, at: [25, 15] }
+  - { prop: sarcophagus, at: [16, 15] }
+  - { prop: sarcophagus, at: [16, 18] }
+  - { prop: standing-stone, at: [23, 16] }
+  - { prop: chest, at: [15, 3], when: '!crypt-chest-plate' }
+  - { prop: chest-open, at: [15, 3], when: crypt-chest-plate }
+  - { prop: chest, at: [3, 14], when: '!crypt-chest-bites' }
+  - { prop: chest, at: [8, 14], when: '!crypt-chest-tonic' }
+  - { prop: chest-open, at: [8, 14], when: crypt-chest-tonic }
+exits:
+  - { at: [4, 3], to: [undercroft-upper, 24, 18, up] }
+  - { at: [25, 20], to: [halvards-tomb, 8, 12, up] }
+spots:
+  - { id: crypt-shrine, at: [25, 15], on: search, script: shrine }
+  - { id: crypt-stone, at: [23, 16], on: search, script: crypt-stone }
+  - { id: tomb-twins, at: [16, 15], on: search, script: tomb-twins }
+  - { id: tomb-empty, at: [16, 18], on: search, script: tomb-empty }
+  - { id: crypt-chest-plate, at: [15, 3], on: search, script: crypt-chest-plate, when: '!crypt-chest-plate' }
+  - { id: crypt-chest-bites, at: [3, 14], on: search, script: crypt-chest-bites, when: '!crypt-chest-bites' }
+  - { id: crypt-chest-tonic, at: [8, 14], on: search, script: crypt-chest-tonic, when: '!crypt-chest-tonic' }

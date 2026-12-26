@@ -86,6 +86,8 @@ export type GameEvent =
   | { readonly type: 'chapterBegan'; readonly chapter: number }
   | { readonly type: 'musicChanged'; readonly songId: string | null }
   | { readonly type: 'actorWalked'; readonly actorId: string; readonly way: readonly Direction[] }
+  /** The camera moves away from the hero, or back if there is no way. */
+  | { readonly type: 'looked'; readonly way: readonly Direction[] }
   | { readonly type: 'shook'; readonly ms: number }
   | { readonly type: 'flashed'; readonly ms: number }
   | { readonly type: 'scriptEnded'; readonly scriptId: string }

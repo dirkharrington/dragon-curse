@@ -2,7 +2,8 @@
 #
 # A step is a line of narration, "Speaker: words", or a keyword:
 # ask, if, set, clear, give, warp, sound, wait, face,
-# gold, pay, rest, shrine, shop, battle.
+# gold, pay, take, rest, shrine, shop, forge, reforge, battle,
+# chapter, music, walk, look, shake, flash.
 #
 # "give" with "once" sets that flag only if the item fitted into the bag.
 
@@ -45,18 +46,50 @@ brannoc:
               - Brannoc: "Tell someone at the castle. Someone who reads. Take the south road, and don't dawdle."
               - set: told-brannoc
             else:
-              - Brannoc: "Still here? The king won't come and fetch it himself."
-              - Brannoc: "Go on. A smith who never leaves his forge only learns one fire."
-      - ask: "Anything from the rack before you go?"
-        by: Brannoc
-        options:
-          - label: Show me
-            then:
-              - shop: smithy-rack
-              - Brannoc: "Look after it, and it'll look after you."
-          - label: No, thanks
-            then:
-              - Brannoc: "Suit yourself. Keep your guard up when something draws breath. It's never to sing."
+              - if: '!king-cursed'
+                then:
+                  - Brannoc: "Still here? The king won't come and fetch it himself."
+                  - Brannoc: "Go on. A smith who never leaves his forge only learns one fire."
+                else:
+                  - if: '!brannoc-knows'
+                    then:
+                      - Brannoc: "I've heard. A rider came through at dawn. Sit down. You're not hurt? Show me your hands."
+                      - Brannoc: "That steel came in the autumn, with a letter from the castle. PUT AN EDGE ON IT, AND ASK NO QUESTIONS. It hummed, lad. Under the hammer. I should have asked."
+                      - Brannoc: "I gave you that to carry. If anybody is to blame, it isn't you."
+                      - set: brannoc-knows
+                    else:
+                      - if: dawnbrand-mended
+                        then:
+                          - Brannoc: "Let me see it. ...I couldn't have done that weld. I'm saying it once, so I hope you were listening."
+                        else:
+                          - Brannoc: "The fire's lit, whenever you need it. It always was."
+      - if: '!king-cursed'
+        then:
+          - ask: "Anything from the rack before you go?"
+            by: Brannoc
+            options:
+              - label: Show me
+                then:
+                  - shop: smithy-rack
+                  - Brannoc: "Look after it, and it'll look after you."
+              - label: No, thanks
+                then:
+                  - Brannoc: "Suit yourself. Keep your guard up when something draws breath. It's never to sing."
+        else:
+          - ask: "What do you need?"
+            by: Brannoc
+            options:
+              - label: The forge
+                then:
+                  - forge: open
+                  - Brannoc: "Good. Now do it again until you don't have to think."
+              - label: The rack
+                then:
+                  - shop: smithy-rack
+                  - Brannoc: "Look after it, and it'll look after you."
+              - label: Nothing
+                then:
+                  - Brannoc: "Then have some broth at Hesper's, and tell her I sent you. She'll be unbearable."
 
 smithy-chest:
   - sound: chest
@@ -98,18 +131,28 @@ well:
       - You already made your wish. Best not to be greedy.
 
 blue-door:
-  - Nobody answers. Something inside smells of fresh bread.
+  - if: [goose-heard, '!has-loaf']
+    then:
+      - On the sill a loaf is cooling. There is a note. "For the gate. And tell Corin to stop feeding it to that GOOSE."
+      - sound: item
+      - { give: gate-loaf, once: has-loaf }
+    else:
+      - Nobody answers. Something inside smells of fresh bread.
+
+south-road:
+  - if: '!goose-heard'
+    then:
+      - Corin: "Off to the castle, then? Follow the road, and don't sleep in the woods."
+      - Corin: "And {hero}. If you see a goose by the lake. A LARGE one. It has got my whistle, my lunch, and my good name."
+      - Corin: "I'd make it worth your while. Nine years I've been waiting to win that argument."
+      - set: goose-heard
+  - warp: [vale, 13, 12, down]
 
 south-gate:
   - if: has-blade
     then:
-      - if: has-scabbard
-        then:
-          - Corin: "Off to the castle, then? Mind the hill road."
-          - The road south to Aldercrest opens in the next chapter of the game.
-        else:
-          - Corin: "With a bare blade in a bit of oilcloth? You'll have someone's eye out."
-          - Corin: "Get it a scabbard first. Brannoc keeps his at the mill, doesn't he?"
+      - Corin: "With a bare blade in a bit of oilcloth? You'll have someone's eye out."
+      - Corin: "Get it a scabbard first. Brannoc keeps his at the mill, doesn't he?"
     else:
       - Corin: "Hold up, {hero}. Brannoc's been shouting for you since sunrise."
       - Corin: "I'm not letting you out until he stops. We've all got ears."
@@ -128,6 +171,9 @@ pip:
     then:
       - Pip: "You found it! I TOLD everyone it was glowing!"
       - Pip: "There's a man in the capital who collects those. He told my gran there are twenty."
+      - if: king-cursed
+        then:
+          - Pip: "Is the king REALLY a statue? ...Does he know it's me if I wave?"
     else:
       - Pip: "When I'm big I'm going to be a knight. Halt! Who goes there?"
       - ask: "Say who goes there!"
@@ -145,7 +191,11 @@ pip:
 joss:
   - if: has-blade
     then:
-      - Joss: "Carrying something long and wrapped, are we? I didn't see a thing."
+      - if: king-cursed
+        then:
+          - Joss: "They're selling ash from the castle in Aldercrest. In little bags. I may be a merchant, but there are limits."
+        else:
+          - Joss: "Carrying something long and wrapped, are we? I didn't see a thing."
       - ask: "Finest goods between here and the well. Want a look?"
         by: Joss
         options:
@@ -168,7 +218,25 @@ joss:
 corin:
   - if: has-blade
     then:
-      - Corin: "South road's clear. First quiet morning in weeks, if you ask me."
+      - if: [goose-fed, '!goose-done']
+        then:
+          - Corin: "You FED it? With MY loaf? ...And it just walked away?"
+          - Corin: "Nine years. Nine years, and all it ever wanted was the whole loaf."
+          - set: goose-done
+          - Corin: "Here. My old breastplate. It never fitted, but there's good iron in it. And something for the lunch you'll miss."
+          - sound: item
+          - { give: iron-scrap, count: 4 }
+          - gold: 60
+        else:
+          - if: goose-done
+            then:
+              - Corin: "I left it another loaf this morning. It nodded at me. We don't talk about it."
+            else:
+              - if: king-cursed
+                then:
+                  - Corin: "It flew right over the gate. I had a spear in my hand, and I never even thought of it."
+                else:
+                  - Corin: "South road's clear. First quiet morning in weeks, if you ask me."
     else:
       - Corin: "Gate duty. Nine years, and the most dangerous thing I've stopped was a goose."
       - Corin: "It was a very large goose."
@@ -177,7 +245,11 @@ hesper:
   - Hesper: "Morning, {hero}! You look like you slept in the coal again."
   - if: has-blade
     then:
-      - Hesper: "The castle? Then eat something first. Nobody ever saved the day on an empty stomach."
+      - if: king-cursed
+        then:
+          - Hesper: "I won't ask. When you want to tell it, there's a chair by the fire. It's yours now."
+        else:
+          - Hesper: "The castle? Then eat something first. Nobody ever saved the day on an empty stomach."
       - ask: "Broth and a bed, six gold. You look as if you could use both."
         by: Hesper
         options:
@@ -215,11 +287,25 @@ maud:
       - Elder Maud: "I have wondered all my life if that was a name."
       - set: met-maud
     else:
-      - Elder Maud: "Listen more than you speak on the road, {hero}. Even to things with teeth."
-      - if: beat-gnawbrand
+      - if: [flowers-laid, '!maud-thanked']
         then:
-          - Elder Maud: "A letter, burned into its side? Then somebody wrote on it."
-          - Elder Maud: "To write on a living thing, child, you must first take away what was written there."
+          - Elder Maud: "You smell of dawnbells. ...Then it is done."
+          - wait: 900
+          - Elder Maud: "She was my sister. I am the one who scratched it out. We were all so angry, and I had the best hands."
+          - Elder Maud: "This was hers. It gives only one note. Take it out into the world again."
+          - sound: item
+          - { give: silver-bell, once: maud-thanked }
+        else:
+          - Elder Maud: "Listen more than you speak on the road, {hero}. Even to things with teeth."
+          - if: beat-gnawbrand
+            then:
+              - Elder Maud: "A letter, burned into its side? Then somebody wrote on it."
+              - Elder Maud: "To write on a living thing, child, you must first take away what was written there."
+              - if: '!flowers-asked'
+                then:
+                  - Elder Maud: "...You were in the barrow. Then you have seen the stone without a name."
+                  - Elder Maud: "I am too old for ladders. Dawnbells grow in the northern hills of the Vale. Would you lay some there, and not ask me why?"
+                  - set: flowers-asked
 
 maud-books:
   - Recipes, weather diaries and a pressed flower from fifty summers ago.

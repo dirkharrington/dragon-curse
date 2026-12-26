@@ -1,0 +1,91 @@
+id: great-hall
+name: The Great Hall
+music: capital
+later:
+  - { music: dragon, when: dragon-landed }
+  - { music: silence, when: king-cursed }
+ground: |2
+  CCCCCCCCCCCCCCCCCCCCCC
+  CKKKKKKKKKKKKKKKKKKKKC
+  CooooooooooooooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  oooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CCCCCCCCCccccCCCCCCCCC
+props: |2
+  ......................
+  ..j.G.B.G.BB.G.B.G.j..
+  ......................
+  ........Y....Y........
+  ......................
+  ....I............I....
+  ......................
+  ......................
+  ......................
+  ......................
+  ....I.................
+  ......................
+  ......................
+  ......................
+  ....I............I....
+  ......................
+  ......................
+  ......................
+  ......................
+  ......................
+place:
+  - { prop: throne, at: [10, 3] }
+  - { prop: stairs-down, at: [19, 3] }
+  - { prop: feast-table, at: [5, 7], when: '!dragon-landed' }
+  - { prop: feast-table, at: [14, 7], when: '!dragon-landed' }
+  - { prop: feast-table, at: [5, 12], when: '!dragon-landed' }
+  - { prop: feast-table, at: [14, 12], when: '!dragon-landed' }
+  - { prop: pillar, at: [17, 10], when: '!dragon-landed' }
+  - { prop: pillar-broken, at: [17, 10], when: dragon-landed }
+  - { prop: skylight, at: [8, 8], when: dragon-landed }
+  - { prop: scorch, at: [9, 7], when: king-cursed }
+  - { prop: rubble, at: [5, 8], when: dragon-landed }
+  - { prop: rubble, at: [15, 7], when: dragon-landed }
+  - { prop: rubble, at: [18, 12], when: dragon-landed }
+  - { prop: fallen-beam, at: [14, 15], when: dragon-landed }
+  - { prop: fallen-beam, at: [2, 12], when: dragon-landed }
+  - { prop: cindermaw-landed, at: [8, 7], when: [dragon-landed, '!dragon-gone'] }
+  - { prop: king-stone, at: [10, 11], when: king-cursed }
+people:
+  - { id: king, sprite: aldric, at: [10, 4], script: jubilee, when: '!dragon-landed' }
+  - { id: queen, sprite: maren, at: [11, 4], script: jubilee, when: '!dragon-landed' }
+  - { id: king-running, sprite: aldric, at: [6, 12], facing: right, script: jubilee, when: [dragon-landed, '!king-cursed'] }
+  - { id: queen-after, sprite: maren, at: [12, 12], facing: left, script: queen, when: dragon-landed }
+  - { id: morrow, sprite: morrow, at: [7, 5], script: morrow, when: '!dragon-landed' }
+  - { id: morrow-after, sprite: morrow, at: [15, 5], facing: left, script: morrow, when: dragon-gone }
+  - { id: ottoline, sprite: ottoline, at: [6, 13], facing: up, script: ottoline, when: '!dragon-landed' }
+  - { id: hall-guard-left, sprite: guard, at: [7, 17], facing: right, script: hall-guard }
+  - { id: hall-guard-right, sprite: guard, at: [14, 17], facing: left, script: hall-guard }
+  - { id: undercroft-guard, sprite: guard, at: [19, 4], script: undercroft-guard, when: '!knows-dawnbrand' }
+exits:
+  - { at: [10, 19], to: [aldercrest, 21, 13, down] }
+  - { at: [11, 19], to: [aldercrest, 21, 13, down] }
+  - { at: [9, 19], to: [aldercrest, 21, 13, down] }
+  - { at: [12, 19], to: [aldercrest, 21, 13, down] }
+  - { at: [0, 9], to: [library, 17, 9, left] }
+  - { at: [19, 3], to: [undercroft-upper, 4, 4, down] }
+spots:
+  - { id: jubilee-left, at: [9, 7], on: touch, script: jubilee, when: '!dragon-landed' }
+  - { id: jubilee, at: [10, 7], on: touch, script: jubilee, when: '!dragon-landed' }
+  - { id: jubilee-middle, at: [11, 7], on: touch, script: jubilee, when: '!dragon-landed' }
+  - { id: jubilee-right, at: [12, 7], on: touch, script: jubilee, when: '!dragon-landed' }
+  - { id: throne, at: [10, 3], on: search, script: throne }
+  - { id: king-stone, at: [10, 11], on: search, script: king-stone, when: king-cursed }

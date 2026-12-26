@@ -1,0 +1,66 @@
+id: library
+name: The Castle Library
+music: capital
+later:
+  - { music: silence, when: king-cursed }
+ground: |2
+  CCCCCCCCCCCCCCCCCCC
+  CKKKKKKKKKKKKKKKKKC
+  C_________________C
+  C_________________C
+  C_________________C
+  C_________________C
+  C_________________C
+  C_________________C
+  C_________________C
+  C__________________
+  C_________________C
+  C_________________C
+  C_________________C
+  CCCCCCCCCCCCCCCCCCC
+props: |2
+  ...................
+  ..j...G.....G...j..
+  ...................
+  ...................
+  ...................
+  ............K......
+  .........e.........
+  ...................
+  ...K...............
+  ...................
+  ...................
+  .K..............K..
+  ...................
+  ...................
+place:
+  - { prop: bookshelf, at: [2, 2] }
+  - { prop: bookshelf, at: [4, 2] }
+  - { prop: bookshelf, at: [7, 2] }
+  - { prop: bookshelf, at: [10, 2] }
+  - { prop: bookshelf, at: [13, 2] }
+  - { prop: bookshelf, at: [15, 2] }
+  - { prop: bookshelf, at: [2, 6] }
+  - { prop: bookshelf, at: [4, 6] }
+  - { prop: bookshelf, at: [13, 6] }
+  - { prop: bookshelf, at: [15, 6] }
+  - { prop: bookshelf, at: [2, 10] }
+  - { prop: bookshelf, at: [4, 10] }
+  - { prop: desk, at: [9, 8] }
+  - { prop: rug, at: [8, 9] }
+people:
+  - { id: ilse, sprite: ilse, at: [10, 7], script: ilse }
+exits:
+  - { at: [18, 9], to: [great-hall, 1, 9, right] }
+spots:
+  - { id: books-history, at: [2, 2], on: search, script: books-history }
+  - { id: books-court, at: [4, 2], on: search, script: books-court }
+  - { id: books-dragons, at: [7, 2], on: search, script: books-dragons }
+  - { id: books-smiths, at: [10, 2], on: search, script: books-smiths }
+  - { id: books-stone, at: [13, 2], on: search, script: books-stone }
+  - { id: books-maps, at: [15, 2], on: search, script: books-maps }
+  - { id: books-poems, at: [2, 6], on: search, script: books-poems }
+  - { id: books-cookery, at: [4, 10], on: search, script: books-cookery }
+  - { id: books-sheep, at: [2, 10], on: search, script: books-sheep }
+  - { id: books-oaths, at: [15, 6], on: search, script: books-oaths }
+  - { id: lectern, at: [9, 6], on: search, script: lectern }

@@ -1,10 +1,27 @@
 import { describe, expect, it } from 'vitest';
 
 import { errandFor, findWay, nearestErrand } from '../../../tools/play/way';
+import { parseScripts } from '../../../tools/content/scripts';
 import { makeContent, makeState } from '../../helpers/world';
 
 const content = makeContent();
 const state = makeState(content);
+
+const GATES = `
+gate:
+  - if: '!greeted'
+    then:
+      - Off you go.
+      - set: greeted
+  - warp: [shed, 1, 1, down]
+moody-gate:
+  - if: greeted
+    then: [Not today.]
+    else:
+      - warp: [shed, 1, 1, down]
+loop:
+  - warp: [field, 0, 0, down]
+`;
 
 describe('findWay', () => {
   it('finds the shortest way, and none to where nobody can go', () => {
@@ -16,6 +33,20 @@ describe('findWay', () => {
   it('leads through doors', () => {
     const way = findWay(content, state, ({ mapId, x, y }) => mapId === 'shed' && x === 1 && y === 1);
     expect(way).toEqual(['down', 'down', 'left', 'left']);
+  });
+
+  it('knows which steps carry somebody off, but only if they always do', () => {
+    const [field, spot] = [content.maps['field'], { x: 3, y: 1, when: [] }];
+    const withGate = (script: string) =>
+      makeContent({
+        maps: { ...content.maps, field: { ...field, spots: [{ ...spot, id: 'gate', on: 'touch', script }] } } as never,
+        scripts: { ...content.scripts, ...parseScripts('gate.yaml', GATES) },
+      });
+    const toShed = (script: string) => findWay(withGate(script), state, ({ mapId }) => mapId === 'shed');
+    expect(toShed('gate')).toEqual(['right']);
+    expect(toShed('moody-gate')).toHaveLength(4);
+    expect(toShed('loop')).toHaveLength(4);
+    expect(toShed('look')).toHaveLength(4);
   });
 });
 

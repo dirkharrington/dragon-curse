@@ -1,8 +1,9 @@
 import type { Content, GameState } from '../../src/core/state/state';
-import { meets } from '../../src/core/state/conditions';
+import { meets, type Flags } from '../../src/core/state/conditions';
 import { lookup } from '../../src/core/state/lookup';
 import { DIRECTIONS, stepFrom, type Direction, type Point } from '../../src/core/world/direction';
 import { canEnter, personInFront, visibleActors } from '../../src/core/world/explore';
+import { isInside, type WorldMap } from '../../src/core/world/map';
 
 /** A square on one of the maps. */
 export interface Place extends Point {
@@ -19,15 +20,44 @@ export interface Errand {
 const same = (a: Point, b: Point): boolean => a.x === b.x && a.y === b.y;
 const keyOf = ({ mapId, x, y }: Place): string => `${mapId} ${x},${y}`;
 
+/** Where something leads that happens when somebody steps on it, or null if it leads nowhere else. */
+function carriedFrom({ scripts }: Content, map: WorldMap, flags: Flags, at: Point): Place | null {
+  const spot = map.spots.find((one) => one.on === 'touch' && same(one, at) && meets(flags, one.when));
+  const script = spot === undefined ? [] : lookup(scripts, spot.script, 'script');
+  const line = script.findIndex(({ op }) => op === 'warp');
+  // It only counts when nothing that comes before can lead past it.
+  const isSure = script.slice(0, line).every((one) => !('target' in one) || one.target <= line);
+  const warp = script[line];
+  return warp?.op === 'warp' && isSure && warp.to.mapId !== map.id ? warp.to : null;
+}
+
+/** The free squares of each map, kept for as long as the story stands still. */
+const kept = new WeakMap<Flags, Map<WorldMap, readonly boolean[]>>();
+
+/** Which squares of a map can be entered, row by row. */
+function openSquares(content: Content, map: WorldMap, flags: Flags): readonly boolean[] {
+  const known = kept.get(flags) ?? new Map<WorldMap, readonly boolean[]>();
+  kept.set(flags, known);
+  const squares =
+    known.get(map) ??
+    Array.from({ length: map.width * map.height }, (_none, index) =>
+      canEnter(content, map, flags, { x: index % map.width, y: Math.floor(index / map.width) }),
+    );
+  known.set(map, squares);
+  return squares;
+}
+
 /** Where a step leads, through a door if there is one, or null if it is blocked. */
 function stepInto(content: Content, state: GameState, from: Place, direction: Direction): Place | null {
   const map = lookup(content.maps, from.mapId, 'map');
   const to = stepFrom(from, direction);
-  if (!canEnter(content, map, state.flags, to)) {
+  if (!isInside(map, to) || !openSquares(content, map, state.flags)[to.y * map.width + to.x]) {
     return null;
   }
   const exit = map.exits.find((one) => same(one, to));
-  return exit === undefined ? { mapId: from.mapId, x: to.x, y: to.y } : exit.to;
+  return (
+    exit?.to ?? carriedFrom(content, map, state.flags, to) ?? { mapId: from.mapId, x: to.x, y: to.y }
+  );
 }
 
 interface Step {
@@ -69,47 +99,41 @@ export function findWay(
   return null;
 }
 
-/** The way to somebody or something, or null if it is not there or cannot be reached. */
-function seekErrand(content: Content, state: GameState, id: string): Errand | null {
-  const targets = Object.values(content.maps).flatMap((map) => [
-    ...map.spots.filter((spot) => spot.id === id && meets(state.flags, spot.when)),
-    ...visibleActors(map, state.flags).filter((actor) => actor.id === id),
-  ].map((target) => ({ ...target, mapId: map.id })));
-  const [target] = targets;
+/** The shortest way to one of several people or things, or null if there is none to any of them. */
+export function nearestErrand(content: Content, state: GameState, ids: readonly string[]): Errand | null {
+  const wanted = new Set(ids);
+  const targets = Object.values(content.maps).flatMap((map) =>
+    [...map.spots.filter(({ when }) => meets(state.flags, when)), ...visibleActors(map, state.flags)]
+      .filter(({ id }) => wanted.has(id))
+      .map((target) => ({ target, mapId: map.id })),
+  );
   let facing: Direction | null = null;
-  const canUseFrom = (place: Place): boolean => {
-    // A counter may lie in between, but nothing is used from further away.
-    if (target?.mapId !== place.mapId || Math.abs(target.x - place.x) + Math.abs(target.y - place.y) > 2) {
-      return false;
-    }
-    if ('on' in target && target.on === 'touch') {
-      return same(place, target);
-    }
-    facing =
-      DIRECTIONS.find((direction) =>
-        'on' in target
-          ? same(stepFrom(place, direction), target)
-          : personInFront(content, { ...state, position: { ...place, facing: direction } })?.id === id,
-      ) ?? null;
-    return facing !== null;
-  };
+  const canUseFrom = (place: Place): boolean =>
+    targets.some(({ target, mapId }) => {
+      // A counter may lie in between, but nothing is used from further away.
+      if (mapId !== place.mapId || Math.abs(target.x - place.x) + Math.abs(target.y - place.y) > 2) {
+        return false;
+      }
+      if ('on' in target && target.on === 'touch') {
+        return same(place, target);
+      }
+      facing =
+        DIRECTIONS.find((direction) =>
+          'on' in target
+            ? same(stepFrom(place, direction), target)
+            : personInFront(content, { ...state, position: { ...place, facing: direction } }) === target,
+        ) ?? null;
+      return facing !== null;
+    });
   const way = findWay(content, state, canUseFrom);
   return way === null ? null : { way, facing };
 }
 
 /** The way to a person, to something that can be searched, or onto a square that starts something. */
 export function errandFor(content: Content, state: GameState, id: string): Errand {
-  const errand = seekErrand(content, state, id);
+  const errand = nearestErrand(content, state, [id]);
   if (errand === null) {
     throw new Error(`There is no way to "${id}" from ${keyOf(state.position)}`);
   }
   return errand;
-}
-
-/** The shortest of several errands, or null if none of them is possible. */
-export function nearestErrand(content: Content, state: GameState, ids: readonly string[]): Errand | null {
-  return ids
-    .map((id) => seekErrand(content, state, id))
-    .filter((errand): errand is Errand => errand !== null)
-    .reduce<Errand | null>((a, b) => (a === null || b.way.length < a.way.length ? b : a), null);
 }

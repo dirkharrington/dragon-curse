@@ -91,7 +91,8 @@ spots:
   - { id: well, at: [19, 15], on: search, script: well }
   - { id: well-right, at: [20, 15], on: search, script: well }
   - { id: blue-door, at: [31, 17], on: touch, script: blue-door }
-  - { id: south-gate, at: [19, 26], on: touch, script: south-gate }
+  - { id: south-gate, at: [19, 26], on: touch, script: south-gate, when: '!has-scabbard' }
+  - { id: south-road, at: [19, 26], on: touch, script: south-road, when: has-scabbard }
   - { id: ember-behind-smithy, at: [12, 3], on: search, script: ember-behind-smithy, when: '!ember-behind-smithy' }
   - { id: mill-sign, at: [41, 12], on: search, script: mill-sign }
   - { id: shrine, at: [23, 18], on: search, script: shrine }

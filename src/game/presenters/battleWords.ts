@@ -241,6 +241,24 @@ export function beatOf(
         look: at(event.who, 'nothing'),
         time: 1,
       };
+    case 'coverRaised':
+      return { ...QUIET, soundId: 'guard', look: at(event.who, 'guard'), time: 0.4 };
+    case 'coverHeld':
+      return {
+        lines: [event.left > 1 ? 'The shield holds.' : 'The shield is about to break!'],
+        isNew: false,
+        soundId: 'guard',
+        look: null,
+        time: 0.8,
+      };
+    case 'coverBroken':
+      return {
+        lines: [`The shield breaks, and ${nameOf(event.who)} stumbles!`],
+        isNew: false,
+        soundId: 'break',
+        look: at(event.who, 'critical'),
+        time: 1.2,
+      };
     case 'fell':
       return {
         lines: [`${nameOf(event.who)} ${event.who.side === 'foes' ? 'is beaten!' : 'falls!'}`],

@@ -13,6 +13,7 @@ import {
   type FieldSignal,
 } from '../../../src/game/presenters/field';
 import { Session } from '../../../src/game/presenters/session';
+import { parseScripts } from '../../../tools/content/scripts';
 import { FIELD, makeContent, makeState, map } from '../../helpers/world';
 
 const IDLE: FieldInput = { direction: null, pressed: null, confirm: false, cancel: false };
@@ -249,20 +250,22 @@ describe('finding things', () => {
   });
 });
 
+/** Steps onto a square that starts a script. */
+const scripted = (script: string, changes: Partial<GameState> = {}) => {
+  const base = makeContent();
+  const field = map(FIELD.replace('on: touch, script: leave', `on: touch, script: ${script}`));
+  const content = makeContent({ maps: { ...base.maps, field } });
+  const game = start({ ...at(2, 3, 'down'), ...changes }, [], content);
+  game.run(16, go('right'));
+  return { ...game, signals: game.run(STEP_MS) };
+};
+
 describe('going somewhere else', () => {
-  const scripted = (script: string, changes: Partial<GameState> = {}) => {
-    const base = makeContent();
-    const field = map(FIELD.replace('on: touch, script: leave', `on: touch, script: ${script}`));
-    const content = makeContent({ maps: { ...base.maps, field } });
-    const game = start({ ...at(2, 3, 'down'), ...changes }, [], content);
-    game.run(16, go('right'));
-    return { ...game, signals: game.run(STEP_MS) };
-  };
   const types = (signals: readonly FieldSignal[]): string[] => signals.map(({ type }) => type);
 
   it('waits while a shop is open, and then reads on', () => {
     const { model, run, signals } = scripted('trade');
-    expect(types(signals)).toEqual(['shopOpened']);
+    expect(signals).toEqual([{ type: 'pageOpened', page: 'shop' }]);
     expect(run(1000, OK)).toEqual([]);
     model.comeBack();
     run(16);
@@ -270,6 +273,14 @@ describe('going somewhere else', () => {
     run(16, OK);
     expect(types(run(16))).toEqual(['saveDue']);
     expect(types(run(16))).toEqual([]);
+  });
+
+  it('waits at a forge', () => {
+    const { model, run, signals } = scripted('anvil');
+    expect(signals).toEqual([{ type: 'pageOpened', page: 'forge' }]);
+    model.comeBack();
+    run(16);
+    expect(model.dialogue.pageText).toBe('Come back soon.');
   });
 
   it('waits while a battle is fought, and shows what is left of it', () => {
@@ -325,12 +336,90 @@ describe('going somewhere else', () => {
     expect(smelly.model.dialogue.pageText).toBe('The smell of bitterroot has worn off.');
   });
 
+  it('makes no sound of a door when it only sets the scene again', () => {
+    expect(scripted('reset').signals).toEqual([{ type: 'mapChanged' }]);
+  });
+
+  it('says what a smith has made of an old piece', () => {
+    const { model } = scripted('mending', { bag: { relic: 1 } });
+    expect(model.dialogue.pageText).toBe('Forged: sword.');
+  });
+
   it('is worth a save', () => {
     const { model, run } = start(at(0, 2, 'down'));
     run(16, go('down'));
     run(STEP_MS);
     model.arrive();
     expect(types(run(16))).toEqual(['saveDue']);
+  });
+});
+
+describe('a scene', () => {
+  const smith = (model: FieldModel) => model.actors.find(({ id }) => id === 'smith');
+
+  it('leads people where it needs them, and puts them back in the end', () => {
+    const { model, run, signals } = scripted('drama');
+    expect(signals).toEqual([{ type: 'musicChanged' }]);
+    expect(model.music).toBeNull();
+    expect(smith(model)).toMatchObject({ x: 64, y: 0, facing: 'left', frame: 1 });
+    expect(run(STEP_MS * 0.75, OK)).toEqual([]);
+    expect(smith(model)).toMatchObject({ x: 52, frame: 0 });
+    run(STEP_MS / 2);
+    expect(smith(model)).toMatchObject({ x: 44, facing: 'left', frame: 2 });
+    expect(model.isFree).toBe(false);
+    run(STEP_MS);
+    expect(smith(model)).toMatchObject({ facing: 'up' });
+    expect(run(STEP_MS)).toEqual([
+      { type: 'shook', ms: 300 },
+      { type: 'flashed', ms: 200 },
+      { type: 'musicChanged' },
+      { type: 'pageOpened', page: 'chapter' },
+    ]);
+    expect(smith(model)).toMatchObject({ x: 32, y: -16, facing: 'up', frame: 0 });
+    expect(model.music).toBe('calm');
+    model.comeBack();
+    expect(run(16)).toEqual([{ type: 'musicChanged' }, { type: 'saveDue' }]);
+    expect(smith(model)).toMatchObject({ x: 64, y: 0, facing: 'up' });
+    expect(model.music).toBe('calm');
+  });
+
+  it('looks at what matters, and leaves the box where it does not hide it', () => {
+    const base = makeContent();
+    const rows = (row: string): string => `$1${`  ${row}\n`.repeat(40)}`;
+    const field = map(
+      FIELD.replace(/(ground: [|]2\n)[^]*?(?=props)/, rows(',,,,,,'))
+        .replace(/(props: [|]2\n)[^]*?(?=people)/, rows('......'))
+        .replace(/spots:[^]*/, 'spots:\n  - { id: trap, at: [3, 20], on: touch, script: view }\n'),
+    );
+    const scripts = parseScripts('view.yaml', 'view:\n  - look: up 3\n  - A dragon!\n  - look: hero\n  - Phew.\n');
+    const content = makeContent({ maps: { ...base.maps, field }, scripts: { ...base.scripts, ...scripts } });
+    const { model, run } = start(at(2, 20, 'right'), [], content);
+    const { y } = model.scroll;
+    run(16, go('right'));
+    run(STEP_MS);
+    expect(model.dialogue.pageText).toBe('A dragon!');
+    run(STEP_MS / 2);
+    expect(model.scroll.y).toBe(y - 8);
+    run(STEP_MS * 5);
+    expect(model.scroll.y).toBe(y - 48);
+    expect(model.isBoxOnTop).toBe(false);
+    run(16, OK);
+    run(STEP_MS * 5);
+    expect(model.scroll.y).toBe(y);
+  });
+
+  it('is over when a defeat leads somewhere else', () => {
+    const shrine = { mapId: 'shed', x: 1, y: 1, facing: 'down' } as const;
+    const party = makeState(makeContent()).party.map((hero) => ({ ...hero, hp: 1 }));
+    const { model, run, session } = scripted('last-stand', { shrine, party });
+    expect(run(STEP_MS)).toMatchObject([{ type: 'battleOpened' }]);
+    expect(model.music).toBeNull();
+    while (session.state.battle !== null) {
+      session.do({ type: 'fight', orders: [{ type: 'guard' }] });
+    }
+    model.comeBack();
+    expect(model.map.id).toBe('shed');
+    expect(model.music).toBe('calm');
   });
 });
 

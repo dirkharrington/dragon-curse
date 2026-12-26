@@ -23,6 +23,15 @@ const pillar = (): Canvas =>
     .rect(2, 47, 14, 2, 'stone2')
     .outline('ink');
 
+/** The same pillar underground, where nobody has polished it for a long time. */
+const cryptPillar = (): Canvas => {
+  const darker: Partial<Record<Colour, Colour>> = {
+    ...{ stone4: 'stone2', stone3: 'stone1', stone2: 'stone0', stone1: 'dusk' },
+    ...{ fire4: 'sky0', fire3: 'dusk' },
+  };
+  return pillar().paint((_x, _y, current) => (current === null ? null : (darker[current] ?? current)));
+};
+
 /** What is left of a pillar after a dragon. */
 const brokenPillar = (): Canvas =>
   pillar()
@@ -343,6 +352,7 @@ export function buildCastleProps(): Record<string, Canvas> {
   return {
     pillar: pillar(),
     'pillar-broken': brokenPillar(),
+    'pillar-crypt': cryptPillar(),
     throne: throne(),
     'stained-glass': stainedGlass(),
     banner: banner(),

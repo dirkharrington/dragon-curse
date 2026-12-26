@@ -54,7 +54,7 @@ duel:
 
 const plain = makeContent();
 const world = makeContent({
-  items: { ...plain.items, sword: { ...plain.items['sword'], price: 12 } as never },
+  items: { ...plain.items, sword: { ...plain.items['sword'], price: 5 } as never },
   maps: { ...plain.maps, field: map(MEADOW), island: map(ISLAND) },
   scripts: parseScripts('test.yaml', SCRIPTS),
 });
@@ -99,6 +99,29 @@ describe('Robot', () => {
     expect(robot.state.party[0]?.gear.weapon).toEqual(newPiece('sword'));
   });
 
+  it('goes to a forge as well, and back to sleep', () => {
+    const { field } = world.maps;
+    const rat = { ...world.enemies['Rat'], gold: 20, drop: { itemId: 'scrap', chance: 1 } } as never;
+    const smithy = {
+      ...world,
+      enemies: { ...world.enemies, Rat: rat },
+      maps: {
+        ...world.maps,
+        field: {
+          ...field,
+          actors: [...(field?.actors ?? []), { ...field?.actors[2], id: 'smith', x: 4, script: 'smithy' }],
+        } as never,
+      },
+      scripts: { ...world.scripts, ...parseScripts('smithy.yaml', 'smithy:\n  - forge: open\n') },
+    };
+    const robot = new Robot(smithy, 1);
+    robot.train(3, 'field');
+    const { rests } = robot.diary;
+    robot.visit('rats-nest');
+    expect(robot.state.party[0]?.gear.weapon?.level).toBeGreaterThan(0);
+    expect(robot.diary.rests).toBeGreaterThan(rests);
+  });
+
   it('does not look for a shop that it cannot reach', () => {
     const { field } = world.maps;
     if (field === undefined) throw new Error('no field');
@@ -110,6 +133,28 @@ describe('Robot', () => {
     robot.train(3, 'field');
     robot.visit('rats-nest');
     expect(robot.state.party[0]?.gear.weapon).toEqual(newPiece('hammer'));
+  });
+
+  it('picks the first answer, unless it is told another one', () => {
+    const talk = `
+talk:
+  - ask: Well?
+    options:
+      - { label: Yes, then: [{ set: said-yes }] }
+      - { label: No, then: [{ set: said-no }] }
+`;
+    const { field } = world.maps;
+    const actors = [{ ...field?.actors[0], id: 'judge', script: 'talk' }];
+    const court = {
+      ...world,
+      maps: { ...world.maps, field: { ...field, actors, zones: {} } as never },
+      scripts: { ...world.scripts, ...parseScripts('talk.yaml', talk) },
+    };
+    const robot = new Robot(court, 1);
+    follow(robot, { id: 'test', name: 'Test', stops: [{ visit: 'judge', answer: 1 }] });
+    expect(robot.state.flags).toEqual({ 'said-no': true });
+    robot.visit('judge');
+    expect(robot.state.flags).toEqual({ 'said-no': true, 'said-yes': true });
   });
 
   it('gives up when it gets nowhere', () => {

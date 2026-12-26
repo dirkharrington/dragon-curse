@@ -77,6 +77,20 @@ describe('beatOf', () => {
     });
   });
 
+  it('tells how a shield is doing', () => {
+    expect(tell({ type: 'coverRaised', who: rat, left: 3 })).toMatchObject({
+      lines: [],
+      soundId: 'guard',
+      look: { kind: 'guard' },
+    });
+    expect(line({ type: 'coverHeld', who: rat, left: 2 })).toBe('The shield holds.');
+    expect(line({ type: 'coverHeld', who: rat, left: 1 })).toBe('The shield is about to break!');
+    expect(tell({ type: 'coverBroken', who: rat })).toMatchObject({
+      lines: ['The shield breaks, and Rat stumbles!'],
+      soundId: 'break',
+    });
+  });
+
   it('tells who falls and what is lost', () => {
     expect(line({ type: 'fell', who: rat })).toBe('Rat is beaten!');
     expect(line({ type: 'fell', who: rowan })).toBe('Rowan falls!');

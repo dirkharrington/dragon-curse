@@ -10,9 +10,11 @@ export function balancePage(content: Content, { bosses, wild }: Balance): string
   const nameOfItem = (id: string): string => lookup(content.items, id, 'item').name;
   const nameOfEnemy = (id: string): string => lookup(content.enemies, id, 'enemy').name;
   const { boss, gearIsWorth, strong, extraLevels, wild: calm } = TARGETS;
-  const gearOf = ({ gear, bag }: Trial): string =>
+  const gearOf = ({ gear, bag, forged = 0 }: Trial): string =>
     [
-      ...GEAR_SLOTS.flatMap((slot) => (gear[slot] === undefined ? [] : [nameOfItem(gear[slot])])),
+      ...GEAR_SLOTS.flatMap((slot) =>
+        gear[slot] === undefined ? [] : [nameOfItem(gear[slot]) + (forged > 0 ? ` +${forged}` : '')],
+      ),
       ...Object.entries(bag).map(([id, count]) => `${count} × ${nameOfItem(id)}`),
     ].join(', ');
   return page(
@@ -25,18 +27,18 @@ misses its target.`,
 Each number is the share of ${FIGHTS.boss} fights that were won.
 
 - **As planned**, at the level and with the gear given here: ${percent(boss.least)} to ${percent(boss.most)}.
-- **Without bought gear**, at the same level: at least ${percent(gearIsWorth)} less.
+- **Unprepared**, at the same level but without what the table names: at least ${percent(gearIsWorth)} less.
 - **Stronger**, ${extraLevels} levels above: at least ${percent(strong)}.
 
 ${table(
-  ['Boss', 'Level', 'With', 'As planned', 'Rounds', 'Without bought gear', 'Stronger'],
-  bosses.map(({ id, ready, asPlanned, withoutGear, stronger }) => [
+  ['Boss', 'Level', 'With', 'As planned', 'Rounds', 'Unprepared', 'Stronger'],
+  bosses.map(({ id, ready, without, asPlanned, unprepared, stronger }) => [
     nameOfEnemy(id),
     String(ready.level),
     gearOf(ready),
     percent(asPlanned.won),
     asPlanned.rounds.toFixed(0),
-    percent(withoutGear.won),
+    `${percent(unprepared.won)} without ${without}`,
     percent(stronger.won),
   ]),
 )}

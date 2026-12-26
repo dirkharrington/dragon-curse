@@ -6,7 +6,14 @@
 
 ```ts
 type PlainLine = Extract<Instruction, {
-  op: "forge" | "reforge" | "chapter" | "music" | "walk" | "shake" | "flash";
+  op:   | "forge"
+     | "reforge"
+     | "chapter"
+     | "music"
+     | "walk"
+     | "look"
+     | "shake"
+     | "flash";
 }>;
 ```
 

@@ -1,0 +1,34 @@
+id: armoury
+name: Hobb's Armoury
+music: capital
+later:
+  - { music: silence, when: king-cursed }
+ground: |2
+  #############
+  #############
+  #-----------#
+  #-----------#
+  #-----------#
+  #-----------#
+  #-----------#
+  #-----------#
+  ######-######
+props: |2
+  .............
+  .............
+  .............
+  ........A.A..
+  ..CCCC.......
+  .............
+  ........A.A..
+  .x...........
+  ......m......
+place:
+  - { prop: weapon-rack, at: [2, 2] }
+  - { prop: weapon-rack, at: [4, 2] }
+people:
+  - { id: hobb, sprite: hobb, at: [3, 3], script: hobb }
+exits:
+  - { at: [6, 8], to: [aldercrest, 6, 30, down] }
+spots:
+  - { id: armour-last-owner, at: [10, 6], on: search, script: armour-last-owner }

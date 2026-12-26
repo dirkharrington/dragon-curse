@@ -39,8 +39,8 @@ const flagsOfTheGame = (): readonly string[] => {
 describe('the whole game', () => {
   it.each(GAMES)('can be played to the end of the story, game %i', (seed) => {
     const { state, diary } = play('story', seed);
-    expect(state.flags).toMatchObject({ 'beat-gnawbrand': true, 'told-brannoc': true });
-    expect(state.position.mapId).toBe('hearthmere');
+    expect(state.flags).toMatchObject({ 'halvard-relieved': true, 'dawnbrand-mended': true });
+    expect(state.chapter).toBe(2);
     expect(diary.defeats).toBeLessThanOrEqual(MOST_DEFEATS);
   });
 

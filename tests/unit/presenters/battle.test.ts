@@ -388,6 +388,30 @@ describe('the story of a round', () => {
     expect(model.foes[0]?.isPreparing).toBe(false);
   });
 
+  it('shows a raised shield, until it breaks', () => {
+    const base = calm({ moves: [{ skillId: 'shield-up', weight: 1 }] });
+    const content = { ...base, heroes: makeContent().heroes };
+    const rowan = content.heroes['rowan'] as NonNullable<GameContent['heroes'][string]>;
+    const smith = makeContent({
+      ...content,
+      heroes: { ...content.heroes, rowan: { ...rowan, skills: [{ level: 1, skillId: 'breaker' }] } },
+    });
+    const { model, listen, go, signals } = start({ content: smith });
+    listen();
+    go('down', 'down', 'down', 'ok');
+    listen();
+    expect(model.foes[0]).toMatchObject({ isCovered: true, isPreparing: true });
+    go('ok');
+    expect(model.lines[1]).toBe('It is behind a shield and getting ready for something terrible.');
+    go('ok');
+    expect(listen().join('\n')).toContain('The shield holds.');
+    go('down', 'ok', 'ok', 'ok');
+    const told = listen().join('\n');
+    expect(told).toContain('The shield breaks, and Rat stumbles!');
+    expect(sounds(signals)).toContain('break');
+    expect(model.foes[0]).toMatchObject({ isPreparing: false });
+  });
+
   it('spends magic, and brings the fallen back', () => {
     const content = calm();
     const party = [hero(content, 'rowan'), hero(content, 'wren', 1, { hp: 0 })];

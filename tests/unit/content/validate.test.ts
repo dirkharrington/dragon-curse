@@ -113,6 +113,18 @@ describe('findProblems', () => {
 
   it.each([
     ['unknown music', 'music: calm', 'music: loud', 'plays "loud", which does not exist'],
+    [
+      'unknown music later on',
+      'music: calm',
+      'music: calm\nlater: [{ music: loud, when: found }]',
+      'plays "loud", which does not exist',
+    ],
+    [
+      'music for a moment that never comes',
+      'music: calm',
+      'music: calm\nlater: [{ music: calm, when: never }]',
+      'asks for the flag "never", which nothing sets',
+    ],
     ['an unknown sprite', 'sprite: pip', 'sprite: cat', 'child uses the sprite "cat"'],
     ['an unknown script', 'script: talk }', 'script: moo }', 'runs the script "moo"'],
     ['someone inside a tree', 'at: [0, 1]', 'at: [1, 1]', 'child stands inside something at 1, 1'],
@@ -121,6 +133,19 @@ describe('findProblems', () => {
     ['a door in the water', 'at: [0, 3], to', 'at: [5, 3], to', 'the exit at 5, 3 cannot be reached'],
   ])('notices a map with %s', (_what, from, to, message) => {
     expect(problems(withField(from, to)).join('\n')).toContain(message);
+  });
+
+  it('lets people stand where something was before they came', () => {
+    const withTree = (when: string): readonly string[] =>
+      problems(
+        withField(
+          'exits:',
+          `  - { id: late, sprite: pip, at: [3, 1], script: talk, when: ${when} }\n` +
+            `place:\n  - { prop: oak, at: [3, 1], when: '!found' }\nexits:`,
+        ),
+      );
+    expect(withTree('found')).toEqual([]);
+    expect(withTree("'!found'")).toEqual(['map field: late stands inside something at 3, 1']);
   });
 
   it('hangs banners on walls and nowhere else', () => {

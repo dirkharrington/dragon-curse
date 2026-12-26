@@ -1,13 +1,13 @@
 import type { Command, GameEvent } from '../../core/state/events';
 import { lookup } from '../../core/state/lookup';
 import { isFree, leaderOf, type GameState } from '../../core/state/state';
-import type { Direction, Point } from '../../core/world/direction';
-import { personInFront, visibleActors } from '../../core/world/explore';
+import { stepFrom, type Direction, type Point } from '../../core/world/direction';
+import { musicOf, personInFront, visibleActors } from '../../core/world/explore';
 import type { WorldMap } from '../../core/world/map';
 import type { GameContent } from '../../content/types';
 import type { DialogueModel, Message } from './dialogue';
 import type { Session } from './session';
-import { cameraScroll, TILE_SIZE } from './view';
+import { cameraScroll, isBoxOnTop, TILE_SIZE } from './view';
 
 /** How long one step takes. */
 export const STEP_MS = 160;
@@ -32,6 +32,9 @@ export interface Pace {
   readonly encounterRate: number;
 }
 
+/** How a battle begins. */
+export type BattleStart = Extract<GameEvent, { type: 'battleStarted' }>;
+
 /** Something the screen or the speakers have to do. */
 export type FieldSignal =
   | { readonly type: 'sound'; readonly soundId: string }
@@ -42,9 +45,15 @@ export type FieldSignal =
   /** The player wants to see the menu. */
   | { readonly type: 'menuOpened' }
   /** A battle begins. Nothing moves until `comeBack`. */
-  | { readonly type: 'battleOpened'; readonly start: GameEvent }
-  /** A shop opens. Nothing moves until `comeBack`. */
-  | { readonly type: 'shopOpened' }
+  | { readonly type: 'battleOpened'; readonly start: BattleStart }
+  /** Another page opens. Nothing moves until `comeBack`. */
+  | { readonly type: 'pageOpened'; readonly page: 'shop' | 'forge' | 'chapter' }
+  /** Another song may have to be played. */
+  | { readonly type: 'musicChanged' }
+  /** The ground shakes. */
+  | { readonly type: 'shook'; readonly ms: number }
+  /** Everything goes white for a moment. */
+  | { readonly type: 'flashed'; readonly ms: number }
   /** Everyone sleeps for a moment. */
   | { readonly type: 'rested' }
   /** Something worth keeping has happened, and the game can be saved now. */
@@ -76,6 +85,8 @@ export function messageOf(event: GameEvent, items: GameContent['items']): Messag
     }
     case 'goldGained':
       return { speaker: null, text: `You get ${event.amount} gold.` };
+    case 'reforged':
+      return { speaker: null, text: `Forged: ${lookup(items, event.itemId, 'item').name}.` };
     case 'repellentFaded':
       return { speaker: null, text: 'The smell of bitterroot has worn off.' };
     default:
@@ -84,6 +95,43 @@ export function messageOf(event: GameEvent, items: GameContent['items']): Messag
 }
 
 const WALK_CYCLE = [1, 0, 2, 0] as const;
+
+/** The legs of somebody who has taken some steps and is part of the way into the next. */
+const frameOf = (steps: number, progress: number): Figure['frame'] =>
+  WALK_CYCLE[(steps % 2) * 2 + (progress < 0.5 ? 0 : 1)] as Figure['frame'];
+
+/** Somebody else who walks because the story says so. */
+interface Stroll {
+  readonly actorId: string;
+  /** Every square on the way, from where it begins. */
+  readonly places: readonly Point[];
+  readonly way: readonly Direction[];
+  elapsed: number;
+}
+
+const AT_HERO: Point = { x: 0, y: 0 };
+/** The camera moves as fast as people walk, in pixels per millisecond. */
+const GLANCE_SPEED = TILE_SIZE / STEP_MS;
+
+/** Moves a number towards another one, but no further than it. */
+const approach = (from: number, to: number, most: number): number =>
+  from + Math.max(-most, Math.min(most, to - from));
+
+/** Which page an event of a script opens. */
+const PAGES = { shopOpened: 'shop', forgeOpened: 'forge', chapterBegan: 'chapter' } as const;
+
+/** Where somebody is on a walk. */
+const strollAt = ({ places, way, elapsed }: Stroll): Point & Pick<Figure, 'facing' | 'frame'> => {
+  const done = Math.min(Math.floor(elapsed / STEP_MS), way.length - 1);
+  const progress = elapsed / STEP_MS - done;
+  const [from, to] = [places[done], places[done + 1]] as readonly [Point, Point];
+  return {
+    x: from.x + (to.x - from.x) * progress,
+    y: from.y + (to.y - from.y) * progress,
+    facing: way[done] as Direction,
+    frame: frameOf(done, progress),
+  };
+};
 
 /**
  * Plays the rules out over time: steps take a moment, people speak one after
@@ -103,10 +151,18 @@ export class FieldModel {
   /** Whether a message is on the screen that nobody has confirmed yet. */
   #isReading = false;
   #travelling = false;
-  /** Whether a battle or a shop is open instead. */
+  /** Whether a battle or another page is open instead. */
   #isAway = false;
   #isSaveDue = false;
   #turned: Readonly<Record<string, Direction>> = {};
+  #stroll: Stroll | null = null;
+  /** Where the story has led people who usually stand somewhere else. */
+  #moved: Readonly<Record<string, Point>> = {};
+  /** The song that the story plays instead of the one that belongs to the map. */
+  #song: { readonly id: string | null } | null = null;
+  /** How far the camera is from the hero right now, in pixels, and where it is going. */
+  #glance: Point = AT_HERO;
+  #goal: Point = AT_HERO;
   #bumped: Direction | null = null;
   /** A button pressed during a step, which counts when the step is over. */
   #wish: 'talk' | 'menu' | null = null;
@@ -132,6 +188,11 @@ export class FieldModel {
     return lookup(this.session.content.maps, this.#mapId, 'map');
   }
 
+  /** The song to play, or null for silence. */
+  get music(): string | null {
+    return this.#song === null ? musicOf(this.map, this.state.flags) : this.#song.id;
+  }
+
   /** Whether the player can walk right now. */
   get isFree(): boolean {
     return (
@@ -139,6 +200,7 @@ export class FieldModel {
       this.#queue.length === 0 &&
       !this.dialogue.isOpen &&
       this.#step === null &&
+      this.#stroll === null &&
       !this.#travelling &&
       this.#waiting <= 0
     );
@@ -154,27 +216,30 @@ export class FieldModel {
     const { position, steps } = this.state;
     const progress = this.#step === null ? 1 : Math.min(1, this.#step.elapsed / STEP_MS);
     const { from, to } = this.#step ?? { from: position, to: position };
-    const cycle = (steps % 2) * 2 + (progress < 0.5 ? 0 : 1);
     return {
       id: 'hero',
       sprite: lookup(this.session.content.heroes, leaderOf(this.state).id, 'hero').sprite,
       x: (from.x + (to.x - from.x) * progress) * TILE_SIZE,
       y: (from.y + (to.y - from.y) * progress) * TILE_SIZE,
       facing: position.facing,
-      frame: this.#step === null ? 0 : (WALK_CYCLE[cycle] as 0 | 1 | 2),
+      frame: this.#step === null ? 0 : frameOf(steps, progress),
     };
   }
 
   /** Everyone else on the map. */
   get actors(): readonly Figure[] {
-    return visibleActors(this.map, this.state.flags).map((actor) => ({
-      id: actor.id,
-      sprite: actor.sprite,
-      x: actor.x * TILE_SIZE,
-      y: actor.y * TILE_SIZE,
-      facing: this.#turned[actor.id] ?? actor.facing,
-      frame: 0,
-    }));
+    return visibleActors(this.map, this.state.flags).map((actor) => {
+      const stroll = this.#stroll?.actorId === actor.id ? strollAt(this.#stroll) : null;
+      const { x, y } = stroll ?? this.#moved[actor.id] ?? actor;
+      return {
+        id: actor.id,
+        sprite: actor.sprite,
+        x: x * TILE_SIZE,
+        y: y * TILE_SIZE,
+        facing: stroll?.facing ?? this.#turned[actor.id] ?? actor.facing,
+        frame: stroll?.frame ?? 0,
+      };
+    });
   }
 
   /** The person the hero could talk to by pressing the button. */
@@ -188,9 +253,22 @@ export class FieldModel {
 
   /** The upper left corner of what the camera sees, in pixels. */
   get scroll(): Point {
+    return this.#scrollFrom(this.#glance);
+  }
+
+  /**
+   * Whether the dialogue box goes to the top. When the camera looks at something else,
+   * the box stays where it is, or it would cover what there is to see.
+   */
+  get isBoxOnTop(): boolean {
+    return isBoxOnTop(this.hero.y - this.#scrollFrom(AT_HERO).y);
+  }
+
+  /** What the camera sees when it is a little way from the hero. */
+  #scrollFrom(glance: Point): Point {
     const { map, hero } = this;
     return cameraScroll(
-      { x: hero.x + TILE_SIZE / 2, y: hero.y + TILE_SIZE / 2 },
+      { x: hero.x + TILE_SIZE / 2 + glance.x, y: hero.y + TILE_SIZE / 2 + glance.y },
       { width: map.width * TILE_SIZE, height: map.height * TILE_SIZE },
     );
   }
@@ -207,14 +285,17 @@ export class FieldModel {
   }
 
   /**
-   * Goes on after a battle or a shop. The map may be another one now, because a
+   * Goes on after a battle or another page. The map may be another one now, because a
    * lost battle ends at the last shrine.
    *
    * @param events What is left to show.
    */
   comeBack(events: readonly GameEvent[] = []): void {
     this.#isAway = false;
-    this.#mapId = this.state.position.mapId;
+    if (this.#mapId !== this.state.position.mapId) {
+      this.#mapId = this.state.position.mapId;
+      this.#forgetScene();
+    }
     this.#queue.push(...events.filter(({ type }) => type !== 'mapChanged'));
     this.#isSaveDue = true;
     this.#do({ type: 'continue' });
@@ -232,6 +313,11 @@ export class FieldModel {
     }
     const isPausing = this.#waiting > 0;
     const spare = this.#walk(ms);
+    this.#lead(ms);
+    this.#glance = {
+      x: approach(this.#glance.x, this.#goal.x, ms * GLANCE_SPEED),
+      y: approach(this.#glance.y, this.#goal.y, ms * GLANCE_SPEED),
+    };
     this.#play(signals);
 
     if (isPausing) {
@@ -270,6 +356,30 @@ export class FieldModel {
     const spare = this.#step.elapsed - STEP_MS;
     this.#step = null;
     return spare;
+  }
+
+  /** Moves somebody else along. The script goes on when they have arrived. */
+  #lead(ms: number): void {
+    const stroll = this.#stroll;
+    if (stroll === null) {
+      return;
+    }
+    stroll.elapsed += ms;
+    if (stroll.elapsed >= stroll.way.length * STEP_MS) {
+      const { actorId, places, way } = stroll;
+      this.#stroll = null;
+      this.#moved = { ...this.#moved, [actorId]: places.at(-1) as Point };
+      this.#turned = { ...this.#turned, [actorId]: way.at(-1) as Direction };
+      this.#do({ type: 'continue' });
+    }
+  }
+
+  /** Puts everybody back in their place, and leaves the music to the map. */
+  #forgetScene(): void {
+    this.#turned = {};
+    this.#moved = {};
+    this.#song = null;
+    this.#goal = AT_HERO;
   }
 
   #act(input: FieldInput, encounterRate: number, spare: number, signals: FieldSignal[]): void {
@@ -336,6 +446,7 @@ export class FieldModel {
   get #canPlay(): boolean {
     return (
       this.#step === null &&
+      this.#stroll === null &&
       !this.#travelling &&
       !this.#isAway &&
       !this.#isReading &&
@@ -370,18 +481,47 @@ export class FieldModel {
       case 'mapChanged':
         this.#travelling = true;
         this.#isSaveDue = true;
+        if (event.to.mapId !== this.#mapId) {
+          signals.push({ type: 'sound', soundId: 'door' });
+        }
         this.#mapId = event.to.mapId;
-        this.#turned = {};
-        signals.push({ type: 'sound', soundId: 'door' }, { type: 'mapChanged' });
+        this.#forgetScene();
+        this.#glance = AT_HERO;
+        signals.push({ type: 'mapChanged' });
         break;
       case 'actorTurned':
         this.#turned = { ...this.#turned, [event.actorId]: event.direction };
+        break;
+      case 'actorWalked': {
+        this.dialogue.close();
+        const { actorId, way } = event;
+        const start = this.actors.find(({ id }) => id === actorId) as Figure;
+        const places = way.reduce<Point[]>(
+          (squares, direction) => [...squares, stepFrom(squares.at(-1) as Point, direction)],
+          [{ x: start.x / TILE_SIZE, y: start.y / TILE_SIZE }],
+        );
+        this.#stroll = { actorId, places, way, elapsed: 0 };
+        break;
+      }
+      case 'musicChanged':
+        this.#song = { id: event.songId };
+        signals.push({ type: 'musicChanged' });
+        break;
+      case 'looked': {
+        const { x, y } = event.way.reduce<Point>(stepFrom, AT_HERO);
+        this.#goal = { x: x * TILE_SIZE, y: y * TILE_SIZE };
+        break;
+      }
+      case 'shook':
+      case 'flashed':
+        signals.push(event);
         break;
       case 'said':
       case 'asked':
       case 'itemGained':
       case 'bagFull':
       case 'goldGained':
+      case 'reforged':
       case 'repellentFaded':
         this.dialogue.show(messageOf(event, this.session.content.items) as Message);
         this.#isReading = true;
@@ -401,9 +541,11 @@ export class FieldModel {
         signals.push({ type: 'battleOpened', start: event });
         break;
       case 'shopOpened':
+      case 'forgeOpened':
+      case 'chapterBegan':
         this.dialogue.close();
         this.#isAway = true;
-        signals.push({ type: 'shopOpened' });
+        signals.push({ type: 'pageOpened', page: PAGES[event.type] });
         break;
       case 'flagChanged':
         signals.push({ type: 'propsChanged' });
@@ -418,7 +560,10 @@ export class FieldModel {
         break;
       case 'scriptEnded':
         this.dialogue.close();
-        this.#turned = {};
+        if (this.#song !== null) {
+          signals.push({ type: 'musicChanged' });
+        }
+        this.#forgetScene();
         break;
       default:
         // The rest belongs to other screens.

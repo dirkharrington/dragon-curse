@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SCENES } from '../../src/game/scenes/keys';
 import { Play } from './play';
@@ -99,6 +99,33 @@ describe('the field', () => {
     await play.until(() => field.isFree);
     expect(field.state).toMatchObject({ gold: 4, shrine: { mapId: 'inn' }, party: [{ hp: 30 }] });
   });
+
+  it('plays the scene that everything follows from, with its music and its noise', async () => {
+    play = await Play.open({
+      isCalm: false,
+      state: {
+        position: { mapId: 'great-hall', x: 10, y: 8, facing: 'up' },
+        bag: { 'kings-blade': 1 },
+        flags: { 'has-blade': true },
+      },
+    });
+    const songs = vi.spyOn(play.services, 'playMusic');
+    const { cameras } = play.phaser.scene.getScene(SCENES.field);
+    const shake = vi.spyOn(cameras.main, 'shake');
+    await play.walk('up', 1);
+    await play.hears('Come closer');
+    await play.readOn();
+    const { state } = play.game.field;
+    expect(state.flags).toMatchObject({ 'king-cursed': true, 'dragon-gone': true });
+    expect(state.armoury.map(({ itemId }) => itemId)).toEqual(['dawnbrand-broken']);
+    expect(state.bag).toEqual({});
+    expect(songs.mock.calls.map(([song]) => song)).toEqual(
+      expect.arrayContaining([null, 'dragon', 'silence']),
+    );
+    // The battle is part of the scene, and does not bring its own song.
+    expect(songs).not.toHaveBeenCalledWith('boss');
+    expect(shake).toHaveBeenCalled();
+  }, 60_000);
 
   it('needs a game', async () => {
     play = await Play.open();

@@ -394,6 +394,10 @@ type GameEvent =
   way: readonly Direction[];
 }
   | {
+  type: "looked";
+  way: readonly Direction[];
+}
+  | {
   ms: number;
   type: "shook";
 }
@@ -746,6 +750,19 @@ An item or a skill would have changed nothing, so it was not used.
   way: readonly Direction[];
 }
 ```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  type: "looked";
+  way: readonly Direction[];
+}
+```
+
+The camera moves away from the hero, or back if there is no way.
 
 ***
 

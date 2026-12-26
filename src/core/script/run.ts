@@ -147,6 +147,10 @@ function runFrom(content: Content, start: GameState, scriptId: string, from: num
         events.push({ type: 'musicChanged', songId: step.songId });
         line += 1;
         break;
+      case 'look':
+        events.push({ type: 'looked', way: step.way });
+        line += 1;
+        break;
       case 'shake':
         events.push({ type: 'shook', ms: step.ms });
         line += 1;

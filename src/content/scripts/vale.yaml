@@ -1,0 +1,86 @@
+# The road through Aldermere Vale, and what a very large goose is sitting on.
+
+milestone:
+  - '"HEARTHMERE, half a day. ALDERCREST, half a day. THORNHOLLOW, over the bridge, if you must."'
+
+bridge-sign:
+  - if: sent-east
+    then:
+      - '"MENDED BY ORDER OF THE QUEEN. Three nights, four carpenters, no sleep."'
+    else:
+      - '"BRIDGE CLOSED." Underneath, in smaller letters: "Obviously."'
+
+burned-bridge:
+  - The middle of the bridge is gone. What is left is charred, and only on the upper side.
+  - Whatever did this came from above.
+
+far-bank:
+  - The new planks smell of resin. Behind you lies everything you know.
+  - Under the first trees it is suddenly quiet. No birds, no wind.
+  - sound: secret
+  - set: chapter-two
+  - chapter: 2
+
+thornwood-road:
+  - The road goes on between the trees. A moment ago it went left. Now it goes right.
+  - Chapter 2 begins here, in the next version of the game. There may still be secrets behind you.
+
+goose:
+  - if: has-loaf
+    then:
+      - The goose looks at the loaf. The goose looks at you. The goose looks at the loaf.
+      - take: gate-loaf
+        then:
+          - You put it down very slowly and take three steps back.
+          - sound: item
+          - set: goose-fed
+          - The whole goose stands up. There is a great deal of it. It carries the loaf away like a queen.
+    else:
+      - It is a goose. It is a very large goose. It hisses like a kettle with a grudge.
+      - It sits on something that steams. Without a bribe this goes no further.
+      - if: '!goose-met'
+        then:
+          - set: goose-met
+
+goose-eating:
+  - It is busy. It lets you know this with one eye.
+
+ember-goose:
+  - if: '!goose-fed'
+    then:
+      - There is a goose in the way. There is a goose in every direction.
+    else:
+      - Under the feathers lies no egg at all, but a red stone. No wonder she would not leave it.
+      - sound: secret
+      - { give: lost-ember, once: ember-goose }
+      - It is as warm as a loaf.
+
+charred-tree:
+  - if: '!storm-glass-tree'
+    then:
+      - Lightning has struck here, and more than once. Among the roots the sand has turned to glass.
+      - sound: item
+      - { give: storm-glass, count: 2, once: storm-glass-tree }
+    else:
+      - The tree still crackles a little when nobody speaks.
+
+dawnbells:
+  - if: flowers-asked
+    then:
+      - Small blue bells, still closed. As the sun reaches them they open, one after the other.
+      - sound: item
+      - { give: dawnbells, once: has-dawnbells }
+      - They want to lie where Maud said. Under the mill, beside the shrine of the dead.
+    else:
+      - Small blue bells. They open only at dawn. It would be a shame to pick them for nothing.
+
+scarecrow:
+  - A scarecrow. This one is only a scarecrow. You wait for a while, to be sure.
+
+vale-chest-woods:
+  - sound: chest
+  - { give: potion, count: 2, once: vale-chest-woods }
+
+vale-chest-hills:
+  - sound: chest
+  - { give: frost-glass, count: 1, once: vale-chest-hills }

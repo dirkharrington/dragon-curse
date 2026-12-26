@@ -1,8 +1,19 @@
 import type { Battle, Conditions, Order } from '../../src/core/battle/battle';
 import { ATTACK, STATUS_RULES, type Skill, type Status } from '../../src/core/battle/effects';
-import { countOf, type Gear, type Potion } from '../../src/core/items/bag';
+import { canPay, gearPlaces, missingFor, nextUpgrade, pieceAt, type GearPlace, type Price } from '../../src/core/forge/forge';
+import { countOf, type Gear, type Material, type Potion } from '../../src/core/items/bag';
 import { canWear, worksIn } from '../../src/core/items/use';
-import { GEAR_SLOTS, gearOf, powerOf, skillsOf, type Hero, type Power } from '../../src/core/party/hero';
+import {
+  bonusOf,
+  GEAR_SLOTS,
+  gearOf,
+  newPiece,
+  powerOf,
+  skillsOf,
+  type GearPiece,
+  type Hero,
+  type Power,
+} from '../../src/core/party/hero';
 import { mostToBuy, type Shop } from '../../src/core/shop/shop';
 import type { Command } from '../../src/core/state/events';
 import { lookup } from '../../src/core/state/lookup';
@@ -17,7 +28,9 @@ const REST_BELOW = 0.4;
 /** How many of the cheapest potion to carry. */
 const SUPPLY = 5;
 /** Kept for a night at the inn. */
-const PURSE = 6;
+const PURSE = 12;
+/** How many blows that break a shield to keep magic for, against someone who raises one. */
+const BREAKS = 3;
 /** With this many enemies, something that hits all of them is worth its magic. */
 const CROWD = 3;
 
@@ -103,9 +116,18 @@ const attackWith = (content: Content, hero: Hero, battle: Battle, canCast: boole
   const isBig = standing.some(({ enemy }) => enemy.isBoss);
   const isCrowd = standing.length >= CROWD;
   const power = powerOf(content, hero);
-  // Magic is saved for the fights that need it.
-  const special = (canCast ? skillsWith(content, hero) : []).filter(
-    ({ target }) => (isBig && target === 'one-foe') || ((isBig || isCrowd) && target === 'all-foes'),
+  const raisesShield = standing.some(({ enemy }) =>
+    enemy.moves.some(({ skillId }) =>
+      lookup(content.skills, skillId, 'skill').effects.some(({ type }) => type === 'cover'),
+    ),
+  );
+  const skills = canCast ? skillsWith(content, hero) : [];
+  const kept = raisesShield ? BREAKS * (skills.find(breaks)?.cost ?? 0) : 0;
+  // Magic is saved for the fights that need it, and for the moments in them that do.
+  const special = skills.filter(
+    ({ target, cost }) =>
+      hero.mp - cost >= kept &&
+      ((isBig && target === 'one-foe') || ((isBig || isCrowd) && target === 'all-foes')),
   );
   const [best] = [lookup(content.skills, ATTACK, 'skill'), ...special]
     .map((skill) => ({
@@ -117,9 +139,26 @@ const attackWith = (content: Content, hero: Hero, battle: Battle, canCast: boole
   return { type: 'skill', skillId: (best as { skillId: string }).skillId, target: weakest.index };
 };
 
+const breaks = ({ effects }: Skill): boolean =>
+  effects.some((effect) => effect.type === 'strike' && effect.breaks === true);
+
+/** How to bring down a raised shield, if there is one that a single blow can break. */
+const breakingOrder = (content: Content, hero: Hero, battle: Battle, canCast: boolean): Order | null => {
+  const target = battle.foes.findIndex(({ hp, cover }) => hp > 0 && cover > 0);
+  if (target < 0) {
+    return null;
+  }
+  if (battle.foes[target]?.cover === 1) {
+    return { type: 'skill', skillId: ATTACK, target };
+  }
+  const breaker = (canCast ? skillsWith(content, hero) : []).find(breaks);
+  return breaker === undefined ? null : { type: 'skill', skillId: breaker.id, target };
+};
+
 /**
- * What a player of middling skill would order this round: guard after a warning,
- * help whoever is badly hurt, and otherwise strike the weakest enemy.
+ * What a player of middling skill would order this round: after a warning, break
+ * the shield in front of it or guard, help whoever is badly hurt, and otherwise
+ * strike the weakest enemy.
  */
 export function ordersFor(content: Content, state: GameState): readonly Order[] {
   const { battle, party, bag } = state;
@@ -135,11 +174,15 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
 
   party.forEach((hero, index) => {
     const conditions = battle.conditions[index] as Conditions;
-    if (hero.hp === 0 || isWarned || suffersFrom(conditions, 'skipsTurn')) {
+    if (hero.hp === 0 || suffersFrom(conditions, 'skipsTurn')) {
       orders.push({ type: 'guard' });
       return;
     }
     const canCast = !suffersFrom(conditions, 'mutes');
+    if (isWarned) {
+      orders.push(breakingOrder(content, hero, battle, canCast) ?? { type: 'guard' });
+      return;
+    }
     const [worst] = party
       .map((one, at) => ({ at, hp: one.hp, ...healthOf(content, one) }))
       .filter(({ at, hp, share }) => hp > 0 && share < HELP_BELOW && !isHelped(at))
@@ -158,7 +201,11 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
             ),
             worst.missing,
           );
-    orders.push(help?.order ?? attackWith(content, hero, battle, canCast));
+    orders.push(
+      help?.order ??
+        breakingOrder(content, hero, battle, canCast) ??
+        attackWith(content, hero, battle, canCast),
+    );
   });
   return orders;
 }
@@ -201,12 +248,14 @@ export function needsRest(content: Content, state: GameState): boolean {
   return state.party.some((hero) => healthOf(content, hero).share < REST_BELOW);
 }
 
-const worth = ({ bonus }: Gear): number => Object.values(bonus).reduce((sum, value) => sum + value, 0);
+const worth = (content: Content, piece: GearPiece): number =>
+  Object.values(bonusOf(content.items, piece)).reduce((sum, value) => sum + value, 0);
 
 /** How much better a piece is than what a hero wears there now. */
-const gainFrom = (content: Content, hero: Hero, gear: Gear): number => {
+const gainFrom = (content: Content, hero: Hero, piece: GearPiece): number => {
+  const gear = gearOf(content.items, piece);
   const worn = hero.gear[gear.slot];
-  return canWear(hero, gear) ? worth(gear) - (worn === null ? 0 : worth(gearOf(content.items, worn))) : 0;
+  return canWear(hero, gear) ? worth(content, piece) - (worn === null ? 0 : worth(content, worn)) : 0;
 };
 
 /** The next piece to put on, or null when everyone wears the best there is. */
@@ -214,9 +263,9 @@ export function dressing(content: Content, state: GameState): Command | null {
   for (const [hero, wearer] of state.party.entries()) {
     for (const slot of GEAR_SLOTS) {
       const [best] = state.armoury
-        .map((one, piece) => ({ piece, gear: gearOf(content.items, one) }))
-        .filter(({ gear }) => gear.slot === slot)
-        .map(({ piece, gear }) => ({ piece, gain: gainFrom(content, wearer, gear) }))
+        .map((one, piece) => ({ piece, one }))
+        .filter(({ one }) => gearOf(content.items, one).slot === slot)
+        .map(({ piece, one }) => ({ piece, gain: gainFrom(content, wearer, one) }))
         .filter(({ gain }) => gain > 0)
         .sort((a, b) => b.gain - a.gain);
       if (best !== undefined) {
@@ -225,6 +274,28 @@ export function dressing(content: Content, state: GameState): Command | null {
     }
   }
   return null;
+}
+
+/** What everyone wears, and what the next level of it costs, from the worst to the best. */
+const upgradesFor = (
+  content: Content,
+  state: GameState,
+): readonly { readonly place: GearPlace; readonly price: Price }[] =>
+  gearPlaces(state)
+    .filter((place) => 'hero' in place)
+    .map((place) => ({ place, piece: pieceAt(state, place) as GearPiece }))
+    .sort((a, b) => a.piece.level - b.piece.level)
+    .flatMap(({ place, piece }) => {
+      const price = nextUpgrade(content, piece);
+      return price === null ? [] : [{ place, price }];
+    });
+
+/** The next piece to improve at a forge, or null when there is nothing left to do or to pay with. */
+export function forging(content: Content, state: GameState): Command | null {
+  const next = upgradesFor(content, state).find(
+    ({ price }) => canPay(state, price) && state.gold - price.gold >= PURSE,
+  );
+  return next === undefined ? null : { type: 'upgrade', place: next.place };
 }
 
 /** The next thing worth buying in a shop, or null when there is nothing left to want or to spend. */
@@ -237,7 +308,7 @@ export function shopping(content: Content, state: GameState, shop: Shop): Comman
     .filter((item): item is Gear => item.kind === 'gear' && !owns(item.id))
     .map((item) => ({
       itemId: item.id,
-      gain: Math.max(...state.party.map((hero) => gainFrom(content, hero, item))),
+      gain: Math.max(...state.party.map((hero) => gainFrom(content, hero, newPiece(item.id)))),
     }))
     .filter(({ gain }) => gain > 0)
     .sort((a, b) => b.gain - a.gain);
@@ -247,7 +318,11 @@ export function shopping(content: Content, state: GameState, shop: Shop): Comman
   const potion = goods.find(
     (item): item is Potion => item.kind === 'potion' && item.effects.some(({ type }) => type === 'heal'),
   );
-  return potion !== undefined && countOf(state.bag, potion.id) < SUPPLY
-    ? { type: 'buy', itemId: potion.id, count: 1 }
-    : null;
+  if (potion !== undefined && countOf(state.bag, potion.id) < SUPPLY) {
+    return { type: 'buy', itemId: potion.id, count: 1 };
+  }
+  const isNeeded = ({ id }: Material): boolean =>
+    upgradesFor(content, state).some(({ price }) => id in missingFor(state, price).materials);
+  const material = goods.find((item): item is Material => item.kind === 'material' && isNeeded(item));
+  return material === undefined ? null : { type: 'buy', itemId: material.id, count: 1 };
 }

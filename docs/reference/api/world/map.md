@@ -144,6 +144,7 @@ One area of the game, ready to be walked on.
 | <a id="property-exits"></a> `exits` | `readonly` | readonly [`Exit`](#exit)[] | - |
 | <a id="property-height-1"></a> `height` | `readonly` | `number` | - |
 | <a id="property-id-4"></a> `id` | `readonly` | `string` | - |
+| <a id="property-later"></a> `later` | `readonly` | readonly `object`[] | Other music for later in the story. The last one that fits counts. |
 | <a id="property-music"></a> `music` | `readonly` | `string` | - |
 | <a id="property-name"></a> `name` | `readonly` | `string` | - |
 | <a id="property-props"></a> `props` | `readonly` | readonly [`PlacedProp`](#placedprop)[] | - |

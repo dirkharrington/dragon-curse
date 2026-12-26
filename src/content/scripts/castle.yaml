@@ -1,0 +1,259 @@
+# The great hall and the library, and the day the roof came down.
+
+hall-guard:
+  - if: dragon-landed
+    then:
+      - Guard: "I threw my spear. It bounced. I just stood there and watched it bounce."
+    else:
+      - Guard: "Keep to the carpet, please. We have only just cleaned the rest."
+
+undercroft-guard:
+  - if: king-cursed
+    then:
+      - Guard: "The Undercroft? Not without word from the archivist. She has the key, and I have my orders."
+    else:
+      - Guard: "Those stairs go down to the dead kings. They are not receiving visitors."
+
+throne:
+  - if: king-cursed
+    then:
+      - Nobody has sat here since. There is still a cup of wine on the arm.
+    else:
+      - Not for sitting on. Everybody in the hall is watching you think about it.
+
+morrow:
+  - if: dragon-gone
+    then:
+      - Captain Morrow: "I have doubled the watch. Yes. I know. Too late."
+      - Captain Morrow: "That cut you gave it. I would like to know how you did that. I would like to know that very much."
+    else:
+      - Captain Morrow: "You are the smith's boy. Expected at noon, here at noon. I like that."
+      - Captain Morrow: "The roof? Nobody is on the roof. It is a feast day. I let the men come down."
+
+# The scene that everything else follows from
+
+jubilee:
+  - King Aldric: "Come closer, lad. You walked here from Hearthmere with that on your back? Then you are the only one today who has earned his dinner."
+  - Queen Maren: "He means it kindly. He has shaken four hundred hands."
+  - You unwrap the oilcloth. One after the other, people stop talking.
+  - take: kings-blade
+    then:
+      - take: kings-scabbard
+        then:
+          - King Aldric: "...So he put the edge back. I did not dare to ask him for it in writing."
+  - King Aldric: "Do you know what this is, {hero}? No. How could you. Did it hum, when you hammered it?"
+  - music: none
+  - wait: 900
+  - Far away, high up, something sings one note.
+  - Queen Maren: "Aldric. What is that?"
+  - King Aldric: "Morrow. Who is on the roof?"
+  - wait: 900
+  - Captain Morrow does not answer.
+  - shake: 900
+  - sound: roar
+  - wait: 900
+  - King Aldric: "Get DOWN!"
+  - sound: break
+  - shake: 1200
+  - flash: 500
+  - set: dragon-landed
+  - warp: [great-hall, 10, 12, up]
+  - look: up 2
+  - The roof is on the floor. Where the feast was, there is a dragon.
+  - Around its neck lies a ring of black iron. When its mouth opens, the voice is that of a man, and very polite.
+  - Vezarin: "Good evening, Aldric. Forgive the roof. I did knock. Thirty years ago."
+  - King Aldric: "Vezarin."
+  - Vezarin: "You never answered my question. So I went and found out. Shall I show you?"
+  - Vezarin: "Oh, and there is a boy with a hammer. How brave. Cindermaw, if you would."
+  - battle: [cindermaw]
+    background: hall
+    rounds: 3
+  - Nothing that you have leaves so much as a mark.
+  - King Aldric: "{hero}! The sword! It was never meant for me. CATCH!"
+  - The King's Blade turns over once in the air, and then you have it. It hums.
+  - Cindermaw draws breath. For one moment its throat is bare.
+  - sound: critical
+  - flash: 300
+  - wait: 500
+  - The blade goes in under the iron ring, as if it had been there before and knew the way.
+  - sound: roar
+  - shake: 1500
+  - wait: 1200
+  - The dragon screams. For as long as the scream lasts, its eyes are another colour.
+  - sound: shatter
+  - And the sword breaks in your hands.
+  - Vezarin: "...That HURT. Now, where did a village boy get that?"
+  - Vezarin: "Never mind. Burn him."
+  - The great head comes round. It looks at you, and breathes in.
+  - walk: [king-running, up, right 4]
+  - face: [king-running, up]
+  - King Aldric: "No. He is a guest in my house."
+  - wait: 500
+  - sound: flame
+  - flash: 900
+  - shake: 900
+  - wait: 1100
+  - sound: stone
+  - set: king-cursed
+  - music: silence
+  - wait: 1600
+  - Vezarin: "How like you, Aldric. Always the grand gesture, and never an answer."
+  - Vezarin: "Do not weep, Your Majesty. He is not dead. He can hear every word. Now he has all the time in the world to think about my question."
+  - Vezarin: "Come, Cindermaw. We are done here."
+  - sound: roar
+  - shake: 900
+  - set: dragon-gone
+  - wait: 900
+  - look: hero
+  - wait: 700
+  - Dust. Then, for a long time, nobody says anything.
+  - Queen Maren puts her hand on the stone, and leaves it there.
+  - wait: 700
+  - Queen Maren: "...He is warm."
+  - Queen Maren: "You. {hero}. Forty archers shot at that thing on its way here, and it did not even turn its head. You cut it."
+  - She picks up the pieces of the sword herself, one after the other, and gives them to you.
+  - sound: item
+  - { give: dawnbrand-broken }
+  - Somebody binds your wounds. You do not notice who.
+  - rest: everyone
+  - Queen Maren: "Ilse keeps the library. The door on the left. Find out what that sword is. And why he KNEW."
+
+king-stone:
+  - King Aldric, in stone. His arms are spread, as if he only wanted to stop somebody from running into the road.
+  - He is warm. You wait, and wait. Then, very slowly, something beats, once.
+
+queen:
+  - if: '!king-cursed'
+    then:
+      - Queen Maren: "Run, child!"
+    else:
+      - if: '!knows-dawnbrand'
+        then:
+          - Queen Maren: "The library. The door on the left. Ilse will not look up when you come in. Speak anyway."
+        else:
+          - if: '!has-heart'
+            then:
+              - Queen Maren: "Below us? Sir Halvard is a story that one tells to children who will not stay in bed."
+              - Queen Maren: "...Take a light. And come back up. I will not have two of you standing about in stone."
+            else:
+              - if: '!dawnbrand-mended'
+                then:
+                  - Queen Maren: "He was really there? All that time? ...Go to Orla. If anyone may touch that steel, it is you two."
+                else:
+                  - if: '!sent-east'
+                    then:
+                      - You put Dawnbrand on the arm of the throne. She does not touch it, but she looks at it for a long time.
+                      - Queen Maren: "So it can be mended. Then I will believe that other things can."
+                      - Queen Maren: "The dragon flew east, over Thornwood. This morning a rider came from Thornhollow. He says that the forest has begun to forget its own paths."
+                      - Queen Maren: "I cannot leave him, and I cannot send an army after something that shrugs off arrows. I can send one smith."
+                      - ask: "Will you go?"
+                        by: Queen Maren
+                        options:
+                          - label: "I'll go"
+                            then:
+                              - Queen Maren: "He chose well, then. I will tell him so. They say he can hear me."
+                          - label: "I'm only an apprentice"
+                            then:
+                              - Queen Maren: "And I am only the one who is left. We shall both have to do."
+                      - Queen Maren: "My carpenters have been at the bridge for three nights. It will hold. Take this, and do not thank me."
+                      - sound: coin
+                      - gold: 300
+                      - set: sent-east
+                    else:
+                      - Queen Maren: "East, over the bridge, to Thornhollow. I read to him in the evenings. Bring me a better story."
+
+# The library
+
+ilse:
+  - if: '!king-cursed'
+    then:
+      - Ilse: "Shh. ...No, nobody else is here. It is the principle."
+      - Ilse: "If you want to know something, ask the shelves. If they do not know, ask me. If I do not know, it is not so."
+    else:
+      - if: '!knows-dawnbrand'
+        then:
+          - Ilse: "You are standing in my light. ...You are holding a sword. You are holding a sword in two PIECES. Give it here."
+          - She turns the broken end to the window. Letters run along the steel, as thin as hairs.
+          - Ilse: "This is not Brannoc's work. The edge is his. The rest is two hundred years old."
+          - Ilse: "Here. The vault book. Last autumn: ONE BUNDLE OLD STEEL, TO THE SMITH AT HEARTHMERE. And no reason given. And signed... signed by the king himself."
+          - Ilse: "He knew. He knew that somebody would come, and he did not tell a soul."
+          - Ilse: "It says DAWNBRAND, {hero}. The only blade that ever wounded a dragon. It broke in the last war, and Sir Halvard was buried with the heart of it."
+          - Ilse: "Under this castle. He swore not to leave his post, they say. I have always taken that for a figure of speech."
+          - set: knows-dawnbrand
+          - Ilse: "I will send word to the guard at the stairs. You will find them in the hall, on the right, behind the pillars."
+          - Ilse: "And take this. It is the book money for the next three years. Buy something that is not made of quilt."
+          - sound: coin
+          - gold: 300
+        else:
+          - if: '!has-heart'
+            then:
+              - Ilse: "Down the stairs in the hall. If he really is still at his post, be polite. Two hundred years is a long watch."
+            else:
+              - Ilse: "He was real. I shall have to rewrite the whole of shelf four."
+          - if: '!fragment-gnawbrand'
+            then:
+              - ask: "You have the face of somebody with a question. Well?"
+                by: Ilse
+                options:
+                  - label: A rat with a brand
+                    then:
+                      - You draw the mark from Gnawbrand's side in the dust on the desk.
+                      - wait: 700
+                      - Ilse: "Where did you... This is dragon script. Nobody has written this for a hundred years. Nobody who was asked to."
+                      - Ilse: "It is one letter. An A. And look at the stroke in front. It is the first letter of something."
+                      - Ilse: "Dragons only ever wrote down one thing. Their names."
+                      - sound: secret
+                      - { give: name-letter, once: fragment-gnawbrand }
+                      - Ilse: "I have copied it for you. If somebody has cut a name to pieces, there will be more."
+                  - label: Nothing
+                    then:
+                      - Ilse: "Then you are the first person this year without one."
+            else:
+              - Ilse: "I let him in here, you know. The wizard. I was nine, and he said please."
+
+lectern:
+  - '"The Oath of the Watch. I will not leave this post until one who has the right relieves me."'
+  - The word RELIEVES has been underlined, twice, by somebody who seems to have been worried.
+
+books-history:
+  - '"The Dragon War, volume 9. In which it ends, and nobody can say who won."'
+
+books-court:
+  - '"Minutes of the court. The wizard V. asks a question. The king orders that the question be struck from the minutes."'
+  - Somebody has struck it out so hard that the page is torn.
+
+books-dragons:
+  - '"A dragon in flight sings its name, so that the others know who is coming."'
+  - '"What it would sing without one, nobody has been cruel enough to find out."'
+
+books-smiths:
+  - '"The First Smith took no payment for his work, but wrote his name into it. Then he was answerable."'
+
+books-stone:
+  - '"Of living stone. The heart beats once in the hour. It can be undone by the fire that did it, and by no other."'
+  - '"The fire must want to."'
+
+books-maps:
+  - A map of Thornwood. All its paths have been drawn in pencil, and rubbed out, and drawn again somewhere else.
+
+books-poems:
+  - '"To a Ship. To a Dove. To my Other Ship." It goes on like this.'
+
+books-sheep:
+  - '"Sheep: Are They Listening?" The answer takes four hundred pages.'
+
+books-oaths:
+  - '"It is said that Sir Halvard raised his shield, and that three blows of any sword only wore it down."'
+  - '"One blow of a hammer, however..." The rest is a coffee stain.'
+
+books-cookery:
+  - if: '!recipe-steadfast'
+    then:
+      - '"One Hundred Soups." Page forty is stuck to page forty-one.'
+      - Between them lies a thin sheet of steel, covered with tiny letters. It is no soup.
+      - sound: secret
+      - '"STEADFAST. For those who stay at their post. Quench twice in old steel, and do not hurry."'
+      - set: recipe-steadfast
+      - Any forge can use this now.
+    else:
+      - '"One Hundred Soups." Ninety-nine of them are leek.'

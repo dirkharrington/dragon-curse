@@ -1,0 +1,226 @@
+# The capital: on the day of the jubilee, and after it.
+
+town-sign:
+  - '"ALDERCREST. Thirty years of King Aldric! Please do not climb the fountain."'
+
+statue:
+  - '"THE FIRST SMITH." The name underneath has been worn away by the weather, or by somebody.'
+
+fountain:
+  - if: king-cursed
+    then:
+      - Paper flags are floating in the water.
+    else:
+      - The bottom is covered with coppers. Most people here have already wished for something today.
+
+castle-guard:
+  - if: king-cursed
+    then:
+      - Guard: "Go in, {hero}. Nobody will stop you now. I wish we had stopped... never mind."
+    else:
+      - Guard: "A delivery for the king? Straight ahead, up the red carpet. Wipe your boots."
+
+perrin:
+  - if: king-cursed
+    then:
+      - Perrin: "I had two hundred flags. Nobody wants a flag now."
+      - Perrin: "Did you see it? I saw its belly. There was an iron ring around its neck. Who puts a collar on a DRAGON?"
+    else:
+      - Perrin: "Flags! Two for a copper! One to wave, and one for when you lose the first!"
+      - Perrin: "If you came past the lake, did you see the goose? It sits on something that STEAMS when it rains. My cousin swears."
+
+wilmot:
+  - if: king-cursed
+    then:
+      - Wilmot: "Forty years I have fed the birds here. Not one came today."
+      - Wilmot: "They heard it before we did, you know. That one note, over and over."
+    else:
+      - Wilmot: "I remember when he was crowned. Thinner, he was. We both were."
+      - Wilmot: "That same week he threw out the court wizard, over a question. My sister washed the floors. She never would tell me what the question was."
+
+ottoline:
+  - if: king-cursed
+    then:
+      - Lady Ottoline: "I had an invitation, and I hid under a table. He stood up."
+      - Lady Ottoline: "I have been trying to think of something clever to say about that. There isn't anything."
+    else:
+      - Lady Ottoline: "Is that a hammer? At court? How rustic. I have an invitation, you know."
+
+door-weaver:
+  - The door is locked. Behind it somebody sings, badly and very happily.
+
+door-baker:
+  - '"BACK AFTER THE FEAST." It smells of cinnamon all the way down the street.'
+
+door-music:
+  - Four people are practising the royal anthem. They have not agreed on the speed.
+
+# The royal forge
+
+orla:
+  - if: '!met-orla'
+    then:
+      - Orla: "Don't touch that. Or that. That one bites."
+      - Orla: "You've got Brannoc's burns on your knuckles. So you're the apprentice. He still owes me eleven silver."
+      - Orla: "I bet him he'd never leave that village. Every year he pays me one, and every year he stays."
+      - set: met-orla
+      - Orla: "The fire's free for anyone who knows which end is hot. Bring me iron and gold, and we'll make what you have better."
+    else:
+      - if: [has-heart, '!dawnbrand-mended']
+        then:
+          - Orla: "Is that... Put it down. Gently. No, there."
+          - Orla: "I've read about this steel. I always thought they made it up."
+          - Orla: "Well? Don't look at ME. It's not mine to mend. A blade knows the hand that broke it."
+          - You lay the pieces side by side. They are already warm.
+          - music: none
+          - wait: 700
+          - sound: hammer
+          - wait: 700
+          - sound: hammer
+          - wait: 700
+          - sound: hammer
+          - flash: 400
+          - wait: 900
+          - The heart goes in as if it had only been out for a walk.
+          - take: dawn-heart
+            then:
+              - reforge: [dawnbrand-broken, dawnbrand]
+          - set: dawnbrand-mended
+          - Orla: "...Thirty years at this anvil, and I've never heard a hammer sound like that."
+          - Orla: "It isn't finished. Look at the edge. It wants something I haven't got, and I don't know who has."
+          - Orla: "Show the queen. She could use something that is whole again."
+          - music: silence
+        else:
+          - if: king-cursed
+            then:
+              - Orla: "I made the hinges for that roof. I keep thinking about the hinges."
+            else:
+              - Orla: "Hot enough for you?"
+  - ask: "Shall we put something on the anvil?"
+    by: Orla
+    options:
+      - label: To the forge
+        then:
+          - forge: open
+          - Orla: "Strike while it's hot. It's not just a saying."
+      - label: Any secrets?
+        then:
+          - Orla: "The old smiths knew one that made armour stand like a wall. For guards, it was. For those who stay at their post."
+          - Orla: "Somebody wrote it down and put it in the castle library. Under COOKERY, if you please, because of the word TEMPER."
+          - set: heard-of-recipe
+      - label: Not now
+        then:
+          - Orla: "Then mind the sparks on your way out."
+
+anvil:
+  - if: [hinges-asked, '!hinges-made']
+    then:
+      - take: iron-scrap
+        count: 2
+        then:
+          - Twice around the horn, a hole for the pin, and once more for luck.
+          - sound: hammer
+          - { give: door-hinges, once: hinges-made }
+          - They do not squeak. You try it eleven times.
+        else:
+          - Tilda's hinges would take two pieces of iron scrap. You have not got them yet.
+    else:
+      - An anvil. It has been hit about a million times, and it does not hold a grudge.
+
+scrap-crate:
+  - '"SCRAP. Pay what it says. I count it. - O."'
+  - shop: scrap-crate
+
+royal-rack:
+  - Forty spears, all alike. Forty guards hold them at the same angle.
+
+# Shops, and a bed
+
+hobb:
+  - if: king-cursed
+    then:
+      - Hobb: "I sold those guards their helmets. They all came back. The helmets, I mean. And the guards. All but the king."
+    else:
+      - Hobb: "Welcome, welcome! Everything has had only one owner, and hardly any of them died in it."
+  - ask: "What will it be?"
+    by: Hobb
+    options:
+      - label: Show me
+        then:
+          - shop: armoury
+          - Hobb: "Wear it in good health. I mean that. Returns are such sad occasions."
+      - label: Not now
+        then:
+          - Hobb: "It'll be here. That's the trouble with it."
+
+armour-last-owner:
+  - A label hangs from the breastplate. "One owner. Retired to grow pears."
+
+nettie:
+  - Nettie: "Come in! If your ears go blue, that's the smoke. It passes. Mine did, on one side."
+  - ask: "Looking for something that works, or something that tastes good?"
+    by: Nettie
+    options:
+      - label: That works
+        then:
+          - shop: apothecary
+          - Nettie: "Red first, then blue. Never the other way round. Don't ask."
+      - label: Neither
+        then:
+          - Nettie: "Healthy people. I'll never understand them."
+
+cauldron:
+  - It bubbles, stops, and looks at you. Then it goes on bubbling.
+
+dorrit:
+  - if: king-cursed
+    then:
+      - Dorrit: "Nobody sleeps. They sit here and don't say anything. I've stopped charging for the soup."
+    else:
+      - Dorrit: "The Sleeping Lion, dear, and not a soul has slept since the feast began. But for you I'll find a quiet corner."
+  - ask: "Twelve gold, and I'll wake you myself. Will you stay?"
+    by: Dorrit
+    options:
+      - label: Stay (12 gold)
+        then:
+          - pay: 12
+            then:
+              - sound: rest
+              - rest: everyone
+              - shrine: here
+              - Dorrit: "Up you get. You called somebody a rat in your sleep. I hope it wasn't me."
+            else:
+              - Dorrit: "Twelve, dear. It's the capital. Even the mice pay rent."
+      - label: Not now
+        then:
+          - Dorrit: "Then sit for a minute, at least. Sitting is free."
+
+lion-hearth:
+  - A stone lion sleeps above the fire. Somebody has put a paper hat on it.
+
+lion-bed:
+  - It is so soft that you would never find your way out.
+
+# The collector
+
+fenn:
+  - if: '!met-fenn'
+    then:
+      - Fenn: "Close the door, close the door, they don't like draughts! ...Oh. You have one with you. I can hear it."
+      - Fenn: "Lost Embers. Coals from the First Forge. There were twenty, and they never go cold. I have looked for them for thirty years."
+      - Fenn: "I have found... well. I have found this shop. It has very good cases."
+      - set: met-fenn
+    else:
+      - if: king-cursed
+        then:
+          - Fenn: "The wizard came to me once, before he was sent away. He asked whether an ember could be put out."
+          - Fenn: "I said no. He thanked me and wrote it down. I have been afraid of polite people ever since."
+        else:
+          - Fenn: "People don't know what they have. They use them to dry socks. Geese sit on them."
+  - Fenn: "Bring me five of them, at the same time. When five lie in one room, they do something. I would pay well to see it."
+
+ember-cases:
+  - Twenty velvet cushions, and not one ember. Each cushion has a name on it. Most of the names are his own guesses.
+
+ember-notes:
+  - '"One behind a smithy? One in a cold place? Heat hides where nobody expects it. NOT IN VOLCANOES. Have checked. Have scars."'

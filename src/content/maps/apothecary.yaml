@@ -1,0 +1,36 @@
+id: apothecary
+name: Nettie's Apothecary
+music: capital
+later:
+  - { music: silence, when: king-cursed }
+ground: |2
+  ###########
+  ###########
+  #_________#
+  #_________#
+  #_________#
+  #_________#
+  #_________#
+  #_________#
+  #####_#####
+props: |2
+  ...........
+  ...........
+  ...........
+  ...........
+  ..CCC......
+  .........K.
+  ...........
+  .p.......p.
+  .....m.....
+place:
+  - { prop: potion-shelf, at: [2, 2] }
+  - { prop: potion-shelf, at: [4, 2] }
+  - { prop: potion-shelf, at: [8, 2] }
+  - { prop: cauldron, at: [7, 4] }
+people:
+  - { id: nettie, sprite: nettie, at: [3, 3], script: nettie }
+exits:
+  - { at: [5, 8], to: [aldercrest, 5, 39, down] }
+spots:
+  - { id: cauldron, at: [7, 4], on: search, script: cauldron }

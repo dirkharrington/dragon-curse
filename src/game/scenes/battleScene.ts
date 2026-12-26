@@ -83,8 +83,11 @@ export class BattleScene extends Phaser.Scene {
     this.#addFoes();
     this.#addMessage();
     this.#addParty();
-    const isBoss = battle.formation.foes.some((id) => content.enemies[id]?.isBoss === true);
-    this.services.playMusic(isBoss ? 'boss' : 'battle');
+    if (battle.formation.rounds === undefined) {
+      // A battle that is part of a scene is fought to the music of the scene.
+      const isBoss = battle.formation.foes.some((id) => content.enemies[id]?.isBoss === true);
+      this.services.playMusic(isBoss ? 'boss' : 'battle');
+    }
     this.cameras.main.fadeIn(TIME.fade * 2);
   }
 

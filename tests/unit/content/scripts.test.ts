@@ -21,6 +21,8 @@ describe('parseScripts', () => {
     ['{ chapter: 2 }', { op: 'chapter', chapter: 2 }],
     ['{ music: calm }', { op: 'music', songId: 'calm' }],
     ['{ music: none }', { op: 'music', songId: null }],
+    ['{ look: up 2 }', { op: 'look', way: ['up', 'up'] }],
+    ['{ look: hero }', { op: 'look', way: [] }],
     ['{ walk: [pip, up, left 2] }', { op: 'walk', actorId: 'pip', way: ['up', 'left', 'left'] }],
     ['{ shake: 300 }', { op: 'shake', ms: 300 }],
     ['{ flash: 100 }', { op: 'flash', ms: 100 }],
@@ -74,6 +76,7 @@ describe('parseScripts', () => {
     ['an empty branch', '{ if: a, then: [] }'],
     ['a flag in capitals', '{ if: A, then: [x] }'],
     ['a walk to nowhere', '{ walk: [pip, away] }'],
+    ['a look at nothing', '{ look: away }'],
     ['a walk with no steps', '{ walk: [pip, up 0] }'],
     ['two speakers at once', '{ Pip: Hi, Maud: Hello }'],
   ])('refuses %s and names the file', (_what, step) => {

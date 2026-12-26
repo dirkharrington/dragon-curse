@@ -66,6 +66,8 @@ export type Instruction =
   | { readonly op: 'music'; readonly songId: string | null }
   /** Lets somebody walk. They are back in their place when the script is over. */
   | { readonly op: 'walk'; readonly actorId: string; readonly way: readonly Direction[] }
+  /** Moves the camera away from the hero, until the script is over. No way at all leads back. */
+  | { readonly op: 'look'; readonly way: readonly Direction[] }
   | { readonly op: 'shake'; readonly ms: number }
   | { readonly op: 'flash'; readonly ms: number };
 

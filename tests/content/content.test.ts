@@ -130,6 +130,29 @@ describe('the heroes', () => {
   });
 });
 
+describe('everything that can be owned', () => {
+  /** Materials that only later chapters bring. Until then they keep gear at +3. */
+  const STILL_TO_COME = ['heartwood', 'sunsteel'];
+
+  it('can be found, bought or won somewhere', () => {
+    const lines = Object.values(content.scripts).flat();
+    const foes = [
+      ...Object.values(content.zones).flatMap(({ groups }) => groups.flatMap(({ foes: ids }) => ids)),
+      ...lines.flatMap((line) => (line.op === 'battle' ? line.foes : [])),
+    ];
+    const sources = new Set([
+      ...lines.flatMap((line) =>
+        line.op === 'give' ? [line.itemId] : line.op === 'reforge' ? [line.to] : [],
+      ),
+      ...lines.flatMap((line) => (line.op === 'shop' ? (content.shops[line.shopId]?.stock ?? []) : [])),
+      ...foes.flatMap((id) => content.enemies[id]?.drop?.itemId ?? []),
+      ...Object.values(content.heroes).flatMap(({ gear }) => Object.values(gear)),
+    ]);
+    const missing = Object.keys(content.items).filter((id) => !sources.has(id));
+    expect(missing.sort()).toEqual(STILL_TO_COME);
+  });
+});
+
 describe('the enemies', () => {
   const groups = [
     ...Object.values(content.zones).flatMap(({ groups }) => groups.map(({ foes }) => foes)),

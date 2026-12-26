@@ -31,6 +31,13 @@ describe('parseMap', () => {
     expect(map(BARE)).toMatchObject({ props: [], actors: [], exits: [], spots: [] });
   });
 
+  it('knows which music plays later in the story', () => {
+    expect(map(BARE).later).toEqual([]);
+    expect(map(`${BARE}later:\n  - { music: grief, when: burned }\n`).later).toEqual([
+      { music: 'grief', when: [{ flag: 'burned', isSet: true }] },
+    ]);
+  });
+
   it('adds props that depend on the story', () => {
     const text = `${BARE}place:\n  - { prop: oak, at: [0, 1], when: a }\n`;
     expect(map(text).props).toEqual([{ prop: 'oak', x: 0, y: 1, when: [{ flag: 'a', isSet: true }] }]);

@@ -6,7 +6,7 @@ import type { AskOption, Instruction, Script } from './instructions';
 /** Lines that are the same whether or not a script is compiled. */
 export type PlainLine = Extract<
   Instruction,
-  { readonly op: 'forge' | 'reforge' | 'chapter' | 'music' | 'walk' | 'shake' | 'flash' }
+  { readonly op: 'forge' | 'reforge' | 'chapter' | 'music' | 'walk' | 'look' | 'shake' | 'flash' }
 >;
 
 /** One step of a script as it is written, with choices and branches nested. */

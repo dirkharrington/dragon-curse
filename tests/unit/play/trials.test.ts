@@ -51,12 +51,17 @@ describe('the report', () => {
   it('becomes a page', () => {
     const page = balancePage(content, weigh(content, { boss: 5, wild: 5 }));
     expect(page).toContain('| Gnawbrand | 6 | Iron Sword, Padded Coat, Oak Shield, 5 × Minor Potion |');
+    expect(page).toContain('| Sir Halvard | 10 | Steel Sword +1, Chain Shirt +1, Kite Shield +1, 5');
+    expect(page).toMatch(/\d+% without upgrades/);
     expect(page).toContain('| mill-cellar | 2 | Cellar Rat, Cellar Rat |');
   });
 
   it('complains about everything that is out of balance', () => {
     const seen = (won: number, hurt = 0): Outlook => ({ won, hurt, rounds: 5 });
-    const boss = { id: 'ogre', ready, asPlanned: seen(0.7), withoutGear: seen(0.2), stronger: seen(1) };
+    const boss = {
+      ...{ id: 'ogre', ready, without: 'gear' },
+      ...{ asPlanned: seen(0.7), unprepared: seen(0.2), stronger: seen(1) },
+    };
     const wild = { id: 'wood', ready, foes: ['wolf', 'wolf'], outlook: seen(1, 0.2) };
     const good: Balance = { bosses: [boss], wild: [wild] };
     expect(complaints(good)).toEqual([]);
@@ -71,7 +76,7 @@ describe('the report', () => {
     ).toEqual([
       'ogre: won 95%, not 60% to 85%',
       'ogre: won 30%, not 60% to 85%',
-      'ogre: gear makes too little difference (20% without it)',
+      'ogre: gear makes too little difference (20% without)',
       'ogre: a strong party still wins only 80%',
       'wood, wolf + wolf: won only 50%',
       'wood, wolf + wolf: a victory costs 90% of all health',

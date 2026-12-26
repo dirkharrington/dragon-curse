@@ -175,8 +175,11 @@ export function findProblems(content: GameContent, art: ArtFacts): readonly stri
   for (const map of Object.values(maps)) {
     const where = `map ${map.id}`;
     checkText(where, map.name);
-    if (!Object.hasOwn(songs, map.music)) {
-      report(where, `plays "${map.music}", which does not exist`);
+    for (const { music, when } of [{ music: map.music, when: [] }, ...map.later]) {
+      checkConditions(where, when);
+      if (!Object.hasOwn(songs, music)) {
+        report(where, `plays "${music}", which does not exist`);
+      }
     }
     for (const placed of map.props) {
       const prop = lookup(props, placed.prop, 'prop');
@@ -223,7 +226,10 @@ export function findProblems(content: GameContent, art: ArtFacts): readonly stri
       if (!art.characterSprites.has(actor.sprite)) {
         report(where, `${actor.id} uses the sprite "${actor.sprite}", which does not exist`);
       }
-      if (!isOpenGround(content, map, {}, actor)) {
+      const flags = Object.fromEntries(
+        actor.when.flatMap(({ flag, isSet }) => (isSet ? [[flag, true as const]] : [])),
+      );
+      if (!isOpenGround(content, map, flags, actor)) {
         report(where, `${actor.id} stands inside something at ${at(actor)}`);
       }
       if (!besideReach(actor) && !overCounter(actor)) {

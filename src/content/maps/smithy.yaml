@@ -36,4 +36,5 @@ spots:
   - { id: smithy-chest, at: [9, 2], on: search, script: smithy-chest, when: '!smithy-chest' }
   - { id: smithy-rack, at: [6, 2], on: search, script: smithy-rack }
   - { id: smithy-rack-right, at: [7, 2], on: search, script: smithy-rack }
+  - { id: smithy-anvil, at: [4, 3], on: search, script: anvil }
   - { id: smithy-bed, at: [11, 4], on: search, script: smithy-bed }

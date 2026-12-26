@@ -28,4 +28,67 @@ export const ZONES: readonly Zone[] = [
       { weight: 2, foes: ['burrow-thief'] },
     ],
   },
+  {
+    id: 'vale-meadows',
+    steps: [16, 28],
+    background: 'vale',
+    groups: [
+      { weight: 3, foes: ['hedge-wolf'] },
+      { weight: 2, foes: ['toll-goat'] },
+      { weight: 1, foes: ['hedge-wolf', 'hedge-wolf'] },
+      { weight: 2, foes: ['stormcrow'] },
+    ],
+  },
+  {
+    id: 'vale-woods',
+    steps: [12, 22],
+    background: 'vale',
+    groups: [
+      { weight: 3, foes: ['hedge-wolf', 'hedge-wolf'] },
+      { weight: 2, foes: ['hedge-wolf', 'stormcrow'] },
+      { weight: 1, foes: ['sporecap', 'sporecap'] },
+    ],
+  },
+  {
+    id: 'vale-hills',
+    steps: [14, 24],
+    background: 'vale',
+    groups: [
+      { weight: 3, foes: ['toll-goat'] },
+      { weight: 2, foes: ['stormcrow', 'stormcrow'] },
+      { weight: 1, foes: ['toll-goat', 'stormcrow'] },
+    ],
+  },
+  {
+    id: 'vale-fields',
+    steps: [8, 16],
+    background: 'vale',
+    groups: [
+      { weight: 3, foes: ['strawman'] },
+      { weight: 1, foes: ['strawman', 'strawman'] },
+      { weight: 1, foes: ['strawman', 'stormcrow'] },
+    ],
+  },
+  {
+    id: 'undercroft-upper',
+    steps: [18, 30],
+    background: 'crypt',
+    groups: [
+      { weight: 3, foes: ['pale-squire'] },
+      { weight: 2, foes: ['ink-bat', 'ink-bat'] },
+      { weight: 2, foes: ['shiver'] },
+      { weight: 2, foes: ['pale-squire', 'ink-bat'] },
+    ],
+  },
+  {
+    id: 'undercroft-lower',
+    steps: [18, 30],
+    background: 'crypt',
+    groups: [
+      { weight: 3, foes: ['pale-squire', 'ink-bat'] },
+      { weight: 2, foes: ['shiver', 'pale-squire'] },
+      { weight: 2, foes: ['pale-squire', 'pale-squire'] },
+      { weight: 1, foes: ['strongbox'] },
+    ],
+  },
 ];

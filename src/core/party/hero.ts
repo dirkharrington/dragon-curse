@@ -122,7 +122,10 @@ export function bonusOf(items: HeroContent['items'], piece: GearPiece): Partial<
   return Object.fromEntries(
     Object.entries(bonus).map(([stat, amount]) => [
       stat,
-      amount + Math.max(LEAST_PER_LEVEL * piece.level, Math.round(amount * PER_LEVEL * piece.level)),
+      // What a piece costs its wearer stays the same.
+      amount < 0
+        ? amount
+        : amount + Math.max(LEAST_PER_LEVEL * piece.level, Math.round(amount * PER_LEVEL * piece.level)),
     ]),
   );
 }

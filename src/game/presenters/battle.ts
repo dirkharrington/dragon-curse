@@ -34,6 +34,8 @@ export interface FoeView {
   readonly isStanding: boolean;
   /** Whether it is about to do something terrible. */
   readonly isPreparing: boolean;
+  /** Whether it has raised a shield. */
+  readonly isCovered: boolean;
   readonly ailments: readonly string[];
 }
 
@@ -66,6 +68,7 @@ interface Told {
   readonly name: string;
   isStanding: boolean;
   isPreparing: boolean;
+  isCovered: boolean;
   readonly ailments: Set<Status>;
 }
 
@@ -73,11 +76,15 @@ const untold = ({ name, hp }: { readonly name: string; readonly hp: number }): T
   name,
   isStanding: hp > 0,
   isPreparing: false,
+  isCovered: false,
   ailments: new Set(),
 });
 
-/** What can be said of an enemy with a mark above its head. */
-const PREPARING = 'getting ready for something terrible';
+/** What can be said of an enemy that is up to something. */
+const stance = ({ isCovered, isPreparing }: Told): readonly string[] => [
+  ...(isCovered ? ['behind a shield'] : []),
+  ...(isPreparing ? ['getting ready for something terrible'] : []),
+];
 
 const words = ({ ailments }: Told): readonly string[] =>
   [...ailments].map((status) => STATUS_WORDS[status]);
@@ -126,8 +133,9 @@ export class BattleModel {
       if (side === 'party') {
         return [`For ${this.#cards[index]?.name as string}?`];
       }
-      const { name, isPreparing } = this.#foes[index] as Told;
-      return [`Aim at ${name}?`, ...(isPreparing ? [`It is ${PREPARING}.`] : [])];
+      const foe = this.#foes[index] as Told;
+      const what = stance(foe);
+      return [`Aim at ${foe.name}?`, ...(what.length > 0 ? [`It is ${what.join(' and ')}.`] : [])];
     }
     const menu = this.#menus.at(-1);
     if (menu === undefined) {
@@ -183,6 +191,7 @@ export class BattleModel {
       enemyId: this.#enemyIds[index] as string,
       isStanding: foe.isStanding,
       isPreparing: foe.isPreparing,
+      isCovered: foe.isCovered,
       ailments: words(foe),
     }));
   }
@@ -263,7 +272,7 @@ export class BattleModel {
       return cardWords(this.#cards[index] as HeroCard);
     }
     const foe = this.#foes[index] as Told;
-    return [foe.name, ...words(foe), ...(foe.isPreparing ? [PREPARING] : [])].join(', ');
+    return [foe.name, ...words(foe), ...stance(foe)].join(', ');
   }
 
   // Telling
@@ -340,7 +349,16 @@ export class BattleModel {
         this.#told(event.who).ailments.clear();
         this.#told(event.who).isStanding = false;
         this.#told(event.who).isPreparing = false;
+        this.#told(event.who).isCovered = false;
         this.#refreshCard(event.who, {});
+        break;
+      case 'coverRaised':
+        this.#told(event.who).isCovered = true;
+        break;
+      case 'coverBroken':
+        // What was planned behind the shield is off as well.
+        this.#told(event.who).isCovered = false;
+        this.#told(event.who).isPreparing = false;
         break;
       case 'skillUsed':
         this.#told(event.who).isPreparing = lookup(
