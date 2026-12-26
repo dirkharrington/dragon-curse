@@ -1,0 +1,39 @@
+id: smithy
+name: Hearthmere Smithy
+music: village
+ground: |2
+  #############
+  #############
+  #-----------#
+  #-----------#
+  #-----------#
+  #-----------#
+  #-----------#
+  #-----------#
+  ######-######
+props: |2
+  .............
+  .............
+  .............
+  ....a........
+  ..q..........
+  .............
+  .o...........
+  .ox........s.
+  ......m......
+place:
+  - { prop: forge-fire, at: [1, 2] }
+  - { prop: weapon-rack, at: [6, 2] }
+  - { prop: bed, at: [11, 3] }
+  - { prop: table, at: [9, 7] }
+  - { prop: chest, at: [9, 2], when: '!smithy-chest' }
+  - { prop: chest-open, at: [9, 2], when: smithy-chest }
+people:
+  - { id: brannoc, sprite: brannoc, at: [4, 4], facing: up, script: brannoc }
+exits:
+  - { at: [6, 8], to: [hearthmere, 10, 9, down] }
+spots:
+  - { id: smithy-chest, at: [9, 2], on: search, script: smithy-chest, when: '!smithy-chest' }
+  - { id: smithy-rack, at: [6, 2], on: search, script: smithy-rack }
+  - { id: smithy-rack-right, at: [7, 2], on: search, script: smithy-rack }
+  - { id: smithy-bed, at: [11, 4], on: search, script: smithy-bed }

@@ -1,0 +1,36 @@
+id: inn
+name: The Copper Kettle
+music: village
+ground: |2
+  ##############
+  ##############
+  #____________#
+  #____________#
+  #____________#
+  #____________#
+  #____________#
+  #____________#
+  ######_#######
+props: |2
+  ..............
+  ..............
+  .kk...........
+  ..............
+  .CCCC.....s...
+  ..............
+  .........s....
+  .p..........p.
+  ......m.......
+place:
+  - { prop: hearth, at: [8, 2] }
+  - { prop: rug, at: [7, 3] }
+  - { prop: table, at: [11, 4] }
+  - { prop: table, at: [10, 6] }
+  - { prop: bookshelf, at: [11, 2] }
+people:
+  - { id: hesper, sprite: hesper, at: [3, 3], script: hesper }
+exits:
+  - { at: [6, 8], to: [hearthmere, 26, 9, down] }
+spots:
+  - { id: inn-hearth, at: [8, 2], on: search, script: inn-hearth }
+  - { id: inn-books, at: [11, 2], on: search, script: inn-books }

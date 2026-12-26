@@ -1,0 +1,35 @@
+# Short effects, in the same notation as the songs.
+
+cursor:
+  tempo: 480
+  voices: [{ wave: square, volume: 0.25, notes: 'E5:1' }]
+confirm:
+  tempo: 480
+  voices: [{ wave: square, volume: 0.3, notes: 'E5:1 A5:2' }]
+cancel:
+  tempo: 480
+  voices: [{ wave: square, volume: 0.3, notes: 'A4:1 E4:2' }]
+speak:
+  tempo: 900
+  voices: [{ wave: soft, volume: 0.16, notes: 'C5:1' }]
+bump:
+  tempo: 480
+  voices: [{ wave: triangle, volume: 0.5, notes: 'C3:1 A2:1' }]
+door:
+  tempo: 360
+  voices:
+    - { wave: noise, volume: 0.2, notes: 'C3:1 -:1 C4:1' }
+    - { wave: triangle, volume: 0.4, notes: 'G2:1 -:1 C3:1' }
+chest:
+  tempo: 360
+  voices: [{ wave: square, volume: 0.3, notes: 'C4:1 E4:1 G4:1 C5:2' }]
+item:
+  tempo: 300
+  voices:
+    - { wave: square, volume: 0.35, notes: 'G4:1 G4:1 C5:1 E5:3' }
+    - { wave: triangle, volume: 0.5, notes: 'C4:1 C4:1 E4:1 G4:3' }
+secret:
+  tempo: 420
+  voices:
+    - { wave: square, volume: 0.32, notes: 'A4:1 C5:1 E5:1 G#5:1 A5:1 C6:1 E6:3' }
+    - { wave: soft, volume: 0.3, notes: '-:2 A4:1 C5:1 E5:1 G#5:1 A5:3' }

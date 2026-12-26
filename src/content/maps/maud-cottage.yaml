@@ -1,0 +1,35 @@
+id: maud-cottage
+name: Elder Maud's Cottage
+music: village
+ground: |2
+  ###########
+  ###########
+  #_________#
+  #_________#
+  #_________#
+  #_________#
+  #_________#
+  #####_#####
+props: |2
+  ...........
+  ...........
+  ......k....
+  ...........
+  ...........
+  .s.........
+  .........p.
+  .....m.....
+place:
+  - { prop: bookshelf, at: [1, 2] }
+  - { prop: bookshelf, at: [3, 2] }
+  - { prop: hearth, at: [7, 2] }
+  - { prop: rug, at: [4, 4] }
+  - { prop: bed, at: [9, 3] }
+  - { prop: table, at: [2, 5] }
+people:
+  - { id: maud, sprite: maud, at: [7, 4], script: maud }
+exits:
+  - { at: [5, 7], to: [hearthmere, 6, 18, down] }
+spots:
+  - { id: maud-books, at: [1, 2], on: search, script: maud-books }
+  - { id: maud-books-right, at: [3, 2], on: search, script: maud-books-right }

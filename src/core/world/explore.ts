@@ -1,0 +1,139 @@
+import { startScript } from '../script/run';
+import { meets, type Flags } from '../state/conditions';
+import type { GameEvent, Outcome } from '../state/events';
+import { lookup, type Content, type GameState } from '../state/state';
+import { opposite, stepFrom, type Direction, type Point } from './direction';
+import { isInside, terrainAt, type Actor, type PlacedProp, type Spot, type WorldMap } from './map';
+
+const isAt = (a: Point, b: Point): boolean => a.x === b.x && a.y === b.y;
+
+/** The map the party is on. */
+export function currentMap(content: Content, state: GameState): WorldMap {
+  return lookup(content.maps, state.position.mapId, 'map');
+}
+
+/** The people who are on the map at this point of the story. */
+export function visibleActors(map: WorldMap, flags: Flags): readonly Actor[] {
+  return map.actors.filter((actor) => meets(flags, actor.when));
+}
+
+/** The props that are on the map at this point of the story. */
+export function visibleProps(map: WorldMap, flags: Flags): readonly PlacedProp[] {
+  return map.props.filter((prop) => meets(flags, prop.when));
+}
+
+const propsCovering = (
+  content: Content,
+  map: WorldMap,
+  flags: Flags,
+  at: Point,
+): readonly { readonly solid: boolean; readonly counter: boolean }[] =>
+  visibleProps(map, flags).flatMap((placed) => {
+    const prop = lookup(content.props, placed.prop, 'prop');
+    const mark = prop.solid[at.y - placed.y]?.[at.x - placed.x];
+    return mark === undefined ? [] : [{ solid: mark === '#', counter: prop.counter }];
+  });
+
+/** Whether the ground and the props leave a square free, ignoring people. */
+export function isOpenGround(content: Content, map: WorldMap, flags: Flags, at: Point): boolean {
+  const terrain = terrainAt(map, at);
+  return (
+    terrain !== null &&
+    lookup(content.terrains, terrain, 'terrain').walkable &&
+    !propsCovering(content, map, flags, at).some(({ solid }) => solid)
+  );
+}
+
+/** Whether the party can step onto a square right now. */
+export function canEnter(content: Content, map: WorldMap, flags: Flags, at: Point): boolean {
+  return (
+    isOpenGround(content, map, flags, at) &&
+    !visibleActors(map, flags).some((actor) => isAt(actor, at))
+  );
+}
+
+const spotAt = (
+  map: WorldMap,
+  flags: Flags,
+  at: Point,
+  on: Spot['on'],
+): Spot | undefined =>
+  map.spots.find((spot) => spot.on === on && isAt(spot, at) && meets(flags, spot.when));
+
+/** Takes one step, or only turns when the way is blocked. */
+export function move(content: Content, state: GameState, direction: Direction): Outcome {
+  if (state.script !== null) {
+    return { state, events: [] };
+  }
+  const map = currentMap(content, state);
+  const from: Point = { x: state.position.x, y: state.position.y };
+  const to = stepFrom(from, direction);
+
+  if (!canEnter(content, map, state.flags, to)) {
+    return {
+      state: { ...state, position: { ...state.position, facing: direction } },
+      events: [{ type: 'blocked', direction }],
+    };
+  }
+
+  const events: GameEvent[] = [{ type: 'moved', from, to, direction }];
+  const walked: GameState = {
+    ...state,
+    position: { mapId: map.id, ...to, facing: direction },
+    steps: state.steps + 1,
+  };
+
+  const exit = map.exits.find((candidate) => isAt(candidate, to));
+  if (exit !== undefined) {
+    events.push({ type: 'mapChanged', to: exit.to });
+    return { state: { ...walked, position: exit.to }, events };
+  }
+
+  const spot = spotAt(map, state.flags, to, 'touch');
+  if (spot !== undefined) {
+    const outcome = startScript(content, walked, spot.script);
+    return { state: outcome.state, events: [...events, ...outcome.events] };
+  }
+  return { state: walked, events };
+}
+
+/** The person in front of the party, also when a counter stands between them. */
+function actorInFront(content: Content, map: WorldMap, state: GameState): Actor | undefined {
+  const { flags, position } = state;
+  const front = stepFrom(position, position.facing);
+  const actors = visibleActors(map, flags);
+  const beside = actors.find((actor) => isAt(actor, front));
+  if (beside !== undefined) {
+    return beside;
+  }
+  const overCounter = propsCovering(content, map, flags, front).some(({ counter }) => counter);
+  const beyond = stepFrom(front, position.facing);
+  return overCounter ? actors.find((actor) => isAt(actor, beyond)) : undefined;
+}
+
+/** Talks to whoever is in front, or searches the square in front or underfoot. */
+export function interact(content: Content, state: GameState): Outcome {
+  if (state.script !== null) {
+    return { state, events: [] };
+  }
+  const map = currentMap(content, state);
+  const { flags, position } = state;
+
+  const actor = actorInFront(content, map, state);
+  if (actor !== undefined) {
+    const outcome = startScript(content, state, actor.script);
+    return {
+      state: outcome.state,
+      events: [
+        { type: 'actorTurned', actorId: actor.id, direction: opposite(position.facing) },
+        ...outcome.events,
+      ],
+    };
+  }
+
+  const front = stepFrom(position, position.facing);
+  const spot =
+    (isInside(map, front) ? spotAt(map, flags, front, 'search') : undefined) ??
+    spotAt(map, flags, position, 'search');
+  return spot === undefined ? { state, events: [] } : startScript(content, state, spot.script);
+}

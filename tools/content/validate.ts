@@ -1,0 +1,226 @@
+import { CHARACTERS } from '../../src/content/characters';
+import { PROPS } from '../../src/content/props';
+import type { GameContent } from '../../src/content/types';
+import type { Instruction } from '../../src/core/script/instructions';
+import type { Condition, Flags } from '../../src/core/state/conditions';
+import { DIRECTIONS, stepFrom, type Point } from '../../src/core/world/direction';
+import { isOpenGround } from '../../src/core/world/explore';
+import { isInside, terrainAt, type Position, type WorldMap } from '../../src/core/world/map';
+
+/** Extra facts the checks need about the art. */
+export interface ArtFacts {
+  readonly characterSprites: ReadonlySet<string>;
+  readonly glyphs: ReadonlySet<string>;
+}
+
+const at = ({ x, y }: Point): string => `${x}, ${y}`;
+
+/** Every square that can be walked to from the given ones. People do not block. */
+function reachableFrom(
+  content: GameContent,
+  map: WorldMap,
+  flags: Flags,
+  starts: readonly Point[],
+): ReadonlySet<string> {
+  const seen = new Set(starts.map(at));
+  const queue = [...starts];
+  for (let here = queue.pop(); here !== undefined; here = queue.pop()) {
+    for (const direction of DIRECTIONS) {
+      const next = stepFrom(here, direction);
+      if (!seen.has(at(next)) && isOpenGround(content, map, flags, next)) {
+        seen.add(at(next));
+        queue.push(next);
+      }
+    }
+  }
+  return seen;
+}
+
+/** Looks for mistakes that no single file can show. Returns one line for each. */
+export function findProblems(content: GameContent, art: ArtFacts): readonly string[] {
+  const problems: string[] = [];
+  const report = (where: string, what: string): void => {
+    problems.push(`${where}: ${what}`);
+  };
+  const { maps, scripts, props, items, songs, sounds } = content;
+  const floating = new Set(PROPS.filter(({ floats }) => floats === true).map(({ id }) => id));
+  const speakers = new Set(CHARACTERS.map(({ name }) => name));
+  const lines = Object.entries(scripts).flatMap(([id, script]) =>
+    script.map((line): readonly [string, Instruction] => [`script ${id}`, line]),
+  );
+
+  // Flags: every one that is asked for must be set somewhere, and the reverse.
+  const setFlags = new Set(
+    lines.flatMap(([, line]) =>
+      line.op === 'set' && line.isSet
+        ? [line.flag]
+        : line.op === 'give' && line.once !== null
+          ? [line.once]
+          : [],
+    ),
+  );
+  const askedFlags = new Set<string>();
+  const checkConditions = (where: string, conditions: readonly Condition[]): void => {
+    for (const { flag } of conditions) {
+      askedFlags.add(flag);
+      if (!setFlags.has(flag)) {
+        report(where, `asks for the flag "${flag}", which nothing sets`);
+      }
+    }
+  };
+
+  // Places: a door must lead somewhere you can stand.
+  const arrivals = new Map<string, Point[]>();
+  const checkArrival = (where: string, to: Position): void => {
+    const map = maps[to.mapId];
+    if (map === undefined) {
+      report(where, `leads to the map "${to.mapId}", which does not exist`);
+      return;
+    }
+    arrivals.set(to.mapId, [...(arrivals.get(to.mapId) ?? []), to]);
+    if (!isOpenGround(content, map, {}, to)) {
+      report(where, `leads into something solid at ${at(to)} on ${to.mapId}`);
+    }
+    if (map.exits.some((exit) => at(exit) === at(to))) {
+      report(where, `arrives on top of an exit at ${at(to)} on ${to.mapId}`);
+    }
+  };
+  checkArrival('start', content.start);
+
+  // Scripts
+  const usedScripts = new Set<string>([content.opening]);
+  const checkScript = (where: string, id: string): void => {
+    usedScripts.add(id);
+    if (!Object.hasOwn(scripts, id)) {
+      report(where, `runs the script "${id}", which does not exist`);
+    }
+  };
+  checkScript('start', content.opening);
+
+  const checkText = (where: string, text: string): void => {
+    const missing = [...new Set(text.replaceAll('{hero}', ''))].filter(
+      (letter) => letter !== ' ' && !art.glyphs.has(letter),
+    );
+    if (missing.length > 0) {
+      report(where, `uses letters the font does not have: ${missing.join(' ')}`);
+    }
+  };
+
+  for (const [where, line] of lines) {
+    if (line.op === 'say' || line.op === 'ask') {
+      if (line.speaker !== null && !speakers.has(line.speaker)) {
+        report(where, `"${line.speaker}" is not in the list of characters`);
+      }
+      checkText(where, line.text);
+    }
+    if (line.op === 'ask') {
+      line.options.forEach(({ label }) => {
+        checkText(where, label);
+      });
+    }
+    if (line.op === 'unless') {
+      checkConditions(where, line.when);
+    }
+    if (line.op === 'give' && !Object.hasOwn(items, line.itemId)) {
+      report(where, `gives "${line.itemId}", which does not exist`);
+    }
+    if (line.op === 'sound' && !Object.hasOwn(sounds, line.soundId)) {
+      report(where, `plays "${line.soundId}", which does not exist`);
+    }
+    if (line.op === 'warp') {
+      checkArrival(where, line.to);
+    }
+  }
+
+  // Maps, first what they hold and then whether it can be reached.
+  for (const map of Object.values(maps)) {
+    map.exits.forEach((exit) => {
+      checkArrival(`map ${map.id}`, exit.to);
+    });
+  }
+  for (const map of Object.values(maps)) {
+    const where = `map ${map.id}`;
+    checkText(where, map.name);
+    if (!Object.hasOwn(songs, map.music)) {
+      report(where, `plays "${map.music}", which does not exist`);
+    }
+    for (const placed of map.props) {
+      const prop = props[placed.prop];
+      checkConditions(where, placed.when);
+      if (prop === undefined) {
+        report(where, `has a "${placed.prop}", which does not exist`);
+      } else if (!isInside(map, { x: placed.x + prop.width - 1, y: placed.y + prop.height - 1 })) {
+        report(where, `has a ${placed.prop} at ${at(placed)} that sticks out of the map`);
+      } else {
+        const ground = content.terrains[terrainAt(map, placed) as string];
+        if (ground?.walkable === floating.has(placed.prop)) {
+          report(where, `has a ${placed.prop} at ${at(placed)} on ${ground.id}`);
+        }
+      }
+    }
+    if (map.props.some(({ prop }) => !Object.hasOwn(props, prop))) {
+      continue;
+    }
+
+    const reach = reachableFrom(content, map, {}, arrivals.get(map.id) ?? []);
+    const besideReach = (point: Point): boolean =>
+      DIRECTIONS.some((direction) => reach.has(at(stepFrom(point, direction))));
+    const overCounter = (point: Point): boolean =>
+      DIRECTIONS.some((direction) => {
+        const counter = stepFrom(point, direction);
+        return (
+          map.props.some((placed) => {
+            const prop = props[placed.prop];
+            return (
+              prop?.counter === true &&
+              counter.y === placed.y &&
+              counter.x >= placed.x &&
+              counter.x < placed.x + prop.width
+            );
+          }) && reach.has(at(stepFrom(counter, direction)))
+        );
+      });
+
+    if (reach.size === 0) {
+      report(where, 'cannot be reached from anywhere');
+    }
+    for (const actor of map.actors) {
+      checkConditions(where, actor.when);
+      checkScript(`${where}, ${actor.id}`, actor.script);
+      if (!art.characterSprites.has(actor.sprite)) {
+        report(where, `${actor.id} uses the sprite "${actor.sprite}", which does not exist`);
+      }
+      if (!isOpenGround(content, map, {}, actor)) {
+        report(where, `${actor.id} stands inside something at ${at(actor)}`);
+      }
+      if (!besideReach(actor) && !overCounter(actor)) {
+        report(where, `${actor.id} at ${at(actor)} cannot be reached`);
+      }
+    }
+    for (const spot of map.spots) {
+      checkConditions(where, spot.when);
+      checkScript(`${where}, ${spot.id}`, spot.script);
+      const canUse = spot.on === 'touch' ? reach.has(at(spot)) : reach.has(at(spot)) || besideReach(spot);
+      if (!canUse) {
+        report(where, `${spot.id} at ${at(spot)} cannot be reached`);
+      }
+    }
+    for (const exit of map.exits) {
+      if (!reach.has(at(exit))) {
+        report(where, `the exit at ${at(exit)} cannot be reached`);
+      }
+    }
+  }
+
+  for (const flag of setFlags) {
+    if (!askedFlags.has(flag)) {
+      report('scripts', `the flag "${flag}" is set but nothing asks for it`);
+    }
+  }
+  for (const id of Object.keys(scripts)) {
+    if (!usedScripts.has(id)) {
+      report(`script ${id}`, 'is never run');
+    }
+  }
+  return problems;
+}

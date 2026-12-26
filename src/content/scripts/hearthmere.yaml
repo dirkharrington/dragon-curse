@@ -1,0 +1,164 @@
+# Everything that can be said or found in Hearthmere.
+#
+# A step is a line of narration, "Speaker: words", or a keyword:
+# ask, if, set, clear, give, warp, sound, wait, face.
+#
+# "give" with "once" sets that flag only if the item fitted into the bag.
+
+opening:
+  - Dawn over Hearthmere. The forge has been lit for an hour already.
+  - Brannoc: "{hero}! Stop dreaming and come here, lad. I've a job for you."
+
+brannoc:
+  - if: '!has-blade'
+    then:
+      - Brannoc: "There you are. Eighteen years old and still slower than the bellows."
+      - Brannoc: "See this? The King's Blade. Six months' work, for the crown's jubilee."
+      - Brannoc: "I'd take it to Castle Aldercrest myself, but my knee won't forgive me for the hill road."
+      - ask: "So it falls to you. Will you carry it?"
+        by: Brannoc
+        options:
+          - label: "I'll take it"
+            then:
+              - Brannoc: "Good lad. Keep it wrapped, keep it dry, and don't swing it at anything."
+          - label: "Me?"
+            then:
+              - Brannoc: "You hammered half of it, {hero}. You just don't know which half was the good one."
+              - Brannoc: "Take it. That wasn't really a question."
+      - sound: item
+      - { give: kings-blade, once: has-blade }
+      - Brannoc: "Take the south road. And talk to folk on your way out. You may be gone a few days."
+    else:
+      - Brannoc: "Still here? The king won't come and fetch it himself."
+      - Brannoc: "Go on. A smith who never leaves his forge only learns one fire."
+
+smithy-chest:
+  - sound: chest
+  - { give: minor-potion, once: smithy-chest }
+
+smithy-rack:
+  - Swords, hoes and one very ambitious ladle.
+  - "{hero} made the ladle."
+
+smithy-bed:
+  - Your bed. It smells of coal, like everything you own.
+
+smithy-sign:
+  - '"BRANNOC, SMITH. Blades, ploughs, pots. No credit. No, not even for you, Joss."'
+
+inn-sign:
+  - '"THE COPPER KETTLE. Beds, broth and gossip. The gossip is free."'
+
+gate-sign:
+  - '"SOUTH: Aldercrest, one day on foot."'
+  - Someone has carved a small dragon underneath, and someone else has given it a hat.
+
+well:
+  - The water is black and very far down.
+  - if: '!wished'
+    then:
+      - ask: Drop a pebble and make a wish?
+        options:
+          - label: Make a wish
+            then:
+              - You wish for something to happen.
+              - wait: 900
+              - Far below, there is a splash.
+              - set: wished
+          - label: Leave it
+            then:
+              - Wishes are for people with less work to do.
+    else:
+      - You already made your wish. Best not to be greedy.
+
+blue-door:
+  - Nobody answers. Something inside smells of fresh bread.
+
+south-gate:
+  - if: has-blade
+    then:
+      - Corin: "Off to the castle, then? Mind the hill road."
+      - The road south to Aldercrest opens in the next chapter of the game.
+    else:
+      - Corin: "Hold up, {hero}. Brannoc's been shouting for you since sunrise."
+      - Corin: "I'm not letting you out until he stops. We've all got ears."
+
+river-barrel:
+  - Rainwater, and one surprised frog.
+
+ember-behind-smithy:
+  - Something glows among the slag behind the forge.
+  - sound: secret
+  - { give: lost-ember, once: ember-behind-smithy }
+  - It is warm, like a stone left in the sun. It does not cool.
+
+pip:
+  - if: ember-behind-smithy
+    then:
+      - Pip: "You found it! I TOLD everyone it was glowing!"
+      - Pip: "There's a man in the capital who collects those. He told my gran there are twenty."
+    else:
+      - Pip: "When I'm big I'm going to be a knight. Halt! Who goes there?"
+      - ask: "Say who goes there!"
+        by: Pip
+        options:
+          - label: A friend
+            then:
+              - Pip: "Then I'll tell you a secret, friend."
+          - label: A dragon
+            then:
+              - Pip: "Dragons don't have boots. I'll tell you a secret anyway."
+      - Pip: "Brannoc throws his broken castings behind the forge. One of them GLOWS at night."
+      - Pip: "I'm not allowed back there. But you are."
+
+joss:
+  - if: has-blade
+    then:
+      - Joss: "Carrying something long and wrapped, are we? I didn't see a thing."
+      - Joss: "If you pass a shrine on the road, stop at it. The hills have teeth these days."
+    else:
+      - Joss: "Finest goods between here and the sea! Well. Between here and the well."
+      - Joss: "Come back when I've unpacked. The roads were bad. Wolves, and a burned bridge."
+      - Joss: "Burned from above, too. Strangest thing."
+
+corin:
+  - if: has-blade
+    then:
+      - Corin: "South road's clear. First quiet morning in weeks, if you ask me."
+    else:
+      - Corin: "Gate duty. Nine years, and the most dangerous thing I've stopped was a goose."
+      - Corin: "It was a very large goose."
+
+hesper:
+  - Hesper: "Morning, {hero}! You look like you slept in the coal again."
+  - if: has-blade
+    then:
+      - Hesper: "The castle? Then eat something first. Nobody ever saved the day on an empty stomach."
+    else:
+      - Hesper: "Brannoc was in at first light. Didn't touch his broth. He's proud of you, you know."
+      - Hesper: "He'd sooner swallow the anvil than say so."
+
+inn-hearth:
+  - The copper kettle the inn is named after. It has been boiling since before you were born.
+
+inn-books:
+  - '"A Short History of Aldermere", much thumbed.'
+  - '"...and the wizard Vezarin was banished from the court, for asking a question that no one would repeat."'
+
+maud:
+  - if: '!met-maud'
+    then:
+      - Elder Maud: "Come closer, child. My eyes are older than the village."
+      - Elder Maud: "I was six when the last dragon crossed the valley. The snow melted under its shadow."
+      - Elder Maud: "People will tell you it roared. It did not. It sang one note, over and over."
+      - Elder Maud: "I have wondered all my life if that was a name."
+      - set: met-maud
+    else:
+      - Elder Maud: "Listen more than you speak on the road, {hero}. Even to things with teeth."
+
+maud-books:
+  - Recipes, weather diaries and a pressed flower from fifty summers ago.
+
+maud-books-right:
+  - '"On Dragons. They are not beasts. A beast has no name to steal."'
+  - The next page has been torn out.
