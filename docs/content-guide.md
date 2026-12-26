@@ -43,6 +43,7 @@ spots:
 | `people` | Everyone to talk to. `script` runs when the player does |
 | `exits` | Doors. `to` is the map, the square and the direction to face |
 | `spots` | Squares that run a script when stepped on (`touch`) or searched (`search`) |
+| `zones` | Optional. Which wild creatures live on which ground, such as `earth: old-barrow` |
 
 - Squares are counted from 0, from the top left.
 - An exit must not arrive on top of another exit.
@@ -81,10 +82,65 @@ shed-chest:
 | `sound` | Plays a sound from `src/content/music/sounds.yaml` |
 | `wait` | Pauses for a number of milliseconds |
 | `face` | Turns someone: `[id, direction]` |
+| `gold` | Gives gold |
+| `pay`, `then`, `else` | Takes gold, and runs `then`. Runs `else` if there is too little |
+| `rest: everyone` | Gives back all health and magic |
+| `shrine: here` | The party wakes up here after a defeat |
+| `shop` | Opens a shop. The script goes on when the player leaves it |
+| `battle`, `background` | Starts a battle against a list of enemies. The script goes on after a victory, and stops after a defeat |
 
-## Items
+**The first option of every question has to lead on.** The robot that [plays the game](testing.md#the-robot) always takes it.
 
-Add an entry to `src/content/items.ts`. `limit` is the most the party can carry. Then run `npm run docs:build`, so that the [list of items](reference/items.md) knows it too.
+## Items and gear
+
+Add an entry to `src/content/items.ts`. Potions have `effects`, and `limit` is the most the party can carry. Gear has a `slot`, a `bonus` and `wearers`, where `null` means everyone. Then run `npm run docs:build`, so that the [list of items](reference/items.md) knows it too.
+
+To sell something, add it to the `stock` of a shop in `src/content/shops.ts`.
+
+## An enemy, step by step
+
+1. **Draw it** in `tools/art/enemies.ts`, under the id it will have.
+2. **Describe it** in `src/content/enemies.ts`:
+
+   ```ts
+   {
+     ...COMMON,
+     id: 'sporecap',
+     name: 'Sporecap',
+     about: 'A mushroom that decided to stand up for itself.',
+     hp: 21,
+     attack: 18,
+     defence: 8,
+     agility: 3,
+     elements: { fire: 1.5 },
+     immune: ['poison'],
+     xp: 11,
+     gold: 7,
+     drop: { itemId: 'antidote', chance: 1 / 6 },
+     moves: [
+       { skillId: ATTACK, weight: 2 },
+       { skillId: 'spores', weight: 2 },
+     ],
+   }
+   ```
+
+3. **Give it a home** in `src/content/zones.ts`. A group with twice the `weight` turns up twice as often.
+4. **Check that it is fair** with `npm run balance`, then run `npm run docs:build`.
+
+| Part | Meaning |
+|---|---|
+| `elements` | 1.5 is weak, 0.5 resists |
+| `moves` | What it does, more often the higher the `weight` |
+| `every` | Uses the move in every so many rounds, whatever its weight |
+| `below` | Only uses the move when it has less than this share of its health |
+
+New moves go into `src/content/skills.ts`. A move that hurts a lot needs a warning: give it a `windUp` that names the real blow as `next`. The content check insists on one for every boss.
+
+A boss also needs a trial in `tools/play/trials.ts`, with the level and gear a player should have by then.
+
+## Skills for heroes
+
+Add the skill to `src/content/skills.ts`, and the level it is learned at to `src/content/heroes.ts`.
 
 ## Music
 

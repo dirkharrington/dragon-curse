@@ -1,0 +1,53 @@
+# Save format
+
+A save is the whole [state of the game](architecture.md#state) as text. `src/core/save/save.ts` writes and reads it.
+
+```json
+{
+  "game": "dragon-curse",
+  "version": 1,
+  "checksum": "5f0c2a9be1d47733",
+  "data": "{\"state\":{…},\"seconds\":1440,\"savedAt\":1798243200000}"
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `game` | Tells our saves from any other text |
+| `version` | The version of the format, not of the game |
+| `checksum` | A short number made from `data`. If it does not match, the save is damaged |
+| `data` | The save itself, as text inside the text, so that the checksum covers exactly what was written |
+| `seconds`, `savedAt` | Time played, and when it was saved, in milliseconds since 1970 |
+
+An exported save is the same text in Base64, in lines of 64 letters. Spaces and line breaks do not matter when it is pasted.
+
+## Where saves are kept
+
+In the browser's `localStorage`, under `dragon-curse/save-1` to `save-3` and `dragon-curse/autosave`. If the browser refuses, saves last until the page is closed, and the game says so.
+
+## What happens when a save is read
+
+1. A wrong `game`, a wrong checksum or broken text: the save is **damaged**. The game says so and never crashes.
+2. A higher `version` than the game knows: the save is **newer**. The game says that too, and leaves it alone.
+3. A lower `version`: every step in `UPGRADES` runs in turn, until the save is up to date.
+4. The save is fitted to the content of today. Items, gear and heroes that no longer exist are dropped, and health is never above its maximum. If the party would stand inside a wall, it starts at its last shrine.
+
+A game can only be saved when nothing is going on: not in a battle, and not in the middle of a conversation.
+
+## Changing the format
+
+Adding an item, a map or a story flag needs nothing. Raise the version only if `GameState` itself changes shape:
+
+1. Raise `SAVE_VERSION`.
+2. Add the step from the old version to `UPGRADES`, under the old number.
+3. Run the tests. Those in `tests/content/saves.test.ts` open every save in `tests/saves`.
+
+## Kept saves
+
+At the end of every milestone, a robot plays the game and its last save is kept:
+
+```bash
+npm run saves:keep -- milestone-2
+```
+
+**Never change or delete a file in `tests/saves`.** They stand for the saves of real players.

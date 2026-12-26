@@ -4,7 +4,7 @@
 |---|---|---|
 | Unit | `tests/unit` | Every rule, tool and presenter does what it says |
 | Property | `tests/property` | Rules hold for 1,000 rounds of random play each |
-| Content | `tests/content` | The real story and maps have no broken references or dead ends |
+| Content | `tests/content` | The real story and maps have no broken references or dead ends, every route can be finished, every fight is fair, and old saves still open |
 | Browser | `tests/browser` | Input, sound and every screen work in Chromium |
 | End to end | `tests/e2e` | A robot plays the built game with the keyboard, and screens look as approved |
 
@@ -26,15 +26,32 @@ npm run test:e2e
 
 Everything needs 100% of lines, branches and functions, except scenes and UI, which need 90%. [Why](decisions/README.md#100-coverage-except-for-drawing). The report is in `coverage/index.html`.
 
-## The robot player
+## The robot
 
-`tests/e2e/player.ts` runs the same rules next to the browser. It finds its own way across the map, and checks that the game says exactly what the rules say, page by page. It reads the text the game gives to screen readers, so that text is tested too.
+`tools/play` holds a player of middling skill that knows the rules but not the screens. It finds its own way across all maps, shops, fights, and rests when it is hurt.
+
+| Used by | For |
+|---|---|
+| `npm run playthrough` | Playing every route in `routes.ts` to its end. The route `secrets` must set every story flag there is |
+| `npm run balance` | Fighting every boss 1,000 times and comparing the result with the targets in `trials.ts`. The [report](reference/balance.md) is written by `npm run docs:build` |
+| `tests/e2e/player.ts` | Playing in a real browser, with keys |
+
+The one in the browser runs the same rules next to the page. It checks that the game says exactly what the rules say, blow by blow. It reads the text the game gives to screen readers, so that text is tested too.
 
 ```ts
 const player = await Player.begin(page);
-await player.use(4, 4, 'right'); // stand to the right of 4, 4 and press the button
-await player.walkTo(6, 8);
+await player.visit('brannoc');           // a person, a thing or a square, by its id
+await player.walkTo('mill');             // through doors, and through any battles on the way
+expect(player.state.gold).toBe(60);
 ```
+
+`Player.resume(page, { … })` starts from a saved game with whatever state a test needs.
+
+**If a new secret or quest sets a flag, add a stop to the route.** The test names the flag that nobody reached.
+
+## Old saves
+
+The files in `tests/saves` were written by earlier versions of the game and must open for ever. See [save format](save-format.md#kept-saves).
 
 ## Screenshots
 

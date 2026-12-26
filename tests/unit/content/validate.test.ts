@@ -147,6 +147,11 @@ describe('findProblems', () => {
       'enemy cat: has no picture',
     ],
     [
+      'a boss that never warns',
+      wild({ enemies: { ...base.enemies, Rat: { ...rat, isBoss: true } } }),
+      'enemy Rat: is a boss without a warning before its biggest attack',
+    ],
+    [
       'an enemy that drops nothing real',
       wild({ enemies: { ...base.enemies, Rat: { ...rat, drop: { itemId: 'moon', chance: 1 } } } }),
       'enemy Rat: names the item "moon", which does not exist',

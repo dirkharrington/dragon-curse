@@ -8,7 +8,9 @@
 | Ground tile | 16 x 16 |
 | Character | 16 x 24, three frames in each of four directions |
 | Prop | Any size. Its base covers whole tiles |
-| Boss | Up to about 132 x 112 |
+| Wild creature | About 48 to 68 on each side, facing left |
+| Boss | Up to about 148 x 112 |
+| Battle background | 384 x 216. The middle stays calm, because enemies stand there |
 
 If a whole number would leave too much of the window empty, the picture fills it instead. Phones and other dense screens do this sooner.
 
@@ -26,7 +28,9 @@ All pictures share the 32 colours in `src/content/palette.ts`. They come in fami
 | `sculpt.ts` | Round things. You place balls of a material, and it lights and shades them |
 | `characters.ts` | People: a shared body, with hair, clothes and extras for each |
 | `props.ts`, `tiles.ts` | Things on the map, and the ground |
-| `bosses.ts`, `title.ts` | Large single pictures |
+| `enemies.ts`, `bosses.ts` | Everything that fights. The picture has the id of the enemy |
+| `backdrops.ts`, `title.ts` | Pictures that fill the screen |
+| `ui.ts` | Cursors, frames and marks |
 
 The font is drawn in `tools/art/glyphs.txt`, where `#` is ink. A letter the font lacks fails the content check.
 

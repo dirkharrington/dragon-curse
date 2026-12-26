@@ -1,6 +1,6 @@
 {
   "name": "dragon-curse",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "A browser RPG in the spirit of the 16-bit classics. A blacksmith's apprentice must save a king turned to stone.",
   "type": "module",
@@ -47,6 +47,7 @@
     "content:check": "tsx tools/check-content.ts",
     "playthrough": "tsx tools/check-playthrough.ts",
     "balance": "tsx tools/check-balance.ts",
+    "saves:keep": "tsx tools/build-save.ts",
     "docs:build": "tsx tools/build-docs.ts",
     "docs:check": "tsx tools/build-docs.ts --check",
     "check": "npm run lint && npm run types && npm run content:check && npm run docs:check && npm test && npm run build"

@@ -10,15 +10,15 @@ The rules of the game know nothing about the screen. A command goes in, and a ne
    (Phaser)       <--- events ----  returns { state, events }
           |                                   ^
           v                                   |
-   speakers, storage                  content: maps, scripts, items
+   speakers, storage                  content: maps, scripts, enemies, items
 ```
 
 ## Layers
 
 | Folder | Holds | May use |
 |---|---|---|
-| `src/core` | Rules: walking, scripts, items, randomness | Nothing else |
-| `src/content` | Maps, dialogue, items, music | Types from `core` |
+| `src/core` | Rules: walking, scripts, battles, items, shops, saves, randomness | Nothing else |
+| `src/content` | Maps, dialogue, enemies, skills, items, music | Types from `core` |
 | `src/platform` | Storage, input and sound of the browser | `core` |
 | `src/game/presenters` | What a screen shows, as plain classes | `core`, `content` |
 | `src/game/scenes`, `src/game/ui` | Drawing with Phaser | All of the above |
@@ -37,7 +37,24 @@ Two checks keep the layers apart. ESLint forbids imports that cross them, and `c
 
 ## State
 
-`GameState` is plain data: the position, story flags, the bag, the running script and the position of every stream of randomness. It can be stored as text at any moment, even in the middle of a conversation, and goes on exactly as before. Tests check this with random play.
+`GameState` is plain data: the position, story flags, the bag, the running script and the position of every stream of randomness. It can be stored as text at any moment, even in the middle of a battle, and goes on exactly as before. Tests check this with random play. What players save is described in [save format](save-format.md).
+
+A battle, a running script and an open shop are part of the state. Whichever is going on decides which commands work: nobody walks during a battle. A command that does not fit does nothing.
+
+## Battles
+
+A battle waits for one order from each hero. The `fight` command then plays a whole round and returns everything that happened as a list of events: who acted, what it cost, who fell.
+
+1. `Round` in `battle/fight.ts` puts everyone in order by agility, with some luck.
+2. `Arena` in `battle/arena.ts` carries out the effects of skills and items. Strikes, healing and statuses are the same data for heroes, enemies and potions.
+3. `beatOf` in `presenters/battleWords.ts` turns each event into words, a sound and a time.
+4. `BattleModel` plays these beats one by one, and `BattleScene` draws them.
+
+An enemy that prepares its biggest attack stores it in the state (`prepared`). This is how the warning a turn ahead can be shown, saved and tested.
+
+## Pages
+
+The menu, items, equipment, skills, shops, saves and settings are one scene, `PageScene`. Each has a presenter based on `Page`, which says what the lines are and what choosing one does. A new page needs no drawing code.
 
 ## Scripts
 

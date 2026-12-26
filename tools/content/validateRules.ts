@@ -93,6 +93,12 @@ export function findRuleProblems(
     if (enemy.drop !== null) {
       use(where, 'items', enemy.drop.itemId);
     }
+    const warns = enemy.moves.some(({ skillId }) =>
+      skills[skillId]?.effects.some(({ type }) => type === 'windUp'),
+    );
+    if (enemy.isBoss && !warns) {
+      report(where, 'is a boss without a warning before its biggest attack');
+    }
   }
 
   for (const skill of Object.values(skills)) {

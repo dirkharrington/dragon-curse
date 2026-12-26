@@ -32,6 +32,18 @@ Each entry says what was decided, why, and what it costs.
 **Why:** Drawing code can run without looking right, so a full score there would promise too much. Screenshots and tests that play the game check it better.
 **Cost:** Code that can never run has to be removed, or written so that it cannot exist.
 
+## A robot decides whether a fight is fair
+
+**Decided:** Every boss has a target, such as being won 60% to 85% of the time with the right gear. Tests fight it 1,000 times and fail if it misses.
+**Why:** Numbers that feel right to whoever wrote them are usually wrong, and a change to one sword can spoil a boss three chapters later.
+**Cost:** The robot has no fun. Whether a fight is a good one still has to be played by people.
+
+## Saves carry a version and a checksum
+
+**Decided:** A save says which format it has and whether it is whole. Old formats are upgraded step by step.
+**Why:** The game will keep changing while people play it. Nobody should lose hours to an update, or see a crash because of half a file.
+**Cost:** Every change to the state needs a step that upgrades old saves. [How](../save-format.md#changing-the-format).
+
 ## TypeScript 6, not 7
 
 **Decided:** TypeScript stays at 6.0.

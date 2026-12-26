@@ -4,7 +4,9 @@ A role-playing game for the browser, in the spirit of the 16-bit classics. Rowan
 
 ![The title screen: a dragon over a castle at dusk](tests/e2e/pictures/title.png)
 
-**The game is being built in milestones.** Right now you can walk around the village of Hearthmere, talk to everyone and find the first secret. Battles come next. [The changelog](CHANGELOG.md) says what works today.
+**The game is being built in milestones.** Right now you can explore Hearthmere and what lies under its mill, fight, level up, buy potions and gear, save, and beat the first boss. That takes about 30 to 45 minutes. [The changelog](CHANGELOG.md) says what works today.
+
+![A battle against Gnawbrand, a rat the size of a cart](tests/e2e/pictures/boss.png)
 
 ## Play it
 
@@ -26,6 +28,8 @@ Then open the address it prints.
 | Talk, search, confirm | Enter, Space, Z or E | Bottom button | OK, or tap the picture |
 | Menu, back | Escape, Backspace or X | Right button or Start | Menu |
 
+The [player guide](docs/player-guide.md) explains battles, gear and saving, without spoilers.
+
 ## Work on it
 
 | Command | What it does |
@@ -35,6 +39,8 @@ Then open the address it prints.
 | `npm test` | All tests with coverage |
 | `npm run test:e2e` | Plays the built game in Chromium. Needs `npm run build` first |
 | `npm run content:check` | Looks for broken references and dead ends in the story and the maps |
+| `npm run playthrough` | Lets a robot play the game to the end, on every route |
+| `npm run balance` | Fights every battle many times over, and complains if one is too hard or too easy |
 | `npm run docs:build` | Writes the [reference pages](docs/reference/items.md) again |
 
 | To learn about | Read |
@@ -44,5 +50,7 @@ Then open the address it prints.
 | Adding people, maps, dialogue and items | [Content guide](docs/content-guide.md) |
 | The palette, sizes and replacing pictures | [Art and audio](docs/art-and-audio.md) |
 | Running and writing tests | [Testing](docs/testing.md) |
+| What a save looks like, and how old ones stay readable | [Save format](docs/save-format.md) |
+| Every item, skill, enemy and map (spoilers) | [Items](docs/reference/items.md), [skills](docs/reference/skills.md), [enemies](docs/reference/enemies.md), [maps](docs/reference/maps.md), [balance](docs/reference/balance.md) |
 
 Names, places, pictures and music are original. Every picture is drawn by code in [`tools/art`](tools/art), and all music is played by a small synthesiser.
