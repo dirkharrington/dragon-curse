@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Enemy } from '../../../src/core/battle/battle';
 import { balancePage } from '../../../tools/docs/balance';
 import { outlook, type Outlook } from '../../../tools/play/balance';
 import { complaints, weigh, type Balance } from '../../../tools/play/trials';
@@ -57,6 +58,32 @@ describe('outlook', () => {
     // Whoever strikes at water has no magic left when it would help.
     expect(heedless.hurt).toBeGreaterThan(heedful.hurt);
     expect(outlook(small, { ...strong, isHeedless: true }, against('Rat'), 5).won).toBe(1);
+  });
+
+  it('can leave plates on, and guess at riddles', () => {
+    const boss = small.enemies['Boss'] as Enemy;
+    const riddles: Enemy['riddles'] = {
+      every: 2,
+      list: [{ question: 'What?', answers: ['This', 'That', 'Neither'], right: 0 }],
+      right: { says: 'Yes.', gives: ['stun', 'exposed'] },
+      wrong: { says: 'No.', gives: ['roused'] },
+    };
+    const plates = { count: 3, blows: 4, blocks: 0.3, hastens: 0 };
+    const rowan = small.heroes['rowan'] as NonNullable<(typeof small.heroes)[string]>;
+    const worldWith = (special: Partial<Enemy>) =>
+      makeContent({
+        enemies: { ...small.enemies, Boss: { ...boss, ...special } },
+        heroes: { ...small.heroes, rowan: { ...rowan, skills: [{ level: 1, skillId: 'breaker' }] } },
+      });
+    const strong = { ...ready, level: 12 };
+    const plated = worldWith({ plates });
+    const broken = outlook(plated, strong, against('Boss'), 20);
+    expect(outlook(plated, { ...strong, avoid: 'breaking' }, against('Boss'), 20).rounds).toBeGreaterThan(broken.rounds);
+    const curious = worldWith({ riddles });
+    const wise = outlook(curious, strong, against('Boss'), 20);
+    const guessed = outlook(curious, { ...strong, isGuessing: true }, against('Boss'), 20);
+    expect(guessed.rounds).toBeGreaterThan(wise.rounds);
+    expect(guessed.hurt).toBeGreaterThan(wise.hurt);
   });
 
   it('can be hopeless, or endless', () => {

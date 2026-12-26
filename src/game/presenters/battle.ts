@@ -1,4 +1,13 @@
-import { phaseIn, type Battle, type Conditions, type Order, type Phase, type Who } from '../../core/battle/battle';
+import {
+  phaseIn,
+  type Battle,
+  type Conditions,
+  type OpenRiddle,
+  type Order,
+  type Phase,
+  type Riddle,
+  type Who,
+} from '../../core/battle/battle';
 import { ATTACK, STATUS_RULES, type Status, type Target } from '../../core/battle/effects';
 import { countOf, type Potion } from '../../core/items/bag';
 import { worksIn } from '../../core/items/use';
@@ -31,6 +40,8 @@ export type BattleSignal =
 export interface FoeView {
   readonly name: string;
   readonly enemyId: string;
+  /** Its picture. There is another one for every plate of armour that has come off. */
+  readonly picture: string;
   readonly isStanding: boolean;
   /** Whether it is about to do something terrible. */
   readonly isPreparing: boolean;
@@ -45,7 +56,7 @@ export interface Picking {
   readonly index: number;
 }
 
-type MenuKind = 'root' | 'skills' | 'items';
+type MenuKind = 'root' | 'skills' | 'items' | 'answers';
 
 /** The line of the menu with which the whole party strikes at once. */
 const ALL_ATTACK = 'all-attack';
@@ -72,20 +83,34 @@ interface Told {
   isStanding: boolean;
   isPreparing: boolean;
   isCovered: boolean;
+  /** The plates that are left of its armour, and whether any have come off. */
+  plates: number;
+  isBattered: boolean;
   readonly ailments: Set<Status>;
 }
 
-const untold = ({ name, hp }: { readonly name: string; readonly hp: number }): Told => ({
+const untold = ({
+  name,
+  hp,
+  plates = 0,
+}: {
+  readonly name: string;
+  readonly hp: number;
+  readonly plates?: number;
+}): Told => ({
   name,
   isStanding: hp > 0,
   isPreparing: false,
   isCovered: false,
+  plates,
+  isBattered: false,
   ailments: new Set(),
 });
 
 /** What can be said of an enemy that is up to something. */
-const stance = ({ isCovered, isPreparing }: Told): readonly string[] => [
+const stance = ({ isCovered, isPreparing, plates }: Told): readonly string[] => [
   ...(isCovered ? ['behind a shield'] : []),
+  ...(plates > 0 ? [plates === 1 ? 'behind its last plate' : `behind ${plates} plates`] : []),
   ...(isPreparing ? ['getting ready for something terrible'] : []),
 ];
 
@@ -168,7 +193,7 @@ export class BattleModel {
 
   /** Whether there is a choice that can be taken back. */
   get canGoBack(): boolean {
-    return this.#picking !== null || this.#menus.length > 1 || (this.#menus.length > 0 && this.#before >= 0);
+    return this.#picking !== null || this.#menus.length > 1 || (this.activeHero !== null && this.#before >= 0);
   }
 
   /** Who the cursor for targets is on. */
@@ -181,7 +206,12 @@ export class BattleModel {
 
   /** The hero who is waiting for an order. */
   get activeHero(): number | null {
-    return this.#menus.length === 0 ? null : this.#hero;
+    return this.#menus.length === 0 || this.isAsking ? null : this.#hero;
+  }
+
+  /** Whether the menu holds the answers to a riddle, which is meant for everyone. */
+  get isAsking(): boolean {
+    return this.#menus[0]?.kind === 'answers';
   }
 
   /** Whether the story waits for a button. */
@@ -204,6 +234,7 @@ export class BattleModel {
     return this.#foes.map((foe, index) => ({
       name: foe.name,
       enemyId: this.#enemyIds[index] as string,
+      picture: `${this.#enemyIds[index] as string}${foe.isBattered ? `-${foe.plates}` : ''}`,
       isStanding: foe.isStanding,
       isPreparing: foe.isPreparing,
       isCovered: foe.isCovered,
@@ -222,6 +253,9 @@ export class BattleModel {
     }
     const { id, label, value, reason, detail } = menu.model.selected;
     const line = value === undefined ? label : `${label}: ${value}`;
+    if (menu.kind === 'answers') {
+      return this.#isIntroduced ? line : `${detail} ${line}`;
+    }
     // The question that stands above the other lines of the first menu goes without saying.
     if (menu.kind !== 'root' || id === ALL_ATTACK) {
       return `${line}. ${reason ?? detail}`;
@@ -309,7 +343,12 @@ export class BattleModel {
       }
       const event = this.#queue.shift();
       if (event === undefined) {
-        this.#askForOrders();
+        const { riddle } = this.#battle;
+        if (riddle === null) {
+          this.#askForOrders();
+        } else {
+          this.#askRiddle(riddle);
+        }
         if (this.#menus.length > 0) {
           return;
         }
@@ -382,6 +421,10 @@ export class BattleModel {
         this.#told(event.who).isCovered = false;
         this.#told(event.who).isPreparing = false;
         break;
+      case 'plateLost':
+        this.#told(event.who).plates = event.left;
+        this.#told(event.who).isBattered = true;
+        break;
       case 'skillUsed':
         this.#told(event.who).isPreparing = lookup(
           this.session.content.skills,
@@ -418,6 +461,15 @@ export class BattleModel {
     const hero = this.session.state.party[index] as Hero;
     const conditions = Object.keys(this.#battle.conditions[index] as Conditions) as Status[];
     return hero.hp > 0 && !conditions.some((status) => STATUS_RULES[status].skipsTurn);
+  }
+
+  /** Lets the player answer what somebody has asked. The question stands above the answers. */
+  #askRiddle({ foe, index }: OpenRiddle): void {
+    const enemy = lookup(this.session.content.enemies, this.#enemyIds[foe] as string, 'enemy');
+    const { question, answers } = enemy.riddles?.list[index] as Riddle;
+    const items = answers.map((label, option) => ({ id: String(option), label, detail: question }));
+    this.#isIntroduced = false;
+    this.#menus = [{ kind: 'answers', model: new MenuModel(items) }];
   }
 
   #askForOrders(): void {
@@ -538,7 +590,10 @@ export class BattleModel {
 
   #choose(kind: MenuKind, id: string): void {
     const { content } = this.session;
-    if (kind === 'skills') {
+    if (kind === 'answers') {
+      this.#menus = [];
+      this.#queue.push(...this.session.do({ type: 'answer', option: Number(id) }));
+    } else if (kind === 'skills') {
       const { target } = lookup(content.skills, id, 'skill');
       this.#aim(target, (index) => ({ type: 'skill', skillId: id, target: index }));
     } else if (kind === 'items') {
@@ -608,6 +663,9 @@ export class BattleModel {
 
   /** One step back: to the menu before, or to the hero before. Tells whether there was one. */
   #goBack(kind: MenuKind): boolean {
+    if (kind === 'answers') {
+      return false;
+    }
     if (kind !== 'root') {
       this.#menus.pop();
       return true;

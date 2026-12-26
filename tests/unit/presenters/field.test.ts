@@ -284,6 +284,25 @@ describe('going somewhere else', () => {
     expect(model.dialogue.pageText).toBe('Come back soon.');
   });
 
+  it('waits at a shrine that leads to others, and goes on where the party is then', () => {
+    const { model, run, session, signals } = scripted('journey', { flags: { found: true } });
+    expect(signals).toEqual([{ type: 'pageOpened', page: 'travel' }]);
+    session.do({ type: 'travel', placeId: 'shed' });
+    expect(model.map.id).toBe('field');
+    model.comeBack();
+    expect(model.map.id).toBe('shed');
+    expect(model.followers).toEqual([]);
+    expect(types(run(16))).toEqual(['saveDue']);
+    expect(model.isFree).toBe(true);
+  });
+
+  it('reads on when nobody wants to go anywhere', () => {
+    const { model, run } = scripted('journey');
+    model.comeBack();
+    run(16);
+    expect(model.dialogue.pageText).toBe('You stay.');
+  });
+
   it('waits while a battle is fought, and shows what is left of it', () => {
     const { model, run, session, signals } = scripted('duel');
     expect(signals).toMatchObject([{ type: 'battleOpened', start: { type: 'battleStarted' } }]);

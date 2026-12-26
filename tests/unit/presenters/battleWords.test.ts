@@ -146,6 +146,63 @@ describe('beatOf', () => {
     expect(hear('phaseBegan')).toEqual(['It is lit.']);
   });
 
+  it('counts the plates that come off', () => {
+    expect(tell({ type: 'plateLost', who: rat, left: 2 })).toMatchObject({
+      lines: ['A plate breaks off Rat!'],
+      isNew: false,
+      soundId: 'break',
+      look: { kind: 'critical' },
+    });
+    expect(line({ type: 'plateLost', who: rat, left: 0 })).toBe('The last plate breaks off Rat!');
+  });
+
+  it('tells what marked gear and a mirage did', () => {
+    expect(tell({ type: 'missed', who: rowan })).toMatchObject({
+      lines: ['Rowan is not where the blow lands.'],
+      isNew: false,
+      look: { kind: 'nothing' },
+    });
+    expect(tell({ type: 'endured', who: rowan })).toMatchObject({
+      lines: ['Rowan should fall, and does not.'],
+      isNew: false,
+      soundId: 'guard',
+    });
+    expect(line({ type: 'shrugged', who: rowan, status: 'sleep' })).toBe("Rowan's shield turns it away.");
+  });
+
+  it('lets magic that trickles back pass without a word', () => {
+    const magic = { type: 'magicRestored', who: rowan, amount: 2, mp: 9 } as const;
+    expect(tell(magic)).toMatchObject({ lines: ['Rowan recovers 2 MP.'], soundId: 'heal', time: 1 });
+    for (const by of ['spring', 'well'] as const) {
+      expect(tell({ ...magic, by })).toMatchObject({
+        lines: [],
+        soundId: null,
+        look: { kind: 'magic', amount: 2 },
+        time: 0,
+      });
+    }
+  });
+
+  it('asks and judges in the words of the enemy', () => {
+    const riddles = {
+      every: 3,
+      list: [{ question: 'What?', answers: ['This', 'That'], right: 1 }],
+      right: { says: 'Yes.', gives: ['stun'] },
+      wrong: { says: 'No.', gives: ['roused'] },
+    } as const;
+    const world = makeContent({ enemies: { Boss: { ...(content.enemies['Boss'] as Enemy), riddles } } });
+    const hear = (event: GameEvent) => beatOf(world, event, () => 'Boss');
+    expect(hear({ type: 'riddleAsked', who: rat, enemyId: 'Boss', riddle: 0 })).toMatchObject({
+      lines: ['What?'],
+      isNew: true,
+      soundId: 'warning',
+    });
+    const judge = (isRight: boolean) => hear({ type: 'riddleAnswered', who: rat, enemyId: 'Boss', isRight });
+    expect(judge(true)).toMatchObject({ lines: ['Yes.'], isNew: true, soundId: 'secret' });
+    expect(judge(false)).toMatchObject({ lines: ['No.'], isNew: true, soundId: 'no-effect' });
+    expect(tell({ type: 'afflicted', who: rat, status: 'roused' })).toMatchObject({ soundId: 'guard' });
+  });
+
   it('tells who falls and what is lost', () => {
     expect(line({ type: 'fell', who: rat })).toBe('Rat is beaten!');
     expect(line({ type: 'fell', who: rowan })).toBe('Rowan falls!');

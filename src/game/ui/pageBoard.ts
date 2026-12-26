@@ -8,6 +8,7 @@ import type {
   QuestionView,
   SideView,
   StepperView,
+  Table,
 } from '../presenters/pages/page';
 import { wrap, type FontWidths } from '../presenters/text';
 import { VIEW } from '../presenters/view';
@@ -15,7 +16,7 @@ import { HeroRow } from './heroRow';
 import { Label } from './label';
 import { MenuList, menuSize, type Pointing } from './menuList';
 import { textBlock } from './textBlock';
-import { THEME } from './theme';
+import { heroSpacing, THEME } from './theme';
 import { Window } from './window';
 
 const { window: padding, gap } = THEME.space;
@@ -138,8 +139,8 @@ export class PageBoard extends Phaser.GameObjects.Container {
       return;
     }
     const window = this.#window(THEME.page.side);
-    const { heroHeight } = THEME.page;
     if (side.kind === 'party') {
+      const heroHeight = heroSpacing(THEME.page, side.heroes.length);
       side.heroes.forEach((hero, index) => {
         const row = new HeroRow(this.scene, padding, padding + index * heroHeight, 'tall');
         row.listen(index, window.width - padding * 2, heroHeight, this.#pointingAt('hero'));
@@ -151,11 +152,37 @@ export class PageBoard extends Phaser.GameObjects.Container {
     side.facts.forEach((fact, index) => {
       this.#addFact(window, fact, padding + (index + 1) * lineHeight);
     });
+    if (side.table !== undefined) {
+      this.#addTable(window, side.table, padding + (side.facts.length + 1) * lineHeight);
+    }
   }
 
-  #addFact(window: Window, { label, value, next, trend }: Fact, y: number): void {
-    const right = window.width - padding;
+  #addFact(window: Window, { label, ...value }: Fact, y: number): void {
     window.add(new Label(this.scene, padding, y, label, 'quiet'));
+    this.#addValue(window, value, window.width - padding, y);
+  }
+
+  /** One line for each hero, with every value below the head of its column. */
+  #addTable(window: Window, { heads, rows }: Table, top: number): void {
+    const end = window.width - padding;
+    const endOf = (column: number): number => end - (heads.length - 1 - column) * THEME.page.column;
+    heads.forEach((head, column) => {
+      window.add(new Label(this.scene, endOf(column), top, head, 'quiet').setOrigin(1, 0));
+    });
+    rows.forEach(({ label, values, note }, index) => {
+      const y = top + (index + 1) * lineHeight;
+      window.add(new Label(this.scene, padding, y, label, 'quiet'));
+      if (note !== undefined) {
+        this.#addValue(window, { value: note }, end, y);
+      }
+      values.forEach((value, column) => {
+        this.#addValue(window, value, endOf(column), y);
+      });
+    });
+  }
+
+  /** A value that ends at a place, with what it would become. */
+  #addValue(window: Window, { value, next, trend }: Omit<Fact, 'label'>, right: number, y: number): void {
     if (next === undefined) {
       const tone = trend === 'down' ? 'worse' : 'normal';
       window.add(new Label(this.scene, right, y, value, tone).setOrigin(1, 0));

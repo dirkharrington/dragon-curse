@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Battle, Conditions, Enemy } from '../../../src/core/battle/battle';
+import type { Skill } from '../../../src/core/battle/effects';
 import type { TemperId } from '../../../src/core/forge/tempers';
 import { newPiece } from '../../../src/core/party/hero';
 import type { GameState } from '../../../src/core/state/state';
-import { careFor, dressing, forging, needsRest, ordersFor, shopping } from '../../../tools/play/tactics';
+import { careFor, dressing, forging, needsRest, ordersFor, replyTo, shopping } from '../../../tools/play/tactics';
 import { battleWith, hero } from '../../helpers/battle';
 import { makeContent, makeState } from '../../helpers/world';
 
 const content = makeContent();
 const HIT = { type: 'skill', skillId: 'attack', target: 0 };
+const GUARD = { type: 'guard' };
+const BREAK = { ...HIT, skillId: 'breaker' };
 
 /** The battle with something about it changed. */
 const changed = (state: GameState, changes: (battle: Battle) => Partial<Battle>): GameState => {
@@ -92,6 +95,27 @@ describe('ordersFor', () => {
     expect(orderWith(9)).toMatchObject({ skillId: 'smash' });
     expect(orderWith(8)).toEqual(HIT);
     expect(orderWith(8, 'Boss')).toMatchObject({ skillId: 'smash' });
+  });
+
+  it('takes the armour off a boss, with as much magic as it can spare for that', () => {
+    const plated: Enemy = {
+      ...(content.enemies['Boss'] as Enemy),
+      plates: { count: 2, blows: 3, blocks: 0.3, hastens: 0 },
+    };
+    const armoured = makeContent({
+      skills: { ...content.skills, breaker: { ...(content.skills['breaker'] as Skill), cost: 5 } },
+      enemies: { ...content.enemies, Boss: plated },
+      heroes: { ...content.heroes, rowan: { ...(content.heroes['rowan'] as NonNullable<(typeof content.heroes)[string]>), skills: [{ level: 1, skillId: 'breaker' }] } },
+    });
+    const ordersWith = (changes: Partial<Battle['foes'][number]>, mp = 50) => {
+      const state = battleWith(armoured, ['Boss'], { party: [hero(armoured, 'rowan', 9, { hp: 90, mp })] });
+      const battle = state.battle as Battle;
+      return ordersFor(armoured, { ...state, battle: { ...battle, foes: battle.foes.map((foe) => ({ ...foe, ...changes })) } });
+    };
+    expect(ordersWith({})).toEqual([BREAK]);
+    expect(ordersWith({}, 0)).toEqual([HIT]);
+    // It would do no good now to lower the guard.
+    expect(ordersWith({ prepared: 'big-bite' })).toEqual([GUARD]);
   });
 
   describe('against somebody special', () => {
@@ -293,6 +317,37 @@ describe('ordersFor', () => {
 
   it('needs a battle', () => {
     expect(() => ordersFor(content, makeState(content))).toThrow('no battle');
+  });
+});
+
+describe('replyTo', () => {
+  const riddles: Enemy['riddles'] = {
+    every: 2,
+    list: [
+      { question: 'What?', answers: ['This', 'That', 'Neither'], right: 2 },
+      { question: 'Who?', answers: ['You', 'Me', 'Nobody'], right: 0 },
+    ],
+    right: { says: 'Yes.', gives: ['stun'] },
+    wrong: { says: 'No.', gives: ['roused'] },
+  };
+  const curious = makeContent({
+    enemies: { ...content.enemies, Boss: { ...(content.enemies['Boss'] as Enemy), riddles } },
+  });
+  const state = battleWith(curious, ['Boss']);
+  const asked = (index: number, round = 1): GameState => ({
+    ...state,
+    battle: { ...(state.battle as Battle), round, riddle: { foe: 0, index } },
+  });
+
+  it('gives orders, or the right answer', () => {
+    expect(replyTo(curious, state)).toEqual({ type: 'fight', orders: ordersFor(curious, state) });
+    expect(replyTo(curious, asked(0))).toEqual({ type: 'answer', option: 2 });
+    expect(replyTo(curious, asked(1))).toEqual({ type: 'answer', option: 0 });
+  });
+
+  it('can guess, and is right as often as chance has it', () => {
+    const options = [0, 1, 2].map((round) => replyTo(curious, asked(0, round), true));
+    expect(new Set(options.map((reply) => reply.type === 'answer' && reply.option))).toEqual(new Set([0, 1, 2]));
   });
 });
 

@@ -26,7 +26,9 @@ export const STATUS_WORDS: Readonly<Record<Status, string>> = {
   silence: 'Silenced',
   stun: 'Stunned',
   weakened: 'Weaker',
+  exposed: 'Exposed',
   shielded: 'Shielded',
+  roused: 'Stronger',
 };
 
 /** What stands next to a hero without health. */

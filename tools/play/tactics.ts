@@ -4,7 +4,9 @@ import {
   type Battle,
   type Conditions,
   type Enemy,
+  type Foe,
   type Order,
+  type Riddle,
 } from '../../src/core/battle/battle';
 import { ATTACK, STATUS_RULES, type Element, type Skill, type Status } from '../../src/core/battle/effects';
 import { traitsOf } from '../../src/core/forge/tempers';
@@ -236,6 +238,13 @@ const breakingOrder = (content: Content, hero: Hero, battle: Battle, canCast: bo
   return breaker === undefined ? null : { type: 'skill', skillId: breaker.id, target };
 };
 
+/** How to take a plate off somebody's armour at once, if there is any left. */
+const platingOrder = (content: Content, hero: Hero, battle: Battle, canCast: boolean): Order | undefined => {
+  const target = battle.foes.findIndex(({ hp, plates }) => hp > 0 && plates > 0);
+  const breaker = (canCast ? skillsWith(content, hero) : []).find(breaks);
+  return target < 0 || breaker === undefined ? undefined : { type: 'skill', skillId: breaker.id, target };
+};
+
 /** The first skill of a hero that is for the whole party and does something in particular. */
 const forEveryone = (
   content: Content,
@@ -318,7 +327,10 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
     const shelter =
       isBig && canCast && !isSheltered() ? forEveryone(content, hero, shields) : undefined;
     const urgent =
-      helpBelow(HELP_BELOW) ?? breakingOrder(content, hero, battle, canCast) ?? shelter;
+      helpBelow(HELP_BELOW) ??
+      breakingOrder(content, hero, battle, canCast) ??
+      shelter ??
+      platingOrder(content, hero, battle, canCast);
     if (urgent !== undefined) {
       orders.push(urgent);
       return;
@@ -333,6 +345,22 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
     orders.push((isInVain ? helpBelow(TEND_BELOW) : undefined) ?? order);
   });
   return orders;
+}
+
+/**
+ * What comes next in a battle: orders, or the answer to a riddle.
+ *
+ * @param isGuessing Whether it has not read what is written on the walls.
+ */
+export function replyTo(content: Content, state: GameState, isGuessing = false): Command {
+  const { battle } = state;
+  const open = battle?.riddle ?? null;
+  if (battle === null || open === null) {
+    return { type: 'fight', orders: ordersFor(content, state) };
+  }
+  const asker = lookup(content.enemies, (battle.foes[open.foe] as Foe).enemyId, 'enemy');
+  const { answers, right } = asker.riddles?.list[open.index] as Riddle;
+  return { type: 'answer', option: isGuessing ? (right + battle.round) % answers.length : right };
 }
 
 const heals = ({ type }: Skill['effects'][number]): boolean => type === 'heal';

@@ -7,10 +7,22 @@ import { pieceName, pieceWords } from '../gear';
 import { STAT_WORDS } from '../party';
 import type { Session } from '../session';
 import { goldWords } from './mainMenu';
-import { Page, sound, type Fact, type PageRow, type PageSignal, type SideView } from './page';
+import {
+  listOf,
+  Page,
+  sound,
+  type Fact,
+  type PageRow,
+  type PageSignal,
+  type SideView,
+  type Table,
+  type TableRow,
+} from './page';
 
 /** Marks the lines for single pieces of gear, which are not in the bag. */
 const PIECE = 'piece-';
+/** For how many heroes there is room for a line about every stat. */
+const LISTED = 3;
 
 /** Buying and selling, in the shop that a script has opened. */
 export class ShopPage extends Page {
@@ -55,11 +67,14 @@ export class ShopPage extends Page {
         ? `${state.armoury.filter((one) => this.#isLike(one, piece)).length}`
         : `${countOf(state.bag, item.id)} of ${item.limit}`;
     const inBag: Fact = { label: 'In the bag', value: owned };
-    return {
-      kind: 'facts',
-      title: row.label,
-      facts: item.kind === 'gear' ? [inBag, ...this.#wearers(item, piece)] : [inBag],
-    };
+    const about = { kind: 'facts', title: row.label } as const;
+    if (item.kind !== 'gear') {
+      return { ...about, facts: [inBag] };
+    }
+    const wearers = this.#wearers(item, piece);
+    return state.party.length > LISTED
+      ? { ...about, facts: [inBag], table: wearers }
+      : { ...about, facts: [inBag, ...listOf(wearers)] };
   }
 
   protected pick({ id, label }: PageRow): readonly PageSignal[] {
@@ -147,26 +162,29 @@ export class ShopPage extends Page {
   }
 
   /** Who could wear a piece, and what it would change. */
-  #wearers(gear: Gear, piece: GearPiece): readonly Fact[] {
+  #wearers(gear: Gear, piece: GearPiece): Table {
     const { content, state } = this.session;
-    return state.party.flatMap((hero): Fact[] => {
-      const { name } = lookup(content.heroes, hero.id, 'hero');
+    const stats = purposes(gear);
+    const rows = state.party.map((hero): TableRow => {
+      const { name: label } = lookup(content.heroes, hero.id, 'hero');
       if (!canWear(hero, gear)) {
-        return [{ label: name, value: 'cannot use it' }];
+        return { label, values: [], note: 'cannot use it' };
       }
       const now = powerOf(content, hero);
       const then = powerWith(content, hero.id, hero.xp, {
         ...hero.gear,
         [gear.slot]: piece,
       });
-      return purposes(gear).map((stat): Fact => {
+      const values = stats.map((stat): TableRow['values'][number] => {
         const [before, after] = [now[stat], then[stat]];
-        const fact = { label: `${name}: ${STAT_WORDS[stat]}`, value: String(before) };
+        const value = String(before);
         return before === after
-          ? fact
-          : { ...fact, next: String(after), trend: after > before ? 'up' : 'down' };
+          ? { value }
+          : { value, next: String(after), trend: after > before ? 'up' : 'down' };
       });
+      return { label, values };
     });
+    return { heads: stats.map((stat) => STAT_WORDS[stat]), rows };
   }
 }
 

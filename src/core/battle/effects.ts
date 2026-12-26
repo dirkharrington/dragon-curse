@@ -4,8 +4,11 @@ export const ELEMENTS = ['fire', 'frost', 'storm'] as const;
 /** One of the elements. */
 export type Element = (typeof ELEMENTS)[number];
 
-/** What can be wrong with a fighter for a few rounds, and the one thing that can be right. */
-export const STATUSES = ['poison', 'burn', 'sleep', 'silence', 'stun', 'weakened', 'shielded'] as const;
+/** What can be wrong with a fighter for a few rounds, and the two things that can be right. */
+export const STATUSES = [
+  ...(['poison', 'burn', 'sleep', 'silence', 'stun', 'weakened', 'exposed'] as const),
+  ...(['shielded', 'roused'] as const),
+] as const;
 
 /** One of the statuses. */
 export type Status = (typeof STATUSES)[number];
@@ -48,12 +51,14 @@ export const STATUS_RULES: Readonly<Record<Status, StatusRule>> = {
   silence: { ...HARMLESS, rounds: [3, 5], mutes: true },
   stun: { ...HARMLESS, rounds: [1, 1], skipsTurn: true },
   weakened: { ...HARMLESS, rounds: [4, 5], deals: 0.75 },
+  exposed: { ...HARMLESS, rounds: [2, 2], takes: 1.5 },
   shielded: { ...HARMLESS, rounds: [5, 5], takes: 0.75, renews: true },
+  roused: { ...HARMLESS, rounds: [3, 3], deals: 1.3, renews: true },
 };
 
 /** One thing that a skill or an item does to its target. */
 export type Effect =
-  /** A blow with the weapon. Defence softens it. One that `breaks` ends any cover at once. */
+  /** A blow with the weapon. Defence softens it. One that `breaks` ends any cover, or takes a plate off, at once. */
   | {
       readonly type: 'strike';
       readonly power: number;

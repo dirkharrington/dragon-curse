@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { newPiece } from '../../../src/core/party/hero';
+import type { Enemy } from '../../../src/core/battle/battle';
+import { newHero, newPiece, xpForLevel } from '../../../src/core/party/hero';
 import { Robot } from '../../../tools/play/robot';
 import { follow } from '../../../tools/play/routes';
-import { map, makeContent } from '../../helpers/world';
+import { map, makeContent, makeState } from '../../helpers/world';
 import { parseScripts } from '../../../tools/content/scripts';
 
 /** A meadow full of rats, with a bed and a shop. */
@@ -251,6 +252,23 @@ trade:
     expect(robot.state.bag).toEqual({ relic: 2 });
     follow(robot, { stops: [errand] });
     expect(robot.state.bag).toEqual({ relic: 2 });
+  });
+
+  it('knows the answer to a riddle', () => {
+    const riddles: Enemy['riddles'] = {
+      every: 2,
+      list: [{ question: 'What?', answers: ['This', 'That', 'Neither'], right: 2 }],
+      right: { says: 'Yes.', gives: ['stun', 'exposed'] },
+      wrong: { says: 'No.', gives: ['roused'] },
+    };
+    const boss = world.enemies['Boss'] as Enemy;
+    const curious = { ...world, enemies: { ...world.enemies, Boss: { ...boss, riddles } } };
+    const strong = [{ ...newHero(curious, 'rowan'), xp: xpForLevel(12), hp: 60 }];
+    const state = { ...makeState(curious), position: { mapId: 'field', x: 4, y: 2, facing: 'right' as const }, party: strong };
+    const robot = new Robot(curious, state);
+    robot.visit('rats-nest');
+    expect(robot.state).toMatchObject({ battle: null, flags: { won: true } });
+    expect(robot.diary.defeats).toBe(0);
   });
 
   it('gives up when it gets nowhere', () => {

@@ -1,5 +1,5 @@
 import type { GameContent } from '../../content/types';
-import type { Phase, Who } from '../../core/battle/battle';
+import type { Phase, Riddle, Riddler, Who } from '../../core/battle/battle';
 import type { Skill, Status } from '../../core/battle/effects';
 import type { Power, Stats } from '../../core/party/hero';
 import type { GameEvent } from '../../core/state/events';
@@ -45,7 +45,9 @@ const FELL_ILL: Readonly<Record<Status, string>> = {
   silence: 'cannot make a sound any more!',
   stun: 'is stunned!',
   weakened: 'feels weaker!',
+  exposed: 'is wide open!',
   shielded: 'is shielded!',
+  roused: 'grows stronger!',
 };
 
 const GOT_WELL: Readonly<Record<Status, string>> = {
@@ -55,8 +57,13 @@ const GOT_WELL: Readonly<Record<Status, string>> = {
   silence: 'can speak again.',
   stun: 'can move again.',
   weakened: 'is as strong as before.',
+  exposed: 'is on guard again.',
   shielded: 'is no longer shielded.',
+  roused: 'calms down.',
 };
+
+/** What helps whoever has it. */
+const HELPS: ReadonlySet<Status> = new Set<Status>(['shielded', 'roused']);
 
 const LOST_TURN: Partial<Readonly<Record<Status, string>>> = {
   sleep: 'is fast asleep.',
@@ -220,6 +227,10 @@ export function beatOf(
         time: 1,
       };
     case 'magicRestored':
+      if (event.by !== undefined) {
+        // It comes back every round, or with every blow. The number is enough.
+        return { ...QUIET, look: at(event.who, 'magic', event.amount) };
+      }
       return {
         lines: [`${nameOf(event.who)} recovers ${event.amount} MP.`],
         isNew: false,
@@ -239,8 +250,8 @@ export function beatOf(
       return {
         lines: [`${nameOf(event.who)} ${FELL_ILL[event.status]}`],
         isNew: false,
-        soundId: event.status === 'shielded' ? 'guard' : 'curse',
-        look: at(event.who, event.status === 'shielded' ? 'guard' : 'curse'),
+        soundId: HELPS.has(event.status) ? 'guard' : 'curse',
+        look: at(event.who, HELPS.has(event.status) ? 'guard' : 'curse'),
         time: 1,
       };
     case 'cured':
@@ -305,6 +316,53 @@ export function beatOf(
         look: at(event.who, 'critical'),
         time: 1.2,
       };
+    case 'plateLost':
+      return {
+        lines: [`${event.left === 0 ? 'The last' : 'A'} plate breaks off ${amid(nameOf(event.who))}!`],
+        isNew: false,
+        soundId: 'break',
+        look: at(event.who, 'critical'),
+        time: 1.2,
+      };
+    case 'missed':
+      return {
+        lines: [`${nameOf(event.who)} is not where the blow lands.`],
+        isNew: false,
+        soundId: 'no-effect',
+        look: at(event.who, 'nothing'),
+        time: 1,
+      };
+    case 'endured':
+      return {
+        lines: [`${nameOf(event.who)} should fall, and does not.`],
+        isNew: false,
+        soundId: 'guard',
+        look: at(event.who, 'guard'),
+        time: 1.2,
+      };
+    case 'shrugged':
+      return {
+        lines: [`${nameOf(event.who)}'s shield turns it away.`],
+        isNew: false,
+        soundId: 'guard',
+        look: at(event.who, 'guard'),
+        time: 1,
+      };
+    case 'riddleAsked':
+    case 'riddleAnswered': {
+      const { list, right, wrong } = lookup(content.enemies, event.enemyId, 'enemy').riddles as Riddler;
+      if (event.type === 'riddleAsked') {
+        const { question } = list[event.riddle] as Riddle;
+        return { ...QUIET, lines: [question], isNew: true, soundId: 'warning', time: 1.5 };
+      }
+      return {
+        ...QUIET,
+        lines: [(event.isRight ? right : wrong).says],
+        isNew: true,
+        soundId: event.isRight ? 'secret' : 'no-effect',
+        time: 1.5,
+      };
+    }
     case 'fell':
       return {
         lines: [`${nameOf(event.who)} ${event.who.side === 'foes' ? 'is beaten!' : 'falls!'}`],

@@ -53,8 +53,11 @@ export const THEME = {
     detail: { x: 8, y: 155, width: 368, height: 53 },
     /** Between the title and the tabs, and from tab to tab. */
     tabGap: 12,
-    /** From one hero to the next, with two lines for each. Three of them fill the window. */
+    /** From one hero to the next, with two lines for each, and the same when there are four. */
     heroHeight: 32,
+    crowdedHeight: 24,
+    /** From one column of a small table to the next. */
+    column: 60,
   },
   battle: {
     message: { x: 8, y: 8, width: 368 },
@@ -68,9 +71,10 @@ export const THEME = {
     gap: 12,
     /**
      * `number` is where numbers about a hero float, near the health. `name` and
-     * `ailments` are the room for the name and for the words about what is wrong.
+     * `ailments` are the room for the name and for the words about what is wrong. Four
+     * heroes stand closer together, or their window would reach up to the feet of the enemies.
      */
-    party: { x: 98, width: 278, heroHeight: 16, name: 40, ailments: 86 },
+    party: { x: 98, width: 278, heroHeight: 16, crowdedHeight: 14, name: 40, ailments: 86 },
     /** How many lines of skills and items fit above the party. */
     lines: 5,
     /** How far an enemy leaps when it attacks, and shakes when it is hit. */
@@ -112,6 +116,12 @@ export const THEME = {
     float: 650,
   },
 } as const;
+
+/** How far it is from one hero to the next, when so many of them have to fit. */
+export const heroSpacing = (
+  { heroHeight, crowdedHeight }: { readonly heroHeight: number; readonly crowdedHeight: number },
+  count: number,
+): number => (count > 3 ? crowdedHeight : heroHeight);
 
 /** Whether something that blinks can be seen at a moment. */
 export const isLit = (now: number): boolean => now % (THEME.time.blink * 2) < THEME.time.blink;

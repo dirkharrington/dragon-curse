@@ -7,6 +7,7 @@ import { createRng, type RngState } from '../rng/rng';
 import type { Script, ScriptRun } from '../script/instructions';
 import type { Shop } from '../shop/shop';
 import type { Position, Prop, Terrain, WorldMap } from '../world/map';
+import type { TravelPlace } from '../world/travel';
 import type { Flags } from './conditions';
 
 /** Everything that changes while playing. Plain data, so that it can be saved. */
@@ -52,6 +53,8 @@ export interface Content {
   readonly zones: Readonly<Record<string, Zone>>;
   readonly shops: Readonly<Record<string, Shop>>;
   readonly forge: ForgeBook;
+  /** The shrines that lead to each other, in the order of the story. */
+  readonly travel: readonly TravelPlace[];
   readonly maps: Readonly<Record<string, WorldMap>>;
   readonly scripts: Readonly<Record<string, Script>>;
 }

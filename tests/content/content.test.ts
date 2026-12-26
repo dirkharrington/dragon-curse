@@ -8,7 +8,9 @@ import { ForgePage } from '../../src/game/presenters/pages/forge';
 import { ItemsPage } from '../../src/game/presenters/pages/items';
 import { JournalPage } from '../../src/game/presenters/pages/journal';
 import type { Page } from '../../src/game/presenters/pages/page';
+import { ShopPage } from '../../src/game/presenters/pages/shop';
 import { SkillsPage } from '../../src/game/presenters/pages/skills';
+import { TravelPage } from '../../src/game/presenters/pages/travel';
 import { Session } from '../../src/game/presenters/session';
 import { measure, wrap } from '../../src/game/presenters/text';
 import { planGround } from '../../src/game/presenters/tiles';
@@ -73,6 +75,11 @@ describe('the content of the game', () => {
     for (const map of Object.values(content.maps)) {
       expect(planGround(map, sheet).rows).toHaveLength(map.height);
     }
+  });
+
+  it('leads from every shrine to every other one', () => {
+    const shrines = Object.values(content.maps).filter(({ props }) => props.some(({ prop }) => prop === 'shrine'));
+    expect(content.travel.map(({ to }) => to.mapId).sort()).toEqual(shrines.map(({ id }) => id).sort());
   });
 
   it('writes a base for every prop that is as large as it says', () => {
@@ -165,6 +172,16 @@ describe('the words of the game', () => {
             const wide = measure(fact.label, widths) + measure(fact.value, widths) + next + THEME.space.gap;
             check(wide <= sideRoom, 'fact', `${fact.label} ${fact.value}`);
           }
+          const { heads, rows } = side.table ?? { heads: [], rows: [] };
+          check(side.facts.length + rows.length + Math.min(1, rows.length) <= factRoom, 'table', side.title);
+          for (const { label: name, values } of rows) {
+            const left = sideRoom - page.column * (heads.length - 1);
+            for (const [column, { value: now, next }] of values.entries()) {
+              const arrow = next === undefined ? 0 : measure(next, widths) + THEME.space.gap * 4;
+              const taken = column === 0 ? measure(name, widths) + THEME.space.gap : THEME.space.gap;
+              check(measure(now, widths) + arrow + taken <= (column === 0 ? left : page.column), 'cell', name);
+            }
+          }
         }
       });
     });
@@ -190,8 +207,35 @@ describe('the words of the game', () => {
     ['with nothing to pay for the best', owner(0, 4, 'steadfast', everything)],
     ['with the best of everything', owner(99_999, 5, 'ward', everything)],
   ])('fit onto every page %s', (_how, session) => {
-    const pages = [ItemsPage, EquipmentPage, SkillsPage, JournalPage, ForgePage];
+    const pages = [ItemsPage, EquipmentPage, SkillsPage, JournalPage, ForgePage, TravelPage];
     expect(pages.flatMap((Kind) => troubles(new Kind(session)))).toEqual([]);
+  });
+
+  it('fit into every shop, whoever goes in', () => {
+    const { state } = owner(99_999, 2, null, everything);
+    const doors = Object.entries(content.scripts).flatMap(([scriptId, script]) =>
+      script.flatMap(({ op }, line) => (op === 'shop' ? [{ scriptId, line }] : [])),
+    );
+    expect(doors.length).toBeGreaterThan(5);
+    const pages = doors.map((script) => new ShopPage(new Session(content, { ...state, armoury: [], script })));
+    expect(pages.flatMap((shop) => troubles(shop))).toEqual([]);
+  });
+
+  it('fit into a riddle, with an answer on every line', () => {
+    const riddlers = Object.values(content.enemies).flatMap(({ riddles }) => riddles ?? []);
+    const { width } = THEME.battle.party;
+    for (const { list, right, wrong } of riddlers) {
+      for (const { question, answers } of list) {
+        expect(linesOf(question, message.width), question).toBeLessThanOrEqual(3);
+        expect(answers.length, question).toBeLessThanOrEqual(THEME.battle.lines);
+        for (const answer of answers) {
+          expect(measure(answer, widths) + THEME.space.cursor + padding, answer).toBeLessThanOrEqual(width);
+        }
+      }
+      for (const { says } of [right, wrong]) {
+        expect(linesOf(says, message.width), says).toBe(1);
+      }
+    }
   });
 
   it('fit for every step of a quest and every clue', () => {

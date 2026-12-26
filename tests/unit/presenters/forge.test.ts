@@ -38,6 +38,8 @@ describe('the names of gear', () => {
     expect(pieceName(content, newPiece('sword'))).toBe('sword');
     expect(pieceName(content, piece('sword', 2))).toBe('sword +2');
     expect(pieceWords(content, piece('sword', 3, 'keen'))).toBe(' Keen: Sharp.');
+    expect(pieceWords(content, piece('vest', 5))).toBe(' Last Breath: Holds once.');
+    expect(pieceWords(content, piece('sword', 5, 'keen'))).toBe('Keen: Sharp. First Blow: Begins well.');
   });
 });
 
@@ -118,8 +120,26 @@ describe('the forge', () => {
   it('knows when a piece is as good as it gets', () => {
     const { page } = open(piece('sword', 5));
     expect(page.view.detail).toContain('This is as good as it gets.');
-    expect(facts(page.view)).toEqual(['Attack 20']);
+    expect(facts(page.view)).toEqual(['Attack 20', 'Mark First Blow']);
     expect(new PageNarrator().tell(page.view)).toContain('sword +5: Rowan');
+  });
+
+  it('names the mark of the smith before it is made, and says that it is there', () => {
+    const { page, session } = open(piece('sword', 4, 'ember'));
+    expect(facts(page.view)).toEqual(['Attack 18 20 up', 'Mark First Blow', 'Gold 50']);
+    expect(page.view.detail).toBe(' Ember: Hot.');
+    press(page, 'confirm');
+    expect(page.view.question?.text).toBe(
+      "Forge it? That takes 50 gold. It will bear Rowan's mark. First Blow: Begins well.",
+    );
+    press(page, 'down', 'confirm');
+    expect(page.view.detail).toBe('Done: sword +5. Rowan has put his mark on it.');
+    expect(session.state.party[0]?.gear.weapon).toEqual(piece('sword', 5, 'ember'));
+    press(page, 'down', 'up');
+    expect(facts(page.view)).toEqual(['Attack 20', 'Mark First Blow']);
+    expect(page.view.detail).toBe(' First Blow: Begins well. This is as good as it gets.');
+    press(page, 'right');
+    expect(facts(page.view)).toEqual(['Attack 20', 'Mark First Blow', 'Temper Ember']);
   });
 
   it('tempers what is good enough', () => {

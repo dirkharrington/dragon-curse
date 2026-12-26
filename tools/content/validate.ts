@@ -254,6 +254,21 @@ export function findProblems(content: GameContent, art: ArtFacts): readonly stri
     }
   }
 
+  // Shrines lead to each other only once they have been reached on foot, so this comes last.
+  for (const { id, name, region, about, to, when } of content.travel) {
+    const where = `travel ${id}`;
+    checkText(where, name + region + about);
+    checkConditions(where, when);
+    checkArrival(where, to);
+    const shrine = stepFrom(to, to.facing);
+    const isThere = maps[to.mapId]?.spots.some(
+      (spot) => at(spot) === at(shrine) && scripts[spot.script]?.some(({ op }) => op === 'shrine'),
+    );
+    if (isThere === false) {
+      report(where, 'does not end in front of a shrine');
+    }
+  }
+
   problems.push(...findRuleProblems(content, art, checkText));
   checkStory(content, {
     report,

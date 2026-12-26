@@ -515,6 +515,26 @@ describe('the story of a round', () => {
     expect(model.foes[0]).toMatchObject({ isPreparing: false });
   });
 
+  it('counts the plates of armour, and shows a picture for every one that is gone', () => {
+    const plated = calm({ plates: { count: 2, blows: 1, blocks: 0.2, hastens: 0 } });
+    const { model, listen, go } = start({ content: plated });
+    listen();
+    expect(model.foes[0]).toMatchObject({ picture: 'Rat' });
+    go('ok');
+    expect(model.lines).toEqual(['Aim at Rat?', 'Behind 2 plates.']);
+    expect(model.words).toBe('Rat, behind 2 plates');
+    go('ok');
+    expect(listen().join('\n')).toContain('A plate breaks off Rat!');
+    expect(model.foes[0]).toMatchObject({ picture: 'Rat-1' });
+    go('ok');
+    expect(model.lines[1]).toBe('Behind its last plate.');
+    go('ok');
+    listen();
+    expect(model.foes[0]).toMatchObject({ picture: 'Rat-0' });
+    go('ok');
+    expect(model.lines).toEqual(['Aim at Rat?']);
+  });
+
   it('changes the light when the story gets there, not before', () => {
     const phase = { moves: [{ skillId: 'attack', weight: 1 }], steel: 1, magic: 1 };
     const content = calm({
@@ -567,6 +587,64 @@ describe('the story of a round', () => {
     const told = listen().join('\n');
     expect(told).toContain('Wren gets up again!');
     expect(session.state.party[1]?.hp).toBeGreaterThan(0);
+  });
+});
+
+describe('a riddle', () => {
+  const asking = calm({
+    riddles: {
+      every: 2,
+      list: [{ question: 'What has teeth?', answers: ['A comb', 'A saw', 'A king'], right: 1 }],
+      right: { says: 'So it has.', gives: ['stun', 'exposed'] },
+      wrong: { says: 'Closer than you think.', gives: ['roused'] },
+    },
+  });
+  const asked = () => {
+    const battle = start({ content: asking });
+    battle.listen();
+    expect(battle.model.isAsking).toBe(false);
+    battle.go('down', 'down', 'down', 'ok');
+    battle.listen();
+    return battle;
+  };
+
+  it('comes between two rounds, and has to be answered', () => {
+    const { model, go, session } = asked();
+    expect(labels(model)).toEqual(['A comb', 'A saw', 'A king']);
+    expect(model).toMatchObject({
+      isAsking: true,
+      lines: ['What has teeth?'],
+      canGoBack: false,
+      activeHero: null,
+    });
+    // There is no way around it, and no sound that says there was one.
+    expect(go('back')).toEqual([]);
+    expect(labels(model)).toHaveLength(3);
+    expect(session.state.battle?.riddle).not.toBeNull();
+  });
+
+  it('is read out before its answers', () => {
+    const { model, go } = asked();
+    expect(model.words).toBe('What has teeth? A comb');
+    go('down');
+    expect(model.words).toBe('A saw');
+  });
+
+  it('opens an enemy to blows when the answer is right', () => {
+    const { model, go, listen, session } = asked();
+    expect(sounds(go('down', 'ok'))).toEqual(['cursor', 'confirm', 'secret']);
+    expect(listen()).toEqual(expect.arrayContaining(['So it has. / Rat is wide open!']));
+    expect(session.state.battle?.riddle).toBeNull();
+    expect(model).toMatchObject({ isAsking: false, activeHero: 0 });
+    expect(model.foes[0]?.ailments).toEqual(['Stunned', 'Exposed']);
+    expect(labels(model)).toContain('Attack');
+  });
+
+  it('makes an enemy stronger when it is wrong', () => {
+    const { model, go, listen } = asked();
+    go('ok');
+    expect(listen()).toContain('Closer than you think. / Rat grows stronger!');
+    expect(model.foes[0]?.ailments).toEqual(['Stronger']);
   });
 });
 

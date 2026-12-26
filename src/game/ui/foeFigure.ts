@@ -57,7 +57,8 @@ export class FoeFigure extends Phaser.GameObjects.Container {
   }
 
   /** Brings the picture in line with what is known about the enemy. */
-  sync({ isPreparing, isCovered, ailments, isStanding }: FoeView, isPicked: boolean): void {
+  sync({ picture, isPreparing, isCovered, ailments, isStanding }: FoeView, isPicked: boolean): void {
+    this.#picture.setFrame(`enemy/${picture}`);
     this.#cursor.setVisible(isPicked);
     this.#warning.setVisible(isPreparing && isStanding);
     this.#shield.setVisible(isCovered && isStanding);

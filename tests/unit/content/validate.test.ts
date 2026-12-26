@@ -31,8 +31,27 @@ const SOUND: Partial<GameContent> = {
   enemies: {},
   zones: {},
   shops: {},
-  forge: { upgrades: [], tempers: [] },
+  forge: { ...base.forge, upgrades: [], tempers: [] },
+  travel: [],
 };
+
+const [here] = base.travel;
+if (here === undefined) throw new Error('no place to travel to');
+/** A field with a shrine where the child stood. */
+const holy: Partial<GameContent> = {
+  scripts: parseScripts('t', `${SOUND_SCRIPTS}shrine:\n  - shrine: here\n`),
+  maps: {
+    ...base.maps,
+    field: map(FIELD.replace('spots:', 'spots:\n  - { id: stone, at: [2, 0], on: search, script: shrine }')),
+  },
+};
+const plates = { count: 1, blows: 2, blocks: 0.5, hastens: 0 };
+const riddles = (right: number, says = 'Yes.') => ({
+  every: 2,
+  list: [{ question: 'What?', answers: ['This', 'That'], right }],
+  right: { says, gives: ['stun'] },
+  wrong: { says: 'No.', gives: ['roused'] },
+}) as const;
 
 const quest = (flag: string, text: string): GameContent['quests'][number] => ({
   id: 'tea',
@@ -230,7 +249,7 @@ describe('findProblems', () => {
     const world = {
       ...withScript(scene),
       items: pick(base.items, 'minor-potion', 'hammer', 'sword', 'scrap'),
-      forge: { upgrades: [{ gold: 1, materials: { scrap: 1 } }], tempers: [{ ...keen, price: { gold: 1, materials: {} } }] },
+      forge: { ...base.forge, upgrades: [{ gold: 1, materials: { scrap: 1 } }], tempers: [{ ...keen, price: { gold: 1, materials: {} } }] },
       quests: [quest('found', 'Go.')],
       secrets: [secret('found')],
     };
@@ -241,7 +260,47 @@ describe('findProblems', () => {
     expect(problems(wild())).toEqual([]);
   });
 
+  it('is content with a shrine that leads to others, plates and riddles', () => {
+    expect(problems({ ...holy, travel: [here] })).toEqual([]);
+    const enemies = { ...pick(base.enemies, 'Boss'), Rat: { ...rat, plates, riddles: riddles(1) } };
+    const art = { ...ART, enemyPictures: new Set([...ART.enemyPictures, 'Rat-0']) };
+    expect(findProblems(makeContent({ ...SOUND, ...wild({ enemies }) }), art)).toEqual([]);
+  });
+
   it.each<[string, Partial<GameContent>, string]>([
+    ['a journey to nowhere', { travel: [{ ...here, to: { ...here.to, mapId: 'moon' } }] }, 'travel field: leads to the map "moon"'],
+    ['a journey to a place without a shrine', { travel: [here] }, 'travel field: does not end in front of a shrine'],
+    [
+      'a journey nobody can ever make',
+      { ...holy, travel: [{ ...here, when: [{ flag: 'moon', isSet: true }] }] },
+      'travel field: asks for the flag "moon"',
+    ],
+    ['a journey nobody can read about', { ...holy, travel: [{ ...here, about: 'Go%' }] }, 'travel field: uses letters'],
+    [
+      'a mark nobody can read',
+      { forge: { ...base.forge, upgrades: [], tempers: [], marks: { ...base.forge.marks, charm: { name: 'Go%', description: '' } } } },
+      'mark charm: uses letters',
+    ],
+    [
+      'armour that comes off without a picture',
+      wild({ enemies: { ...base.enemies, Rat: { ...rat, plates } } }),
+      'enemy Rat: has no picture for 0 plates',
+    ],
+    [
+      'armour that lets nothing through',
+      wild({ enemies: { ...base.enemies, Rat: { ...rat, plates: { ...plates, blocks: 1 } } } }),
+      'enemy Rat: cannot be hurt behind all of its plates',
+    ],
+    [
+      'a riddle without a right answer',
+      wild({ enemies: { ...base.enemies, Rat: { ...rat, riddles: riddles(2) } } }),
+      'enemy Rat: asks "What?", which has no right answer',
+    ],
+    [
+      'a riddle nobody can read',
+      wild({ enemies: { ...base.enemies, Rat: { ...rat, riddles: riddles(1, 'Go%') } } }),
+      'enemy Rat: uses letters',
+    ],
     ['a shop nobody runs', wild({ shops: {} }), 'names the shop "stall", which does not exist'],
     ['an enemy nobody knows', wild({ enemies: {} }), 'names the enemy "Boss", which does not exist'],
     ['a zone nobody knows', wild({ zones: {} }), 'names the zone "wilds", which does not exist'],
@@ -299,12 +358,12 @@ describe('findProblems', () => {
     ['a secret without a clue', { secrets: [{ ...secret('found'), clues: [] }] }, 'secret nook: has no clue'],
     [
       'a recipe nobody can find',
-      { forge: { upgrades: [], tempers: [{ ...keen, price: { gold: 1, materials: {} }, recipe: 'moon' }] } },
+      { forge: { ...base.forge, upgrades: [], tempers: [{ ...keen, price: { gold: 1, materials: {} }, recipe: 'moon' }] } },
       'temper keen: asks for the flag "moon", which nothing sets',
     ],
     [
       'a forge that needs something nobody can melt',
-      { forge: { upgrades: [{ gold: 1, materials: { 'minor-potion': 1, moon: 1 } }], tempers: [] } },
+      { forge: { ...base.forge, upgrades: [{ gold: 1, materials: { 'minor-potion': 1, moon: 1 } }], tempers: [] } },
       'forge: cannot work with "minor-potion"\nforge: names the item "moon"',
     ],
     ['things nobody uses', { items: base.items }, 'item vest: is never used'],

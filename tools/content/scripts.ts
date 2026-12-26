@@ -10,7 +10,7 @@ import { conditions, position, problemsOf } from './shapes';
 const KEYWORDS = [
   ...['ask', 'if', 'set', 'clear', 'give', 'warp', 'sound', 'wait', 'face'],
   ...['gold', 'pay', 'take', 'rest', 'shrine', 'shop', 'forge', 'reforge', 'battle', 'join'],
-  ...['chapter', 'music', 'walk', 'look', 'shake', 'flash'],
+  ...['chapter', 'music', 'walk', 'look', 'shake', 'flash', 'travel'],
 ] as const;
 
 const id = z.string().min(1);
@@ -106,6 +106,7 @@ const stepShape: z.ZodType<Step> = z.union([
       }),
     ),
   z.strictObject({ forge: z.literal('open') }).transform(() => plain({ op: 'forge' })),
+  z.strictObject({ travel: z.literal('open') }).transform(() => plain({ op: 'travel' })),
   z
     .strictObject({ reforge: z.tuple([id, id]) })
     .transform(({ reforge: [from, to] }) => plain({ op: 'reforge', from, to })),

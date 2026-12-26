@@ -39,6 +39,39 @@ export interface Phase {
   readonly begins: string;
 }
 
+/** Armour that comes off piece by piece. */
+export interface Plates {
+  readonly count: number;
+  /** How many blows each of them takes. */
+  readonly blows: number;
+  /** The share of all harm that every plate keeps out while it is there. */
+  readonly blocks: number;
+  /** How many more turns in a round come with every plate that is gone. */
+  readonly hastens: number;
+}
+
+/** A question in the middle of a battle. */
+export interface Riddle {
+  readonly question: string;
+  readonly answers: readonly string[];
+  /** The place of the right answer, from 0. */
+  readonly right: number;
+}
+
+/** What comes of an answer: what is said, and what the asker has from it. */
+export interface Verdict {
+  readonly says: string;
+  readonly gives: readonly Status[];
+}
+
+/** An enemy that asks before every round that a number divides. */
+export interface Riddler {
+  readonly every: number;
+  readonly list: readonly Riddle[];
+  readonly right: Verdict;
+  readonly wrong: Verdict;
+}
+
 /** One kind of enemy. */
 export interface Enemy {
   readonly id: string;
@@ -60,6 +93,8 @@ export interface Enemy {
   readonly phases?: { readonly rounds: number; readonly list: readonly Phase[] };
   /** The share of all health that grows back every round, unless fire has touched it. */
   readonly regrowth?: number;
+  readonly plates?: Plates;
+  readonly riddles?: Riddler;
   readonly isBoss: boolean;
   /** Whether the journal has a line for it. */
   readonly isListed: boolean;
@@ -104,6 +139,24 @@ export interface Foe {
   readonly prepared: string | null;
   /** How many more blows its shield can take, or 0 without one. */
   readonly cover: number;
+  /** How many plates of its armour are left. */
+  readonly plates: number;
+  /** How many more blows the next of them can take. */
+  readonly wear: number;
+}
+
+/** What marked gear does once in every battle, and has done already. */
+export interface Used {
+  readonly firstBlow: boolean;
+  readonly rescue: boolean;
+}
+
+/** A question that waits for an answer. */
+export interface OpenRiddle {
+  /** The foe who asked. */
+  readonly foe: number;
+  /** Which of its riddles it is. */
+  readonly index: number;
 }
 
 /** A battle between two rounds, waiting for orders. */
@@ -114,7 +167,13 @@ export interface Battle {
   readonly foes: readonly Foe[];
   /** What each hero suffers from, in the order of the party. */
   readonly conditions: readonly Conditions[];
+  /** What the gear of each hero has done, in the order of the party. */
+  readonly used: readonly Used[];
   readonly escapes: number;
+  /** While somebody waits for an answer, nobody takes orders. */
+  readonly riddle: OpenRiddle | null;
+  /** The riddles that were asked since the last time all of them had been. */
+  readonly asked: readonly number[];
 }
 
 /** What a hero is told to do in a round. */
@@ -155,7 +214,14 @@ export type BattleEvent =
       /** Set when it came out of a blow, with the tide in the blade. */
       readonly by?: 'tide';
     }
-  | { readonly type: 'magicRestored'; readonly who: Who; readonly amount: number; readonly mp: number }
+  | {
+      readonly type: 'magicRestored';
+      readonly who: Who;
+      readonly amount: number;
+      readonly mp: number;
+      /** Set when it came from a marked charm, or out of a blow with a wellspring in the blade. */
+      readonly by?: 'spring' | 'well';
+    }
   | { readonly type: 'magicSpent'; readonly who: Who; readonly mp: number }
   | { readonly type: 'revived'; readonly who: Who; readonly hp: number }
   | { readonly type: 'afflicted'; readonly who: Who; readonly status: Status }
@@ -171,6 +237,16 @@ export type BattleEvent =
   | { readonly type: 'coverHeld'; readonly who: Who; readonly left: number }
   /** The shield is down, and whoever hid behind it loses a turn. */
   | { readonly type: 'coverBroken'; readonly who: Who }
+  /** A plate of armour came off, and so many are left. */
+  | { readonly type: 'plateLost'; readonly who: Who; readonly left: number }
+  /** A blow went through a mirage. */
+  | { readonly type: 'missed'; readonly who: Who }
+  /** Marked armour held against what would have been the last blow. */
+  | { readonly type: 'endured'; readonly who: Who }
+  /** A status bounced off a marked shield. */
+  | { readonly type: 'shrugged'; readonly who: Who; readonly status: Status }
+  | { readonly type: 'riddleAsked'; readonly who: Who; readonly enemyId: string; readonly riddle: number }
+  | { readonly type: 'riddleAnswered'; readonly who: Who; readonly enemyId: string; readonly isRight: boolean }
   /** Nothing about them needed changing. */
   | { readonly type: 'unaffected'; readonly who: Who }
   | { readonly type: 'fell'; readonly who: Who }

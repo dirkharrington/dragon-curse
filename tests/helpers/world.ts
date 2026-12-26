@@ -202,6 +202,12 @@ const FORGE: ForgeBook = {
       recipe: 'recipe',
     },
   ],
+  marks: {
+    weapon: { name: 'First Blow', description: 'Begins well.' },
+    armour: { name: 'Last Breath', description: 'Holds once.' },
+    shield: { name: 'Clear Head', description: 'Keeps trouble out.' },
+    charm: { name: 'Deep Spring', description: 'Gives back.' },
+  },
 };
 
 const ITEMS = [
@@ -304,6 +310,9 @@ purse:
 anvil:
   - forge: open
   - Come back soon.
+journey:
+  - travel: open
+  - You stay.
 mending:
   - take: relic
     then:
@@ -372,6 +381,24 @@ export function makeContent(changes: Partial<GameContent> = {}): GameContent {
     secrets: [],
     chapters: { 2: 'Further On' },
     shops: { stall: { id: 'stall', name: 'Stall', stock: ['minor-potion', 'sword', 'hammer'] } },
+    travel: [
+      {
+        id: 'field',
+        name: 'Field',
+        region: 'Here',
+        about: 'Grass.',
+        to: { mapId: 'field', x: 2, y: 1, facing: 'up' },
+        when: [],
+      },
+      {
+        id: 'shed',
+        name: 'Shed',
+        region: 'There',
+        about: 'Boards.',
+        to: { mapId: 'shed', x: 1, y: 1, facing: 'up' },
+        when: [{ flag: 'found', isSet: true }],
+      },
+    ],
     maps: { field: map(FIELD), shed: map(SHED) },
     scripts: parseScripts('test.yaml', SCRIPTS),
     songs: { calm: SILENCE },

@@ -1,19 +1,22 @@
 import {
   canPay,
   gearPlaces,
+  isMarked,
   missingFor,
   nextUpgrade,
   pieceAt,
   TEMPER_FROM,
   tempersFor,
   type GearPlace,
+  type Mark,
   type Price,
   type TemperPlan,
 } from '../../../core/forge/forge';
 import { countOf, type Material } from '../../../core/items/bag';
-import { bonusOf, gearOf, type GearPiece, type Power } from '../../../core/party/hero';
+import { bonusOf, type GearPiece, type Power } from '../../../core/party/hero';
 import { lookup } from '../../../core/state/lookup';
-import { pieceName, pieceWords, temperName } from '../gear';
+import { leaderOf } from '../../../core/state/state';
+import { markOf, pieceName, pieceWords, temperName } from '../gear';
 import { STAT_WORDS } from '../party';
 import type { Session } from '../session';
 import { goldWords } from './mainMenu';
@@ -24,6 +27,8 @@ const TEMPER_TAB = 1;
 /** Writes a list the way people say it: "a, b and c". */
 const listed = (parts: readonly string[]): string =>
   parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1) as string}`;
+
+const better = (piece: GearPiece): GearPiece => ({ ...piece, level: piece.level + 1 });
 
 /** Making gear better, at the forge that a script has opened. */
 export class ForgePage extends Page {
@@ -71,7 +76,7 @@ export class ForgePage extends Page {
     const title = pieceName(content, piece);
     if (this.tab === TEMPER_TAB) {
       const temper = { label: 'Temper', value: temperName(content, piece) ?? 'None' };
-      return { kind: 'facts', title, facts: [...this.#bonusFacts(piece, piece), temper] };
+      return { kind: 'facts', title, facts: [...this.#gearFacts(piece, piece), temper] };
     }
     const price = nextUpgrade(content, piece);
     return {
@@ -79,11 +84,8 @@ export class ForgePage extends Page {
       title,
       facts:
         price === null
-          ? this.#bonusFacts(piece, piece)
-          : [
-              ...this.#bonusFacts(piece, { ...piece, level: piece.level + 1 }),
-              ...this.#priceFacts(price),
-            ],
+          ? this.#gearFacts(piece, piece)
+          : [...this.#gearFacts(piece, better(piece)), ...this.#priceFacts(price)],
     };
   }
 
@@ -133,11 +135,17 @@ export class ForgePage extends Page {
   }
 
   #askToUpgrade(index: number): void {
-    const { content } = this.session;
-    const price = nextUpgrade(content, this.#pieceIn(index)) as Price;
-    this.ask(`Forge it? That takes ${this.#words(price)}.`, 'Forge it', 'Not now', () => {
+    const { content, state } = this.session;
+    const piece = this.#pieceIn(index);
+    const price = nextUpgrade(content, piece) as Price;
+    const mark = this.#markOn(better(piece));
+    const smith = lookup(content.heroes, leaderOf(state).id, 'hero').name;
+    const promise =
+      mark === null ? '' : ` It will bear ${smith}'s mark. ${mark.name}: ${mark.description}`;
+    this.ask(`Forge it? That takes ${this.#words(price)}.${promise}`, 'Forge it', 'Not now', () => {
       this.session.do({ type: 'upgrade', place: this.#places[index] as GearPlace });
-      this.say(`Done: ${pieceName(content, this.#pieceIn(index))}.`);
+      const done = `Done: ${pieceName(content, this.#pieceIn(index))}.`;
+      this.say(mark === null ? done : `${done} ${smith} has put his mark on it.`);
       return [sound('hammer')];
     });
   }
@@ -165,7 +173,7 @@ export class ForgePage extends Page {
       ...(wearer === undefined ? {} : { value: lookup(content.heroes, wearer, 'hero').name }),
       detail: pieceWords(content, piece),
       // There is no room for its temper and a reason. The other tab tells the temper anyway.
-      ...(reason === null ? {} : { reason: `${gearOf(content.items, piece).description} ${reason}` }),
+      ...(reason === null ? {} : { reason: `${pieceWords(content, { ...piece, temper: null })} ${reason}` }),
     };
   }
 
@@ -219,7 +227,17 @@ export class ForgePage extends Page {
     return lookup(this.session.content.items, itemId, 'item') as Material;
   }
 
-  /** What a piece does for its wearer, and what it would do. */
+  /** The mark on a piece, or null as long as it has none. */
+  #markOn(piece: GearPiece): Mark | null {
+    return isMarked(piece) ? markOf(this.session.content, piece) : null;
+  }
+
+  /** What a piece does for its wearer, and what it would do, with the mark that is on it by then. */
+  #gearFacts(now: GearPiece, then: GearPiece): readonly Fact[] {
+    const mark = this.#markOn(then);
+    return [...this.#bonusFacts(now, then), ...(mark === null ? [] : [{ label: 'Mark', value: mark.name }])];
+  }
+
   #bonusFacts(now: GearPiece, then: GearPiece): readonly Fact[] {
     const { items } = this.session.content;
     const after = bonusOf(items, then);

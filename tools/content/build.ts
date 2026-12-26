@@ -14,6 +14,7 @@ import { SKILLS } from '../../src/content/skills';
 import { START } from '../../src/content/start';
 import { TERRAINS } from '../../src/content/terrains';
 import type { GameContent } from '../../src/content/types';
+import { TRAVEL } from '../../src/content/travel';
 import { ZONES } from '../../src/content/zones';
 import { parseMap, type Legend } from './maps';
 import { parseScripts } from './scripts';
@@ -78,6 +79,7 @@ export function buildContent(dir: string = CONTENT_DIR): GameContent {
     zones: indexById(ZONES, 'zones'),
     shops: indexById(SHOPS, 'shops'),
     forge: FORGE,
+    travel: Object.values(indexById(TRAVEL, 'places to travel to')),
     quests: Object.values(indexById(QUESTS, 'quests')),
     secrets: Object.values(indexById(SECRETS, 'secrets')),
     chapters: CHAPTERS,

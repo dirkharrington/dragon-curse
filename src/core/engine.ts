@@ -1,4 +1,4 @@
-import { fight, flee } from './battle/fight';
+import { answer, fight, flee } from './battle/fight';
 import { temper, upgrade } from './forge/forge';
 import { equip, useItem, useSkill } from './items/use';
 import { chooseOption, continueScript, startScript } from './script/run';
@@ -6,6 +6,7 @@ import { buy, sell, sellGear } from './shop/shop';
 import type { Command, Outcome } from './state/events';
 import { newGame, type Content, type GameState } from './state/state';
 import { interact, move } from './world/explore';
+import { travel } from './world/travel';
 
 /** Starts a new game with its opening scene. The same seed gives the same luck. */
 export function beginGame(content: Content, seed: number): Outcome {
@@ -31,6 +32,8 @@ export function perform(content: Content, state: GameState, command: Command): O
       return fight(content, state, command.orders);
     case 'flee':
       return flee(content, state);
+    case 'answer':
+      return answer(content, state, command.option);
     case 'useItem':
       return useItem(content, state, command.itemId, command.target);
     case 'useSkill':
@@ -47,5 +50,7 @@ export function perform(content: Content, state: GameState, command: Command): O
       return upgrade(content, state, command.place);
     case 'temper':
       return temper(content, state, command.place, command.temper);
+    case 'travel':
+      return travel(content, state, command.placeId);
   }
 }

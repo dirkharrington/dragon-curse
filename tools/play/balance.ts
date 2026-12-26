@@ -1,14 +1,14 @@
 import { startBattle } from '../../src/core/battle/fight';
 import type { Formation } from '../../src/core/battle/battle';
 import { perform } from '../../src/core/engine';
-import type { Element } from '../../src/core/battle/effects';
+import type { Effect, Element } from '../../src/core/battle/effects';
 import type { Bag } from '../../src/core/items/bag';
 import { GEAR_SLOTS, newHero, newPiece, powerOf, rested, xpForLevel, type GearSlot, type Outfit } from '../../src/core/party/hero';
 import type { Outcome } from '../../src/core/state/events';
 import { createRng } from '../../src/core/rng/rng';
 import { lookup } from '../../src/core/state/lookup';
 import { newGame, type Content, type GameState } from '../../src/core/state/state';
-import { ordersFor } from './tactics';
+import { replyTo } from './tactics';
 
 /** What somebody wears. Empty places stay empty. */
 export type Wardrobe = Readonly<Partial<Record<GearSlot, string>>>;
@@ -22,9 +22,11 @@ export interface Trial {
   readonly forged?: number;
   readonly bag: Bag;
   /** Something the heroes do not use, to see how much depends on it. */
-  readonly avoid?: Element;
+  readonly avoid?: Element | 'breaking';
   /** Whether they fight on as if nothing about their enemy ever changed. */
   readonly isHeedless?: boolean;
+  /** Whether they answer riddles without knowing anything. */
+  readonly isGuessing?: boolean;
 }
 
 /** How a number of fights went. */
@@ -62,8 +64,14 @@ const healthAfter = ({ state, events }: Outcome): number => {
   );
 };
 
-/** The same world, but no hero has ever learned what one of the elements can do. */
-const without = (content: Content, avoided: Element): Content => ({
+/** Whether a part of a skill uses an element, or breaks what somebody hides behind. */
+const isPartOf = (effect: Effect, avoided: Element | 'breaking'): boolean =>
+  avoided === 'breaking'
+    ? 'breaks' in effect
+    : 'element' in effect && effect.element === avoided;
+
+/** The same world, but no hero has ever learned one kind of blow. */
+const without = (content: Content, avoided: Element | 'breaking'): Content => ({
   ...content,
   heroes: Object.fromEntries(
     Object.entries(content.heroes).map(([id, plan]) => [
@@ -71,9 +79,7 @@ const without = (content: Content, avoided: Element): Content => ({
       {
         ...plan,
         skills: plan.skills.filter(({ skillId }) =>
-          lookup(content.skills, skillId, 'skill').effects.every(
-            (effect) => !('element' in effect) || effect.element !== avoided,
-          ),
+          !lookup(content.skills, skillId, 'skill').effects.some((effect) => isPartOf(effect, avoided)),
         ),
       },
     ]),
@@ -104,9 +110,8 @@ export function outlook(world: Content, trial: Trial, formation: Formation, figh
       if (state.battle.round > MOST_ROUNDS) {
         throw new Error(`Nobody wins against ${formation.foes.join(', ')}`);
       }
-      rounds += 1;
-      const orders = ordersFor(seen, state);
-      const next = perform(content, state, { type: 'fight', orders });
+      rounds += state.battle.riddle === null ? 1 : 0;
+      const next = perform(content, state, replyTo(seen, state, trial.isGuessing));
       if (next.events.some(({ type }) => type === 'battleWon')) {
         won += 1;
         hurt += 1 - healthAfter(next) / most;

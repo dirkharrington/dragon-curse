@@ -15,12 +15,14 @@ export type Command =
       readonly encounterRate?: number;
     }
   | { readonly type: 'interact' }
-  /** Goes on after a line of text, a found item, a pause, a battle or a visit to a shop or a forge. */
+  /** Goes on after a line of text, a found item, a pause, a battle or a visit to a shop, a forge or a shrine. */
   | { readonly type: 'continue' }
   | { readonly type: 'choose'; readonly option: number }
   /** Plays a round of a battle, with one order for each hero. */
   | { readonly type: 'fight'; readonly orders: readonly Order[] }
   | { readonly type: 'flee' }
+  /** Answers a riddle in the middle of a battle. */
+  | { readonly type: 'answer'; readonly option: number }
   | { readonly type: 'useItem'; readonly itemId: string; readonly target: number }
   | {
       readonly type: 'useSkill';
@@ -40,7 +42,9 @@ export type Command =
   | { readonly type: 'sellGear'; readonly piece: number }
   /** Makes a piece of gear one level better, at a forge. */
   | { readonly type: 'upgrade'; readonly place: GearPlace }
-  | { readonly type: 'temper'; readonly place: GearPlace; readonly temper: TemperId };
+  | { readonly type: 'temper'; readonly place: GearPlace; readonly temper: TemperId }
+  /** Goes from one shrine to another. */
+  | { readonly type: 'travel'; readonly placeId: string };
 
 /** Something that happened, for the screen to show and the speakers to play. */
 export type GameEvent =
@@ -76,6 +80,7 @@ export type GameEvent =
   | { readonly type: 'joined'; readonly heroId: string }
   | { readonly type: 'itemTaken'; readonly itemId: string; readonly count: number }
   | { readonly type: 'forgeOpened' }
+  | { readonly type: 'travelOpened' }
   | { readonly type: 'upgraded'; readonly itemId: string; readonly level: number }
   | { readonly type: 'tempered'; readonly itemId: string; readonly temper: TemperId }
   /** A piece of gear has become another one. */

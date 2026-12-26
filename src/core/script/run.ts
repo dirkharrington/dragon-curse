@@ -83,6 +83,9 @@ function runFrom(content: Content, start: GameState, scriptId: string, from: num
       case 'forge':
         events.push({ type: 'forgeOpened' });
         return pause();
+      case 'travel':
+        events.push({ type: 'travelOpened' });
+        return pause();
       case 'reforge': {
         const made = reforge(state, step.from, step.to);
         state = made.state;

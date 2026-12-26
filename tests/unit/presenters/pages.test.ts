@@ -12,11 +12,12 @@ import { SettingsPage } from '../../../src/game/presenters/pages/settings';
 import { ShopPage } from '../../../src/game/presenters/pages/shop';
 import { SkillsPage } from '../../../src/game/presenters/pages/skills';
 import { clockTime, LoadPage, SavePage } from '../../../src/game/presenters/pages/slots';
+import { TravelPage } from '../../../src/game/presenters/pages/travel';
 import { SaveSlots, toTransfer } from '../../../src/game/presenters/saves';
 import { Session } from '../../../src/game/presenters/session';
 import { DEFAULT_SETTINGS, type Settings } from '../../../src/game/presenters/settings';
 import { hero } from '../../helpers/battle';
-import { facts, press, rows, sounds } from '../../helpers/pages';
+import { facts, press, rows, sounds, table } from '../../helpers/pages';
 import { makeContent, makeState } from '../../helpers/world';
 
 const content = makeContent();
@@ -372,6 +373,39 @@ describe('the shop', () => {
     ]);
   });
 
+  it('puts four heroes into a table, and says the same as in a list', () => {
+    const wares = makeContent({
+      shops: { stall: { id: 'stall', name: 'Stall', stock: ['bow', 'vest'] } },
+    });
+    const three = [
+      hero(wares, 'rowan', 1, { gear: wearing('sword') }),
+      hero(wares, 'wren', 1, { gear: wearing('bow') }),
+      hero(wares, 'wren', 1, { gear: wearing('sword') }),
+    ];
+    const shopFor = (party: GameState['party']): ShopPage =>
+      new ShopPage(new Session(wares, makeState(wares, { party, gold: 60, script: { scriptId: 'trade', line: 0 } })));
+    const list = shopFor(three);
+    expect(table(list.view)).toEqual([]);
+
+    const page = shopFor([...three, hero(wares, 'wren')]);
+    expect(facts(page.view)).toEqual(['In the bag 0']);
+    expect(table(page.view)).toEqual([
+      'Attack',
+      'Rowan | cannot use it',
+      'Wren | 24',
+      'Wren | 22 24 up',
+      'Wren | 12 24 up',
+    ]);
+    expect(new PageNarrator().tell(page.view)).toBe(
+      'Stall. 60 gold. Buy. bow: 50. In the bag 0, Rowan cannot use it, ' +
+        'Wren: Attack 24, Wren: Attack 22 to 24, Wren: Attack 12 to 24',
+    );
+    press(page, 'down');
+    expect(table(page.view).slice(0, 2)).toEqual(['Defence | Max HP', 'Rowan | 8 14 up | 40 50 up']);
+    press(list, 'down');
+    expect(facts(list.view)).toHaveLength(7);
+  });
+
   it('buys what the party does not need', () => {
     const { session, page } = open({
       gold: 0,
@@ -394,6 +428,58 @@ describe('the shop', () => {
     expect(session.state).toMatchObject({ gold: 35, armoury: [newPiece('hammer')] });
     expect(page.view.empty).toBe('Nothing to sell.');
     expect(page.view.side).toBeNull();
+  });
+});
+
+describe('travel', () => {
+  const open = (flags: GameState['flags'] = {}) => {
+    const session = sessionWith({ flags, script: { scriptId: 'journey', line: 0 } });
+    return { session, page: new TravelPage(session) };
+  };
+
+  it('lists where the party has been, in the order of the story', () => {
+    expect(rows(open().page.view)).toEqual([['Field', 'Here']]);
+    const { page } = open({ found: true });
+    expect(page.view).toMatchObject({ title: 'Travel', tabs: [], corner: '' });
+    expect(rows(page.view)).toEqual([
+      ['Field', 'Here'],
+      ['Shed', undefined],
+    ]);
+    press(page, 'down');
+    expect(page.view.side).toMatchObject({ title: 'Shed' });
+    expect(facts(page.view)).toEqual(['Region There']);
+    expect(page.view.detail).toBe('Boards.');
+  });
+
+  it('begins where the party is, and does not go there again', () => {
+    const flags = { found: true } as const;
+    const session = sessionWith({
+      flags,
+      position: { mapId: 'shed', x: 1, y: 1, facing: 'up' },
+      script: { scriptId: 'journey', line: 0 },
+    });
+    const page = new TravelPage(session);
+    expect(new PageNarrator().tell(page.view)).toBe('Travel. Shed: Here. Boards. You are here. Region There');
+    expect(sounds(press(page, 'confirm'))).toEqual(['bump']);
+    expect(session.state.position.mapId).toBe('shed');
+  });
+
+  it('is empty in a world without shrines', () => {
+    const world = makeContent({ travel: [] });
+    const page = new TravelPage(new Session(world, makeState(world)));
+    expect(page.view).toMatchObject({ list: null, side: null, empty: 'Nothing here yet.' });
+  });
+
+  it('goes there without asking, and closes', () => {
+    const { page, session } = open({ found: true });
+    expect(press(page, 'down', 'confirm')).toEqual([{ type: 'sound', soundId: 'shrine' }, { type: 'closed' }]);
+    expect(session.state).toMatchObject({ position: { mapId: 'shed', x: 1, y: 1 }, script: null });
+  });
+
+  it('can be left', () => {
+    const { page, session } = open({ found: true });
+    expect(press(page, 'cancel')).toEqual([{ type: 'sound', soundId: 'cancel' }, { type: 'closed' }]);
+    expect(session.state.position.mapId).toBe('field');
   });
 });
 

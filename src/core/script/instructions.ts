@@ -52,6 +52,8 @@ export type Instruction =
   | { readonly op: 'shop'; readonly shopId: string }
   /** A forge to work at. */
   | { readonly op: 'forge' }
+  /** The list of shrines to go to. The script only goes on when the party stays. */
+  | { readonly op: 'travel' }
   /** Turns a piece of gear into another one that keeps its level and its temper. */
   | { readonly op: 'reforge'; readonly from: string; readonly to: string }
   /** Somebody joins the party for good, on the level of whoever leads it. */

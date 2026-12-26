@@ -13,10 +13,22 @@ export const sounds = (signals: readonly PageSignal[]): string[] =>
 export const rows = ({ list }: PageView): [string, string | undefined][] =>
   (list?.items ?? []).map(({ label, value }) => [label, value]);
 
+const inOne = (...parts: readonly (string | undefined)[]): string =>
+  parts.filter((part) => part !== undefined).join(' ');
+
 /** What stands at the side, in one line each. */
 export const facts = ({ side }: PageView): string[] =>
   side?.kind === 'facts'
-    ? side.facts.map(({ label, value, next, trend }) =>
-        [label, value, next, trend].filter((part) => part !== undefined).join(' '),
-      )
+    ? side.facts.map(({ label, value, next, trend }) => inOne(label, value, next, trend))
+    : [];
+
+/** The small table at the side, in one line each, from its heads on. */
+export const table = ({ side }: PageView): string[] =>
+  side?.kind === 'facts' && side.table !== undefined
+    ? [
+        side.table.heads.join(' | '),
+        ...side.table.rows.map(({ label, values, note }) =>
+          [label, note ?? values.map(({ value, next, trend }) => inOne(value, next, trend))].flat().join(' | '),
+        ),
+      ]
     : [];

@@ -14,7 +14,10 @@ import {
   type Enemy,
   type Foe,
   type Formation,
+  type OpenRiddle,
   type Order,
+  type Riddle,
+  type Riddler,
   type Who,
 } from './battle';
 import { ATTACK, STATUS_RULES, STATUSES, type Skill, type Target } from './effects';
@@ -40,16 +43,24 @@ export function startBattle(content: Content, state: GameState, formation: Forma
   const battle: Battle = {
     formation,
     round: 1,
-    foes: formation.foes.map((enemyId, index) => ({
-      enemyId,
-      name: names[index] as string,
-      hp: lookup(content.enemies, enemyId, 'enemy').hp,
-      conditions: {},
-      prepared: null,
-      cover: 0,
-    })),
+    foes: formation.foes.map((enemyId, index) => {
+      const { hp, plates } = lookup(content.enemies, enemyId, 'enemy');
+      return {
+        enemyId,
+        name: names[index] as string,
+        hp,
+        conditions: {},
+        prepared: null,
+        cover: 0,
+        plates: plates?.count ?? 0,
+        wear: plates?.blows ?? 0,
+      };
+    }),
     conditions: state.party.map(() => ({})),
+    used: state.party.map(() => ({ firstBlow: false, rescue: false })),
     escapes: 0,
+    riddle: null,
+    asked: [],
   };
   return { state: { ...state, battle }, events: [{ type: 'battleStarted', formation, names }] };
 }
@@ -80,6 +91,11 @@ export function enterArena(content: Content, state: GameState, battle: Battle | 
       conditions: { ...battle?.conditions[index] },
       prepared: null,
       cover: 0,
+      armour: null,
+      plates: 0,
+      wear: 0,
+      hasStruck: battle?.used[index]?.firstBlow ?? false,
+      wasSaved: battle?.used[index]?.rescue ?? false,
       steel: 1,
       magic: 1,
       regrowth: 0,
@@ -101,6 +117,11 @@ export function enterArena(content: Content, state: GameState, battle: Battle | 
       conditions: { ...foe.conditions },
       prepared: foe.prepared,
       cover: foe.cover,
+      armour: enemy.plates ?? null,
+      plates: foe.plates,
+      wear: foe.wear,
+      hasStruck: false,
+      wasSaved: false,
       steel,
       magic,
       regrowth: enemy.regrowth ?? 0,
@@ -154,6 +175,8 @@ export function isPossible(
 /** Plays one round of a battle. */
 class Round {
   bag: Bag;
+  /** The question that somebody asks after this round. */
+  riddle: OpenRiddle | null = null;
   readonly #arena: Arena;
 
   constructor(
@@ -176,7 +199,11 @@ class Round {
       this.#carryOut(hero, orderOf(hero));
     }
 
-    const queue = [...party.filter((hero) => !early.includes(hero)), ...arena.living('foes')]
+    const turns = ({ armour, plates }: Fighter): number =>
+      armour === null ? 1 : 1 + Math.floor((armour.count - plates) * armour.hastens);
+    const foes = arena.living('foes').flatMap((foe) => Array.from({ length: turns(foe) }, () => foe));
+    const moved = new Set<Fighter>();
+    const queue = [...party.filter((hero) => !early.includes(hero)), ...foes]
       .map((fighter) => ({
         fighter,
         speed: fighter.power.agility * (0.75 + arena.dice.fraction('battle') * 0.5),
@@ -184,18 +211,36 @@ class Round {
       .sort((a, b) => b.speed - a.speed);
 
     for (const { fighter } of queue) {
+      const isExtra = moved.has(fighter);
+      moved.add(fighter);
       if (fighter.hp === 0 || arena.isOver || this.#losesTurn(fighter)) {
         continue;
       }
       if (fighter.who.side === 'foes') {
-        this.#moveFoe(fighter);
+        this.#moveFoe(fighter, isExtra);
       } else {
         this.#carryOut(fighter, orderOf(fighter));
       }
     }
     arena.endRound();
     this.#announcePhases();
+    this.#ask();
     return arena;
+  }
+
+  /** Lets the first foe who knows riddles ask one before the next round, if it is time. */
+  #ask(): void {
+    const { round, asked } = this.battle;
+    for (const { who } of this.#arena.isOver ? [] : this.#arena.living('foes')) {
+      const { id: enemyId, riddles } = this.#enemyOf(who);
+      if (riddles !== undefined && (round + 1) % riddles.every === 0) {
+        const open = riddles.list.flatMap((_riddle, index) => (asked.includes(index) ? [] : [index]));
+        const index = this.#arena.dice.pick('battle', open);
+        this.riddle = { foe: who.index, index };
+        this.#arena.events.push({ type: 'riddleAsked', who, enemyId, riddle: index });
+        return;
+      }
+    }
   }
 
   /** Whether an order is carried out before anybody else moves. */
@@ -289,13 +334,14 @@ class Round {
     this.#arena.use(user, skill.effects, targets);
   }
 
-  #moveFoe(foe: Fighter): void {
+  /** An extra turn is a plain one: warnings, and what they warn of, keep to their rounds. */
+  #moveFoe(foe: Fighter, isExtra: boolean): void {
     const { dice } = this.#arena;
     const enemy = this.#enemyOf(foe.who);
     const { round } = this.battle;
     const skillNamed = (id: string): Skill => lookup(this.content.skills, id, 'skill');
     let skill: Skill;
-    if (foe.prepared !== null) {
+    if (foe.prepared !== null && !isExtra) {
       skill = skillNamed(foe.prepared);
       foe.prepared = null;
     } else {
@@ -305,7 +351,9 @@ class Round {
         ({ skillId, below }) =>
           share <= (below ?? 1) && !(this.#isMute(foe) && skillNamed(skillId).cost > 0),
       );
-      const due = open.find(({ every }) => every !== undefined && round % every === 0);
+      const due = isExtra
+        ? undefined
+        : open.find(({ every }) => every !== undefined && round % every === 0);
       const usual = open.filter(({ every }) => every === undefined);
       skill = skillNamed(
         due?.skillId ?? (usual.length === 0 ? ATTACK : dice.weighted('battle', usual).skillId),
@@ -349,8 +397,22 @@ class Round {
   }
 }
 
+/** The riddles that will not be asked next time. When all have been, they begin again. */
+const askedAfter = (content: Content, { foes, asked }: Battle, { foe, index }: OpenRiddle): readonly number[] => {
+  const { riddles } = lookup(content.enemies, (foes[foe] as Foe).enemyId, 'enemy');
+  const all = [...asked, index];
+  return all.length === riddles?.list.length ? [] : all;
+};
+
 /** The state after a round, if the battle goes on. */
-const nextRound = (state: GameState, battle: Battle, arena: Arena, bag: Bag, escapes: number): GameState => ({
+const nextRound = (
+  content: Content,
+  state: GameState,
+  battle: Battle,
+  arena: Arena,
+  { bag, riddle }: Round,
+  escapes: number,
+): GameState => ({
   ...state,
   rng: arena.dice.state,
   bag,
@@ -360,10 +422,13 @@ const nextRound = (state: GameState, battle: Battle, arena: Arena, bag: Bag, esc
     round: battle.round + 1,
     escapes,
     conditions: arena.party.map(({ conditions }) => conditions),
+    used: arena.party.map(({ hasStruck, wasSaved }) => ({ firstBlow: hasStruck, rescue: wasSaved })),
     foes: battle.foes.map((foe, index) => {
-      const { hp, conditions, prepared, cover } = arena.foes[index] as Fighter;
-      return { ...foe, hp, conditions, prepared, cover };
+      const { hp, conditions, prepared, cover, plates, wear } = arena.foes[index] as Fighter;
+      return { ...foe, hp, conditions, prepared, cover, plates, wear };
     }),
+    riddle,
+    asked: riddle === null ? battle.asked : askedAfter(content, battle, riddle),
   },
 });
 
@@ -441,10 +506,11 @@ const playRound = (
   const round = new Round(content, state, battle);
   const arena = round.play(orders);
   const after = nextRound(
+    content,
     state,
     battle,
     arena,
-    round.bag,
+    round,
     battle.escapes + (orders === null ? 1 : 0),
   );
   if (battle.round === battle.formation.rounds) {
@@ -466,6 +532,7 @@ export function fight(content: Content, state: GameState, orders: readonly Order
   const { battle, party } = state;
   const isAllowed =
     battle !== null &&
+    battle.riddle === null &&
     orders.length === party.length &&
     party.every(
       ({ hp }, index) =>
@@ -474,10 +541,45 @@ export function fight(content: Content, state: GameState, orders: readonly Order
   return isAllowed ? playRound(content, state, battle, orders) : { state, events: [] };
 }
 
+/** Answers the riddle that somebody asked. Ignores answers that do not exist. */
+export function answer(content: Content, state: GameState, option: number): Outcome {
+  const { battle } = state;
+  const riddle = battle?.riddle ?? null;
+  if (battle === null || riddle === null) {
+    return { state, events: [] };
+  }
+  const enemy = lookup(content.enemies, (battle.foes[riddle.foe] as Foe).enemyId, 'enemy');
+  const riddles = enemy.riddles as Riddler;
+  const { answers, right } = riddles.list[riddle.index] as Riddle;
+  if (answers[option] === undefined) {
+    return { state, events: [] };
+  }
+  const isRight = option === right;
+  const { gives } = isRight ? riddles.right : riddles.wrong;
+  const who: Who = { side: 'foes', index: riddle.foe };
+  const given = Object.fromEntries(gives.map((status) => [status, STATUS_RULES[status].rounds[1]]));
+  return {
+    state: {
+      ...state,
+      battle: {
+        ...battle,
+        riddle: null,
+        foes: battle.foes.map((foe, index) =>
+          index === riddle.foe ? { ...foe, conditions: { ...foe.conditions, ...given } } : foe,
+        ),
+      },
+    },
+    events: [
+      { type: 'riddleAnswered', who, enemyId: enemy.id, isRight },
+      ...gives.map((status): GameEvent => ({ type: 'afflicted', who, status })),
+    ],
+  };
+}
+
 /** Tries to run away. If that fails, the foes get a round to themselves. */
 export function flee(content: Content, state: GameState): Outcome {
   const { battle } = state;
-  if (battle?.formation.canFlee !== true) {
+  if (battle?.formation.canFlee !== true || battle.riddle !== null) {
     return { state, events: [] };
   }
   const arena = enterArena(content, state, battle);

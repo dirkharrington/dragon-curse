@@ -1,9 +1,9 @@
 import { countOf, type Bag } from '../items/bag';
 import { GEAR_SLOTS, gearOf, newPiece, type GearPiece, type GearSlot } from '../party/hero';
-import { lookup } from '../state/lookup';
 import type { Outcome } from '../state/events';
 import type { Content, GameState } from '../state/state';
-import type { TemperId } from './tempers';
+import { waitsFor } from '../script/waiting';
+import { MARKED_FROM, type TemperId } from './tempers';
 
 /** What some work at the forge costs. */
 export interface Price {
@@ -24,15 +24,28 @@ export interface TemperPlan {
   readonly recipe: string | null;
 }
 
+/** What the mark of the smith on a finished piece does. */
+export interface Mark {
+  readonly name: string;
+  readonly description: string;
+}
+
 /** What can be done at a forge. */
 export interface ForgeBook {
   /** What every level costs, from +1. */
   readonly upgrades: readonly Price[];
   readonly tempers: readonly TemperPlan[];
+  /** What a piece does once it cannot get any better, by the place where it is worn. */
+  readonly marks: Readonly<Record<GearSlot, Mark>>;
 }
 
 /** The level from which a piece can be tempered. */
 export const TEMPER_FROM = 3;
+
+/** Whether the smith has put a mark on a piece. */
+export function isMarked({ level }: GearPiece): boolean {
+  return level >= MARKED_FROM;
+}
 
 /** Where a piece of gear is: on a hero, or in the armoury. */
 export type GearPlace =
@@ -65,12 +78,8 @@ const withPiece = (state: GameState, place: GearPlace, piece: GearPiece): GameSt
       };
 
 /** Whether a script has led the party to a forge. */
-export function isForgeOpen(content: Content, { battle, script }: GameState): boolean {
-  return (
-    battle === null &&
-    script !== null &&
-    lookup(content.scripts, script.scriptId, 'script')[script.line]?.op === 'forge'
-  );
+export function isForgeOpen(content: Content, state: GameState): boolean {
+  return waitsFor(content, state, 'forge');
 }
 
 /** What the next level of a piece costs, or null when it is as good as it gets. */

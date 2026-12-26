@@ -112,7 +112,14 @@ export class FieldScene extends Phaser.Scene {
         break;
       case 'pageOpened':
         this.events.once(Phaser.Scenes.Events.RESUME, () => {
+          const { map } = this.#model;
           this.#model.comeBack();
+          if (this.#model.map !== map) {
+            // One shrine has led to another.
+            this.#drawMap();
+            this.#syncBodies(0);
+            this.cameras.main.fadeIn(THEME.time.fade * 2);
+          }
         });
         if (signal.page === 'chapter') {
           this.#fadeTo(SCENES.chapter);

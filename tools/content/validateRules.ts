@@ -116,6 +116,26 @@ export function findRuleProblems(
       checkBackground(where, background);
       checkText(where, nears + begins);
     });
+    const { plates, riddles } = enemy;
+    if (plates !== undefined) {
+      for (let left = 0; left < plates.count; left += 1) {
+        if (!art.enemyPictures.has(`${enemy.id}-${left}`)) {
+          report(where, `has no picture for ${left} plates`);
+        }
+      }
+      if (plates.count * plates.blocks >= 1) {
+        report(where, 'cannot be hurt behind all of its plates');
+      }
+    }
+    if (riddles !== undefined) {
+      checkText(where, riddles.right.says + riddles.wrong.says);
+      riddles.list.forEach(({ question, answers, right }) => {
+        checkText(where, question + answers.join(''));
+        if (answers[right] === undefined) {
+          report(where, `asks "${question}", which has no right answer`);
+        }
+      });
+    }
     if (enemy.drop !== null) {
       use(where, 'items', enemy.drop.itemId);
     }

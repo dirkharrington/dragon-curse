@@ -38,6 +38,7 @@ const CARD: HeroCard = {
 };
 const FOE: FoeView = {
   name: 'Rat',
+  picture: 'cellar-rat',
   enemyId: 'cellar-rat',
   isStanding: true,
   isPreparing: false,

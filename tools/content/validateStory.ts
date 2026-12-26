@@ -39,6 +39,10 @@ export function checkStory(content: GameContent, checks: Checks): void {
     }
   }
 
+  for (const [slot, { name, description }] of Object.entries(forge.marks)) {
+    checkText(`mark ${slot}`, name + description);
+  }
+
   /** Whether somebody of this name can go this way on one of the maps. */
   const canWalk = (actorId: string, way: readonly Direction[]): boolean =>
     Object.values(maps).some((map) =>

@@ -49,7 +49,7 @@ export type FieldSignal =
   /** A battle begins. Nothing moves until `comeBack`. */
   | { readonly type: 'battleOpened'; readonly start: BattleStart }
   /** Another page opens. Nothing moves until `comeBack`. */
-  | { readonly type: 'pageOpened'; readonly page: 'shop' | 'forge' | 'chapter' }
+  | { readonly type: 'pageOpened'; readonly page: 'shop' | 'forge' | 'travel' | 'chapter' }
   /** Another song may have to be played. */
   | { readonly type: 'musicChanged' }
   /** The ground shakes. */
@@ -130,7 +130,12 @@ const approach = (from: number, to: number, most: number): number =>
   from + Math.max(-most, Math.min(most, to - from));
 
 /** Which page an event of a script opens. */
-const PAGES = { shopOpened: 'shop', forgeOpened: 'forge', chapterBegan: 'chapter' } as const;
+const PAGES = {
+  shopOpened: 'shop',
+  forgeOpened: 'forge',
+  travelOpened: 'travel',
+  chapterBegan: 'chapter',
+} as const;
 
 /** Where somebody is on a walk. */
 const strollAt = ({ places, way, elapsed }: Stroll): Point & Pick<Figure, 'facing' | 'frame'> => {
@@ -330,7 +335,7 @@ export class FieldModel {
 
   /**
    * Goes on after a battle or another page. The party may be somewhere else now, because a
-   * lost battle ends at the last shrine.
+   * lost battle ends at the last shrine, and one shrine leads to another.
    *
    * @param events What is left to show.
    */
@@ -595,6 +600,7 @@ export class FieldModel {
         break;
       case 'shopOpened':
       case 'forgeOpened':
+      case 'travelOpened':
       case 'chapterBegan':
         this.dialogue.close();
         this.#isAway = true;

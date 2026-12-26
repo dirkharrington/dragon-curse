@@ -18,6 +18,7 @@ import { SettingsPage } from './presenters/pages/settings';
 import { ShopPage } from './presenters/pages/shop';
 import { SkillsPage } from './presenters/pages/skills';
 import { LoadPage, SavePage } from './presenters/pages/slots';
+import { TravelPage } from './presenters/pages/travel';
 import { AUTOSAVE, SaveSlots } from './presenters/saves';
 import { Session } from './presenters/session';
 import { parseSettings, type Settings } from './presenters/settings';
@@ -55,7 +56,7 @@ export interface Outside {
 }
 
 /** A page of the menu, or one that other things open. */
-export type AnyPageId = PageId | 'menu' | 'shop' | 'forge';
+export type AnyPageId = PageId | 'menu' | 'shop' | 'forge' | 'travel';
 
 /** A game being played, with the walk around its world. */
 export interface Game {
@@ -158,6 +159,8 @@ export class Services {
         return new ShopPage(this.#session);
       case 'forge':
         return new ForgePage(this.#session);
+      case 'travel':
+        return new TravelPage(this.#session);
     }
   }
 

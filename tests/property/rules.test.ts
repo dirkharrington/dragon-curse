@@ -20,6 +20,14 @@ const command: fc.Arbitrary<Command> = fc.oneof(
   { weight: 2, arbitrary: fc.constant({ type: 'interact' as const }) },
   { weight: 3, arbitrary: fc.constant({ type: 'continue' as const }) },
   { weight: 1, arbitrary: fc.record({ type: fc.constant('choose' as const), option: fc.nat(3) }) },
+  { weight: 1, arbitrary: fc.record({ type: fc.constant('answer' as const), option: fc.integer() }) },
+  {
+    weight: 1,
+    arbitrary: fc.record({
+      type: fc.constant('travel' as const),
+      placeId: fc.constantFrom('nowhere', ...content.travel.map(({ id }) => id)),
+    }),
+  },
 );
 
 /** The state, frozen all the way down, so that any change to it throws. */

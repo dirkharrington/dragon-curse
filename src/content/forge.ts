@@ -76,4 +76,10 @@ export const FORGE: ForgeBook = {
       recipe: 'recipe-tide',
     },
   ],
+  marks: {
+    weapon: { name: 'First Word', description: 'The first blow of a battle is always a critical hit.' },
+    armour: { name: 'Not Yet', description: 'Once in a battle, a blow that should fell you leaves 1 HP.' },
+    shield: { name: 'Turned Away', description: 'Half of all poison, sleep and other trouble slides off.' },
+    charm: { name: 'Slow Spring', description: 'A little magic comes back every round.' },
+  },
 };

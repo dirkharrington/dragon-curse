@@ -13,7 +13,7 @@ import { FoeFigure } from '../ui/foeFigure';
 import { HeroRow } from '../ui/heroRow';
 import { Label, type TextTone } from '../ui/label';
 import { MenuList, menuSize, type Pointing } from '../ui/menuList';
-import { isLit, THEME } from '../ui/theme';
+import { heroSpacing, isLit, THEME } from '../ui/theme';
 import { Window } from '../ui/window';
 import { SCENES } from './keys';
 
@@ -170,8 +170,9 @@ export class BattleScene extends Phaser.Scene {
   }
 
   #addParty(): void {
-    const { x, width, heroHeight } = LAYOUT.party;
+    const { x, width } = LAYOUT.party;
     const { heroes } = this.#model;
+    const heroHeight = heroSpacing(LAYOUT.party, heroes.length);
     const height = heroes.length * heroHeight + PADDING * 2 - 4;
     this.#party = new Window(this, x, LAYOUT.bottom - height, { width, height });
     this.#rows = heroes.map((_hero, index) => {
@@ -273,7 +274,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   #syncMenus(): void {
-    const { menus, menu } = this.#model;
+    const { menus, menu, isAsking } = this.#model;
     for (const [model, { window }] of this.#menus) {
       if (!menus.includes(model)) {
         window.destroy();
@@ -281,7 +282,8 @@ export class BattleScene extends Phaser.Scene {
       }
     }
     menus.forEach((model, depth) => {
-      const open = this.#menus.get(model) ?? this.#openMenu(model, depth === 0);
+      // The answers to a riddle are long, and go where the skills go.
+      const open = this.#menus.get(model) ?? this.#openMenu(model, depth === 0 && !isAsking);
       open.list.refresh(model === menu);
     });
   }

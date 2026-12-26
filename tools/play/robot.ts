@@ -13,7 +13,7 @@ import { terrainAt } from '../../src/core/world/map';
 import type { GameContent } from '../../src/content/types';
 import { beatOf } from '../../src/game/presenters/battleWords';
 import { beatMs } from '../../src/game/presenters/settings';
-import { careFor, dressing, forging, needsRest, ordersFor, shopping } from './tactics';
+import { careFor, dressing, forging, needsRest, replyTo, shopping } from './tactics';
 import { findWay, nearestErrand, switchTowards, type Errand, type Place } from './way';
 
 /** What happened on the way through the game. */
@@ -278,8 +278,9 @@ export class Robot {
   #reply(answer: Answer): Command {
     const { battle, script } = this.#state;
     if (battle !== null) {
-      this.diary.seconds += TIME.order * this.#state.party.length;
-      return { type: 'fight', orders: ordersFor(this.content, this.#state) };
+      const reply = replyTo(this.content, this.#state);
+      this.diary.seconds += TIME.order * (reply.type === 'fight' ? reply.orders.length : 1);
+      return reply;
     }
     const shop = openShop(this.content, this.#state);
     const errand = this.#list;

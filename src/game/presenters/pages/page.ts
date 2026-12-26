@@ -30,6 +30,20 @@ export interface Fact {
   readonly trend?: 'up' | 'down';
 }
 
+/** A line of a small table, with a value for every column or a note in place of them all. */
+export interface TableRow {
+  readonly label: string;
+  readonly values: readonly Omit<Fact, 'label'>[];
+  readonly note?: string;
+}
+
+/** Facts of the same kind about several people, for when a list of them would be too long. */
+export interface Table {
+  /** What stands above the columns. */
+  readonly heads: readonly string[];
+  readonly rows: readonly TableRow[];
+}
+
 /** What stands at the side of a page. */
 export type SideView =
   | {
@@ -38,7 +52,13 @@ export type SideView =
       /** The hero the cursor is on, if one is being picked. */
       readonly cursor: number | null;
     }
-  | { readonly kind: 'facts'; readonly title: string; readonly facts: readonly Fact[] };
+  | {
+      readonly kind: 'facts';
+      readonly title: string;
+      readonly facts: readonly Fact[];
+      /** Goes below the facts. */
+      readonly table?: Table;
+    };
 
 /** A line of a list, with what the page says about it at the bottom. */
 export interface PageRow extends MenuItem {
@@ -411,6 +431,17 @@ export abstract class Page {
 const isSame = (a: readonly PageRow[], b: readonly PageRow[]): boolean =>
   JSON.stringify(a) === JSON.stringify(b);
 
+/** A table as a list: every line says whom and what it is about. */
+export const listOf = ({ heads, rows }: Table): readonly Fact[] =>
+  rows.flatMap(({ label, values, note }): readonly Fact[] =>
+    note === undefined
+      ? values.map((value, index) => ({ label: `${label}: ${heads[index] as string}`, ...value }))
+      : [{ label, value: note }],
+  );
+
+const allFacts = ({ facts, table }: Extract<SideView, { kind: 'facts' }>): readonly Fact[] =>
+  table === undefined ? facts : [...facts, ...listOf(table)];
+
 const factWords = ({ label, value, next }: Fact): string =>
   [label, value, next === undefined ? '' : `to ${next}`].filter(Boolean).join(' ');
 
@@ -430,7 +461,7 @@ const factsOf = ({ side, list }: PageView): string => {
     return '';
   }
   const { label, value } = list.selected;
-  return side.facts
+  return allFacts(side)
     .filter((fact) => (side.title === label ? fact.label !== value : fact.next !== undefined))
     .map(factWords)
     .join(', ');
@@ -450,7 +481,8 @@ const sideOf = ({ side, list, question, stepper }: PageView): string | null => {
   if (side.kind === 'party') {
     return side.cursor === null ? side.heroes.map((hero) => cardWords(hero, true)).join('. ') : null;
   }
-  const { title, facts } = side;
+  const { title } = side;
+  const facts = allFacts(side);
   if (facts.some(({ next }) => next !== undefined)) {
     return null;
   }

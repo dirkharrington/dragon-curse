@@ -165,9 +165,18 @@ describe('what gear does apart from its numbers', () => {
   });
 
   it('is nothing special without a temper', () => {
-    const plain = { critical: 1 / 32, element: null, ward: 1, guard: 0.5, thorns: 0, tide: 0 };
+    const plain = {
+      ...{ critical: 1 / 32, element: null, ward: 1, guard: 0.5, thorns: 0, tide: 0 },
+      ...{ mirage: 0, wellspring: 0, opens: false, endures: false, sheds: 0, spring: 0 },
+    };
     expect(traitsOf(outfit({}))).toEqual(plain);
-    expect(traitsOf(outfit({ weapon: forged('sword', 5), armour: forged('vest', 5) }))).toEqual(plain);
+    expect(traitsOf(outfit({ weapon: forged('sword', 4), armour: forged('vest', 4) }))).toEqual(plain);
+    const best = forged('vest', 5);
+    expect(traitsOf({ weapon: forged('sword', 5), armour: best, shield: best, charm: best })).toEqual({
+      ...plain,
+      ...{ opens: true, endures: true, sheds: 0.5, spring: 0.04 },
+    });
+    expect(traitsOf(outfit({ weapon: forged('sword', 5) }))).toEqual({ ...plain, opens: true });
   });
 
   it('comes from the temper', () => {
@@ -181,6 +190,8 @@ describe('what gear does apart from its numbers', () => {
       expect(traitsOf(outfit({ [slot]: forged('vest', 3, 'thorn') })).thorns).toBe(0.25);
     }
     expect(traitsOf(outfit({ weapon: forged('sword', 3, 'tide') })).tide).toBe(0.125);
+    expect(traitsOf(outfit({ weapon: forged('sword', 3, 'wellspring') })).wellspring).toBe(3);
+    expect(traitsOf(outfit({ charm: forged('vest', 3, 'mirage') })).mirage).toBe(0.1);
   });
 });
 
