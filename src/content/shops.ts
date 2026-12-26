@@ -46,4 +46,14 @@ export const SHOPS: readonly Shop[] = [
     name: "Posy's Cupboard",
     stock: ['potion', 'waking-salts', 'mana-tonic', 'antidote', 'salve', 'bitterroot'],
   },
+  {
+    id: 'works-five',
+    name: 'Works No. 5',
+    stock: ['crank-bow', 'pit-crook', 'copper-rod', 'pit-coat', 'oven-door', 'iron-scrap', 'sharp-fang', 'old-steel', 'heartwood'],
+  },
+  {
+    id: 'nima-stall',
+    name: "Nima's Stall",
+    stock: ['potion', 'strong-potion', 'waking-salts', 'mana-tonic', 'antidote', 'salve', 'bitterroot'],
+  },
 ];

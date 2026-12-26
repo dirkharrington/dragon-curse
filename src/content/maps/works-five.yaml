@@ -1,0 +1,38 @@
+id: works-five
+name: Works No. 5
+music: dunmarrow
+later:
+  - { music: dunmarrow-named, when: miners-home }
+ground: |2
+  MMMMMMMMMMMMMM
+  MMMMMMMMMMMMMM
+  MiiiiiiiiiiiiM
+  MiiiiiiiiiiiiM
+  MiiiiiiiiiiiiM
+  MiiiiiiiiiiiiM
+  MiiiiiiiiiiiiM
+  MiiiiiiiiiiiiM
+  MiiiiiiiiiiiiM
+  MMMMMMiMMMMMMM
+props: |2
+  ..............
+  ..............
+  ..............
+  ..............
+  ....a.......A.
+  ..q...........
+  ..............
+  ............x.
+  ...........xx.
+  ......m.......
+place:
+  - { prop: forge-fire, at: [1, 2] }
+  - { prop: weapon-rack, at: [8, 2] }
+  - { prop: tool-rack, at: [10, 2] }
+people:
+  - { id: idris, sprite: idris, at: [5, 4], facing: left, script: idris }
+exits:
+  - { at: [6, 9], to: [dunmarrow, 37, 19, down] }
+spots:
+  - { id: numbers-crate, at: [11, 8], on: search, script: numbers-crate }
+  - { id: numbers-crate-right, at: [12, 7], on: search, script: numbers-crate }

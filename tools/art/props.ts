@@ -5,6 +5,8 @@ import { RAMPS, type Colour, type Ramp } from './palette';
 import { limb, sculpt, type Ball, type Part } from './sculpt';
 import { buildTownProps } from './townProps';
 import { buildCoastProps } from './coastProps';
+import { buildDesertProps } from './desertProps';
+import { buildMineProps } from './mineProps';
 import { buildValeProps } from './valeProps';
 import { buildWoodProps } from './woodProps';
 
@@ -739,5 +741,7 @@ export function buildProps(): Record<string, Canvas> {
     ...buildCastleProps(),
     ...buildWoodProps(),
     ...buildCoastProps(),
+    ...buildDesertProps(),
+    ...buildMineProps(),
   };
 }

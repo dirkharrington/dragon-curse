@@ -1,0 +1,93 @@
+id: engine-hall
+name: The Last Gallery
+music: mines
+ground: |2
+  GGGGGGGGGGGGGGGGGGGGGGGGGG
+  GGGGGGGGGGGGGGGGGGGGGGGGGG
+  GGGGGGGGGGGGGGGGGGGGGGGGGG
+  GGGGGGGGGGGGGGGGGGGGGGGGGG
+  GGGggggggggggggggggggggGGG
+  GGGggggggggggggggggggggGGG
+  GGGggggggggggggggggggggGGG
+  GGGggggggggggggggggggggGGG
+  GGGggggggggggggggggggggGGG
+  GGGggggggggggggggggggggGGG
+  GGGggggggggggggggggggggGGG
+  GGGggggggggggggggggggggGGG
+  GGGggggggggggggggggggggGGG
+  GGGGGGggggggggggggggGGGGGG
+  GGGGGGGGGggggggggGGGGGGGGG
+  GGGGGGGGGGGGgxGGGGGGGGGGGG
+  GGGGGGGGGGGGgxGGGGGGGGGGGG
+  GGGGGGGGGGGGgxGGGGGGGGGGGG
+  GGGGGGGGGGGGgxGGGGGGGGGGGG
+  GGGGGGGGGGGGgxGGGGGGGGGGGG
+  GGGGGGGGGGGGgxGGGGGGGGGGGG
+  GGGGGGGGGGGGgxGGGGGGGGGGGG
+props: |2
+  ..........................
+  ..........................
+  ..........................
+  .....^..............^.....
+  .......*..........*.......
+  ....!................!....
+  ..........................
+  ..........................
+  ...$......................
+  ......................$...
+  ..........................
+  ..........................
+  .....!..............!.....
+  ........*........*........
+  ..........................
+  ..........................
+  ..........................
+  ..........................
+  ..........................
+  ..........................
+  ..........................
+  ..........................
+place:
+  - { prop: old-writing, at: [8, 3] }
+  - { prop: old-writing, at: [9, 3] }
+  - { prop: old-writing, at: [10, 3] }
+  - { prop: old-writing, at: [11, 3] }
+  - { prop: old-writing, at: [12, 3] }
+  - { prop: old-writing, at: [13, 3] }
+  - { prop: old-writing, at: [14, 3] }
+  - { prop: old-writing, at: [15, 3] }
+  - { prop: old-writing, at: [16, 3] }
+  - { prop: old-writing, at: [17, 3] }
+  - { prop: ironmaw-working, at: [10, 6], when: '!beat-ironmaw' }
+  - { prop: ironmaw-at-rest, at: [10, 6], when: beat-ironmaw }
+  - { prop: rope-lift, at: [21, 9], when: beat-ironmaw }
+people:
+  - { id: joren, sprite: joren, at: [17, 9], facing: left, script: joren, when: beat-ironmaw }
+  - { id: miner-1, sprite: miner, at: [7, 7], facing: right, script: miner-corrie, when: beat-ironmaw }
+  - { id: miner-2, sprite: jem, at: [18, 7], facing: left, script: miner-dunstan, when: beat-ironmaw }
+  - { id: miner-3, sprite: ada, at: [6, 10], facing: right, script: miner-lorna, when: beat-ironmaw }
+  - { id: miner-4, sprite: marrick, at: [19, 11], facing: left, script: miner-fitch, when: beat-ironmaw }
+  - { id: bettany, sprite: bettany, at: [9, 9], facing: right, script: bettany, when: beat-ironmaw }
+exits:
+  - { at: [12, 21], to: [mine-deep, 37, 1, down] }
+  - { at: [13, 21], to: [mine-deep, 38, 1, down] }
+spots:
+  - { id: old-wall-8, at: [8, 3], on: search, script: old-wall }
+  - { id: old-wall-9, at: [9, 3], on: search, script: old-wall }
+  - { id: old-wall-10, at: [10, 3], on: search, script: old-wall }
+  - { id: old-wall-11, at: [11, 3], on: search, script: old-wall }
+  - { id: old-wall-12, at: [12, 3], on: search, script: old-wall }
+  - { id: old-wall-13, at: [13, 3], on: search, script: old-wall }
+  - { id: old-wall-14, at: [14, 3], on: search, script: old-wall }
+  - { id: old-wall-15, at: [15, 3], on: search, script: old-wall }
+  - { id: old-wall-16, at: [16, 3], on: search, script: old-wall }
+  - { id: old-wall-17, at: [17, 3], on: search, script: old-wall }
+  - { id: ironmaw-rest-0, at: [10, 7], on: search, script: ironmaw-rest, when: beat-ironmaw }
+  - { id: ironmaw-rest-1, at: [11, 7], on: search, script: ironmaw-rest, when: beat-ironmaw }
+  - { id: ironmaw-rest-2, at: [12, 7], on: search, script: ironmaw-rest, when: beat-ironmaw }
+  - { id: ironmaw-rest-3, at: [13, 7], on: search, script: ironmaw-rest, when: beat-ironmaw }
+  - { id: ironmaw-rest-4, at: [14, 7], on: search, script: ironmaw-rest, when: beat-ironmaw }
+  - { id: ironmaw-rest-5, at: [15, 7], on: search, script: ironmaw-rest, when: beat-ironmaw }
+  - { id: ironmaw, at: [12, 13], on: touch, script: ironmaw, when: '!beat-ironmaw' }
+  - { id: ironmaw-right, at: [13, 13], on: touch, script: ironmaw, when: '!beat-ironmaw' }
+  - { id: lift-up, at: [21, 9], on: search, script: lift-up, when: beat-ironmaw }

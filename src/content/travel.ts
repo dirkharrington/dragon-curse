@@ -1,8 +1,10 @@
+import type { Condition } from '../core/state/conditions';
 import type { TravelPlace } from '../core/world/travel';
 
 const VALE = 'Aldermere Vale';
 const WOOD = 'Thornwood';
 const COAST = 'The Grey Coast';
+const SOUTH = 'Dunmarrow';
 
 /** A shrine that everybody has passed by the time the first journey begins. */
 const passed = (
@@ -11,11 +13,16 @@ const passed = (
   region: string,
   [x, y]: readonly [x: number, y: number],
   about: string,
-): TravelPlace => ({ id: mapId, name, region, about, to: { mapId, x, y, facing: 'up' }, when: [] });
+  when: readonly Condition[] = [],
+): TravelPlace => ({ id: mapId, name, region, about, to: { mapId, x, y, facing: 'up' }, when });
+
+/** Known from the moment that a flag is set. */
+const since = (flag: string): readonly Condition[] => [{ flag, isSet: true }];
 
 /** The shrines that lead to each other, in the order of the story. */
 export const TRAVEL: readonly TravelPlace[] = [
   passed('hearthmere', 'Hearthmere', VALE, [23, 19], 'The green in the middle of the village. It smells of bread and hot iron.'),
+  passed('aldercrest', 'Aldercrest', VALE, [ALDERCREST_AT], 'The capital, below the castle where a king stands and waits.'),
   passed('vale', 'Aldermere Vale', VALE, [36, 21], 'Beside the road between the village and the city.'),
   passed('old-barrow', 'The Old Barrow', VALE, [22, 17], 'Below the hills, where the stones have names. All but one.'),
   passed('undercroft-lower', 'The Deep Undercroft', VALE, [25, 16], 'Under the great hall, among kings who do not move either.'),
@@ -26,4 +33,6 @@ export const TRAVEL: readonly TravelPlace[] = [
   passed('grey-coast', 'The Grey Coast', COAST, [42, 11], 'Between the wood and the sea. Mind the wind.'),
   passed('saltwick', 'Saltwick', COAST, [22, 16], 'The harbour, with the ship and the gulls.'),
   passed('lighthouse-stair', 'Under the Lamp', COAST, [22, 5], 'High up in the lighthouse. There are many steps below you.'),
+  passed('pit-head', 'The Pit Head', SOUTH, [10, 10], 'Outside the east gate of Dunmarrow, next to the great wheel.'),
+  passed('mine-two', 'Gallery 14', SOUTH, [36, 20], 'Deep in the mines. Somebody keeps the lamps here filled.', since('found-gallery-fourteen')),
 ];

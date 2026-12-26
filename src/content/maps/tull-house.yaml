@@ -1,0 +1,38 @@
+id: tull-house
+name: Tull's House
+music: dunmarrow
+later:
+  - { music: dunmarrow-named, when: miners-home }
+ground: |2
+  MMMMMMMMMMM
+  MMMMMMMMMMM
+  MiiiiiiiiiM
+  MiiiiiiiiiM
+  MiiiiiiiiiM
+  MiiiiiiiiiM
+  MiiiiiiiiiM
+  MiiiiiiiiiM
+  MMMMMiMMMMM
+props: |2
+  ...........
+  ...........
+  ...........
+  ...........
+  ...........
+  ......s....
+  ...........
+  .p.........
+  .....m.....
+place:
+  - { prop: hearth, at: [2, 2] }
+  - { prop: bed, at: [9, 2] }
+  - { prop: bird-cage, at: [5, 2], when: '!duchess-home' }
+  - { prop: bird-cage-home, at: [5, 2], when: duchess-home }
+  - { prop: table, at: [7, 5] }
+  - { prop: rug, at: [3, 4] }
+people:
+  - { id: tull, sprite: tull, at: [4, 4], script: tull }
+exits:
+  - { at: [5, 8], to: [dunmarrow, 36, 29, down] }
+spots:
+  - { id: bird-cage, at: [5, 2], on: search, script: bird-cage }

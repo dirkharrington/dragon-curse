@@ -208,4 +208,56 @@ export const SECRETS: readonly Secret[] = [
       heard('heard-of-tide', "Thora's mother put it round the rim, where a clapper could not rub it off."),
     ],
   },
+  {
+    id: 'ember-lamp',
+    name: 'The Lamp Without Oil',
+    place: 'Dunmarrow',
+    about: 'It stood on the list for eleven years: "Full. Full. Full." Nobody had ever filled it.',
+    found: 'ember-lamp',
+    clues: [
+      rumour('Somebody fills the street lamps of Dunmarrow every evening. All but one.'),
+      heard('tamsin-joined', 'Tamsin leaves out one lamp on her round, in the south-west. It has never needed her.'),
+    ],
+  },
+  {
+    id: 'gallery-thirteen',
+    name: 'Gallery Thirteen',
+    place: 'Dunmarrow Mines',
+    about: 'It is on no plan. The miners took the number off the wall, and kept the room.',
+    found: 'gallery-thirteen',
+    clues: [
+      rumour('A miner will tell you that there is no Gallery 13, and will look at the ceiling.'),
+      heard('heard-of-thirteen', 'Between twelve and fourteen there are two nails in the wall, and nothing on them.'),
+    ],
+  },
+  {
+    id: 'ember-kettle',
+    name: 'The Kettle That Stays Warm',
+    place: 'Dunmarrow Mines',
+    about: 'Twenty-three mugs of tea a day, and nobody ever had to carry coal.',
+    found: 'ember-kettle',
+    clues: [rumour('The best tea in the south is made in a place that is not there.')],
+  },
+  {
+    id: 'recipe-wellspring',
+    name: 'Behind the Water',
+    place: 'Dunmarrow Mines',
+    about: 'The recipe for the temper Wellspring, cut into the rock where only cold hands find it.',
+    found: 'recipe-wellspring',
+    clues: [
+      rumour('Good steel remembers the water that it was quenched in.'),
+      heard('heard-of-wellspring', "Idris's master quenched in water that had never seen the sun. She had it from below."),
+    ],
+  },
+  {
+    id: 'letter-four',
+    name: 'The Fourth Letter',
+    place: 'Dunmarrow Mines',
+    about: 'An E, in the fire of an engine. It made her stronger, and it did not make her happy.',
+    found: 'fragment-ironmaw',
+    clues: [
+      rumour('An engine does not get angry. Somebody has to put it in.'),
+      heard('beat-ironmaw', 'The fire of Ironmaw has gone out. What burned in it is still lying there.'),
+    ],
+  },
 ];

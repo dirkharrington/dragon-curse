@@ -184,4 +184,37 @@ export const ZONES: readonly Zone[] = [
       { weight: 2, foes: ['squatter-crab', 'squatter-crab', 'bold-gull'] },
     ],
   },
+  {
+    id: 'mine-upper',
+    steps: [20, 32],
+    background: 'gallery',
+    groups: [
+      { weight: 3, foes: ['lamp-bug', 'overtime-mole'] },
+      { weight: 2, foes: ['lamp-bug', 'lamp-bug', 'lamp-bug'] },
+      { weight: 2, foes: ['grumblestone'] },
+      { weight: 1, foes: ['overtime-mole', 'overtime-mole'] },
+    ],
+  },
+  {
+    id: 'mine-junction',
+    steps: [20, 32],
+    background: 'gallery',
+    groups: [
+      { weight: 3, foes: ['runaway', 'lamp-bug'] },
+      { weight: 2, foes: ['grumblestone', 'overtime-mole'] },
+      { weight: 2, foes: ['firedamp', 'lamp-bug'] },
+      { weight: 1, foes: ['runaway', 'runaway'] },
+    ],
+  },
+  {
+    id: 'mine-deep',
+    steps: [20, 32],
+    background: 'gallery',
+    groups: [
+      { weight: 3, foes: ['tallyman'] },
+      { weight: 2, foes: ['firedamp', 'grumblestone'] },
+      { weight: 2, foes: ['runaway', 'overtime-mole'] },
+      { weight: 1, foes: ['firedamp', 'firedamp'] },
+    ],
+  },
 ];

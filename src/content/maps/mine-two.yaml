@@ -1,0 +1,132 @@
+id: mine-two
+name: Galleries 7 to 14
+music: mines
+ground: |2
+  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+  GGgggggggGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+  GGgggggggGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+  GGgggggggGGGGVVVVVVVVVVVVVVVVVVGggggggggggGG
+  GGggggggggggGVVVVVVVVVVVVVVVVVVGggggggggggGG
+  GGGGggGGGgggGVVVVVVVVVVVVVVVVVVGggggggggggGG
+  GGGGggGGGgggxxxxxxxxxxxxxxxxxxxxggggggggggGG
+  GGGGggGGGgggGVVVVVVVxVVVVVVVVVVGggggggggggGG
+  GGggggggggggGVVVVVVVxVVVVVVVVVVGggggggggggGG
+  GGggggggggggGVVVVVVVxVVVVVVVVVVGGGGGGGggGGGG
+  GGggggggggggGVVVVVVVxVVVVVVVVVVGGGGGGGggGGGG
+  GGggggggggggGVVVVVVVxVVVVVVVVVVGGGGGGGggGGGG
+  GGGGGGGGGGGGGVVVVVVVxVVVVVVVVVVGGGggggggggGG
+  GGGGGGGGGGGGGVVVVVVVxVVVVVVVVVVGGGggggggggGG
+  GGGGGGGGGGGGGVVVVVVVxVVVVVVVVVVGGGggggggggGG
+  GGGGGGGGGGGGGVVVVVVVxVVVVVVVVVVGGGggggggggGG
+  GGggggggggggGVVVVVVVxVVVVVVVVVVGGGGGGGGGGGGG
+  GGggggggggggGVVVVVVVxVVVVVVVVVVGGGggggggggGG
+  GGggggggggggxxxxxxxxxVVVVVVVVVVGGGggggggggGG
+  GGggggggggggGVVVVVVVVVVVVVVVVVVGGGggggggggGG
+  GGGggGGGGGGGGVVVVVVVVVVVVVVVVVVGGGggggggggGG
+  GGGggGGGGGGGGVVVVVVVVVVVVVVVVVVGGGGGGGGggGGG
+  GGggggggggggGVVVVVVVVVVVVVVVVVVGggggggggggGG
+  GGggggggggggxxxxxxxxxxxxxxxxxxxxggggggggggGG
+  GGggggggggggGVVVVVVVVVxVVVVVVVVGggggggggggGG
+  GGggggggggggGGGGGGGGGGxGGGGGGGGGGGGGGGggGGGG
+  GGGGGggGGGGGGGGGGGGGGGxGGGGGGGGGGGGgGGggGGGG
+  GGggggggggGGGGGGGGgggggggggGGGGGggggggggggGG
+  GGggggggggGGGGGGGGgggggggggGGGGGggggggggggGG
+  GGggggggggGGGGGGGGgggggggggGGGGGggggggggggGG
+  GGggggggggGGGGGGGGgggggggggGGGGGggggggggggGG
+  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+props: |2
+  ............................................
+  ............................................
+  ......^.....................................
+  .......*!...................................
+  ....................................^.......
+  ...................................*..$.....
+  ............................................
+  ............................................
+  ....%...............................%.&.....
+  ........^................................*..
+  ......$.........................!...$..%....
+  ...........%................................
+  ......................................$.....
+  ..*u.......!................................
+  ............................................
+  ............................................
+  ............................................
+  ......^..................................!..
+  .......*...............................^....
+  ..%.........................................
+  ....&.%.....................................
+  ..!....................................*....
+  ....%..............................u........
+  ...u....^..........................^........
+  ..*..&...........................*....$.....
+  ............................................
+  ...%..%.............................$....!..
+  ...........!................................
+  ........................^...................
+  ......%..*................*.................
+  ............................................
+  ......%.%...................................
+  ..................!.............!...u...*...
+  ............................................
+  ............................................
+zones:
+  mine-floor: mine-junction
+place:
+  - { prop: stairs-up, at: [4, 3] }
+  - { prop: ore-cart, at: [12, 8] }
+  - { prop: ore-cart, at: [31, 8] }
+  - { prop: ore-cart, at: [12, 20] }
+  - { prop: ore-cart, at: [12, 25] }
+  - { prop: ore-cart, at: [22, 28] }
+  - { prop: ore-cart, at: [31, 25] }
+  - { prop: lever, at: [3, 10], when: '!points-two' }
+  - { prop: lever-pulled, at: [3, 10], when: points-two }
+  - { prop: lever, at: [40, 14], when: '!points-three' }
+  - { prop: lever-pulled, at: [40, 14], when: points-three }
+  - { prop: kettle, at: [36, 14] }
+  - { prop: cups, at: [34, 16] }
+  - { prop: chest, at: [41, 5], when: '!mine-chest-east' }
+  - { prop: chest-open, at: [41, 5], when: mine-chest-east }
+  - { prop: chest, at: [2, 32], when: '!mine-chest-west' }
+  - { prop: chest-open, at: [2, 32], when: mine-chest-west }
+  - { prop: chest, at: [25, 32], when: '!mine-chest-quiet' }
+  - { prop: chest-open, at: [25, 32], when: mine-chest-quiet }
+  - { prop: bird-cage-home, at: [19, 30], when: '!found-duchess' }
+  - { prop: shrine, at: [36, 19] }
+  - { prop: stairs-down, at: [40, 19] }
+  - { prop: gallery-board, at: [33, 28] }
+  - { prop: gallery-board-gone, at: [36, 28] }
+  - { prop: gallery-board, at: [41, 28] }
+  - { prop: boarded-up, at: [35, 28], when: '!gallery-thirteen' }
+  - { prop: gallery-board, at: [3, 2] }
+  - { prop: gallery-board, at: [34, 4] }
+  - { prop: gallery-board, at: [9, 17] }
+  - { prop: gallery-board, at: [26, 28] }
+  - { prop: gallery-board, at: [38, 18] }
+people:
+  - { id: ada, sprite: ada, at: [37, 15], script: ada }
+  - { id: marrick, sprite: marrick, at: [37, 31], facing: left, script: marrick }
+exits:
+  - { at: [4, 3], to: [mine-one, 33, 12, left] }
+  - { at: [40, 19], to: [mine-deep, 4, 4, down] }
+  - { at: [35, 28], to: [gallery-thirteen, 6, 8, up] }
+spots:
+  - { id: cart-two-d, at: [12, 8], on: search, script: cart-two-d }
+  - { id: cart-two-e, at: [31, 8], on: search, script: cart-two-home }
+  - { id: cart-two-f, at: [12, 20], on: search, script: cart-two-home }
+  - { id: cart-two-on, at: [12, 25], on: search, script: cart-two-on }
+  - { id: cart-two-g, at: [22, 28], on: search, script: cart-two-junction }
+  - { id: cart-two-h, at: [31, 25], on: search, script: cart-two-junction }
+  - { id: points-two, at: [3, 10], on: search, script: points-two }
+  - { id: points-three, at: [40, 14], on: search, script: points-three }
+  - { id: mine-chest-east, at: [41, 5], on: search, script: mine-chest-east, when: '!mine-chest-east' }
+  - { id: mine-chest-west, at: [2, 32], on: search, script: mine-chest-west, when: '!mine-chest-west' }
+  - { id: mine-chest-quiet, at: [25, 32], on: search, script: mine-chest-quiet, when: '!mine-chest-quiet' }
+  - { id: duchess, at: [19, 30], on: search, script: duchess, when: '!found-duchess' }
+  - { id: mine-shrine, at: [36, 19], on: search, script: shrine }
+  - { id: gallery-thirteen, at: [35, 28], on: search, script: gallery-thirteen, when: '!gallery-thirteen' }
+  - { id: nails-in-wall, at: [36, 28], on: search, script: nails-in-wall }

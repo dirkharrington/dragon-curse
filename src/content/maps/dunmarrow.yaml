@@ -1,0 +1,160 @@
+id: dunmarrow
+name: Dunmarrow
+music: dunmarrow
+later:
+  - { music: dunmarrow-named, when: miners-home }
+ground: |2
+  WWWWWWWWWWWWWWWWWWWWWWppWWWWWWWWWWWWWWWWWWWWWW
+  WWWWWWWWWWWWWWWWWWWWWWppWWWWWWWWWWWWWWWWWWWWWW
+  WWWWWWWWWWWWWWWWWWWWWWppWWWWWWWWWWWWWWWWWWWWWW
+  WWWWWWWWWWWWWWWWWWWWWWppWWWWWWWWWWWWWWWWWWWWWW
+  WWddddddddddddddddddddppddddddddddddddddddddWW
+  WWddddddddddddddddddddppddddddddddddddddddddWW
+  WWddddddddddddddddddddppddddddddddddddddddddWW
+  WWddddddddddddddddddddppddddddddddddddddddddWW
+  WWddddddddddddddddddddppddddddddddddddddddddWW
+  WWddddddddddddddddddddppddddddddddddddddddddWW
+  WWddddddddddddddddddddppddddddddddddddddddddWW
+  WWddddddddppddddddddddppdddddddddddppdddddddWW
+  WWddddddddppddddddddddppdddddddddddppdddddddWW
+  WWddddddddpppppppppppppppppppppppppppdddddddWW
+  WWddddddddpppppppppppppppppppppppppppdddddddWW
+  WWddddddddddddddppppppppppppppppddddddddddddWW
+  WWddddddddddddddppppppppppppppppddddddddddddWW
+  WWddddddddddddddppppppppppppppppddddddddddddWW
+  WWddddddddddddddppppppppppppppppddddddddddddWW
+  WWddddddddddddddppppppppppppppppdddddppdddddWW
+  WWddddddddddddddpppppppppppppppppppppppppppppp
+  WWdddddddppdddddpppppppppppppppppppppppppppppp
+  WWdddddddpppppppppppppppppppppppddddddddddddWW
+  WWdddddddpppppppppppppppppppppppddddddddddddWW
+  WWddddddddddddddppppppppppppppppddddddddddddWW
+  WWddddddddddddddddddddppddddddddddddddddddddWW
+  WWddddddddddddddddddddppddddddddddddddddddddWW
+  WWddddddddddddddddddddppddddddddddddddddddddWW
+  WWddddddddddddddddddddppddddddddddddddddddddWW
+  WWddddddddddddddddddddppddddddddddddppddddddWW
+  WWddddddddddppppppppppppppppppppppppppddddddWW
+  WWddddddddddppppppppppppppppppppppppppddddddWW
+  WWddddddddddddddddddddppddddddddddddddddddddWW
+  WWddddddddddddddddddddppddddddddddddddddddddWW
+  WWddddddddddddddddddddppddddddddddddddddddddWW
+  WWddddddddddddddddddddppddddddddddddddddddddWW
+  WWddddddddddddddddddddppddddddddddddddddddddWW
+  WWWWWWWWWWWWWWWWWWWWWWppWWWWWWWWWWWWWWWWWWWWWW
+  WWWWWWWWWWWWWWWWWWWWWWppWWWWWWWWWWWWWWWWWWWWWW
+  WWWWWWWWWWWWWWWWWWWWWWppWWWWWWWWWWWWWWWWWWWWWW
+props: |2
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ....0....................................t....
+  ...0.................Q........................
+  ..............................................
+  ..........................................0...
+  .........................................0....
+  ..Z..R........................................
+  ................Q..............Q..............
+  ..............................................
+  ..Z...............R..........R................
+  ..............................................
+  ..............................................
+  ..Z...........................................
+  ..............0..........................Q....
+  ..Z...........................................
+  ..............................................
+  .............................R.........o......
+  ....t.........................................
+  ...R.Z..........Q..............Q..............
+  .......t..................................x...
+  ........t.........r........................t..
+  ..............................................
+  .......r......................................
+  ..r.o.............t...........................
+  ................................0.........R...
+  ....r...Q........................0.....t......
+  ...........t..................................
+  ........................Q..............t......
+  ................Z...................Z..Z......
+  ........r..t......Z...........................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+place:
+  - { prop: counting-house, at: [7, 7] }
+  - { prop: glass-house, at: [33, 7] }
+  - { prop: clay-inn, at: [6, 17] }
+  - { prop: clay-smithy, at: [35, 15] }
+  - { prop: clay-house-dome, at: [34, 26] }
+  - { prop: clay-house, at: [10, 27] }
+  - { prop: clay-house-green, at: [26, 27] }
+  - { prop: clay-house-green, at: [16, 6] }
+  - { prop: clay-house-dome, at: [26, 6] }
+  - { prop: clay-house, at: [28, 33] }
+  - { prop: old-tree, at: [21, 17], when: '!miners-home' }
+  - { prop: old-tree-tags, at: [21, 17], when: miners-home }
+  - { prop: market-stall, at: [17, 21] }
+  - { prop: portcullis, at: [22, 38] }
+  - { prop: portcullis, at: [23, 38] }
+  - { prop: brass-lamp-ember, at: [4, 35], when: '!ember-lamp' }
+  - { prop: brass-lamp, at: [4, 35], when: ember-lamp }
+  - { prop: cart, at: [40, 24] }
+  - { prop: chest, at: [42, 35], when: '!dunmarrow-chest' }
+  - { prop: chest-open, at: [42, 35], when: dunmarrow-chest }
+  - { prop: dog, at: [18, 18], when: found-dog }
+people:
+  - { id: kester, sprite: kester, at: [24, 6], facing: left, script: kester }
+  - { id: juno, sprite: juno, at: [20, 18], facing: right, script: juno }
+  - { id: bo, sprite: bo, at: [19, 17], facing: right, script: bo, when: found-bo }
+  - { id: mab, sprite: mab, at: [19, 19], facing: right, script: mab, when: found-mab }
+  - { id: nima, sprite: nima, at: [18, 21], script: nima }
+  - { id: farid, sprite: porter, at: [27, 18], facing: left, script: farid }
+  - { id: amara, sprite: weaver, at: [13, 24], facing: right, script: amara }
+  - { id: halla-tree, sprite: halla, at: [25, 18], facing: left, script: halla-named, when: miners-home }
+  - { id: joren-tree, sprite: joren, at: [25, 17], facing: left, script: joren-named, when: miners-home }
+  - { id: hatty-tree, sprite: hatty, at: [26, 22], facing: up, script: hatty-named, when: miners-home }
+  - { id: oske-tree, sprite: oske, at: [20, 23], facing: up, script: oske-named, when: miners-home }
+exits:
+  - { at: [22, 0], to: [dunmarrow-mole, 14, 17, up] }
+  - { at: [23, 0], to: [dunmarrow-mole, 15, 17, up] }
+  - { at: [45, 20], to: [pit-head, 1, 13, right] }
+  - { at: [45, 21], to: [pit-head, 1, 14, right] }
+  - { at: [10, 10], to: [counting-house, 7, 8, up] }
+  - { at: [35, 10], to: [glass-works, 7, 8, up] }
+  - { at: [9, 20], to: [ninth-house, 6, 8, up] }
+  - { at: [37, 18], to: [works-five, 6, 8, up] }
+  - { at: [36, 28], to: [tull-house, 5, 7, up] }
+spots:
+  - { id: dunmarrow-chest, at: [42, 35], on: search, script: dunmarrow-chest, when: '!dunmarrow-chest' }
+  - { id: dog-home, at: [18, 18], on: search, script: dog-home, when: found-dog }
+  - { id: first-numbers, at: [22, 5], on: touch, script: first-numbers, when: '!chapter-four' }
+  - { id: first-numbers-right, at: [23, 5], on: touch, script: first-numbers, when: '!chapter-four' }
+  - { id: coming-home-0, at: [44, 20], on: touch, script: coming-home, when: [lift-runs, '!miners-home'] }
+  - { id: coming-home-0b, at: [44, 21], on: touch, script: coming-home, when: [lift-runs, '!miners-home'] }
+  - { id: coming-home-1, at: [43, 20], on: touch, script: coming-home, when: [lift-runs, '!miners-home'] }
+  - { id: coming-home-1b, at: [43, 21], on: touch, script: coming-home, when: [lift-runs, '!miners-home'] }
+  - { id: sand-gate, at: [22, 38], on: search, script: sand-gate }
+  - { id: sand-gate-right, at: [23, 38], on: search, script: sand-gate }
+  - { id: jar-bo, at: [3, 8], on: search, script: jar-bo }
+  - { id: jar-by-side, at: [4, 7], on: search, script: jar-empty }
+  - { id: cart-mab, at: [40, 24], on: search, script: cart-mab }
+  - { id: cart-mab-right, at: [41, 24], on: search, script: cart-mab }
+  - { id: ember-lamp, at: [4, 35], on: search, script: ember-lamp }
+  - { id: old-tree-0, at: [21, 18], on: search, script: old-tree }
+  - { id: old-tree-1, at: [22, 18], on: search, script: old-tree }
+  - { id: old-tree-2, at: [23, 18], on: search, script: old-tree }
+  - { id: old-tree-3, at: [24, 18], on: search, script: old-tree }
+  - { id: old-tree-4, at: [21, 17], on: search, script: old-tree }
+  - { id: old-tree-5, at: [24, 17], on: search, script: old-tree }
+  - { id: old-tree-6, at: [22, 17], on: search, script: old-tree }
+  - { id: old-tree-7, at: [23, 17], on: search, script: old-tree }
+  - { id: locked-white, at: [12, 29], on: search, script: locked-white }
+  - { id: locked-green, at: [28, 29], on: search, script: locked-green }
+  - { id: locked-north, at: [18, 8], on: search, script: locked-north }
+  - { id: locked-dome, at: [28, 8], on: search, script: locked-dome }
+  - { id: locked-south, at: [30, 35], on: search, script: locked-south }

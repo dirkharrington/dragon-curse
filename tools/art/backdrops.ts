@@ -2,6 +2,7 @@ import { VIEW } from '../../src/game/presenters/view';
 import { FLOOR, lit, onFloor, shade, smooth } from './backdropKit';
 import { Canvas, dither, noise } from './canvas';
 import { buildCoastBackdrops } from './coastBackdrops';
+import { buildDesertBackdrops } from './desertBackdrops';
 import type { Ramp } from './palette';
 
 const lantern = (canvas: Canvas, x: number, y: number): Canvas =>
@@ -352,5 +353,5 @@ const roots = (): Canvas => {
 
 /** The places where battles are fought, by name. */
 export function buildBackdrops(): Record<string, Canvas> {
-  return { cellar: cellar(), barrow: barrow(), vale: vale(), hall: hall(), crypt: crypt(), wood: wood(), roots: roots(), ...buildCoastBackdrops() };
+  return { cellar: cellar(), barrow: barrow(), vale: vale(), hall: hall(), crypt: crypt(), wood: wood(), roots: roots(), ...buildCoastBackdrops(), ...buildDesertBackdrops() };
 }

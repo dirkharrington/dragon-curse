@@ -1,0 +1,111 @@
+id: mine-deep
+name: Below the Galleries
+music: mines
+ground: |2
+  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGggGGGGG
+  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGggGGGGG
+  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGggGGGGG
+  GGggggggggggGVVVVVVVVGggggggggGGGGGgggggggGG
+  GGggggggggggGVVVVVVVVGggggggggGGGGGgggggggGG
+  GGggggggggggGVVVVxxxxxggggggggGGGGGgggggggGG
+  GGggggggggggGVVVVxVVVGggggggggggggggggggggGG
+  GGggggggggggGVVVVxVVVGggggggggGGGGGgggggggGG
+  GGggggggggggxxxxxxVVVGggggggggGGGGGgggggggGG
+  GGggggggggggGVVVVxVVVGGGGGGGGGGGGGGgggggggGG
+  GGGGggGGGGGGGVVVVxVVVGGGGGGGGGGGGGGGGGGGGGGG
+  GGGGggGGGGGGGVVVVxVVVGGGggggggggGGGGGGGGGGGG
+  GGGGggGGGGGGGVVVVxVVVGGGggggggggGGGGGGGGGGGG
+  GGGGggGGGGGGGVVVVxVVVGGGggggggggGGGGGGGGGGGG
+  GGggggggggggGVVVVxVVVGGGGGggGGGGGGGGGGGGGGGG
+  GGggggggggggGVVVVxVVVGGGGGggGGGGGGGGGGGGGGGG
+  GGggggggggggGVVVVxVVVGGGGGggGGGGGGGGggggggGG
+  GGggggggggggGVVVVxVVVGGGGGggGGGGGGGGggggggGG
+  GGggggggggggGVVVVxVVVGGGGGggGGGGGGGGggggggGG
+  GGGGGGGGggGGGVVVVxVVVGggggggggggGGGGggggggGG
+  GGGGGGGGggGGGVVVVxVVVGggggggggggGGGGggggggGG
+  GGGGGGGGggGGGVVVVxVVVGggggggggggggggggggggGG
+  GGGggggggggGGVVVVxxxxxggggggggggggggggggggGG
+  GGGggggggggGGVVVVVVVVGggggggggggGGGGggggggGG
+  GGGggggggggGGVVVVVVVVGggggggggggGGGGggggggGG
+  GGGggggggggGGVVVVVVVVGGGGGGGGGGGGGGGggggggGG
+  GGGGGGGGGGGGGVVVVVVVVGGGGGGGGGGGGGGGggggggGG
+  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+props: |2
+  ............................................
+  ............................................
+  ...^......................^.............^...
+  ......*..................................*..
+  ............................................
+  ........a..................%................
+  ............................................
+  ........u...................................
+  ......................!....*..........%.....
+  ..x........!.......................!u.......
+  ...........................^................
+  ............................................
+  ....%.......................................
+  .......^.......................*............
+  ...........*................................
+  ....%..&.................................^..
+  ............................................
+  ......$.....................................
+  ..!......$...............^.%........*.......
+  .......................*..u.................
+  ..........................$...%.............
+  .................................%.....$....
+  .......$..%................%................
+  ............................................
+  .......&.......................!....%.......
+  ..........*.................................
+  ....................................!.......
+  ............................................
+  ............................................
+  ............................................
+zones:
+  mine-floor: mine-deep
+place:
+  - { prop: stairs-up, at: [4, 3] }
+  - { prop: ore-cart, at: [12, 8] }
+  - { prop: ore-cart, at: [21, 5] }
+  - { prop: ore-cart, at: [21, 22] }
+  - { prop: torn-track, at: [14, 8], when: '!track-mended' }
+  - { prop: mended-track, at: [14, 8], when: track-mended }
+  - { prop: tool-rack, at: [9, 3] }
+  - { prop: lever, at: [4, 23], when: '!points-four' }
+  - { prop: lever-pulled, at: [4, 23], when: points-four }
+  - { prop: mine-spring, at: [38, 16] }
+  - { prop: sleepers, at: [28, 11], when: '!has-timber' }
+  - { prop: chest, at: [41, 9], when: '!deep-chest-hall' }
+  - { prop: chest-open, at: [41, 9], when: deep-chest-hall }
+  - { prop: chest, at: [41, 26], when: '!deep-chest-spring' }
+  - { prop: chest-open, at: [41, 26], when: deep-chest-spring }
+  - { prop: chest, at: [3, 25], when: '!deep-chest-west' }
+  - { prop: chest-open, at: [3, 25], when: deep-chest-west }
+  - { prop: chest, at: [24, 11], when: '!deep-chest-north' }
+  - { prop: chest-open, at: [24, 11], when: deep-chest-north }
+people:
+  - { id: bassett, sprite: bassett, at: [9, 16], facing: left, script: bassett }
+  - { id: hatty, sprite: hatty, at: [39, 19], facing: left, script: hatty }
+  - { id: oske-beam, sprite: oske, at: [32, 6], facing: left, script: oske, when: '!oske-free' }
+  - { id: oske, sprite: oske, at: [28, 3], script: oske, when: oske-free }
+exits:
+  - { at: [4, 3], to: [mine-two, 39, 20, left] }
+  - { at: [37, 0], to: [engine-hall, 12, 20, up] }
+  - { at: [38, 0], to: [engine-hall, 13, 20, up] }
+spots:
+  - { id: cart-deep-j, at: [12, 8], on: search, script: cart-deep-j }
+  - { id: cart-deep-l, at: [21, 5], on: search, script: cart-deep-back }
+  - { id: cart-deep-k, at: [21, 22], on: search, script: cart-deep-back }
+  - { id: miners-anvil, at: [8, 5], on: search, script: miners-anvil }
+  - { id: scrap-crate, at: [2, 9], on: search, script: scrap-crate }
+  - { id: points-four, at: [4, 23], on: search, script: points-four }
+  - { id: mine-spring, at: [38, 16], on: search, script: mine-spring }
+  - { id: mine-spring-right, at: [39, 16], on: search, script: mine-spring }
+  - { id: timber, at: [28, 11], on: search, script: timber, when: '!has-timber' }
+  - { id: timber-right, at: [29, 11], on: search, script: timber, when: '!has-timber' }
+  - { id: deep-chest-hall, at: [41, 9], on: search, script: deep-chest-hall, when: '!deep-chest-hall' }
+  - { id: deep-chest-spring, at: [41, 26], on: search, script: deep-chest-spring, when: '!deep-chest-spring' }
+  - { id: deep-chest-west, at: [3, 25], on: search, script: deep-chest-west, when: '!deep-chest-west' }
+  - { id: deep-chest-north, at: [24, 11], on: search, script: deep-chest-north, when: '!deep-chest-north' }

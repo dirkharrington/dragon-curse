@@ -1,0 +1,40 @@
+id: ninth-house
+name: Number Nine
+music: dunmarrow
+later:
+  - { music: dunmarrow-named, when: miners-home }
+ground: |2
+  MMMMMMMMMMMMMM
+  MMMMMMMMMMMMMM
+  MiiiiiiiiiiiiM
+  MiiiiiiiiiiiiM
+  MiiiiiiiiiiiiM
+  MiiiiiiiiiiiiM
+  MiiiiiiiiiiiiM
+  MiiiiiiiiiiiiM
+  MiiiiiiiiiiiiM
+  MMMMMMiMMMMMMM
+props: |2
+  ..............
+  ..............
+  .k..o.........
+  ..............
+  .CCC..........
+  ..............
+  .........s..s.
+  ..............
+  .p..........p.
+  ......m.......
+place:
+  - { prop: hearth, at: [2, 2] }
+  - { prop: bed, at: [7, 2] }
+  - { prop: bed, at: [9, 2] }
+  - { prop: bed, at: [11, 2] }
+  - { prop: rug, at: [5, 5] }
+  - { prop: table, at: [10, 6] }
+people:
+  - { id: safi, sprite: safi, at: [2, 3], script: safi }
+exits:
+  - { at: [6, 9], to: [dunmarrow, 9, 21, down] }
+spots:
+  - { id: inn-sign, at: [4, 2], on: search, script: inn-sign }

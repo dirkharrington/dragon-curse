@@ -1,0 +1,41 @@
+id: gallery-thirteen
+name: Gallery 13
+music: mines
+ground: |2
+  GGGGGGGGGGGGG
+  GGGGGGGGGGGGG
+  GgggggggggggG
+  GgggggggggggG
+  GgggggggggggG
+  GgggggggggggG
+  GgggggggggggG
+  GgggggggggggG
+  GgggggggggggG
+  GGGGGGgGGGGGG
+props: |2
+  .............
+  ...^.....^...
+  .*...........
+  .............
+  .............
+  .............
+  .............
+  .............
+  .z.........z.
+  .............
+place:
+  - { prop: kettle, at: [9, 3] }
+  - { prop: cups, at: [3, 4] }
+  - { prop: cups, at: [5, 4] }
+  - { prop: bench, at: [3, 5] }
+  - { prop: bench, at: [5, 5] }
+  - { prop: bed, at: [11, 2] }
+  - { prop: rug, at: [7, 5] }
+exits:
+  - { at: [6, 9], to: [mine-two, 35, 29, down] }
+spots:
+  - { id: ember-kettle, at: [9, 3], on: search, script: ember-kettle }
+  - { id: mugs-1, at: [3, 4], on: search, script: mugs }
+  - { id: mugs-2, at: [4, 4], on: search, script: mugs }
+  - { id: mugs-3, at: [5, 4], on: search, script: mugs }
+  - { id: mugs-4, at: [6, 4], on: search, script: mugs }

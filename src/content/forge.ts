@@ -75,6 +75,14 @@ export const FORGE: ForgeBook = {
       price: { gold: 200, materials: { pearl: 2 } },
       recipe: 'recipe-tide',
     },
+    {
+      id: 'wellspring',
+      name: 'Wellspring',
+      description: 'Quenched in water that never saw the sun. Every blow gives back a little magic.',
+      slots: ['weapon'],
+      price: { gold: 260, materials: { heartwood: 1, 'frost-glass': 1, 'storm-glass': 1 } },
+      recipe: 'recipe-wellspring',
+    },
   ],
   marks: {
     weapon: { name: 'First Word', description: 'The first blow of a battle is always a critical hit.' },

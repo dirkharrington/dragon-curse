@@ -35,6 +35,8 @@ export const QUESTS: readonly Quest[] = [
       from('light-burns', 'The marks are letters of one name. Whoever cursed the king is trying to lose it, piece by piece.'),
       from('ship-yours', 'He sailed for Dunmarrow, far in the south. Now you have a ship as well.'),
       from('saw-dunmarrow', 'You have crossed the Grey Sound. In Dunmarrow he asked for the way to the mines.'),
+      from('beat-ironmaw', 'He wanted to see whether people without names do as they are told. They did, for eleven days.'),
+      from('read-wall', 'The wall below the mines speaks of a temple in the desert. That is where he has gone.'),
     ],
     // It ends with the last chapter.
     done: null,
@@ -146,9 +148,54 @@ export const QUESTS: readonly Quest[] = [
     from: 'Thora',
     notes: [
       from('heard-of-sunsteel', 'Dawnbrand is mended, but not finished. It wants sunsteel, from the desert behind Dunmarrow.'),
+      from('read-wall', 'Under the temple of the sun lies iron that remembers it. The temple is in the desert, in the south.'),
     ],
     // It ends with the sunsteel, in chapter 4.
     done: null,
+  },
+  {
+    id: 'twenty-three',
+    name: 'Twenty-Three',
+    from: 'Osric',
+    notes: [
+      from('chapter-four', 'In Dunmarrow people have numbers instead of names. Ask in the counting house who thought of that.'),
+      from('met-halla', 'Twenty-three miners are under the ground. Only number 212, at the glassworks, still goes down there.'),
+      from('tamsin-joined', 'Tamsin has the key to the mines. The way down is outside the east gate, below the great wheel.'),
+      from('saw-carts', 'Carts cross the chasms. A lever sets the points, and the points decide where a cart goes.'),
+      from('found-gallery-fourteen', 'You are below Gallery 14. Something large is digging down there, and does not stop.'),
+      from('beat-ironmaw', 'The miners are free. Their lift goes up to the pit head from the last gallery.'),
+      from('lift-runs', 'The miners are going home. Go into the city with them, by the east gate.'),
+      from('miners-home', 'All twenty-three are home, and each of them has been called by name.'),
+    ],
+    done: flags('miners-home'),
+  },
+  {
+    id: 'hide-and-seek',
+    name: 'Ready or Not',
+    from: 'Juno',
+    notes: [
+      from('seek-asked', 'Juno has been counting for three days. Bo, Mab and a dog called Biscuit are still hidden.'),
+      { when: flags('seek-asked', 'found-bo'), text: 'You have found Bo. Mab and the dog are still hidden.' },
+      { when: flags('seek-asked', 'found-mab'), text: 'You have found Mab. Bo and the dog are still hidden.' },
+      { when: flags('seek-asked', 'found-dog'), text: 'You have found the dog. Bo and Mab are still hidden.' },
+      { when: flags('seek-asked', 'found-bo', 'found-mab'), text: 'Only the dog is still hidden. He likes places that smell of dinner.' },
+      { when: flags('seek-asked', 'found-bo', 'found-dog'), text: 'Only Mab is still hidden. She is small enough to fit under nearly everything.' },
+      { when: flags('seek-asked', 'found-mab', 'found-dog'), text: 'Only Bo is still hidden. His place is the best in the city, he says.' },
+      { when: flags('seek-asked', 'found-bo', 'found-mab', 'found-dog'), text: 'You have found all three. Tell Juno that she can stop counting.' },
+      from('seek-done', 'Now it is your turn to hide. Juno will count to nine thousand.'),
+    ],
+    done: flags('seek-done'),
+  },
+  {
+    id: 'duchess',
+    name: 'The Twenty-Fourth',
+    from: 'Grandfather Tull',
+    notes: [
+      from('duchess-asked', "Tull's canary is still in the mine. She has no number, so nobody has missed her. She likes seed."),
+      from('duchess-found', 'The Duchess was in a gallery off the junction, where the points usually do not lead.'),
+      from('duchess-home', 'Twenty-four came home. Tull has always said so.'),
+    ],
+    done: flags('duchess-home'),
   },
   {
     id: 'three-names',

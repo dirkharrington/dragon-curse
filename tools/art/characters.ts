@@ -600,6 +600,28 @@ const LOOKS: Readonly<Record<string, Look>> = {
     skin: ['bark1', 'bark2', 'skin1'],
     pieces: ['beard', 'apron'],
   },
+  porter: {
+    hair: ['ink', 'dusk', 'bark0'],
+    clothes: ['bark1', 'bark3', 'bark4'],
+    trim: 'fire1',
+    trousers: ['stone0', 'stone1'],
+    skin: ['bark1', 'bark2', 'skin1'],
+    pieces: ['headscarf', 'beard'],
+  },
+  weaver: {
+    hair: ['bark0', 'bark1', 'bark2'],
+    clothes: ['leaf0', 'leaf2', 'leaf3'],
+    trim: 'stone4',
+    skin: ['bark0', 'bark1', 'bark2'],
+    pieces: ['longHair', 'skirt'],
+  },
+  clerk: {
+    hair: ['stone1', 'stone2', 'stone3'],
+    clothes: ['dusk', 'sky0', 'sky1'],
+    trim: 'fire4',
+    trousers: ['dusk', 'stone0'],
+    pieces: ['glasses'],
+  },
   safi: {
     hair: ['ink', 'dusk', 'bark0'],
     clothes: ['leaf0', 'leaf1', 'sky2'],

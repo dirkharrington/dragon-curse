@@ -1,0 +1,50 @@
+id: counting-house
+name: The Counting House
+music: dunmarrow
+later:
+  - { music: dunmarrow-named, when: miners-home }
+ground: |2
+  MMMMMMMMMMMMMMM
+  MMMMMMMMMMMMMMM
+  MiiiiiiiiiiiiiM
+  MiiiiiiiiiiiiiM
+  MiiiiiiiiiiiiiM
+  MiiiiiiiiiiiiiM
+  MiiiiiiiiiiiiiM
+  MiiiiiiiiiiiiiM
+  MiiiiiiiiiiiiiM
+  MMMMMMMiMMMMMMM
+props: |2
+  ...............
+  ...............
+  ...............
+  ...............
+  ...K...........
+  ...............
+  ...............
+  ...............
+  .............K.
+  .......m.......
+place:
+  - { prop: tag-board, at: [1, 2] }
+  - { prop: tag-board, at: [4, 2] }
+  - { prop: bookshelf, at: [9, 2] }
+  - { prop: bookshelf, at: [12, 2] }
+  - { prop: desk, at: [6, 5] }
+  - { prop: abacus, at: [1, 6] }
+  - { prop: desk, at: [11, 6] }
+  - { prop: rug, at: [6, 6] }
+people:
+  - { id: halla, sprite: halla, at: [7, 4], script: halla, when: '!miners-home' }
+  - { id: perrow, sprite: clerk, at: [12, 5], script: perrow }
+exits:
+  - { at: [7, 9], to: [dunmarrow, 10, 11, down] }
+spots:
+  - { id: tag-board-counting, at: [1, 2], on: search, script: tag-board }
+  - { id: tag-board-counting-2, at: [2, 2], on: search, script: tag-board }
+  - { id: tag-board-counting-3, at: [4, 2], on: search, script: tag-board }
+  - { id: tag-board-counting-4, at: [5, 2], on: search, script: tag-board }
+  - { id: abacus, at: [1, 6], on: search, script: abacus }
+  - { id: abacus-right, at: [2, 6], on: search, script: abacus }
+  - { id: ledger, at: [9, 2], on: search, script: ledger }
+  - { id: ledger-right, at: [10, 2], on: search, script: ledger }

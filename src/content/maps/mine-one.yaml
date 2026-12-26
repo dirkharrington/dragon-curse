@@ -1,0 +1,104 @@
+id: mine-one
+name: Galleries 1 to 6
+music: mines
+ground: |2
+  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+  GGggggggggggGGGGgggGGGGGgggggggggggGGG
+  GGggggggggggGGGGgggGGGGGgggggggggggGGG
+  GGgggggggggggggggggGGGGGgggggggggggGGG
+  GGgggggggggggggggggGGGGGgggggggggggGGG
+  GGggggggggggGGGGgggGxxxxgggggggggggGGG
+  GGGGGggGGGGGGGGGGGGGxGGGgggggggggggGGG
+  GGGGGggGGGGGGGGGGGGGxGGGGGGGGGGGGGGGGG
+  GGGGGggGGGGGGGVVVVVVxVVGGGGGGGGGGGGGGG
+  GGGGGggGGGGGGGVVVVVVxVVGGGggggggggggGG
+  GGGGGggGGGGGGGVVVVxxxVVGGGggggggggggGG
+  GGGGGggGGGGGGGVVVVxVVVVGGGggggggggggGG
+  GGgggggggggggGVVVVxVVVVGGGggggggggggGG
+  GGgggggggggggGVVVVxVVVVGGGggggggggggGG
+  GGgggggggggggGVVVVxVVVVGGGGGGGggGGGGGG
+  GGgggggggggggxxxxxxVVVVGGGGGGGggGGGGGG
+  GGgggggggggggGVVVVxVVVVGGGGGGGggGGGGGG
+  GGgggggggggggGVVVVxVVVVGGGGGGGggGGGGGG
+  GGGggGGGGGGGGGVVVVxVVVVGggggggggggggGG
+  GGGggGGGGGGGGGVVVVxVVVVGggggggggggggGG
+  GGGggGGGGGGGGGVVVVxxxxxxggggggggggggGG
+  GGggggggggGGGGVVVVVVVVVGggggggggggggGG
+  GGggggggggGGGGVVVVVVVVVGggggggggggggGG
+  GGggggggggGGGGGGGGGGGGGGggggggggggggGG
+  GGGGGGGGGGGGGGGGGGGGGGGGggggggggggggGG
+  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+  GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+props: |2
+  ......................................
+  ......................................
+  .........^...................^........
+  ........*..................xx.ox......
+  ......................................
+  .........$............................
+  ......................................
+  ..!............................%......
+  ........................!....o...*....
+  ......................................
+  .................................^....
+  ............................*.........
+  ......................................
+  ....^.....................%...........
+  ...........!*...............%.$.......
+  ....&.....................!...........
+  ..*.....%.............................
+  ....$..........................$......
+  ......................................
+  ......%u...................^..........
+  ..............................*....!..
+  ...&........................u....%....
+  ......................................
+  ....u.................................
+  ..............................%.......
+  ......................................
+  .............................%.....%..
+  ......................................
+  ......................................
+  ......................................
+zones:
+  mine-floor: mine-upper
+place:
+  - { prop: ladder, at: [4, 3] }
+  - { prop: ore-cart, at: [13, 17] }
+  - { prop: ore-cart, at: [23, 7] }
+  - { prop: ore-cart, at: [23, 22] }
+  - { prop: lever, at: [5, 24], when: '!points-one' }
+  - { prop: lever-pulled, at: [5, 24], when: points-one }
+  - { prop: chest, at: [17, 4], when: '!mine-chest-first' }
+  - { prop: chest-open, at: [17, 4], when: mine-chest-first }
+  - { prop: chest, at: [34, 4], when: '!mine-chest-stores' }
+  - { prop: chest-open, at: [34, 4], when: mine-chest-stores }
+  - { prop: chest, at: [25, 26], when: '!mine-chest-dark' }
+  - { prop: chest-open, at: [25, 26], when: mine-chest-dark }
+  - { prop: stairs-down, at: [34, 12] }
+  - { prop: tool-rack, at: [32, 3] }
+  - { prop: gallery-board, at: [7, 2] }
+  - { prop: gallery-board, at: [26, 2] }
+  - { prop: gallery-board, at: [30, 10] }
+people:
+  - { id: jem, sprite: jem, at: [29, 6], facing: left, script: jem }
+  - { id: wim, sprite: miner, at: [33, 24], facing: left, script: wim }
+exits:
+  - { at: [4, 3], to: [pit-head, 15, 9, down] }
+  - { at: [34, 12], to: [mine-two, 4, 4, down] }
+spots:
+  - { id: cart-one-a, at: [13, 17], on: search, script: cart-one-a }
+  - { id: cart-one-b, at: [23, 7], on: search, script: cart-one-back }
+  - { id: cart-one-c, at: [23, 22], on: search, script: cart-one-back }
+  - { id: points-one, at: [5, 24], on: search, script: points-one }
+  - { id: mine-chest-first, at: [17, 4], on: search, script: mine-chest-first, when: '!mine-chest-first' }
+  - { id: mine-chest-stores, at: [34, 4], on: search, script: mine-chest-stores, when: '!mine-chest-stores' }
+  - { id: mine-chest-dark, at: [25, 26], on: search, script: mine-chest-dark, when: '!mine-chest-dark' }
+  - { id: cart-lesson, at: [10, 17], on: touch, script: cart-lesson, when: '!saw-carts' }
+  - { id: cart-lesson-2, at: [10, 16], on: touch, script: cart-lesson, when: '!saw-carts' }
+  - { id: cart-lesson-3, at: [10, 18], on: touch, script: cart-lesson, when: '!saw-carts' }
+  - { id: cart-lesson-4, at: [10, 15], on: touch, script: cart-lesson, when: '!saw-carts' }
+  - { id: cart-lesson-5, at: [10, 19], on: touch, script: cart-lesson, when: '!saw-carts' }
