@@ -19,6 +19,7 @@ Wild creatures turn up in cellars, caves and open country. You are safe on a roa
 | Order | What it does |
 |---|---|
 | Attack | A blow with your weapon. One in 32 is a critical hit, which goes straight through armour |
+| All attack | Everyone strikes the first enemy still standing. Good for easy fights |
 | Skills | Stronger, but costs MP. New ones come with new levels |
 | Items | Drink a potion or use a cure |
 | Defend | Halves all damage until the round is over |
@@ -27,6 +28,8 @@ Wild creatures turn up in cellars, caves and open country. You are safe on a roa
 **When an enemy draws breath, rears up or lies in wait, defend.** An exclamation mark above its head says the same. Its biggest attack comes in the next round.
 
 **When an enemy raises its shield, break it.** Behind it, blows do very little. Three of them wear it down, or a single Hammer Blow, and then the enemy loses its turn.
+
+**When an enemy grows back, burn it.** It does not recover in a round in which fire has touched it.
 
 Some creatures cannot stand fire, frost or storm, and some hardly notice them. The game says so when you try.
 
@@ -37,8 +40,20 @@ Some creatures cannot stand fire, frost or storm, and some hardly notice them. T
 | Sleep | You miss your turns until it passes or something hits you |
 | Silence | No skills that cost MP |
 | Stun | You miss one turn |
+| Weakened | You deal a quarter less harm |
+| Shielded | You take a quarter less harm. This one is good news |
 
 Every status ends with the battle.
+
+## Companions
+
+Others join you on the way, and stay. They walk behind Rowan and never block a path.
+
+- **Everyone gains the full experience** of a fight, also whoever has fallen.
+- **Each of them wears their own gear.** Pick a hero with left and right under Equipment. Some things, such as bows, only fit one of them.
+- **A hero at 0 HP has fallen.** Waking Salts wake them during a battle. After a victory they get up by themselves, with 1 HP.
+- You have only lost when everyone has fallen.
+- Going back a step while you give orders takes back the last one.
 
 ## If you lose
 

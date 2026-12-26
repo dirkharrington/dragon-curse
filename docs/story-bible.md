@@ -35,6 +35,21 @@ Rowan, a blacksmith's apprentice of eighteen, carries a sword to the castle for 
 | Sir Halvard | To be told that he may go | Nothing. He swore not to leave his post, and nobody ever took the oath back |
 | Vezarin | To be answered | His question was: "What would a dragon be, if you took away its name?" |
 
+## The people of chapter 2
+
+| Name | Wants | Hides |
+|---|---|---|
+| Wren | To hear her grandmother say her name | That the days in the forest frightened her. She thinks she was gone for a morning. It was nine days |
+| Sorrel | Wren back | Nothing she knows of. She put out a second cup every evening, and could not say for whom |
+| Alder | To keep the village in order until it remembers itself | That he has forgotten his own name as well |
+| Tobin | The word for what he does | Nothing |
+| Ebba | To be as good a smith as Old Ida | That she lost the word for "hammer" first |
+| Bram and Linnet | To be allowed to love somebody whose name they do not know | That they are married. They have forgotten it themselves |
+| Midge | Somebody to hop with | That she knew her name the whole time |
+| Mother Bramble | To give the names back | Nothing. She is the oldest tree. The name of every child in Thornhollow is whispered to her, so that somebody will always know it |
+
+**What Vezarin did there.** He asked Mother Bramble, very politely, to keep one word for him. It was the letter U, and it burned the ten thousand names around it. Before he left he tried those names on, "like coats". He held each one up against something very big, and none of them would fit. That is why the forest forgot, and it is the first hint that he is looking for a name to rule the dragon by.
+
 ## What has happened before
 
 1. **Two hundred years ago** Dawnbrand broke in the last dragon war. Sir Halvard carried it. He was buried with the heart of the steel, and the rest went into the vault.
@@ -43,7 +58,7 @@ Rowan, a blacksmith's apprentice of eighteen, carries a sword to the castle for 
 4. **Thirty years ago** Vezarin asked his question at court. King Aldric, young and new to the crown, banished him instead of asking how he knew the answer.
 5. **This spring** Vezarin took the name of Aurelis and called what was left Cindermaw.
 
-The name has seven letters, and so there are seven fragments: A, U, R, E, L, I, S.
+The name has seven letters, and so there are seven fragments: A, U, R, E, L, I, S. The A was on Gnawbrand, the U in Mother Bramble.
 
 ## Chapter by chapter
 

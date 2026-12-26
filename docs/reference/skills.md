@@ -11,3 +11,10 @@ What the heroes learn, and at which level.
 | Rowan | 6 | Ringing Strike | 4 | A blow that rings like a bell. Often stuns. |
 | Rowan | 8 | Spark Shower | 6 | Hot sparks for everyone on the other side. |
 | Rowan | 10 | White Heat | 6 | The blade goes white, and so do the faces in front of it. |
+| Rowan | 13 | Stand Fast | 5 | Steps in front of the others for a round, and takes what was meant for them. |
+| Rowan | 17 | Quench | 7 | Hot steel and cold water. A blow of frost that often weakens. |
+| Wren | 3 | Pin Down | 4 | An arrow through the sleeve. Often weakens whoever wears it. |
+| Wren | 7 | Fire Arrow | 4 | What grows back does not grow back where it burns. |
+| Wren | 11 | Arrow Rain | 7 | Straight up, and then wait. Hits everyone on the other side. |
+| Wren | 15 | Gran's Tea | 6 | Nobody asks what is in it. Restores HP and cures poison, burns and silence. |
+| Wren | 19 | Heartshot | 10 | One breath in, half a breath out. A single arrow, where it counts. |

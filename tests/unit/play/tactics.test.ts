@@ -102,7 +102,7 @@ describe('ordersFor', () => {
       { level: 1, skillId: 'sparks' },
     ];
     /** A world in which both heroes know fire, and the boss is not like the others. */
-    const worldWith = (boss: Partial<Enemy>) =>
+    const worldWith = (boss: Partial<Enemy>, skillsToo: Partial<typeof content.skills> = {}) =>
       makeContent({
         heroes: { rowan: { ...plan, id: 'rowan', skills }, wren: { ...plan, skills } },
         skills: {
@@ -112,6 +112,7 @@ describe('ordersFor', () => {
             id: 'torch',
             effects: [{ type: 'strike', power: 1.2, element: 'fire' }],
           } as never,
+          ...(skillsToo as typeof content.skills),
         },
         enemies: { ...content.enemies, Boss: { ...content.enemies['Boss'], ...boss } as never },
       });
@@ -130,6 +131,15 @@ describe('ordersFor', () => {
       expect(ordersIn(worldWith({ regrowth: 0.1 }))).toEqual(['sparks', 'smash']);
       // A burning blade does it with every blow, so nothing has to be done about it.
       expect(ordersIn(worldWith({ regrowth: 0.1 }), 'ember')).toEqual(['smash', 'smash']);
+    });
+
+    it('knows that a burning blade does not set magic on fire', () => {
+      const plain = {
+        ...content.skills['sparks'],
+        effects: [{ type: 'blast', amount: 10, perWisdom: 1, element: null }],
+      };
+      const world = worldWith({ defence: 24, regrowth: 0.1 }, { sparks: plain as never });
+      expect(ordersIn(world, 'ember')).toEqual(['smash', 'sparks']);
     });
 
     it('uses what hurts most', () => {

@@ -49,7 +49,8 @@ spots:
 - Squares are counted from 0, from the top left.
 - An exit must not arrive on top of another exit.
 - The `|2` keeps the spaces at the start of a grid.
-- Props with `hangs` in `src/content/props.ts`, such as banners, belong on a wall. All others need ground below them.
+- Props with `hangs` in `src/content/props.ts`, such as banners, belong on a wall. All others need ground below them. Those that float, such as lily pads, belong on water.
+- A path that leads back to itself is a spot with `on: touch` whose script ends in a `warp`. `paths-stones` shows how.
 
 ## Conditions
 
@@ -90,6 +91,7 @@ shed-chest:
 | `rest: everyone` | Gives back all health and magic |
 | `shrine: here` | The party wakes up here after a defeat |
 | `shop`, `forge: open` | Opens a shop or a forge. The script goes on when the player leaves it |
+| `join` | Somebody joins the party for good, on Rowan's level. Their `joinsAt` in `src/content/heroes.ts` is the lowest level they come with |
 | `reforge` | Turns one piece of gear into another: `[from, to]`. It keeps its level and its temper, wherever it is |
 | `battle`, `background` | Starts a battle against a list of enemies. The script goes on after a victory, and stops after a defeat |
 | `rounds` | Belongs to `battle`. It ends after so many rounds, nobody can fall, and the script goes on |
@@ -180,17 +182,26 @@ Both are lists for the journal, in `src/content/quests.ts` and `src/content/secr
 | `every` | Uses the move in every so many rounds, whatever its weight |
 | `below` | Only uses the move when it has less than this share of its health |
 
+These belong to the enemy itself, and suit a boss:
+
+| Part | Meaning |
+|---|---|
+| `regrowth` | The share of its health that it gets back in every round, unless fire has touched it |
+| `phases` | States that take turns, such as a lamp that is lit and dark. Each has its own `moves`, its own picture behind the battle, and how much `steel` and `magic` get through. `nears` is said a round before |
+
 The journal lists every creature. An enemy that nobody can beat yet needs `isListed: false`, or the list could never be completed.
 
 New moves go into `src/content/skills.ts`. A move that hurts a lot needs a warning: give it a `windUp` that names the real blow as `next`. The content check insists on one for every boss.
 
 A battle has room for two words about what is wrong with a hero, such as "Poisoned Asleep". A test fails when the enemies of one group can cause more than that.
 
-A boss also needs a trial in `tools/play/trials.ts`, with the level and gear a player should have by then.
+A boss also needs a trial in `tools/play/trials.ts`, with the level and gear a player should have by then, and with everything that has to make a difference: `without` lists upgrades, or an element that nobody uses. A zone needs one, too.
 
 ## Skills for heroes
 
 Add the skill to `src/content/skills.ts`, and the level it is learned at to `src/content/heroes.ts`.
+
+What a skill causes stands in one line above the battle. `says` therefore has to be short enough for the longest name of an enemy. A test checks this.
 
 ## Music
 

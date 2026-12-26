@@ -28,4 +28,14 @@ Everyone who can speak.
 | Wilmot | Has fed the birds at the fountain every day for forty years. | `wilmot` |
 | Guard | One of the castle guard. | `guard` |
 | Sir Halvard | Swore to stand here until somebody relieved him. That was two hundred years ago. | `halvard` |
+| Wren | A ranger of Thornwood, who has never been lost before this morning. | `wren` |
+| Alder | The reeve of Thornhollow. Writes everything down, while there are still words for it. | `alder` |
+| Tobin | Keeps the inn of Thornhollow, and can no longer say so. | `tobin` |
+| Ebba | The smith of Thornhollow. Has forgotten what it is called, but not how it is done. | `ebba` |
+| Sorrel | Knows every herb in the forest. Raised Wren. | `sorrel` |
+| Midge | Eight years old, and the best at hopscotch. | `midge` |
+| Bram | Has mended the same fence for a week, and does not know why. | `bram` |
+| Linnet | Has a ring, and nobody to go with it. | `linnet` |
+| Jory | Rides for the harbour of Saltwick. Has not slept since the light went out. | `jory` |
+| Mother Bramble | The oldest tree in Thornwood. Every name in the village was whispered to her first. | `null` |
 | Vezarin | A wizard with very good manners. So far, only a voice. | `null` |

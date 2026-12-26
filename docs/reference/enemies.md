@@ -22,4 +22,11 @@ Everything that fights back. **Bosses are listed too**, so this page spoils who 
 | Shiver | You know the feeling when somebody walks over your grave? This is that somebody. | 40 | 32 | 20 | 14 | resists frost, weak to fire | Cold Breath, Attack | 36 | 26 | `shiver` |
 | Strongbox | It was told to guard the gold. It was not told against whom. | 74 | 47 | 34 | 6 | weak to storm | Attack, Open Wide | 60 | 140 | `strongbox` |
 | Sir Halvard (boss) | Swore not to leave his post until he was relieved. For two hundred years nobody came. | 210 | 92 | 30 | 8 | resists frost | Raise Shield, Attack, Long Watch, Grave Chill | 240 | 200 | `halvard` |
+| Thornling | Cut off an arm, and it grows two. Only fire makes it think twice. | 68 | 62 | 16 | 16 | weak to fire | Attack, Thorn Lash | 48 | 30 | `thornling` |
+| Wayward Sign | It has sent people the right way for ninety years. Nobody ever said thank you. | 80 | 66 | 32 | 9 | weak to fire | Attack, Wrong Way | 52 | 40 | `wayward-sign` |
+| Whisper Moth | Eats words. It likes the long ones best, but it will take a name. | 56 | 60 | 14 | 32 | weak to fire | Attack, Swallow Words | 44 | 34 | `whisper-moth` |
+| Moss Boar | It lay down for a nap, and got up as a small hill. | 124 | 74 | 26 | 14 | weak to frost | Attack, Paw the Ground | 84 | 56 | `moss-boar` |
+| Acorn Knight | Sworn to protect the oak. So far it has mostly protected it from squirrels. | 78 | 74 | 44 | 14 | resists frost, weak to storm | Attack, Acorn Helmet | 66 | 54 | `acorn-knight` |
+| Hollow Owl | It knew everybody in the forest. Now it asks, and nobody can tell it. | 88 | 66 | 22 | 28 | resists storm, weak to fire | Attack, Who? | 68 | 50 | `hollow-owl` |
+| Mother Bramble (boss) | The oldest tree of Thornwood. She keeps every name that was ever whispered to her. | 700 | 116 | 34 | 18 | weak to fire | Raise Roots, Attack, Rain of Thorns, Forgotten | 620 | 500 | `mother-bramble` |
 | Cindermaw (boss) | A dragon with an iron ring around its neck. It sings one note, over and over, and it is always the same wrong one. | 9000 | 90 | 400 | 60 | resists fire | Draw Breath, Tail Sweep, Attack | 0 | 0 | `cindermaw` |

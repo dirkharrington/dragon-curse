@@ -2,6 +2,20 @@
 
 Milestones are listed newest first.
 
+## Milestone 4, first half: chapter 2
+
+- The forest that forgets: Thornwood, the village of Thornhollow, the shifting paths and the Hollow Oak. Twelve new places.
+- Wren, a ranger, joins for good. She has a bow, five skills and gear of her own, and walks behind Rowan.
+- You give orders to every hero. **All attack** sends everyone at the first enemy still standing.
+- Mother Bramble, the third boss, who grows back unless she is burned.
+- Six new wild creatures, seven new pieces of gear, and salts that wake whoever has fallen.
+- Two skills for Rowan, Stand Fast and Quench, and the hidden temper Thorn.
+- Two side quests and seven secrets. Fenn pays for the first five Lost Embers.
+- Materials for upgrades to +4.
+- A shrine at the edge of the forest.
+- Four new songs.
+- Saves from chapter 1 go on into the forest.
+
 ## Between milestones: online and offline
 
 - The game can be played at a public address, on GitHub Pages. Every tested change goes there by itself.

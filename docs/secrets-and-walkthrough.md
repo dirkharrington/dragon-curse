@@ -23,7 +23,17 @@
 | 15 | The Last Post | Beat Sir Halvard at about level 10 |
 | 16 | The royal forge | Bring Orla the heart of the blade. Then put Dawnbrand on under Equipment |
 | 17 | The great hall | Talk to Queen Maren. She has the bridge mended, and gives you 300 gold |
-| 18 | Aldermere Vale | Cross the bridge in the east. Chapter 2 begins |
+| 18 | Aldermere Vale | Cross the bridge in the east. **Chapter 2** begins |
+| 19 | Thornwood | Touch the shrine. Follow the road to its end, and you are back where you came in |
+| 20 | Thornwood, by the signpost | Talk to Wren, and take her along. Now the road leads on |
+| 21 | Thornhollow | See Sorrel, in the house in the south-west. She sells potions, and tells you about the Hollow Oak |
+| 22 | Thornhollow, smithy | Buy from Ebba, and upgrade. If the gold is short, take the bow first |
+| 23 | The shifting paths | Leave by the north gate. Go past the stone with **moss** (north), where the **sunflowers** look (west), and along the **water** (north) |
+| 24 | The Hollow Oak | Touch the shrine outside. Light the lamps on the west and the east side, and the thorns let go of the stairs |
+| 25 | Among the Roots | Light the lamp in the south-west. Touch the shrine in the middle |
+| 26 | Among the Roots | Beat Mother Bramble at about level 16 |
+| 27 | Thornhollow | Go home and see Sorrel. She sends you to the coast. The thorns in the east are gone |
+| 28 | Thornhollow | Take the road east. Chapter 3 begins, in the next version |
 
 ## Side quests
 
@@ -31,11 +41,13 @@
 |---|---|---|
 | Hinges for Tilda | After Gnawbrand, talk to Tilda twice. Use the anvil in the royal forge with two Iron Scrap, and bring her the hinges | Two Frost Glass, two Potions |
 | A Very Large Goose | Corin tells you about it when you leave through the south gate. Take the loaf from the sill of the house with the blue door, and give it to the goose by the lake | Four Iron Scrap, 60 gold, and a Lost Ember under the goose |
+| Three Letters | Ask Tobin in Thornhollow about his board. It lies where the forest keeps what it has lost: leave the clearing with the sunflowers on the side where **one** of them looks | A bed for nothing, 150 gold |
+| Somebody by the Well | Talk to Bram at the fence. Pick a wood lily by the pond in Thornwood, bring it to Linnet at the well, and bring her ring to Bram | Plaited Ring, a charm |
 | Flowers for Nobody | After Gnawbrand, talk to Elder Maud. Pick the dawnbells in the northern hills of the Vale, lay them on the stone without a name in the Old Barrow, and tell her | Silver Bell, a charm |
 
 ## Secrets
 
-The Journal counts 50, which is how many the finished game will have. Six of them can be found now.
+The Journal counts 50, which is how many the finished game will have. Thirteen of them can be found now.
 
 | Secret | Where | Clue |
 |---|---|---|
@@ -45,8 +57,15 @@ The Journal counts 50, which is how many the finished game will have. Six of the
 | The Warm Nest | Under the goose by the lake | Perrin, who sells flags in Aldercrest |
 | The First Letter | After the attack, ask Ilse about "a rat with a brand" | The brand on Gnawbrand |
 | One Hundred Soups | Search the shelf with the cookery books in the castle library. It holds the recipe for the temper Steadfast | Orla, if you ask her for secrets |
+| The Warm Stump | In Thornwood, among the mushrooms south of the first bend | Mushrooms like it warm |
+| The Hot Well | Search the well in Thornhollow | Linnet, who gets hot water from it |
+| Where Lost Things Go | The clearing that the one sunflower looks at. Search the heap | Midge |
+| The Squirrel King | Knock on the round knot in the west wall, Among the Roots | It sounds hollow |
+| The Ember in the Nest | Behind that knot | Roasted nutshells |
+| Old Ida's Four Lines | Light the lamp Among the Roots, then read the wall to the north. It holds the recipe for the temper Thorn | Ebba, if you ask her for secrets |
+| The Second Letter | After the fight, search the roots where Mother Bramble rests, and take the letter | What burned in her chest |
 
-Fenn in Aldercrest collects Lost Embers, and wants five at once. There are three so far.
+Fenn in Aldercrest collects Lost Embers. **Five at once earn you the Ember Brooch**, a charm. There are six so far.
 
 ## Bosses
 
@@ -69,3 +88,15 @@ Every third round it rears up, and in the round after that it bites for more tha
 | **Resists** | Frost, and everything that makes others lose a turn |
 
 Every fourth round he raises his shield, and strikes hard in the round after that. **Break the shield with one Hammer Blow, and he stumbles instead of striking.** Three other blows do it as well, but a single hero is not that quick. So keep 3 MP for every fourth round. If you have none left, defend. Below half of his health a cold wind blows out of his armour, and goes straight through yours.
+
+### Mother Bramble
+
+| | |
+|---|---|
+| **Where** | The nest in the north, Among the Roots |
+| **Ready at** | Level 16. Rowan with Dawnbrand, Wren with a Yew Bow, both with Bark Mail and a Round of Oak, everything upgraded twice. Five Potions and one Waking Salts |
+| **Weak to** | Fire |
+
+She grows back at the end of every round in which nobody has burned her. **So burn her every round:** Wren's Fire Arrow costs 4 MP, and Rowan has Spark Shower and White Heat. A blade with the temper Ember does it with every blow, and leaves you all your magic.
+
+Every fourth round she raises her roots, and in the round after that they come down on everyone. Defend with both: Stand Fast does not help, because the roots are meant for everyone. If someone falls, wake them with Waking Salts, but only after the roots have come down.

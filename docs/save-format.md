@@ -49,7 +49,7 @@ Adding an item, a map or a story flag needs nothing. Raise the version only if `
 
 ## Kept saves
 
-At the end of every milestone, a robot plays the game and its last save is kept:
+At the end of every milestone, and of every chapter that goes online before, a robot plays the game and its last save is kept:
 
 ```bash
 npm run saves:keep -- milestone-2

@@ -56,6 +56,12 @@ A battle that belongs to a scene has a number of `rounds`. It ends after them, a
 
 An enemy that prepares its biggest attack stores it in the state (`prepared`). This is how the warning a turn ahead can be shown, saved and tested.
 
+An enemy can also change with time. `movesOf` and `phaseIn` in `battle/battle.ts` say what it does in a round and in which light. The phase follows from the number of the round, so a save has nothing new to remember.
+
+## The party
+
+`GameState.party` is a list, and the first hero leads. Everyone else is only a picture: `FieldModel` lets each companion walk to the square that the one in front has just left. The rules know nothing about it, so nobody can ever stand in the way, and after a door or a load they all start on one square.
+
 ## Pages
 
 The menu, items, equipment, skills, the journal, shops, the forge, saves and settings are one scene, `PageScene`. Each has a presenter based on `Page`, which says what the lines are and what choosing one does. A new page needs no drawing code.

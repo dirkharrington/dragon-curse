@@ -56,6 +56,12 @@ Each entry says what was decided, why, and what it costs.
 **Why:** Losing materials to bad luck makes people save and load, which is no fun and no challenge.
 **Cost:** Getting stronger has to be limited by materials instead. Each chapter brings the ones for the next level.
 
+## You command everyone, every round
+
+**Decided:** Each hero waits for an order in every round. There are no companions who act by themselves.
+**Why:** What a party does together is the best part of a hard fight, and a companion who wastes the last potion is the worst.
+**Cost:** Easy fights take more presses. "All attack" is there for those, and groups of creatures are fewer and stronger.
+
 ## Saves carry a version and a checksum
 
 **Decided:** A save says which format it has and whether it is whole. Old formats are upgraded step by step.

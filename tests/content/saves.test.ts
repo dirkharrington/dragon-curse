@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { GEAR_SLOTS, newPiece, type GearPiece } from '../../src/core/party/hero';
 import { readSave, summarise, type Save } from '../../src/core/save/save';
 import { buildContent } from '../../tools/content/build';
+import { Robot } from '../../tools/play/robot';
 import { errandFor } from '../../tools/play/way';
 
 const content = buildContent();
@@ -46,5 +47,19 @@ describe('saves from earlier versions', () => {
     expect(summarise(content, reading.save).seconds).toBe(written.seconds);
     // The game goes on from there: people can still be reached.
     expect(errandFor(content, reading.save.state, 'brannoc').facing).not.toBeNull();
+  });
+
+  it.each(['story', 'secrets'])('from the end of chapter 1 go on into the forest, %s', (route) => {
+    const text = readFileSync(join(folder, `milestone-3-${route}.json`), 'utf8');
+    const reading = readSave(content, text);
+    if (!reading.isOk) {
+      throw new Error(reading.why);
+    }
+    const robot = new Robot(content, reading.save.state);
+    for (const id of ['wood-loop', 'wren', 'sorrel']) {
+      robot.visit(id);
+    }
+    expect(robot.state.party.map(({ id }) => id)).toEqual(['rowan', 'wren']);
+    expect(robot.state.flags).toMatchObject({ 'heard-of-oak': true });
   });
 });

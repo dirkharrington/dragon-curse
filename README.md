@@ -4,9 +4,11 @@ A role-playing game for the browser, in the spirit of the 16-bit classics. Rowan
 
 ![The title screen: a dragon over a castle at dusk](tests/e2e/pictures/title.png)
 
-**The game is being built in milestones.** Right now you can play all of chapter 1, from the smithy to the bridge into Thornwood: two bosses, a forge to upgrade weapons and armour, three side quests and six secrets. That takes about an hour and a half. [The changelog](CHANGELOG.md) says what works today.
+**The game is being built in milestones.** Right now you can play chapters 1 and 2, from the smithy to the end of a forest that forgets its own paths: three bosses, a companion, forges to upgrade weapons and armour, five side quests and thirteen secrets. That takes two to three hours. [The changelog](CHANGELOG.md) says what works today.
 
 ![A battle against Gnawbrand, a rat the size of a cart](tests/e2e/pictures/boss.png)
+
+![Rowan and Wren in Thornwood](tests/e2e/pictures/party-field.png)
 
 ## Play it
 

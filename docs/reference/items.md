@@ -11,6 +11,7 @@ Everything the party can carry. Shops pay half the price.
 | Mana Tonic | Potion | Blue, cold and slightly loud. Restores 40 MP. | Up to 9 | 120 | `mana-tonic` |
 | Antidote | Potion | Chalk and mint. Cures poison. | Up to 9 | 8 | `antidote` |
 | Salve | Potion | Smells of pine. Cures burns, poison, sleep, silence and stun. | Up to 9 | 30 | `salve` |
+| Waking Salts | Potion | Wakes somebody who has fallen, with half of all HP. And everyone nearby. | Up to 9 | 120 | `waking-salts` |
 | Bitterroot | Potion | Smells so bad that wild creatures stay away for 100 steps. | Up to 9 | 20 | `bitterroot` |
 | Smith's Hammer | Gear | Made for horseshoes. It does not know the difference. | weapon: attack +5 | 20 | `smiths-hammer` |
 | Boar Spear | Gear | Keeps the boar at the other end. | weapon: attack +9 | 60 | `boar-spear` |
@@ -19,15 +20,23 @@ Everything the party can carry. Shops pay half the price.
 | Knight's Mace | Gear | For people who find swords too subtle. Slows you down. | weapon: attack +25, agility +-3 | 420 | `knights-mace` |
 | Broken Dawnbrand | Gear | Half a blade. It has cut a dragon, and it knows that. | weapon: attack +12 | - | `dawnbrand-broken` |
 | Dawnbrand | Gear | Mended once, not yet whole. It hums when something is about to lie. | weapon: attack +28, wisdom +3 | - | `dawnbrand` |
+| Hunter's Bow | Gear | Ash and patience. There are seventeen notches, and none of them is a rabbit. | weapon: attack +21 | 280 | `hunters-bow` |
+| Yew Bow | Gear | As tall as whoever draws it. It creaks as if it wanted to say something. | weapon: attack +29 | 420 | `yew-bow` |
+| Briar Bow | Gear | It was not carved. It grew like this, and it still puts out leaves in spring. | weapon: attack +34, wisdom +3 | 620 | `briar-bow` |
 | Leather Apron | Gear | Has stopped a thousand sparks and one angry goat. | armour: defence +3 | 10 | `leather-apron` |
 | Padded Coat | Gear | Wool, linen and more wool. Warm in summer, sadly. | armour: defence +8 | 70 | `padded-coat` |
 | Chain Shirt | Gear | Eleven thousand rings. Somebody counted, and then lay down. | armour: defence +14 | 260 | `chain-shirt` |
 | Guard's Plate | Gear | So heavy that you stay at your post out of convenience. | armour: defence +20, agility +-2 | 420 | `guards-plate` |
+| Ranger's Cloak | Gear | Green on one side and brown on the other. Both are mud by now. | armour: defence +12, agility +3 | 240 | `rangers-cloak` |
+| Bark Mail | Gear | Grown in one piece, over nine winters. Birds take an interest in it. | armour: defence +25 | 450 | `bark-mail` |
 | Pot Lid | Gear | A lid from a very large pot. Rings when it is hit. | shield: defence +3 | 16 | `pot-lid` |
 | Oak Shield | Gear | Oak planks with an iron rim. Heavier than it looks. | shield: defence +7 | 60 | `oak-shield` |
 | Kite Shield | Gear | Named after the bird. It has never flown, but people behind it have. | shield: defence +12 | 240 | `kite-shield` |
+| Round of Oak | Gear | One slice of a very old tree. You can count how long it has stood its ground. | shield: defence +16 | 360 | `round-of-oak` |
 | Silver Bell | Gear | It gives one clear note. A dragonkeeper once wore it on her belt. | charm: maxMp +12, wisdom +6 | 200 | `silver-bell` |
 | Lucky Horseshoe | Gear | The horse was very fast. Some of that is left. | charm: agility +6 | 90 | `lucky-horseshoe` |
+| Plaited Ring | Gear | Bark and red thread, made by hands that did not know what for. | charm: defence +6, agility +4 | 260 | `plaited-ring` |
+| Ember Brooch | Gear | Room for one ember. It is empty, and it is warm all the same. | charm: attack +8, maxMp +10 | - | `ember-brooch` |
 | Iron Scrap | Material | Bent nails and half a hinge. A smith sees a sword in it. | Up to 99 | 12 | `iron-scrap` |
 | Sharp Fang | Material | Ground to powder, it gives steel its bite. | Up to 99 | 24 | `sharp-fang` |
 | Old Steel | Material | From the days when the castle was new. Nobody can make it now. | Up to 99 | 60 | `old-steel` |
@@ -44,3 +53,6 @@ Everything the party can carry. Shops pay half the price.
 | Two Hinges | Key item | For the mill. They do not squeak. You are very proud of them. | Up to 1 | - | `door-hinges` |
 | Loaf for the Gate | Key item | Still warm. The note says who must not have it. | Up to 1 | - | `gate-loaf` |
 | Dawnbells | Key item | Small blue flowers that open when the sun comes up. | Up to 1 | - | `dawnbells` |
+| Wood Lily | Key item | Pale pink. It is meant for somebody by the well. | Up to 1 | - | `wood-lily` |
+| Plain Ring | Key item | Worn thin on the inside. Somebody has turned it a great deal. | Up to 1 | - | `plain-ring` |
+| A Word on a Board | Key item | INN, it says. Somebody in Thornhollow is looking for this. | Up to 1 | - | `inn-board` |

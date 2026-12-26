@@ -14,15 +14,27 @@ Every area, with its size in tiles.
 | The Great Hall | 22 x 20 | 10 | Aldercrest, The Castle Library, The Undercroft | `great-hall` |
 | The Last Post | 17 x 15 | 1 | The Deep Undercroft | `halvards-tomb` |
 | Hearthmere | 50 x 30 | 3 | Hearthmere Smithy, The Copper Kettle, Elder Maud's Cottage, Hearthmere Mill | `hearthmere` |
+| Inside the Hollow Oak | 26 x 24 | 0 | Among the Roots, The Hollow Oak | `hollow-oak` |
 | The Copper Kettle | 14 x 9 | 1 | Hearthmere | `inn` |
 | The Castle Library | 19 x 14 | 1 | The Great Hall | `library` |
+| Where Lost Things Go | 26 x 18 | 0 | The Shifting Paths | `lost-clearing` |
 | Elder Maud's Cottage | 11 x 8 | 1 | Hearthmere | `maud-cottage` |
 | Mill Cellars | 24 x 18 | 0 | Hearthmere Mill, The Old Barrow | `mill-cellar` |
 | Hearthmere Mill | 14 x 9 | 1 | Hearthmere, Mill Cellars | `mill` |
+| The Hollow Oak | 30 x 24 | 0 | Inside the Hollow Oak, The Shifting Paths | `oak-clearing` |
+| Among the Roots | 30 x 29 | 0 | Inside the Hollow Oak | `oak-roots` |
 | The Old Barrow | 28 x 23 | 0 | Mill Cellars, The Nest | `old-barrow` |
+| The Shifting Paths | 26 x 18 | 0 | The Shifting Paths, The Hollow Oak | `paths-brook` |
+| The Shifting Paths | 26 x 18 | 0 | The Shifting Paths, Where Lost Things Go | `paths-flowers` |
+| The Shifting Paths | 26 x 18 | 0 | Thornhollow, The Shifting Paths | `paths-stones` |
 | The Royal Forge | 14 x 9 | 1 | Aldercrest | `royal-forge` |
 | The Sleeping Lion | 14 x 9 | 1 | Aldercrest | `sleeping-lion` |
 | Hearthmere Smithy | 13 x 9 | 1 | Hearthmere | `smithy` |
+| The Hot Place | 13 x 9 | 1 | Thornhollow | `thornhollow-forge` |
+| The Place with the Beds | 14 x 9 | 1 | Thornhollow | `thornhollow-inn` |
+| Thornhollow | 44 x 30 | 6 | Thornwood, The Shifting Paths, The Place with the Beds, The Hot Place, Sorrel's House | `thornhollow` |
+| Thornwood | 46 x 28 | 1 | Aldermere Vale, Thornhollow | `thornwood` |
 | The Deep Undercroft | 30 x 25 | 0 | The Undercroft, The Last Post | `undercroft-lower` |
 | The Undercroft | 30 x 25 | 0 | The Great Hall, The Deep Undercroft | `undercroft-upper` |
-| Aldermere Vale | 64 x 48 | 0 | Hearthmere, Aldercrest | `vale` |
+| Aldermere Vale | 64 x 48 | 0 | Hearthmere, Aldercrest, Thornwood | `vale` |
+| Sorrel's House | 12 x 8 | 1 | Thornhollow | `wrens-home` |

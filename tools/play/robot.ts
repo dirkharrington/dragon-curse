@@ -63,11 +63,13 @@ export class Robot {
 
   constructor(
     private readonly content: GameContent,
-    seed: number,
+    /** The seed of a new game, or a game to go on with. */
+    start: number | GameState,
     /** How many commands it may take before the robot gives up. */
     private patience = PATIENCE,
   ) {
-    const { state, events } = beginGame(content, seed);
+    const { state, events } =
+      typeof start === 'number' ? beginGame(content, start) : { state: start, events: [] };
     this.#state = state;
     this.#note(events);
     this.#settle();

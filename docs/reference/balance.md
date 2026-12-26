@@ -18,6 +18,7 @@ Each number is the share of 1000 fights that were won.
 | --- | --- | --- | --- | --- | --- | --- |
 | Gnawbrand | 6 | Iron Sword, Padded Coat, Oak Shield, 5 × Minor Potion | 74% | 13 | 2% without bought gear | 100% |
 | Sir Halvard | 10 | Steel Sword +1, Chain Shirt +1, Kite Shield +1, 5 × Minor Potion | 67% | 16 | 43% without upgrades | 100% |
+| Mother Bramble | 16 | Rowan: Dawnbrand +2, Bark Mail +2, Round of Oak +2. Wren: Yew Bow +2, Bark Mail +2, Round of Oak +2. 5 × Potion. 1 × Waking Salts | 82% | 14 | 28% without upgrades, 0% without fire | 100% |
 
 ## Wild creatures
 
@@ -59,3 +60,17 @@ For a party that has just arrived, without potions, in 300 fights each. At least
 | undercroft-lower | 9 | Shiver, Pale Squire | 100% | 32% | 8.7 |
 | undercroft-lower | 9 | Pale Squire, Pale Squire | 100% | 35% | 8.9 |
 | undercroft-lower | 9 | Strongbox | 100% | 45% | 7.9 |
+| thornwood | 12 | Thornling | 100% | 12% | 1.9 |
+| thornwood | 12 | Wayward Sign | 100% | 14% | 2.4 |
+| thornwood | 12 | Whisper Moth | 100% | 11% | 1.9 |
+| thornwood | 12 | Moss Boar | 100% | 26% | 3.7 |
+| thornwood-deep | 13 | Thornling, Thornling | 100% | 32% | 3.9 |
+| thornwood-deep | 13 | Whisper Moth, Wayward Sign | 100% | 31% | 4.1 |
+| thornwood-deep | 13 | Moss Boar | 100% | 23% | 3.6 |
+| thornwood-deep | 13 | Whisper Moth, Thornling, Whisper Moth | 100% | 31% | 2.2 |
+| hollow-oak | 14 | Acorn Knight, Thornling | 100% | 27% | 4.1 |
+| hollow-oak | 14 | Hollow Owl, Whisper Moth | 100% | 38% | 3.2 |
+| hollow-oak | 14 | Acorn Knight, Acorn Knight | 100% | 28% | 5.0 |
+| oak-roots | 15 | Hollow Owl, Acorn Knight | 100% | 37% | 4.5 |
+| oak-roots | 15 | Thornling, Hollow Owl, Thornling | 100% | 14% | 2.0 |
+| oak-roots | 15 | Acorn Knight, Whisper Moth, Acorn Knight | 100% | 27% | 3.6 |
