@@ -1,3 +1,4 @@
+import type { TemperId } from '../forge/tempers';
 import type { Gear, Item } from '../items/bag';
 import { lookup } from '../state/lookup';
 
@@ -30,6 +31,14 @@ export interface Power {
 /** One piece of gear. Two swords of the same kind are two pieces. */
 export interface GearPiece {
   readonly itemId: string;
+  /** How often it was improved at a forge. */
+  readonly level: number;
+  readonly temper: TemperId | null;
+}
+
+/** A piece as it comes from the shop. */
+export function newPiece(itemId: string): GearPiece {
+  return { itemId, level: 0, temper: null };
 }
 
 /** What everyone wears. */
@@ -102,12 +111,28 @@ export function gearOf(items: HeroContent['items'], { itemId }: GearPiece): Gear
   return item;
 }
 
+/** The share of a stat that every level of a piece adds. */
+const PER_LEVEL = 0.08;
+/** What every level adds at least, so that it can be felt early on. */
+const LEAST_PER_LEVEL = 2;
+
+/** What a piece adds to the stats, with everything that was done to it at the forge. */
+export function bonusOf(items: HeroContent['items'], piece: GearPiece): Partial<Power> {
+  const { bonus } = gearOf(items, piece);
+  return Object.fromEntries(
+    Object.entries(bonus).map(([stat, amount]) => [
+      stat,
+      amount + Math.max(LEAST_PER_LEVEL * piece.level, Math.round(amount * PER_LEVEL * piece.level)),
+    ]),
+  );
+}
+
 /** What a hero brings to a battle on a level in an outfit. */
 export function powerWith(content: HeroContent, heroId: string, xp: number, outfit: Outfit): Power {
   const stats = statsAt(lookup(content.heroes, heroId, 'hero'), levelAt(xp));
   const worn = GEAR_SLOTS.flatMap((slot) => {
     const piece = outfit[slot];
-    return piece === null ? [] : [gearOf(content.items, piece).bonus];
+    return piece === null ? [] : [bonusOf(content.items, piece)];
   });
   const plus = (base: number, name: keyof Power): number =>
     worn.reduce((sum, bonus) => sum + (bonus[name] ?? 0), base);
@@ -139,7 +164,7 @@ export function newHero(content: HeroContent, heroId: string): Hero {
   const plan = lookup(content.heroes, heroId, 'hero');
   const piece = (slot: GearSlot): GearPiece | null => {
     const itemId = plan.gear[slot];
-    return itemId === undefined ? null : { itemId };
+    return itemId === undefined ? null : newPiece(itemId);
   };
   const gear = {
     weapon: piece('weapon'),

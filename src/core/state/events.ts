@@ -1,4 +1,6 @@
 import type { BattleEvent, Order } from '../battle/battle';
+import type { GearPlace } from '../forge/forge';
+import type { TemperId } from '../forge/tempers';
 import type { GearSlot } from '../party/hero';
 import type { Direction, Point } from '../world/direction';
 import type { Position } from '../world/map';
@@ -13,7 +15,7 @@ export type Command =
       readonly encounterRate?: number;
     }
   | { readonly type: 'interact' }
-  /** Goes on after a line of text, a found item, a pause, a battle or a visit to a shop. */
+  /** Goes on after a line of text, a found item, a pause, a battle or a visit to a shop or a forge. */
   | { readonly type: 'continue' }
   | { readonly type: 'choose'; readonly option: number }
   /** Plays a round of a battle, with one order for each hero. */
@@ -35,7 +37,10 @@ export type Command =
     }
   | { readonly type: 'buy'; readonly itemId: string; readonly count: number }
   | { readonly type: 'sell'; readonly itemId: string; readonly count: number }
-  | { readonly type: 'sellGear'; readonly piece: number };
+  | { readonly type: 'sellGear'; readonly piece: number }
+  /** Makes a piece of gear one level better, at a forge. */
+  | { readonly type: 'upgrade'; readonly place: GearPlace }
+  | { readonly type: 'temper'; readonly place: GearPlace; readonly temper: TemperId };
 
 /** Something that happened, for the screen to show and the speakers to play. */
 export type GameEvent =
@@ -67,11 +72,22 @@ export type GameEvent =
       readonly slot: GearSlot;
       readonly itemId: string | null;
     }
+  | { readonly type: 'itemTaken'; readonly itemId: string; readonly count: number }
+  | { readonly type: 'forgeOpened' }
+  | { readonly type: 'upgraded'; readonly itemId: string; readonly level: number }
+  | { readonly type: 'tempered'; readonly itemId: string; readonly temper: TemperId }
+  /** A piece of gear has become another one. */
+  | { readonly type: 'reforged'; readonly itemId: string }
   /** An item or a skill would have changed nothing, so it was not used. */
   | { readonly type: 'hadNoEffect' }
   | { readonly type: 'repellentFaded' }
   | { readonly type: 'soundPlayed'; readonly soundId: string }
   | { readonly type: 'waited'; readonly ms: number }
+  | { readonly type: 'chapterBegan'; readonly chapter: number }
+  | { readonly type: 'musicChanged'; readonly songId: string | null }
+  | { readonly type: 'actorWalked'; readonly actorId: string; readonly way: readonly Direction[] }
+  | { readonly type: 'shook'; readonly ms: number }
+  | { readonly type: 'flashed'; readonly ms: number }
   | { readonly type: 'scriptEnded'; readonly scriptId: string }
   | BattleEvent;
 

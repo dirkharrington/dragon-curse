@@ -1,3 +1,4 @@
+import { NO_TRAITS, traitsOf } from '../forge/tempers';
 import { gainItem } from '../items/gain';
 import { countOf, takeFromBag, type Bag } from '../items/bag';
 import { gainXp, powerOf, rested, skillsOf, type Hero, type Power } from '../party/hero';
@@ -36,6 +37,7 @@ export function startBattle(content: Content, state: GameState, formation: Forma
       hp: lookup(content.enemies, enemyId, 'enemy').hp,
       conditions: {},
       prepared: null,
+      cover: 0,
     })),
     conditions: state.party.map(() => ({})),
     escapes: 0,
@@ -60,11 +62,13 @@ export function enterArena(content: Content, state: GameState, battle: Battle | 
       power: powerOf(content, hero),
       elements: {},
       immune: [],
+      traits: traitsOf(hero.gear),
       hp: hero.hp,
       mp: hero.mp,
       conditions: { ...battle?.conditions[index] },
       prepared: null,
       isGuarding: false,
+      cover: 0,
     }),
   );
   const foes = (battle?.foes ?? []).map((foe, index): Fighter => {
@@ -74,14 +78,16 @@ export function enterArena(content: Content, state: GameState, battle: Battle | 
       power: powerOfEnemy(enemy),
       elements: enemy.elements,
       immune: enemy.immune,
+      traits: NO_TRAITS,
       hp: foe.hp,
       mp: 0,
       conditions: { ...foe.conditions },
       prepared: foe.prepared,
       isGuarding: false,
+      cover: foe.cover,
     };
   });
-  return new Arena(new Dice(state.rng), party, foes);
+  return new Arena(new Dice(state.rng), party, foes, battle?.formation.rounds === undefined ? 0 : 1);
 }
 
 /** The heroes with the health and magic they left the arena with. */
@@ -294,8 +300,8 @@ const nextRound = (state: GameState, battle: Battle, arena: Arena, bag: Bag, esc
     escapes,
     conditions: arena.party.map(({ conditions }) => conditions),
     foes: battle.foes.map((foe, index) => {
-      const { hp, conditions, prepared } = arena.foes[index] as Fighter;
-      return { ...foe, hp, conditions, prepared };
+      const { hp, conditions, prepared, cover } = arena.foes[index] as Fighter;
+      return { ...foe, hp, conditions, prepared, cover };
     }),
   },
 });
@@ -322,6 +328,10 @@ const win = (content: Content, state: GameState, battle: Battle): Outcome => {
     ...state,
     party,
     gold: Math.min(MOST_GOLD, state.gold + gold),
+    beaten: enemies.reduce(
+      (counts, { id }) => ({ ...counts, [id]: (counts[id] ?? 0) + 1 }),
+      state.beaten,
+    ),
     battle: null,
   };
   for (const { drop } of enemies) {
@@ -376,6 +386,9 @@ const playRound = (
     round.bag,
     battle.escapes + (orders === null ? 1 : 0),
   );
+  if (battle.round === battle.formation.rounds) {
+    return { state: { ...after, battle: null }, events: [...arena.events, ended('scene')] };
+  }
   if (!arena.isOver) {
     return { state: after, events: arena.events };
   }

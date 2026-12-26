@@ -1,4 +1,5 @@
 import { fight, flee } from './battle/fight';
+import { temper, upgrade } from './forge/forge';
 import { equip, useItem, useSkill } from './items/use';
 import { chooseOption, continueScript, startScript } from './script/run';
 import { buy, sell, sellGear } from './shop/shop';
@@ -42,5 +43,9 @@ export function perform(content: Content, state: GameState, command: Command): O
       return sell(content, state, command.itemId, command.count);
     case 'sellGear':
       return sellGear(content, state, command.piece);
+    case 'upgrade':
+      return upgrade(content, state, command.place);
+    case 'temper':
+      return temper(content, state, command.place, command.temper);
   }
 }

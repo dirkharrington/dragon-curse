@@ -37,8 +37,13 @@ export const STATUS_RULES: Readonly<Record<Status, StatusRule>> = {
 
 /** One thing that a skill or an item does to its target. */
 export type Effect =
-  /** A blow with the weapon. Defence softens it. */
-  | { readonly type: 'strike'; readonly power: number; readonly element: Element | null }
+  /** A blow with the weapon. Defence softens it. One that `breaks` ends any cover at once. */
+  | {
+      readonly type: 'strike';
+      readonly power: number;
+      readonly element: Element | null;
+      readonly breaks?: true;
+    }
   /** Harm that armour does not stop, such as fire. */
   | {
       readonly type: 'blast';
@@ -54,6 +59,8 @@ export type Effect =
   | { readonly type: 'cure'; readonly statuses: readonly Status[] }
   /** Brings back someone who has fallen, with a share of all health. */
   | { readonly type: 'revive'; readonly share: number }
+  /** Hides behind a shield that lets little through, until this many blows have worn it down. */
+  | { readonly type: 'cover'; readonly blows: number }
   /** Prepares another skill for the next round, as a warning. */
   | { readonly type: 'windUp'; readonly next: string }
   /** Keeps wild creatures away for a number of steps. Only works outside battles. */

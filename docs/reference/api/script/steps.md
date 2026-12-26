@@ -2,6 +2,18 @@
 
 ## Type Aliases
 
+### PlainLine
+
+```ts
+type PlainLine = Extract<Instruction, {
+  op: "forge" | "reforge" | "chapter" | "music" | "walk" | "shake" | "flash";
+}>;
+```
+
+Lines that are the same whether or not a script is compiled.
+
+***
+
 ### Step
 
 ```ts
@@ -62,6 +74,17 @@ type Step =
   then: readonly Step[];
 }
   | {
+  count: number;
+  itemId: string;
+  kind: "take";
+  otherwise: readonly Step[];
+  then: readonly Step[];
+}
+  | {
+  kind: "line";
+  line: PlainLine;
+}
+  | {
   kind: "rest";
 }
   | {
@@ -75,6 +98,7 @@ type Step =
   background: string;
   foes: readonly string[];
   kind: "battle";
+  rounds: number | null;
 };
 ```
 

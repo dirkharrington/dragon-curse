@@ -8,6 +8,7 @@ import { DIRECTIONS, stepFrom, type Point } from '../../src/core/world/direction
 import { isOpenGround } from '../../src/core/world/explore';
 import { isInside, terrainAt, type Position, type WorldMap } from '../../src/core/world/map';
 import { findRuleProblems } from './validateRules';
+import { checkStory } from './validateStory';
 
 /** Extra facts the checks need about the art. */
 export interface ArtFacts {
@@ -241,6 +242,12 @@ export function findProblems(content: GameContent, art: ArtFacts): readonly stri
   }
 
   problems.push(...findRuleProblems(content, art, checkText));
+  checkStory(content, {
+    report,
+    checkText,
+    checkConditions,
+    isEverOpen: (map, point) => isEverOpen(content, map, point),
+  });
 
   for (const flag of setFlags) {
     if (!askedFlags.has(flag)) {

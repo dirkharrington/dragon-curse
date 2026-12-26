@@ -53,6 +53,7 @@ An enemy in a battle.
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
 | <a id="property-conditions-1"></a> `conditions` | `readonly` | [`Conditions`](#conditions) | - |
+| <a id="property-cover"></a> `cover` | `readonly` | `number` | How many more blows its shield can take, or 0 without one. |
 | <a id="property-enemyid-1"></a> `enemyId` | `readonly` | `string` | - |
 | <a id="property-hp-1"></a> `hp` | `readonly` | `number` | - |
 | <a id="property-name-1"></a> `name` | `readonly` | `string` | The name with a letter when there are several of a kind. |
@@ -66,11 +67,12 @@ Who fights, and where.
 
 #### Properties
 
-| Property | Modifier | Type |
-| ------ | ------ | ------ |
-| <a id="property-background"></a> `background` | `readonly` | `string` |
-| <a id="property-canflee"></a> `canFlee` | `readonly` | `boolean` |
-| <a id="property-foes-1"></a> `foes` | `readonly` | readonly `string`[] |
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-background"></a> `background` | `readonly` | `string` | - |
+| <a id="property-canflee"></a> `canFlee` | `readonly` | `boolean` | - |
+| <a id="property-foes-1"></a> `foes` | `readonly` | readonly `string`[] | - |
+| <a id="property-rounds"></a> `rounds?` | `readonly` | `number` | A scene of the story ends after so many rounds, and nobody can fall before that. |
 
 ***
 
@@ -189,6 +191,20 @@ type BattleEvent =
   | {
   status: Status;
   type: "cured";
+  who: Who;
+}
+  | {
+  left: number;
+  type: "coverRaised";
+  who: Who;
+}
+  | {
+  left: number;
+  type: "coverHeld";
+  who: Who;
+}
+  | {
+  type: "coverBroken";
   who: Who;
 }
   | {
@@ -405,6 +421,45 @@ Something in the same round made the order impossible.
 
 ```ts
 {
+  left: number;
+  type: "coverRaised";
+  who: Who;
+}
+```
+
+A shield went up that can take so many blows.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  left: number;
+  type: "coverHeld";
+  who: Who;
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  type: "coverBroken";
+  who: Who;
+}
+```
+
+The shield is down, and whoever hid behind it loses a turn.
+
+***
+
+##### Type Literal
+
+```ts
+{
   type: "unaffected";
   who: Who;
 }
@@ -486,7 +541,7 @@ Always the last event of a battle.
 ### BattleResult
 
 ```ts
-type BattleResult = "won" | "lost" | "fled";
+type BattleResult = "won" | "lost" | "fled" | "scene";
 ```
 
 How a battle ended.

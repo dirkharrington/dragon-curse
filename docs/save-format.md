@@ -5,7 +5,7 @@ A save is the whole [state of the game](architecture.md#state) as text. `src/cor
 ```json
 {
   "game": "dragon-curse",
-  "version": 1,
+  "version": 2,
   "checksum": "5f0c2a9be1d47733",
   "data": "{\"state\":{…},\"seconds\":1440,\"savedAt\":1798243200000}"
 }
@@ -41,6 +41,11 @@ Adding an item, a map or a story flag needs nothing. Raise the version only if `
 1. Raise `SAVE_VERSION`.
 2. Add the step from the old version to `UPGRADES`, under the old number.
 3. Run the tests. Those in `tests/content/saves.test.ts` open every save in `tests/saves`.
+
+| Version | Since | What the step does |
+|---|---|---|
+| 1 | 0.2.0 | |
+| 2 | 0.3.0 | Every piece of gear gets `level: 0` and `temper: null`, and the count of beaten creatures starts empty |
 
 ## Kept saves
 

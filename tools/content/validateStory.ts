@@ -1,0 +1,67 @@
+import type { GameContent } from '../../src/content/types';
+import type { Condition } from '../../src/core/state/conditions';
+import { stepFrom, type Direction, type Point } from '../../src/core/world/direction';
+import type { WorldMap } from '../../src/core/world/map';
+
+/** How the rest of the checks look at things. */
+export interface Checks {
+  readonly report: (where: string, what: string) => void;
+  readonly checkText: (where: string, text: string) => void;
+  readonly checkConditions: (where: string, conditions: readonly Condition[]) => void;
+  readonly isEverOpen: (map: WorldMap, point: Point) => boolean;
+}
+
+/** Checks what the journal and the forge say, and the people who walk in scenes. */
+export function checkStory(content: GameContent, checks: Checks): void {
+  const { report, checkText, checkConditions, isEverOpen } = checks;
+  const { quests, secrets, forge, maps, scripts, songs } = content;
+
+  for (const { id, name, from, notes, done } of quests) {
+    const where = `quest ${id}`;
+    checkText(where, [name, from, ...notes.map(({ text }) => text)].join(' '));
+    checkConditions(where, [...notes.flatMap(({ when }) => when), ...done]);
+  }
+  for (const { id, name, place, about, found, clues } of secrets) {
+    const where = `secret ${id}`;
+    checkText(where, [name, place, about, ...clues.map(({ text }) => text)].join(' '));
+    checkConditions(where, [{ flag: found, isSet: true }, ...clues.flatMap(({ when }) => when)]);
+    if (clues.length === 0) {
+      report(where, 'has no clue');
+    }
+  }
+  for (const { id, name, description, recipe } of forge.tempers) {
+    checkText(`temper ${id}`, name + description);
+    if (recipe !== null) {
+      checkConditions(`temper ${id}`, [{ flag: recipe, isSet: true }]);
+    }
+  }
+
+  /** Whether somebody of this name can go this way on one of the maps. */
+  const canWalk = (actorId: string, way: readonly Direction[]): boolean =>
+    Object.values(maps).some((map) =>
+      map.actors.some((actor) => {
+        let here: Point = actor;
+        return (
+          actor.id === actorId &&
+          way.every((direction) => {
+            here = stepFrom(here, direction);
+            return isEverOpen(map, here);
+          })
+        );
+      }),
+    );
+  for (const [id, script] of Object.entries(scripts)) {
+    const where = `script ${id}`;
+    for (const line of script) {
+      if (line.op === 'music' && line.songId !== null && !Object.hasOwn(songs, line.songId)) {
+        report(where, `plays "${line.songId}", which does not exist`);
+      }
+      if (line.op === 'face' && !canWalk(line.actorId, [])) {
+        report(where, `turns "${line.actorId}", who is on no map`);
+      }
+      if (line.op === 'walk' && !canWalk(line.actorId, line.way)) {
+        report(where, `sends "${line.actorId}" where nobody can walk`);
+      }
+    }
+  }
+}

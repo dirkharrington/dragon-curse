@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { newPiece } from '../../../src/core/party/hero';
 import { Robot } from '../../../tools/play/robot';
 import { follow } from '../../../tools/play/routes';
 import { map, makeContent } from '../../helpers/world';
@@ -91,11 +92,11 @@ describe('Robot', () => {
     const robot = new Robot(world, 1);
     robot.train(3, 'field');
     const { gold } = robot.state;
-    expect(robot.state.party[0]?.gear.weapon).toEqual({ itemId: 'hammer' });
+    expect(robot.state.party[0]?.gear.weapon).toEqual(newPiece('hammer'));
     robot.visit('rats-nest');
     // It could have paid for the sword before, but nothing sent it to the trader.
     expect(gold).toBeGreaterThan(20);
-    expect(robot.state.party[0]?.gear.weapon).toEqual({ itemId: 'sword' });
+    expect(robot.state.party[0]?.gear.weapon).toEqual(newPiece('sword'));
   });
 
   it('does not look for a shop that it cannot reach', () => {
@@ -108,7 +109,7 @@ describe('Robot', () => {
     const robot = new Robot(lonely, 1);
     robot.train(3, 'field');
     robot.visit('rats-nest');
-    expect(robot.state.party[0]?.gear.weapon).toEqual({ itemId: 'hammer' });
+    expect(robot.state.party[0]?.gear.weapon).toEqual(newPiece('hammer'));
   });
 
   it('gives up when it gets nowhere', () => {

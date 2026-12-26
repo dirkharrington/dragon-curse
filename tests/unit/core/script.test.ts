@@ -186,6 +186,37 @@ describe('scripts that change the party', () => {
     expect(said(startScript(content, { ...tired, gold: 4 }, 'bed').events)).toEqual(['Too poor.']);
   });
 
+  it('take what was asked for, or say what happens without it', () => {
+    const { state: after, events } = startScript(content, { ...state, bag: { relic: 1, tonic: 2 } }, 'mending');
+    expect(after.bag).toEqual({ tonic: 2 });
+    expect(after.party[0]?.gear.weapon?.itemId).toBe('sword');
+    expect(events.slice(1)).toEqual([
+      { type: 'itemTaken', itemId: 'relic', count: 1 },
+      { type: 'reforged', itemId: 'sword' },
+    ]);
+    expect(said(continueScript(content, after).events)).toEqual(['Done.']);
+    const without = startScript(content, state, 'mending');
+    expect(said(without.events)).toEqual(['Where is it?']);
+    expect(without.state.bag).toEqual({});
+  });
+
+  it('play a scene with music, shaking and people who walk', () => {
+    const walk = startScript(content, state, 'drama');
+    expect(walk.events.slice(1)).toEqual([
+      { type: 'musicChanged', songId: null },
+      { type: 'actorWalked', actorId: 'smith', way: ['left', 'left', 'up'] },
+    ]);
+    const card = continueScript(content, walk.state);
+    expect(card.events).toEqual([
+      { type: 'shook', ms: 300 },
+      { type: 'flashed', ms: 200 },
+      { type: 'musicChanged', songId: 'calm' },
+      { type: 'chapterBegan', chapter: 2 },
+    ]);
+    expect(card.state.chapter).toBe(2);
+    expect(continueScript(content, card.state).state.script).toBeNull();
+  });
+
   it('give gold', () => {
     const { state: after, events } = startScript(content, { ...state, gold: MOST_GOLD - 10 }, 'purse');
     expect(after.gold).toBe(MOST_GOLD);

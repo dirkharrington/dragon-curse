@@ -1,14 +1,13 @@
+import type { Traits } from '../forge/tempers';
 import type { Power } from '../party/hero';
 import type { Dice } from '../rng/rng';
 import type { BattleEvent, Resistance, Who } from './battle';
 import { STATUS_RULES, STATUSES, type Effect, type Element, type Status } from './effects';
 
-/** How often a hero lands a critical hit. */
-export const CRITICAL_CHANCE = 1 / 32;
 /** Damage lies this far above or below its middle. */
 export const SPREAD = 0.125;
-/** The share of the damage that a guard lets through. */
-export const GUARD = 0.5;
+/** The share of the damage that gets past a raised shield. */
+export const COVER = 0.2;
 
 /** Someone who takes part, with everything about them that a round can change. */
 export interface Fighter {
@@ -16,11 +15,14 @@ export interface Fighter {
   readonly power: Power;
   readonly elements: Resistance;
   readonly immune: readonly Status[];
+  readonly traits: Traits;
   hp: number;
   mp: number;
   conditions: Partial<Record<Status, number>>;
   prepared: string | null;
   isGuarding: boolean;
+  /** How many more blows a raised shield can take, or 0 without one. */
+  cover: number;
 }
 
 /**
@@ -34,6 +36,8 @@ export class Arena {
     readonly dice: Dice,
     readonly party: readonly Fighter[],
     readonly foes: readonly Fighter[],
+    /** The least health a blow can leave. More than 0 when nobody may fall. */
+    private readonly leastHp = 0,
   ) {}
 
   /** Everyone on a side who still stands. */
@@ -100,18 +104,22 @@ export class Arena {
   #apply(user: Fighter, effect: Effect, target: Fighter): boolean {
     switch (effect.type) {
       case 'strike': {
-        const isCritical = user.who.side === 'party' && this.dice.chance('battle', CRITICAL_CHANCE);
+        const { critical, element } = user.traits;
+        const isCritical = critical > 0 && this.dice.chance('battle', critical);
         const force = isCritical
           ? user.power.attack
           : user.power.attack / 2 - target.power.defence / 4;
-        return this.#hit(target, force * effect.power, effect.element, isCritical);
+        return this.#hit(target, force * effect.power, effect.element ?? element, {
+          isCritical,
+          doesBreak: effect.breaks === true,
+        });
       }
       case 'blast':
         return this.#hit(
           target,
           effect.amount + effect.perWisdom * user.power.wisdom,
           effect.element,
-          false,
+          { isCritical: false, doesBreak: false },
         );
       case 'heal': {
         const most = Math.round(effect.amount + effect.perWisdom * user.power.wisdom);
@@ -157,6 +165,10 @@ export class Arena {
         }
         return present.length > 0;
       }
+      case 'cover':
+        target.cover = effect.blows;
+        this.events.push({ type: 'coverRaised', who: target.who, left: effect.blows });
+        return true;
       case 'windUp':
         target.prepared = effect.next;
         return true;
@@ -165,11 +177,18 @@ export class Arena {
     }
   }
 
-  #hit(target: Fighter, force: number, element: Element | null, isCritical: boolean): boolean {
+  #hit(
+    target: Fighter,
+    force: number,
+    element: Element | null,
+    { isCritical, doesBreak }: { readonly isCritical: boolean; readonly doesBreak: boolean },
+  ): boolean {
     const factor = (element === null ? undefined : target.elements[element]) ?? 1;
     const spread = 1 - SPREAD + this.dice.fraction('battle') * SPREAD * 2;
-    const guard = target.isGuarding ? GUARD : 1;
-    this.#hurt(target, Math.max(1, Math.round(force * factor * spread * guard)), {
+    const { traits } = target;
+    const guard = (target.isGuarding ? traits.guard : 1) * (target.cover > 0 ? COVER : 1);
+    const ward = element === null ? 1 : traits.ward;
+    this.#hurt(target, Math.max(1, Math.round(force * factor * spread * guard * ward)), {
       isCritical,
       match: factor > 1 ? 'weak' : factor < 1 ? 'strong' : null,
       by: null,
@@ -179,7 +198,22 @@ export class Arena {
         this.#cure(target, status);
       }
     }
+    if (target.cover > 0) {
+      this.#wearCover(target, doesBreak);
+    }
     return true;
+  }
+
+  /** Takes a blow off a raised shield. When it breaks, so does whatever was planned behind it. */
+  #wearCover(target: Fighter, doesBreak: boolean): void {
+    target.cover = doesBreak ? 0 : target.cover - 1;
+    if (target.cover > 0) {
+      this.events.push({ type: 'coverHeld', who: target.who, left: target.cover });
+      return;
+    }
+    target.prepared = null;
+    target.conditions.stun = 1;
+    this.events.push({ type: 'coverBroken', who: target.who });
   }
 
   #hurt(
@@ -187,12 +221,13 @@ export class Arena {
     amount: number,
     how: Pick<Extract<BattleEvent, { type: 'hurt' }>, 'isCritical' | 'match' | 'by'>,
   ): void {
-    target.hp = Math.max(0, target.hp - amount);
+    target.hp = Math.max(this.leastHp, target.hp - amount);
     this.events.push({ type: 'hurt', who: target.who, amount, hp: target.hp, ...how });
     if (target.hp === 0) {
       target.conditions = {};
       target.prepared = null;
       target.isGuarding = false;
+      target.cover = 0;
       this.events.push({ type: 'fell', who: target.who });
     }
   }

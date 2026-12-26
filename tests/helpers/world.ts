@@ -1,6 +1,7 @@
 import type { Enemy } from '../../src/core/battle/battle';
 import type { Skill } from '../../src/core/battle/effects';
-import type { Gear, KeyItem, Potion } from '../../src/core/items/bag';
+import type { ForgeBook } from '../../src/core/forge/forge';
+import type { Gear, KeyItem, Material, Potion } from '../../src/core/items/bag';
 import type { Song } from '../../src/core/music/song';
 import type { HeroPlan } from '../../src/core/party/hero';
 import { newGame, type GameState } from '../../src/core/state/state';
@@ -52,6 +53,15 @@ const SKILLS: readonly Skill[] = [
   skill('breather', { target: 'self', effects: [{ type: 'heal', amount: 5, perWisdom: 0 }] }),
   skill('rear-up', { target: 'self', effects: [{ type: 'windUp', next: 'big-bite' }] }),
   skill('big-bite', { effects: [{ type: 'strike', power: 3, element: null }] }),
+  skill('shield-up', {
+    target: 'self',
+    effects: [
+      { type: 'cover', blows: 3 },
+      { type: 'windUp', next: 'big-bite' },
+    ],
+  }),
+  skill('breaker', { effects: [{ type: 'strike', power: 1, element: null, breaks: true }] }),
+  skill('frost-breath', { effects: [{ type: 'blast', amount: 20, perWisdom: 0, element: 'frost' }] }),
   skill('choir', { cost: 1, target: 'all-allies', effects: [{ type: 'heal', amount: 5, perWisdom: 0 }] }),
 ];
 
@@ -102,6 +112,16 @@ const enemy = (id: string, changes: Partial<Enemy>): Enemy => ({
 const ENEMIES: readonly Enemy[] = [
   enemy('Rat', {}),
   enemy('Moth', { elements: { fire: 1.5, frost: 0.5 }, immune: ['sleep'] }),
+  enemy('Knight', {
+    hp: 500,
+    agility: 1,
+    immune: ['stun'],
+    moves: [
+      { skillId: 'attack', weight: 1 },
+      { skillId: 'shield-up', weight: 0, every: 2 },
+    ],
+  }),
+  enemy('Icicle', { hp: 500, moves: [{ skillId: 'frost-breath', weight: 1 }] }),
   enemy('Boss', {
     hp: 200,
     isBoss: true,
@@ -138,6 +158,51 @@ const gear = (id: string, slot: Gear['slot'], bonus: Gear['bonus'], changes: Par
 
 const RELIC: KeyItem = { id: 'relic', kind: 'key', name: 'Relic', description: '', price: null, limit: 1 };
 
+const material = (id: string, limit = 99): Material => ({
+  id,
+  kind: 'material',
+  name: id,
+  description: '',
+  price: 10,
+  limit,
+});
+
+const FORGE: ForgeBook = {
+  upgrades: [
+    { gold: 10, materials: { scrap: 2 } },
+    { gold: 20, materials: { scrap: 3 } },
+    { gold: 30, materials: { scrap: 1, fang: 1 } },
+    { gold: 40, materials: {} },
+    { gold: 50, materials: {} },
+  ],
+  tempers: [
+    {
+      id: 'keen',
+      name: 'Keen',
+      description: 'Sharp.',
+      slots: ['weapon'],
+      price: { gold: 5, materials: { fang: 1 } },
+      recipe: null,
+    },
+    {
+      id: 'ember',
+      name: 'Ember',
+      description: 'Hot.',
+      slots: ['weapon'],
+      price: { gold: 5, materials: {} },
+      recipe: null,
+    },
+    {
+      id: 'steadfast',
+      name: 'Steadfast',
+      description: 'Solid.',
+      slots: ['armour', 'shield'],
+      price: { gold: 5, materials: {} },
+      recipe: 'recipe',
+    },
+  ],
+};
+
 const ITEMS = [
   potion('minor-potion', { name: 'Minor Potion', description: 'Red.', limit: 2 }),
   potion('feast', { target: 'all-allies' }),
@@ -146,6 +211,8 @@ const ITEMS = [
   potion('emberwake', { effects: [{ type: 'revive', share: 0.5 }] }),
   potion('bitterroot', { effects: [{ type: 'repel', steps: 3 }] }),
   RELIC,
+  material('scrap'),
+  material('fang'),
   gear('hammer', 'weapon', { attack: 4 }, { price: null }),
   gear('sword', 'weapon', { attack: 10 }),
   gear('bow', 'weapon', { attack: 12 }, { wearers: ['wren'] }),
@@ -233,6 +300,27 @@ bed:
     else: [Too poor.]
 purse:
   - gold: 30
+anvil:
+  - forge: open
+  - Come back soon.
+mending:
+  - take: relic
+    then:
+      - reforge: [hammer, sword]
+      - Done.
+    else: [Where is it?]
+scene:
+  - battle: [Boss]
+    background: cellar
+    rounds: 3
+  - It is over.
+drama:
+  - music: none
+  - walk: [smith, left 2, up]
+  - shake: 300
+  - flash: 200
+  - music: calm
+  - chapter: 2
 `;
 
 /** Reads a map with the small set of letters used in the tests. */
@@ -267,6 +355,9 @@ export function makeContent(changes: Partial<GameContent> = {}): GameContent {
         groups: [{ foes: ['Rat', 'Rat'], weight: 1 }],
       },
     },
+    forge: FORGE,
+    quests: [],
+    secrets: [],
     shops: { stall: { id: 'stall', name: 'Stall', stock: ['minor-potion', 'sword', 'hammer'] } },
     maps: { field: map(FIELD), shed: map(SHED) },
     scripts: parseScripts('test.yaml', SCRIPTS),

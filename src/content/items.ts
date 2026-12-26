@@ -1,8 +1,9 @@
-import type { Gear, Item, KeyItem, Potion } from '../core/items/bag';
+import type { Gear, Item, KeyItem, Material, Potion } from '../core/items/bag';
 
 const POTION = { kind: 'potion', limit: 9, target: 'one-ally' } as const;
 const GEAR = { kind: 'gear', wearers: null } as const;
 const KEY = { kind: 'key', price: null } as const;
+const MATERIAL = { kind: 'material', limit: 99 } as const;
 
 const POTIONS: readonly Potion[] = [
   {
@@ -155,4 +156,63 @@ const KEYS: readonly KeyItem[] = [
   },
 ];
 
-export const ITEMS: readonly Item[] = [...POTIONS, ...GEARS, ...KEYS];
+const MATERIALS: readonly Material[] = [
+  {
+    ...MATERIAL,
+    id: 'iron-scrap',
+    name: 'Iron Scrap',
+    description: 'Bent nails and half a hinge. A smith sees a sword in it.',
+    price: 12,
+  },
+  {
+    ...MATERIAL,
+    id: 'sharp-fang',
+    name: 'Sharp Fang',
+    description: 'Ground to powder, it gives steel its bite.',
+    price: 24,
+  },
+  {
+    ...MATERIAL,
+    id: 'old-steel',
+    name: 'Old Steel',
+    description: 'From the days when the castle was new. Nobody can make it now.',
+    price: 60,
+  },
+  {
+    ...MATERIAL,
+    id: 'ember-glass',
+    name: 'Ember Glass',
+    description: 'Sand that was too close to a very big fire. Still warm.',
+    price: 40,
+  },
+  {
+    ...MATERIAL,
+    id: 'frost-glass',
+    name: 'Frost Glass',
+    description: 'It has been in your pocket for an hour and has not melted.',
+    price: 40,
+  },
+  {
+    ...MATERIAL,
+    id: 'storm-glass',
+    name: 'Storm Glass',
+    description: 'Left behind where lightning struck. It tickles.',
+    price: 40,
+  },
+  {
+    ...MATERIAL,
+    id: 'heartwood',
+    name: 'Heartwood',
+    description: 'From the oldest trees of Thornwood. It burns for days.',
+    price: 120,
+  },
+  {
+    ...MATERIAL,
+    id: 'sunsteel',
+    name: 'Sunsteel',
+    description: 'Dug out of the desert at noon. It shines in the dark.',
+    price: 300,
+  },
+];
+
+export const ITEMS: readonly Item[] = [...POTIONS, ...GEARS, ...MATERIALS, ...KEYS];

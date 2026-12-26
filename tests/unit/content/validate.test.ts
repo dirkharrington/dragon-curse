@@ -30,7 +30,28 @@ const SOUND: Partial<GameContent> = {
   enemies: {},
   zones: {},
   shops: {},
+  forge: { upgrades: [], tempers: [] },
 };
+
+const quest = (flag: string, text: string): GameContent['quests'][number] => ({
+  id: 'tea',
+  name: 'Tea',
+  from: 'Pip',
+  notes: [{ when: [{ flag, isSet: true }], text }],
+  done: [{ flag, isSet: true }],
+});
+
+const secret = (found: string): GameContent['secrets'][number] => ({
+  id: 'nook',
+  name: 'Nook',
+  place: 'Field',
+  about: 'Here.',
+  found,
+  clues: [{ when: [], text: 'Look.' }],
+});
+
+const [keen] = base.forge.tempers;
+if (keen === undefined) throw new Error('no temper');
 
 const problems = (changes: Partial<GameContent>): readonly string[] =>
   findProblems(makeContent({ ...SOUND, ...changes }), ART);
@@ -78,6 +99,12 @@ describe('findProblems', () => {
     ],
     ['an unknown item', '{ give: moon }', 'gives "moon", which does not exist'],
     ['an unknown sound', '{ sound: moon }', 'plays "moon", which does not exist'],
+    ['unknown music', '{ music: moon }', 'plays "moon", which does not exist'],
+    ['a stranger who turns', '{ face: [zed, up] }', 'turns "zed", who is on no map'],
+    ['someone who walks into a tree', '{ walk: [child, right] }', 'sends "child" where nobody can walk'],
+    ['a stranger who walks', '{ walk: [zed, up] }', 'sends "zed" where nobody can walk'],
+    ['a wish for nothing real', '{ take: moon, then: [A.] }', 'names the item "moon", which does not exist'],
+    ['a potion from the forge', '{ reforge: [hammer, minor-potion] }', 'cannot wear "minor-potion"'],
     ['a flag nobody sets', '{ if: moon, then: [A.] }', 'asks for the flag "moon", which nothing sets'],
     ['a flag nobody needs', '{ set: moon }', 'the flag "moon" is set but nothing asks for it'],
   ])('notices a script with %s', (_what, step, message) => {
@@ -123,6 +150,23 @@ describe('findProblems', () => {
     expect(problems({ scripts: base.scripts })).toContain('script again: is never run');
   });
 
+  it('is content with people who walk, sing and make things', () => {
+    const scene = `{ walk: [child, down, up] }
+  - { face: [smith, down] }
+  - { music: calm }
+  - { music: none }
+  - { take: scrap, then: [Thanks.] }
+  - { reforge: [hammer, sword] }`;
+    const world = {
+      ...withScript(scene),
+      items: pick(base.items, 'minor-potion', 'hammer', 'sword', 'scrap'),
+      forge: { upgrades: [{ gold: 1, materials: { scrap: 1 } }], tempers: [{ ...keen, price: { gold: 1, materials: {} } }] },
+      quests: [quest('found', 'Go.')],
+      secrets: [secret('found')],
+    };
+    expect(problems(world)).toEqual([]);
+  });
+
   it('is content with a world where people fight and trade', () => {
     expect(problems(wild())).toEqual([]);
   });
@@ -166,6 +210,20 @@ describe('findProblems', () => {
       'goods without a price',
       wild({ shops: { stall: { id: 'stall', name: 'Stall', stock: ['hammer'] } } }),
       'shop stall: sells "hammer", which has no price',
+    ],
+    ['a quest that never begins', { quests: [quest('moon', 'Go.')] }, 'quest tea: asks for the flag "moon"'],
+    ['a quest nobody can read', { quests: [quest('found', 'Go%')] }, 'quest tea: uses letters'],
+    ['a secret nobody can find', { secrets: [secret('moon')] }, 'secret nook: asks for the flag "moon"'],
+    ['a secret without a clue', { secrets: [{ ...secret('found'), clues: [] }] }, 'secret nook: has no clue'],
+    [
+      'a recipe nobody can find',
+      { forge: { upgrades: [], tempers: [{ ...keen, price: { gold: 1, materials: {} }, recipe: 'moon' }] } },
+      'temper keen: asks for the flag "moon", which nothing sets',
+    ],
+    [
+      'a forge that needs something nobody can melt',
+      { forge: { upgrades: [{ gold: 1, materials: { 'minor-potion': 1, moon: 1 } }], tempers: [] } },
+      'forge: cannot work with "minor-potion"\nforge: names the item "moon"',
     ],
     ['things nobody uses', { items: base.items }, 'item vest: is never used'],
   ])('notices %s', (_what, changes, message) => {

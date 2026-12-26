@@ -71,6 +71,15 @@ type Command =
   | {
   piece: number;
   type: "sellGear";
+}
+  | {
+  place: GearPlace;
+  type: "upgrade";
+}
+  | {
+  place: GearPlace;
+  temper: TemperId;
+  type: "temper";
 };
 ```
 
@@ -114,7 +123,7 @@ Something the player asks for.
 }
 ```
 
-Goes on after a line of text, a found item, a pause, a battle or a visit to a shop.
+Goes on after a line of text, a found item, a pause, a battle or a visit to a shop or a forge.
 
 ***
 
@@ -227,6 +236,31 @@ Wears a piece from the armoury, or nothing.
 
 ***
 
+##### Type Literal
+
+```ts
+{
+  place: GearPlace;
+  type: "upgrade";
+}
+```
+
+Makes a piece of gear one level better, at a forge.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  place: GearPlace;
+  temper: TemperId;
+  type: "temper";
+}
+```
+
+***
+
 ### GameEvent
 
 ```ts
@@ -311,6 +345,28 @@ type GameEvent =
   type: "equipped";
 }
   | {
+  count: number;
+  itemId: string;
+  type: "itemTaken";
+}
+  | {
+  type: "forgeOpened";
+}
+  | {
+  itemId: string;
+  level: number;
+  type: "upgraded";
+}
+  | {
+  itemId: string;
+  temper: TemperId;
+  type: "tempered";
+}
+  | {
+  itemId: string;
+  type: "reforged";
+}
+  | {
   type: "hadNoEffect";
 }
   | {
@@ -323,6 +379,27 @@ type GameEvent =
   | {
   ms: number;
   type: "waited";
+}
+  | {
+  chapter: number;
+  type: "chapterBegan";
+}
+  | {
+  songId: string | null;
+  type: "musicChanged";
+}
+  | {
+  actorId: string;
+  type: "actorWalked";
+  way: readonly Direction[];
+}
+  | {
+  ms: number;
+  type: "shook";
+}
+  | {
+  ms: number;
+  type: "flashed";
 }
   | {
   scriptId: string;
@@ -539,6 +616,65 @@ Everyone has all their health and magic back.
 
 ```ts
 {
+  count: number;
+  itemId: string;
+  type: "itemTaken";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  type: "forgeOpened";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  itemId: string;
+  level: number;
+  type: "upgraded";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  itemId: string;
+  temper: TemperId;
+  type: "tempered";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  itemId: string;
+  type: "reforged";
+}
+```
+
+A piece of gear has become another one.
+
+***
+
+##### Type Literal
+
+```ts
+{
   type: "hadNoEffect";
 }
 ```
@@ -574,6 +710,62 @@ An item or a skill would have changed nothing, so it was not used.
 {
   ms: number;
   type: "waited";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  chapter: number;
+  type: "chapterBegan";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  songId: string | null;
+  type: "musicChanged";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  actorId: string;
+  type: "actorWalked";
+  way: readonly Direction[];
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  ms: number;
+  type: "shook";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  ms: number;
+  type: "flashed";
 }
 ```
 

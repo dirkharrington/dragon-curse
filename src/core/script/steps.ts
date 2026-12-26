@@ -3,6 +3,12 @@ import type { Direction } from '../world/direction';
 import type { Position } from '../world/map';
 import type { AskOption, Instruction, Script } from './instructions';
 
+/** Lines that are the same whether or not a script is compiled. */
+export type PlainLine = Extract<
+  Instruction,
+  { readonly op: 'forge' | 'reforge' | 'chapter' | 'music' | 'walk' | 'shake' | 'flash' }
+>;
+
 /** One step of a script as it is written, with choices and branches nested. */
 export type Step =
   | { readonly kind: 'say'; readonly speaker: string | null; readonly text: string }
@@ -36,10 +42,23 @@ export type Step =
       readonly then: readonly Step[];
       readonly otherwise: readonly Step[];
     }
+  | {
+      readonly kind: 'take';
+      readonly itemId: string;
+      readonly count: number;
+      readonly then: readonly Step[];
+      readonly otherwise: readonly Step[];
+    }
+  | { readonly kind: 'line'; readonly line: PlainLine }
   | { readonly kind: 'rest' }
   | { readonly kind: 'shrine' }
   | { readonly kind: 'shop'; readonly shopId: string }
-  | { readonly kind: 'battle'; readonly foes: readonly string[]; readonly background: string };
+  | {
+      readonly kind: 'battle';
+      readonly foes: readonly string[];
+      readonly background: string;
+      readonly rounds: number | null;
+    };
 
 /** Flattens nested steps into a list of lines with jumps between them. */
 export function compileSteps(steps: readonly Step[]): Script {
@@ -92,6 +111,14 @@ export function compileSteps(steps: readonly Step[]): Script {
       case 'pay':
         fork((target) => ({ op: 'pay', amount: step.amount, target }), step.then, step.otherwise);
         break;
+      case 'take': {
+        const { itemId, count } = step;
+        fork((target) => ({ op: 'take', itemId, count, target }), step.then, step.otherwise);
+        break;
+      }
+      case 'line':
+        lines.push(step.line);
+        break;
       case 'set':
         lines.push({ op: 'set', flag: step.flag, isSet: step.isSet });
         break;
@@ -121,7 +148,7 @@ export function compileSteps(steps: readonly Step[]): Script {
         lines.push({ op: 'shop', shopId: step.shopId });
         break;
       case 'battle':
-        lines.push({ op: 'battle', foes: step.foes, background: step.background });
+        lines.push({ op: 'battle', foes: step.foes, background: step.background, rounds: step.rounds });
         break;
     }
   };

@@ -2,7 +2,7 @@ import { startBattle } from '../../src/core/battle/fight';
 import type { Formation } from '../../src/core/battle/battle';
 import { perform } from '../../src/core/engine';
 import type { Bag } from '../../src/core/items/bag';
-import { newHero, powerOf, rested, xpForLevel, type GearSlot, type Outfit } from '../../src/core/party/hero';
+import { newHero, newPiece, powerOf, rested, xpForLevel, type GearSlot, type Outfit } from '../../src/core/party/hero';
 import type { Outcome } from '../../src/core/state/events';
 import { createRng } from '../../src/core/rng/rng';
 import { newGame, type Content, type GameState } from '../../src/core/state/state';
@@ -13,6 +13,8 @@ export interface Trial {
   readonly level: number;
   /** What everyone wears. Empty places stay empty. */
   readonly gear: Partial<Record<GearSlot, string>>;
+  /** How often every piece was improved at a forge. */
+  readonly forged?: number;
   readonly bag: Bag;
 }
 
@@ -29,10 +31,10 @@ export interface Outlook {
 /** Fights that go on for longer than this are going nowhere. */
 const MOST_ROUNDS = 200;
 
-const partyFor = (content: Content, { level, gear, bag }: Trial): GameState => {
+const partyFor = (content: Content, { level, gear, bag, forged = 0 }: Trial): GameState => {
   const piece = (slot: GearSlot): Outfit[GearSlot] => {
     const itemId = gear[slot];
-    return itemId === undefined ? null : { itemId };
+    return itemId === undefined ? null : { ...newPiece(itemId), level: forged };
   };
   const outfit = {
     weapon: piece('weapon'),

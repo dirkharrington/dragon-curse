@@ -6,6 +6,7 @@ import {
   levelAt,
   MAX_LEVEL,
   newHero,
+  newPiece,
   powerOf,
   rested,
   skillsOf,
@@ -48,7 +49,7 @@ describe('a new hero', () => {
       xp: 0,
       hp: 40,
       mp: 10,
-      gear: { weapon: { itemId: 'hammer' }, armour: null, shield: null, charm: null },
+      gear: { weapon: newPiece('hammer'), armour: null, shield: null, charm: null },
     });
   });
 });
@@ -63,12 +64,12 @@ describe('gear', () => {
       agility: 10,
       wisdom: 4,
     });
-    const dressed = { ...rowan, gear: { ...rowan.gear, armour: { itemId: 'vest' } } };
+    const dressed = { ...rowan, gear: { ...rowan.gear, armour: newPiece('vest') } };
     expect(powerOf(content, dressed)).toMatchObject({ maxHp: 50, defence: 14 });
   });
 
   it('must be something to wear', () => {
-    expect(() => gearOf(content.items, { itemId: 'relic' })).toThrow('nothing to wear');
+    expect(() => gearOf(content.items, newPiece('relic'))).toThrow('nothing to wear');
   });
 });
 

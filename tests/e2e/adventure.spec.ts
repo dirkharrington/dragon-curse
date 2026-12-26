@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import type { GameState } from '../../src/core/state/state';
-import { newHero, xpForLevel } from '../../src/core/party/hero';
+import { newHero, newPiece, xpForLevel } from '../../src/core/party/hero';
 import { content, Player } from './player';
 
 test('buy, fight, drink, save, and go on after closing the page', async ({ page }) => {
@@ -55,9 +55,9 @@ test('Gnawbrand can be beaten', async ({ page }) => {
   test.setTimeout(150_000);
   const xp = xpForLevel(8);
   const gear = {
-    weapon: { itemId: 'iron-sword' },
-    armour: { itemId: 'padded-coat' },
-    shield: { itemId: 'oak-shield' },
+    weapon: newPiece('iron-sword'),
+    armour: newPiece('padded-coat'),
+    shield: newPiece('oak-shield'),
     charm: null,
   };
   const party = [{ ...newHero(content, 'rowan'), xp, gear, hp: 72, mp: 17 }];

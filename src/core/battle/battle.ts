@@ -49,6 +49,8 @@ export interface Formation {
   readonly foes: readonly string[];
   readonly background: string;
   readonly canFlee: boolean;
+  /** A scene of the story ends after so many rounds, and nobody can fall before that. */
+  readonly rounds?: number;
 }
 
 /** An area with random battles. */
@@ -69,6 +71,8 @@ export interface Foe {
   readonly conditions: Conditions;
   /** The skill it has prepared, if it gave a warning. */
   readonly prepared: string | null;
+  /** How many more blows its shield can take, or 0 without one. */
+  readonly cover: number;
 }
 
 /** A battle between two rounds, waiting for orders. */
@@ -89,7 +93,7 @@ export type Order =
   | { readonly type: 'guard' };
 
 /** How a battle ended. */
-export type BattleResult = 'won' | 'lost' | 'fled';
+export type BattleResult = 'won' | 'lost' | 'fled' | 'scene';
 
 /** Something that happened in a battle. */
 export type BattleEvent =
@@ -118,6 +122,11 @@ export type BattleEvent =
   | { readonly type: 'revived'; readonly who: Who; readonly hp: number }
   | { readonly type: 'afflicted'; readonly who: Who; readonly status: Status }
   | { readonly type: 'cured'; readonly who: Who; readonly status: Status }
+  /** A shield went up that can take so many blows. */
+  | { readonly type: 'coverRaised'; readonly who: Who; readonly left: number }
+  | { readonly type: 'coverHeld'; readonly who: Who; readonly left: number }
+  /** The shield is down, and whoever hid behind it loses a turn. */
+  | { readonly type: 'coverBroken'; readonly who: Who }
   /** Nothing about them needed changing. */
   | { readonly type: 'unaffected'; readonly who: Who }
   | { readonly type: 'fell'; readonly who: Who }

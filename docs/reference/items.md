@@ -20,6 +20,14 @@ Everything the party can carry. Shops pay half the price.
 | Pot Lid | Gear | A lid from a very large pot. Rings when it is hit. | shield: defence +3 | 16 | `pot-lid` |
 | Oak Shield | Gear | Oak planks with an iron rim. Heavier than it looks. | shield: defence +7 | 60 | `oak-shield` |
 | Lucky Horseshoe | Gear | The horse was very fast. Some of that is left. | charm: agility +6 | 90 | `lucky-horseshoe` |
+| Iron Scrap | Material | Bent nails and half a hinge. A smith sees a sword in it. | Up to 99 | 12 | `iron-scrap` |
+| Sharp Fang | Material | Ground to powder, it gives steel its bite. | Up to 99 | 24 | `sharp-fang` |
+| Old Steel | Material | From the days when the castle was new. Nobody can make it now. | Up to 99 | 60 | `old-steel` |
+| Ember Glass | Material | Sand that was too close to a very big fire. Still warm. | Up to 99 | 40 | `ember-glass` |
+| Frost Glass | Material | It has been in your pocket for an hour and has not melted. | Up to 99 | 40 | `frost-glass` |
+| Storm Glass | Material | Left behind where lightning struck. It tickles. | Up to 99 | 40 | `storm-glass` |
+| Heartwood | Material | From the oldest trees of Thornwood. It burns for days. | Up to 99 | 120 | `heartwood` |
+| Sunsteel | Material | Dug out of the desert at noon. It shines in the dark. | Up to 99 | 300 | `sunsteel` |
 | King's Blade | Key item | A ceremonial sword for the king, wrapped in oilcloth. | Up to 1 | - | `kings-blade` |
 | King's Scabbard | Key item | Black leather and silver. There are tooth marks on it now. | Up to 1 | - | `kings-scabbard` |
 | Lost Ember | Key item | A warm red stone that never cools. Someone must collect these. | Up to 20 | - | `lost-ember` |

@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { newPiece } from '../../src/core/party/hero';
 import type { GameState } from '../../src/core/state/state';
 import { Player } from './player';
 
@@ -11,8 +12,6 @@ const picture = async (page: Page, name: string): Promise<void> => {
   await expect(page).toHaveScreenshot(`${name}.png`);
 };
 
-const piece = (itemId: string): { itemId: string } => ({ itemId });
-
 /** Somebody who has been around for a while. */
 const SEASONED: Partial<GameState> = {
   position: { mapId: 'smithy', x: 5, y: 5, facing: 'down' },
@@ -23,11 +22,11 @@ const SEASONED: Partial<GameState> = {
       xp: 210,
       hp: 31,
       mp: 9,
-      gear: { weapon: piece('boar-spear'), armour: piece('leather-apron'), shield: null, charm: null },
+      gear: { weapon: newPiece('boar-spear'), armour: newPiece('leather-apron'), shield: null, charm: null },
     },
   ],
   bag: { 'minor-potion': 4, potion: 1, antidote: 2, 'kings-blade': 1, 'lost-ember': 1 },
-  armoury: [piece('pot-lid'), piece('smiths-hammer'), piece('iron-sword')],
+  armoury: [newPiece('pot-lid'), newPiece('smiths-hammer'), newPiece('iron-sword')],
   gold: 230,
 };
 

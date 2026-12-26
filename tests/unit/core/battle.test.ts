@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Battle, Conditions } from '../../../src/core/battle/battle';
 import { fight, flee, foeNames, isPossible } from '../../../src/core/battle/fight';
 import { perform } from '../../../src/core/engine';
-import { newHero, xpForLevel } from '../../../src/core/party/hero';
+import { newHero, newPiece, xpForLevel } from '../../../src/core/party/hero';
 import type { GameEvent } from '../../../src/core/state/events';
 import { MOST_GOLD, type GameState } from '../../../src/core/state/state';
 import { startScript } from '../../../src/core/script/run';
@@ -552,7 +552,7 @@ describe('victory', () => {
       (rng) => fight(rare, battleWith(rare, ['Rat'], { rng }), [ATTACK_FIRST]).state,
       ({ armoury }) => armoury.length > 0,
     );
-    expect(swords.armoury).toEqual([{ itemId: 'sword' }]);
+    expect(swords.armoury).toEqual([newPiece('sword')]);
     withLuck(
       (rng) => fight(rare, battleWith(rare, ['Rat'], { rng }), [ATTACK_FIRST]).state,
       ({ armoury }) => armoury.length === 0,

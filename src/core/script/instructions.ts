@@ -36,6 +36,13 @@ export type Instruction =
   | { readonly op: 'wait'; readonly ms: number }
   | { readonly op: 'face'; readonly actorId: string; readonly direction: Direction }
   | { readonly op: 'gold'; readonly amount: number }
+  /** Takes items from the bag, or goes to the target when there are not enough. */
+  | {
+      readonly op: 'take';
+      readonly itemId: string;
+      readonly count: number;
+      readonly target: number;
+    }
   /** Takes the gold, or goes to the target when there is not enough. */
   | { readonly op: 'pay'; readonly amount: number; readonly target: number }
   /** Gives everyone their health and magic back. */
@@ -43,8 +50,24 @@ export type Instruction =
   /** Makes this the place where the party wakes up after a defeat. */
   | { readonly op: 'shrine' }
   | { readonly op: 'shop'; readonly shopId: string }
-  /** A battle that has to be won for the script to go on. */
-  | { readonly op: 'battle'; readonly foes: readonly string[]; readonly background: string };
+  /** A forge to work at. */
+  | { readonly op: 'forge' }
+  /** Turns a piece of gear into another one that keeps its level and its temper. */
+  | { readonly op: 'reforge'; readonly from: string; readonly to: string }
+  /** A battle that has to be won for the script to go on. With `rounds` it is only a scene. */
+  | {
+      readonly op: 'battle';
+      readonly foes: readonly string[];
+      readonly background: string;
+      readonly rounds: number | null;
+    }
+  | { readonly op: 'chapter'; readonly chapter: number }
+  /** Plays another song until the party goes somewhere else, or none at all. */
+  | { readonly op: 'music'; readonly songId: string | null }
+  /** Lets somebody walk. They are back in their place when the script is over. */
+  | { readonly op: 'walk'; readonly actorId: string; readonly way: readonly Direction[] }
+  | { readonly op: 'shake'; readonly ms: number }
+  | { readonly op: 'flash'; readonly ms: number };
 
 /** A script that can be run. */
 export type Script = readonly Instruction[];

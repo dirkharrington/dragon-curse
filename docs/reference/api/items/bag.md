@@ -46,6 +46,27 @@ Something that matters to the story.
 
 ***
 
+### Material
+
+Something to work with at a forge.
+
+#### Extends
+
+- `ItemBase`
+
+#### Properties
+
+| Property | Modifier | Type | Description | Inherited from |
+| ------ | ------ | ------ | ------ | ------ |
+| <a id="property-description-2"></a> `description` | `readonly` | `string` | - | `ItemBase.description` |
+| <a id="property-id-2"></a> `id` | `readonly` | `string` | - | `ItemBase.id` |
+| <a id="property-kind-2"></a> `kind` | `readonly` | `"material"` | - | - |
+| <a id="property-limit-1"></a> `limit` | `readonly` | `number` | - | - |
+| <a id="property-name-2"></a> `name` | `readonly` | `string` | - | `ItemBase.name` |
+| <a id="property-price-2"></a> `price` | `readonly` | `number` \| `null` | What it costs in a shop, or null for things that are never traded. | `ItemBase.price` |
+
+***
+
 ### Potion
 
 Something to drink or to use up, in battle and outside.
@@ -58,13 +79,13 @@ Something to drink or to use up, in battle and outside.
 
 | Property | Modifier | Type | Description | Inherited from |
 | ------ | ------ | ------ | ------ | ------ |
-| <a id="property-description-2"></a> `description` | `readonly` | `string` | - | `ItemBase.description` |
+| <a id="property-description-3"></a> `description` | `readonly` | `string` | - | `ItemBase.description` |
 | <a id="property-effects"></a> `effects` | `readonly` | readonly [`Effect`](../battle/effects.md#effect)[] | - | - |
-| <a id="property-id-2"></a> `id` | `readonly` | `string` | - | `ItemBase.id` |
-| <a id="property-kind-2"></a> `kind` | `readonly` | `"potion"` | - | - |
-| <a id="property-limit-1"></a> `limit` | `readonly` | `number` | The most the party can carry. | - |
-| <a id="property-name-2"></a> `name` | `readonly` | `string` | - | `ItemBase.name` |
-| <a id="property-price-2"></a> `price` | `readonly` | `number` \| `null` | What it costs in a shop, or null for things that are never traded. | `ItemBase.price` |
+| <a id="property-id-3"></a> `id` | `readonly` | `string` | - | `ItemBase.id` |
+| <a id="property-kind-3"></a> `kind` | `readonly` | `"potion"` | - | - |
+| <a id="property-limit-2"></a> `limit` | `readonly` | `number` | The most the party can carry. | - |
+| <a id="property-name-3"></a> `name` | `readonly` | `string` | - | `ItemBase.name` |
+| <a id="property-price-3"></a> `price` | `readonly` | `number` \| `null` | What it costs in a shop, or null for things that are never traded. | `ItemBase.price` |
 | <a id="property-target"></a> `target` | `readonly` | `"one-ally"` \| `"all-allies"` | - | - |
 
 ## Type Aliases
@@ -82,7 +103,11 @@ The items the party carries, counted by kind. Gear is kept in the armoury instea
 ### Item
 
 ```ts
-type Item = Potion | KeyItem | Gear;
+type Item = 
+  | Potion
+  | Material
+  | KeyItem
+  | Gear;
 ```
 
 One kind of item.
@@ -106,7 +131,7 @@ The bag with more of an item in it, or null when they would not all fit.
 | Parameter | Type |
 | ------ | ------ |
 | `bag` | [`Bag`](#bag) |
-| `item` | [`Potion`](#potion) \| [`KeyItem`](#keyitem) |
+| `item` | [`Potion`](#potion) \| [`KeyItem`](#keyitem) \| [`Material`](#material) |
 | `count` | `number` |
 
 #### Returns

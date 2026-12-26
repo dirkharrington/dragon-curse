@@ -1,4 +1,6 @@
 import { startBattle } from '../battle/fight';
+import { reforge } from '../forge/forge';
+import { takeFromBag } from '../items/bag';
 import { gainItem } from '../items/gain';
 import { rested } from '../party/hero';
 import { meets, withFlag } from '../state/conditions';
@@ -67,11 +69,41 @@ function runFrom(content: Content, start: GameState, scriptId: string, from: num
         events.push({ type: 'shopOpened', shopId: step.shopId });
         return pause();
       case 'battle': {
-        const { foes, background } = step;
-        const battle = startBattle(content, state, { foes, background, canFlee: false });
+        const { foes, background, rounds } = step;
+        const battle = startBattle(content, state, {
+          foes,
+          background,
+          canFlee: false,
+          ...(rounds === null ? {} : { rounds }),
+        });
         state = battle.state;
         events.push(...battle.events);
         return pause();
+      }
+      case 'forge':
+        events.push({ type: 'forgeOpened' });
+        return pause();
+      case 'reforge':
+        state = reforge(state, step.from, step.to);
+        events.push({ type: 'reforged', itemId: step.to });
+        return pause();
+      case 'chapter':
+        state = { ...state, chapter: step.chapter };
+        events.push({ type: 'chapterBegan', chapter: step.chapter });
+        return pause();
+      case 'walk':
+        events.push({ type: 'actorWalked', actorId: step.actorId, way: step.way });
+        return pause();
+      case 'take': {
+        const bag = takeFromBag(state.bag, step.itemId, step.count);
+        if (bag === null) {
+          line = step.target;
+        } else {
+          state = { ...state, bag };
+          events.push({ type: 'itemTaken', itemId: step.itemId, count: step.count });
+          line += 1;
+        }
+        break;
       }
       case 'pay':
         if (state.gold >= step.amount) {
@@ -109,6 +141,18 @@ function runFrom(content: Content, start: GameState, scriptId: string, from: num
         break;
       case 'sound':
         events.push({ type: 'soundPlayed', soundId: step.soundId });
+        line += 1;
+        break;
+      case 'music':
+        events.push({ type: 'musicChanged', songId: step.songId });
+        line += 1;
+        break;
+      case 'shake':
+        events.push({ type: 'shook', ms: step.ms });
+        line += 1;
+        break;
+      case 'flash':
+        events.push({ type: 'flashed', ms: step.ms });
         line += 1;
         break;
       case 'face':

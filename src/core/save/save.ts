@@ -1,4 +1,4 @@
-import { levelAt, powerOf, type GearPiece, type Hero, type Outfit } from '../party/hero';
+import { levelAt, newPiece, powerOf, type GearPiece, type Hero, type Outfit } from '../party/hero';
 import { isFree, leaderOf, type Content, type GameState } from '../state/state';
 import type { Position } from '../world/map';
 import { canEnter, currentMap } from '../world/explore';
@@ -8,7 +8,7 @@ import { canEnter, currentMap } from '../world/explore';
  * that an old save does not fit, and add the step that upgrades old saves to
  * `UPGRADES`. See docs/save-format.md.
  */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 const GAME = 'dragon-curse';
 
@@ -30,8 +30,29 @@ export type SaveReading =
 /** Turns what one version saved into what the next one expects. */
 export type Upgrade = (save: unknown) => unknown;
 
+/** Gear as it was before it could be forged. */
+type OldPiece = Pick<GearPiece, 'itemId'> | null;
+
+/** Version 2 brought the forge and the count of beaten enemies. */
+const addForge: Upgrade = (save) => {
+  const { state, ...rest } = save as Save;
+  const plain = (piece: OldPiece): GearPiece | null => (piece === null ? null : newPiece(piece.itemId));
+  return {
+    ...rest,
+    state: {
+      ...state,
+      beaten: {},
+      armoury: state.armoury.map(plain),
+      party: state.party.map((hero) => ({
+        ...hero,
+        gear: Object.fromEntries(Object.entries(hero.gear).map(([slot, piece]) => [slot, plain(piece)])),
+      })),
+    },
+  };
+};
+
 /** The step from each old version to the one after it. */
-export const UPGRADES: Readonly<Record<number, Upgrade>> = {};
+export const UPGRADES: Readonly<Record<number, Upgrade>> = { 1: addForge };
 
 /** A short number that changes when the text does. */
 export function checksum(text: string): string {

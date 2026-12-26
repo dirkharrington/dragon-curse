@@ -45,13 +45,28 @@ export function findRuleProblems(
       report(where, `is fought on "${background}", which nobody has painted`);
     }
   };
-  const { items, skills, enemies, zones, shops, heroes, maps, scripts } = content;
+  /** Something that has to be gear, for the place where it is worn. */
+  const checkGear = (where: string, itemId: string, slot: string | null): void => {
+    use(where, 'items', itemId);
+    const item = items[itemId];
+    if (item !== undefined && (item.kind !== 'gear' || (slot !== null && item.slot !== slot))) {
+      report(where, `cannot wear "${itemId}"${slot === null ? '' : ` as ${slot}`}`);
+    }
+  };
+  const { items, skills, enemies, zones, shops, heroes, maps, scripts, forge } = content;
 
   for (const [id, script] of Object.entries(scripts)) {
     for (const line of script) {
       const where = `script ${id}`;
       if (line.op === 'give') {
         used.items.add(line.itemId);
+      }
+      if (line.op === 'take') {
+        use(where, 'items', line.itemId);
+      }
+      if (line.op === 'reforge') {
+        checkGear(where, line.from, null);
+        checkGear(where, line.to, null);
       }
       if (line.op === 'shop') {
         use(where, 'shops', line.shopId);
@@ -116,11 +131,7 @@ export function findRuleProblems(
       use(where, 'skills', skillId);
     });
     for (const [slot, itemId] of Object.entries(hero.gear)) {
-      use(where, 'items', itemId);
-      const item = items[itemId];
-      if (item !== undefined && (item.kind !== 'gear' || item.slot !== slot)) {
-        report(where, `cannot wear "${itemId}" as ${slot}`);
-      }
+      checkGear(where, itemId, slot);
     }
   }
   for (const id of content.startingParty) {
@@ -137,6 +148,16 @@ export function findRuleProblems(
       const item: Item | undefined = items[itemId];
       if (item?.price === null) {
         report(where, `sells "${itemId}", which has no price`);
+      }
+    }
+  }
+
+  for (const { materials } of [...forge.upgrades, ...forge.tempers.map(({ price }) => price)]) {
+    for (const itemId of Object.keys(materials)) {
+      use('forge', 'items', itemId);
+      const item = items[itemId];
+      if (item !== undefined && item.kind !== 'material') {
+        report('forge', `cannot work with "${itemId}"`);
       }
     }
   }

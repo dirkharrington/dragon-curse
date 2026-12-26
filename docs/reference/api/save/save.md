@@ -96,7 +96,7 @@ Turns what one version saved into what the next one expects.
 ### SAVE\_VERSION
 
 ```ts
-const SAVE_VERSION: 1 = 1;
+const SAVE_VERSION: 2 = 2;
 ```
 
 The version of the save format. Raise it whenever `GameState` changes in a way
@@ -108,7 +108,7 @@ that an old save does not fit, and add the step that upgrades old saves to
 ### UPGRADES
 
 ```ts
-const UPGRADES: Readonly<Record<number, Upgrade>> = {};
+const UPGRADES: Readonly<Record<number, Upgrade>>;
 ```
 
 The step from each old version to the one after it.

@@ -1,5 +1,6 @@
 import type { Battle, Enemy, Zone } from '../battle/battle';
 import type { Skill } from '../battle/effects';
+import type { ForgeBook } from '../forge/forge';
 import type { Bag, Item } from '../items/bag';
 import { newHero, type GearPiece, type Hero, type HeroPlan } from '../party/hero';
 import { createRng, type RngState } from '../rng/rng';
@@ -23,6 +24,8 @@ export interface GameState {
   readonly armoury: readonly GearPiece[];
   readonly gold: number;
   readonly steps: number;
+  /** How many of each enemy have been beaten. */
+  readonly beaten: Readonly<Record<string, number>>;
   /** Steps until wild creatures attack, or null when that is still to be rolled. */
   readonly untilBattle: number | null;
   /** Steps for which wild creatures keep away. */
@@ -48,6 +51,7 @@ export interface Content {
   readonly enemies: Readonly<Record<string, Enemy>>;
   readonly zones: Readonly<Record<string, Zone>>;
   readonly shops: Readonly<Record<string, Shop>>;
+  readonly forge: ForgeBook;
   readonly maps: Readonly<Record<string, WorldMap>>;
   readonly scripts: Readonly<Record<string, Script>>;
 }
@@ -78,6 +82,7 @@ export function newGame(content: Content, seed: number): GameState {
     armoury: [],
     gold: 0,
     steps: 0,
+    beaten: {},
     untilBattle: null,
     repellent: 0,
     battle: null,

@@ -6,7 +6,7 @@ import { gainItem } from '../../../src/core/items/gain';
 import { canWear, worksIn } from '../../../src/core/items/use';
 import type { Potion } from '../../../src/core/items/bag';
 import type { Command } from '../../../src/core/state/events';
-import { newHero } from '../../../src/core/party/hero';
+import { newHero, newPiece } from '../../../src/core/party/hero';
 import type { GameState } from '../../../src/core/state/state';
 import { startScript } from '../../../src/core/script/run';
 import { eventsOf, hero } from '../../helpers/battle';
@@ -74,7 +74,7 @@ describe('gaining items', () => {
   const state = makeState(content);
 
   it('puts gear into the armoury and the rest into the bag', () => {
-    expect(gainItem(content, state, 'sword', 2)?.armoury).toEqual([{ itemId: 'sword' }, { itemId: 'sword' }]);
+    expect(gainItem(content, state, 'sword', 2)?.armoury).toEqual([newPiece('sword'), newPiece('sword')]);
     expect(gainItem(content, state, 'minor-potion', 2)?.bag).toEqual({ 'minor-potion': 2 });
     expect(gainItem(content, state, 'minor-potion', 3)).toBeNull();
   });
@@ -194,14 +194,14 @@ describe('using a skill on the road', () => {
 
 describe('changing gear', () => {
   const state = makeState(content, {
-    armoury: [{ itemId: 'sword' }, { itemId: 'vest' }, { itemId: 'bow' }],
+    armoury: [newPiece('sword'), newPiece('vest'), newPiece('bow')],
   });
   const equip = (from: GameState, slot: Extract<Command, { type: 'equip' }>['slot'], piece: number | null, who = 0) =>
     perform(content, from, { type: 'equip', hero: who, slot, piece });
 
   it('swaps the old piece for the new one', () => {
     const { state: after, events } = equip(state, 'weapon', 0);
-    expect(after.party[0]?.gear.weapon).toEqual({ itemId: 'sword' });
+    expect(after.party[0]?.gear.weapon).toEqual(newPiece('sword'));
     expect(after.armoury.map(({ itemId }) => itemId)).toEqual(['vest', 'bow', 'hammer']);
     expect(events).toEqual([{ type: 'equipped', index: 0, slot: 'weapon', itemId: 'sword' }]);
   });
@@ -219,7 +219,7 @@ describe('changing gear', () => {
     const party = [newHero(content, 'rowan'), newHero(content, 'wren')];
     const { state: after } = equip({ ...state, party }, 'weapon', 2, 1);
     expect(after.party[0]).toBe(party[0]);
-    expect(after.party[1]?.gear.weapon).toEqual({ itemId: 'bow' });
+    expect(after.party[1]?.gear.weapon).toEqual(newPiece('bow'));
   });
 
   it('refuses the wrong slot, the wrong hero and pieces that are not there', () => {

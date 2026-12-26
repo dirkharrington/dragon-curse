@@ -8,9 +8,11 @@ One piece of gear. Two swords of the same kind are two pieces.
 
 #### Properties
 
-| Property | Modifier | Type |
-| ------ | ------ | ------ |
-| <a id="property-itemid"></a> `itemId` | `readonly` | `string` |
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-itemid"></a> `itemId` | `readonly` | `string` | - |
+| <a id="property-level"></a> `level` | `readonly` | `number` | How often it was improved at a forge. |
+| <a id="property-temper"></a> `temper` | `readonly` | `"frost"` \| `"storm"` \| `"keen"` \| `"ember"` \| `"ward"` \| `"steadfast"` \| `null` | - |
 
 ***
 
@@ -69,7 +71,7 @@ What a hero gained by reaching another level.
 
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
-| <a id="property-level"></a> `level` | `readonly` | `number` | - |
+| <a id="property-level-1"></a> `level` | `readonly` | `number` | - |
 | <a id="property-skillids"></a> `skillIds` | `readonly` | readonly `string`[] | - |
 | <a id="property-stats"></a> `stats` | `readonly` | [`Stats`](#stats) | How much more of everything the hero has now. |
 
@@ -148,6 +150,27 @@ const MAX_LEVEL: 50 = 50;
 The highest level there is.
 
 ## Functions
+
+### bonusOf()
+
+```ts
+function bonusOf(items, piece): Partial<Power>;
+```
+
+What a piece adds to the stats, with everything that was done to it at the forge.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `items` | `Readonly`\<`Record`\<`string`, [`Item`](../items/bag.md#item)\>\> |
+| `piece` | [`GearPiece`](#gearpiece) |
+
+#### Returns
+
+`Partial`\<[`Power`](#power)\>
+
+***
 
 ### gainXp()
 
@@ -239,6 +262,26 @@ A hero on level 1 in the gear they own.
 #### Returns
 
 [`Hero`](#hero)
+
+***
+
+### newPiece()
+
+```ts
+function newPiece(itemId): GearPiece;
+```
+
+A piece as it comes from the shop.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `itemId` | `string` |
+
+#### Returns
+
+[`GearPiece`](#gearpiece)
 
 ***
 

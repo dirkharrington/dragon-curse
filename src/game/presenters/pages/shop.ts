@@ -1,6 +1,6 @@
 import { countOf, type Gear } from '../../../core/items/bag';
 import { canWear } from '../../../core/items/use';
-import { gearOf, powerOf, powerWith, type Power } from '../../../core/party/hero';
+import { gearOf, newPiece, powerOf, powerWith, type Power } from '../../../core/party/hero';
 import { mostToBuy, openShop, sellingPrice, type Shop } from '../../../core/shop/shop';
 import { lookup } from '../../../core/state/lookup';
 import { STAT_WORDS } from '../party';
@@ -142,7 +142,7 @@ export class ShopPage extends Page {
       const now = powerOf(content, hero);
       const then = powerWith(content, hero.id, hero.xp, {
         ...hero.gear,
-        [gear.slot]: { itemId: gear.id },
+        [gear.slot]: newPiece(gear.id),
       });
       const stat = mainStat(gear);
       const [before, after] = [now[stat], then[stat]];

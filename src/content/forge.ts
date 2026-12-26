@@ -1,0 +1,55 @@
+import type { ForgeBook } from '../core/forge/forge';
+
+const ELEMENTAL = { slots: ['weapon'], recipe: null } as const;
+const WORN = ['armour', 'shield', 'charm'] as const;
+
+/** What every smith of the kingdom asks for, and what can be done. */
+export const FORGE: ForgeBook = {
+  upgrades: [
+    { gold: 40, materials: { 'iron-scrap': 2 } },
+    { gold: 80, materials: { 'iron-scrap': 3, 'sharp-fang': 1 } },
+    { gold: 160, materials: { 'old-steel': 2, 'sharp-fang': 1 } },
+    // The last two need what only later chapters bring.
+    { gold: 400, materials: { 'old-steel': 3, heartwood: 2 } },
+    { gold: 900, materials: { heartwood: 2, sunsteel: 2 } },
+  ],
+  tempers: [
+    {
+      id: 'keen',
+      name: 'Keen',
+      description: 'An edge that finds the gaps. One blow in eight is a critical hit.',
+      slots: ['weapon'],
+      price: { gold: 120, materials: { 'sharp-fang': 3 } },
+      recipe: null,
+    },
+    {
+      ...ELEMENTAL,
+      id: 'ember',
+      name: 'Ember',
+      description: 'The blade never cools. Blows burn like fire.',
+      price: { gold: 120, materials: { 'ember-glass': 2 } },
+    },
+    {
+      ...ELEMENTAL,
+      id: 'frost',
+      name: 'Frost',
+      description: 'Rime grows along the blade. Blows bite like frost.',
+      price: { gold: 120, materials: { 'frost-glass': 2 } },
+    },
+    {
+      ...ELEMENTAL,
+      id: 'storm',
+      name: 'Storm',
+      description: 'It hums before the rain. Blows crack like thunder.',
+      price: { gold: 120, materials: { 'storm-glass': 2 } },
+    },
+    {
+      id: 'ward',
+      name: 'Ward',
+      description: 'Takes a quarter off all damage by fire, frost and storm.',
+      slots: WORN,
+      price: { gold: 100, materials: { 'ember-glass': 1, 'frost-glass': 1, 'storm-glass': 1 } },
+      recipe: null,
+    },
+  ],
+};

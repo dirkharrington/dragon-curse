@@ -85,6 +85,12 @@ type Instruction =
   op: "gold";
 }
   | {
+  count: number;
+  itemId: string;
+  op: "take";
+  target: number;
+}
+  | {
   amount: number;
   op: "pay";
   target: number;
@@ -100,9 +106,39 @@ type Instruction =
   shopId: string;
 }
   | {
+  op: "forge";
+}
+  | {
+  from: string;
+  op: "reforge";
+  to: string;
+}
+  | {
   background: string;
   foes: readonly string[];
   op: "battle";
+  rounds: number | null;
+}
+  | {
+  chapter: number;
+  op: "chapter";
+}
+  | {
+  op: "music";
+  songId: string | null;
+}
+  | {
+  actorId: string;
+  op: "walk";
+  way: readonly Direction[];
+}
+  | {
+  ms: number;
+  op: "shake";
+}
+  | {
+  ms: number;
+  op: "flash";
 };
 ```
 
@@ -252,6 +288,21 @@ and can be saved at any point.
 
 ```ts
 {
+  count: number;
+  itemId: string;
+  op: "take";
+  target: number;
+}
+```
+
+Takes items from the bag, or goes to the target when there are not enough.
+
+***
+
+##### Type Literal
+
+```ts
+{
   amount: number;
   op: "pay";
   target: number;
@@ -301,13 +352,100 @@ Makes this the place where the party wakes up after a defeat.
 
 ```ts
 {
-  background: string;
-  foes: readonly string[];
-  op: "battle";
+  op: "forge";
 }
 ```
 
-A battle that has to be won for the script to go on.
+A forge to work at.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  from: string;
+  op: "reforge";
+  to: string;
+}
+```
+
+Turns a piece of gear into another one that keeps its level and its temper.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  background: string;
+  foes: readonly string[];
+  op: "battle";
+  rounds: number | null;
+}
+```
+
+A battle that has to be won for the script to go on. With `rounds` it is only a scene.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  chapter: number;
+  op: "chapter";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  op: "music";
+  songId: string | null;
+}
+```
+
+Plays another song until the party goes somewhere else, or none at all.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  actorId: string;
+  op: "walk";
+  way: readonly Direction[];
+}
+```
+
+Lets somebody walk. They are back in their place when the script is over.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  ms: number;
+  op: "shake";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  ms: number;
+  op: "flash";
+}
+```
 
 ***
 

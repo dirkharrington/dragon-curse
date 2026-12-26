@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Battle, Conditions } from '../../../src/core/battle/battle';
+import { newPiece } from '../../../src/core/party/hero';
 import type { GameState } from '../../../src/core/state/state';
 import { careFor, dressing, needsRest, ordersFor, shopping } from '../../../tools/play/tactics';
 import { battleWith, hero } from '../../helpers/battle';
@@ -115,7 +116,7 @@ describe('careFor', () => {
 describe('dressing', () => {
   it('puts on whatever is better', () => {
     const state = makeState(content, {
-      armoury: [{ itemId: 'bow' }, { itemId: 'sword' }, { itemId: 'vest' }],
+      armoury: [newPiece('bow'), newPiece('sword'), newPiece('vest')],
     });
     expect(dressing(content, state)).toEqual({ type: 'equip', hero: 0, slot: 'weapon', piece: 1 });
     const party = [hero(content, 'wren')];
@@ -131,7 +132,7 @@ describe('shopping', () => {
 
   it('buys gear first, then potions, and keeps enough for a bed', () => {
     expect(buying({ gold: 100 })).toEqual({ type: 'buy', itemId: 'vest', count: 1 });
-    expect(buying({ gold: 100, armoury: [{ itemId: 'vest' }] })).toMatchObject({ itemId: 'sword' });
+    expect(buying({ gold: 100, armoury: [newPiece('vest')] })).toMatchObject({ itemId: 'sword' });
     expect(buying({ gold: 55 })).toMatchObject({ itemId: 'minor-potion' });
     expect(buying({ gold: 15 })).toBeNull();
   });

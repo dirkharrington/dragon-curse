@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { newPiece } from '../../src/core/party/hero';
 import type { GameState } from '../../src/core/state/state';
 import { SCENES } from '../../src/game/scenes/keys';
 import { Play, type Visit } from './play';
@@ -10,7 +11,7 @@ afterEach(async () => {
   await play.close();
 });
 
-const GEAR = { weapon: { itemId: 'iron-sword' }, armour: null, shield: null, charm: null };
+const GEAR = { weapon: newPiece('iron-sword'), armour: null, shield: null, charm: null };
 const rowan = (xp: number, hp: number): GameState['party'][number] => ({
   id: 'rowan',
   xp,

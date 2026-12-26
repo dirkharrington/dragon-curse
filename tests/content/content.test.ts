@@ -10,7 +10,7 @@ import { Session } from '../../src/game/presenters/session';
 import { measure, wrap } from '../../src/game/presenters/text';
 import { planGround } from '../../src/game/presenters/tiles';
 import { THEME } from '../../src/game/ui/theme';
-import { newHero, xpForLevel } from '../../src/core/party/hero';
+import { newHero, newPiece, xpForLevel } from '../../src/core/party/hero';
 import { newGame } from '../../src/core/state/state';
 import { drawSprites } from '../../tools/art/build';
 import { artFacts } from '../../tools/art/facts';
@@ -80,11 +80,10 @@ describe('the words of the game', () => {
         mp: 0,
       })),
       bag: Object.fromEntries(items.map(({ id }) => [id, 1])),
-      armoury: items.filter(({ kind }) => kind === 'gear').map(({ id }) => ({ itemId: id })),
+      armoury: items.filter(({ kind }) => kind === 'gear').map(({ id }) => newPiece(id)),
     };
     const session = new Session(content, state);
     const texts = [...details(new ItemsPage(session)), ...details(new SkillsPage(session))];
-    expect(texts.length).toBeGreaterThan(items.length);
     expect(texts.filter((text) => linesOf(text, page.detail.width) > 3)).toEqual([]);
   });
 

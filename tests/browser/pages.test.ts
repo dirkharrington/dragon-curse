@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { newPiece } from '../../src/core/party/hero';
 import type { GameState } from '../../src/core/state/state';
 import { SCENES } from '../../src/game/scenes/keys';
 import { Play } from './play';
@@ -15,14 +16,14 @@ const STATE: Partial<GameState> = {
   flags: { 'has-blade': true },
   gold: 230,
   bag: { 'minor-potion': 4, potion: 1, antidote: 2, 'kings-blade': 1 },
-  armoury: [{ itemId: 'pot-lid' }, { itemId: 'boar-spear' }],
+  armoury: [newPiece('pot-lid'), newPiece('boar-spear')],
   party: [
     {
       id: 'rowan',
       xp: 600,
       hp: 9,
       mp: 14,
-      gear: { weapon: { itemId: 'smiths-hammer' }, armour: null, shield: null, charm: null },
+      gear: { weapon: newPiece('smiths-hammer'), armour: null, shield: null, charm: null },
     },
   ],
 };
@@ -58,7 +59,7 @@ describe('the menu', () => {
 
   it('goes back when the arrow is tapped, wherever a long list has scrolled to', async () => {
     const pieces = ['pot-lid', 'boar-spear', 'iron-sword', 'padded-coat', 'oak-shield'];
-    await openMenu({ armoury: [...pieces, ...pieces].map((itemId) => ({ itemId })) });
+    await openMenu({ armoury: [...pieces, ...pieces].map(newPiece) });
     await play.press('confirm', 'right', 'up');
     await play.hears('Oak Shield');
     // The lines that have scrolled away must not lie in front of the title.
@@ -72,7 +73,7 @@ describe('the menu', () => {
 
   it('shows the rest of a long list with a mouse', async () => {
     const pieces = ['pot-lid', 'boar-spear', 'iron-sword', 'padded-coat', 'oak-shield'];
-    await openMenu({ armoury: [...pieces, ...pieces].map((itemId) => ({ itemId })) });
+    await openMenu({ armoury: [...pieces, ...pieces].map(newPiece) });
     await play.press('confirm', 'right');
     await play.hears('Boar Spear');
     // A click on what is in sight never moves the list away.
@@ -96,7 +97,7 @@ describe('the menu', () => {
     await play.press('confirm');
     await play.hears('Boar Spear');
     await play.press('confirm');
-    expect(now().party[0]?.gear.weapon).toEqual({ itemId: 'boar-spear' });
+    expect(now().party[0]?.gear.weapon).toEqual(newPiece('boar-spear'));
     await play.click(60, 75);
     await play.hears('Pot Lid');
   });

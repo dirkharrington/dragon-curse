@@ -5,7 +5,7 @@ import type { Gear } from '../../src/core/items/bag';
 import { lookup } from '../../src/core/state/lookup';
 import { page, table } from './markdown';
 
-const KINDS = { potion: 'Potion', key: 'Key item', gear: 'Gear' } as const;
+const KINDS = { potion: 'Potion', material: 'Material', key: 'Key item', gear: 'Gear' } as const;
 
 const bonusOf = ({ slot, bonus }: Gear): string =>
   `${slot}: ${Object.entries(bonus)

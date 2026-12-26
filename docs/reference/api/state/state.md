@@ -11,6 +11,7 @@ Everything that was written in advance: maps, scripts, items and so on.
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
 | <a id="property-enemies"></a> `enemies` | `readonly` | `Readonly`\<`Record`\<`string`, [`Enemy`](../battle/battle.md#enemy)\>\> | - |
+| <a id="property-forge"></a> `forge` | `readonly` | [`ForgeBook`](../forge/forge.md#forgebook) | - |
 | <a id="property-heroes"></a> `heroes` | `readonly` | `Readonly`\<`Record`\<`string`, [`HeroPlan`](../party/hero.md#heroplan)\>\> | - |
 | <a id="property-items"></a> `items` | `readonly` | `Readonly`\<`Record`\<`string`, [`Item`](../items/bag.md#item)\>\> | - |
 | <a id="property-maps"></a> `maps` | `readonly` | `Readonly`\<`Record`\<`string`, [`WorldMap`](../world/map.md#worldmap)\>\> | - |
@@ -37,6 +38,7 @@ Everything that changes while playing. Plain data, so that it can be saved.
 | <a id="property-armoury"></a> `armoury` | `readonly` | readonly [`GearPiece`](../party/hero.md#gearpiece)[] | Gear that nobody wears. |
 | <a id="property-bag"></a> `bag` | `readonly` | [`Bag`](../items/bag.md#bag) | - |
 | <a id="property-battle"></a> `battle` | `readonly` | [`Battle`](../battle/battle.md#battle) \| `null` | The battle that is being fought, if any. Everything else waits until it ends. |
+| <a id="property-beaten"></a> `beaten` | `readonly` | `Readonly`\<`Record`\<`string`, `number`\>\> | How many of each enemy have been beaten. |
 | <a id="property-chapter"></a> `chapter` | `readonly` | `number` | - |
 | <a id="property-flags"></a> `flags` | `readonly` | [`Flags`](conditions.md#flags) | - |
 | <a id="property-gold"></a> `gold` | `readonly` | `number` | - |

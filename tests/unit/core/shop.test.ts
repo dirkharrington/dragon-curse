@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { perform } from '../../../src/core/engine';
+import { newPiece } from '../../../src/core/party/hero';
 import { startScript } from '../../../src/core/script/run';
 import { mostToBuy, openShop, sellingPrice } from '../../../src/core/shop/shop';
 import type { Command } from '../../../src/core/state/events';
@@ -27,7 +28,7 @@ describe('a shop', () => {
     expect(state).toMatchObject({ gold: 5, bag: { 'minor-potion': 2 } });
     expect(events).toEqual([{ type: 'bought', itemId: 'minor-potion', count: 2 }]);
     const armed = ask(visit({ gold: 100 }), { type: 'buy', itemId: 'sword', count: 2 });
-    expect(armed.state).toMatchObject({ gold: 0, armoury: [{ itemId: 'sword' }, { itemId: 'sword' }] });
+    expect(armed.state).toMatchObject({ gold: 0, armoury: [newPiece('sword'), newPiece('sword')] });
   });
 
   it('knows what stands in the way', () => {
@@ -51,7 +52,7 @@ describe('a shop', () => {
   });
 
   it('pays half', () => {
-    const state = visit({ gold: 0, bag: { 'minor-potion': 2 }, armoury: [{ itemId: 'sword' }] });
+    const state = visit({ gold: 0, bag: { 'minor-potion': 2 }, armoury: [newPiece('sword')] });
     const sold = ask(state, { type: 'sell', itemId: 'minor-potion', count: 2 });
     expect(sold.state).toMatchObject({ gold: 10, bag: {} });
     expect(sold.events).toEqual([{ type: 'sold', itemId: 'minor-potion', count: 2 }]);
@@ -62,7 +63,7 @@ describe('a shop', () => {
   });
 
   it('buys nothing that matters to the story, nothing that is not there, and nothing while closed', () => {
-    const state = visit({ bag: { relic: 1, 'minor-potion': 1 }, armoury: [{ itemId: 'hammer' }] });
+    const state = visit({ bag: { relic: 1, 'minor-potion': 1 }, armoury: [newPiece('hammer')] });
     const closed = { ...state, script: null };
     for (const [from, command] of [
       [state, { type: 'sell', itemId: 'relic', count: 1 }],
@@ -72,7 +73,7 @@ describe('a shop', () => {
       [state, { type: 'sellGear', piece: 5 }],
       [closed, { type: 'buy', itemId: 'minor-potion', count: 1 }],
       [closed, { type: 'sell', itemId: 'minor-potion', count: 1 }],
-      [{ ...closed, armoury: [{ itemId: 'sword' }] }, { type: 'sellGear', piece: 0 }],
+      [{ ...closed, armoury: [newPiece('sword')] }, { type: 'sellGear', piece: 0 }],
     ] as const) {
       expect(ask(from, command)).toEqual({ state: from, events: [] });
     }

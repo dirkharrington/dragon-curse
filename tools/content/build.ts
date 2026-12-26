@@ -2,9 +2,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { ENEMIES } from '../../src/content/enemies';
+import { FORGE } from '../../src/content/forge';
 import { HEROES, STARTING_PARTY } from '../../src/content/heroes';
 import { ITEMS } from '../../src/content/items';
 import { PROPS } from '../../src/content/props';
+import { QUESTS } from '../../src/content/quests';
+import { SECRETS } from '../../src/content/secrets';
 import { SHOPS } from '../../src/content/shops';
 import { SKILLS } from '../../src/content/skills';
 import { START } from '../../src/content/start';
@@ -73,6 +76,9 @@ export function buildContent(dir: string = CONTENT_DIR): GameContent {
     enemies: indexById(ENEMIES, 'enemies'),
     zones: indexById(ZONES, 'zones'),
     shops: indexById(SHOPS, 'shops'),
+    forge: FORGE,
+    quests: Object.values(indexById(QUESTS, 'quests')),
+    secrets: Object.values(indexById(SECRETS, 'secrets')),
     maps: indexById(maps, 'maps'),
     scripts: mergeTables(scripts, 'scripts'),
     songs: parseSongs('songs.yaml', read('songs.yaml')),

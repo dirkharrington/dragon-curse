@@ -1,0 +1,116 @@
+# forge/tempers
+
+## Interfaces
+
+### Traits
+
+What the gear of a fighter does apart from its numbers.
+
+#### Properties
+
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-critical"></a> `critical` | `readonly` | `number` | How often a blow is a critical hit. |
+| <a id="property-element"></a> `element` | `readonly` | `"fire"` \| `"frost"` \| `"storm"` \| `null` | What the weapon is made of, apart from plain steel. |
+| <a id="property-guard"></a> `guard` | `readonly` | `number` | The share of the damage that a guard lets through. |
+| <a id="property-ward"></a> `ward` | `readonly` | `number` | The share of every element that gets through. |
+
+## Type Aliases
+
+### TemperId
+
+```ts
+type TemperId = typeof TEMPERS[number];
+```
+
+One of the tempers. A piece holds a single one.
+
+## Variables
+
+### CRITICAL\_CHANCE
+
+```ts
+const CRITICAL_CHANCE: number;
+```
+
+How often a hero lands a critical hit.
+
+***
+
+### GUARD
+
+```ts
+const GUARD: 0.5 = 0.5;
+```
+
+The share of the damage that a guard lets through.
+
+***
+
+### KEEN\_CHANCE
+
+```ts
+const KEEN_CHANCE: number;
+```
+
+The same with a keen weapon.
+
+***
+
+### NO\_TRAITS
+
+```ts
+const NO_TRAITS: Traits;
+```
+
+Creatures have no smith, and never land a critical hit.
+
+***
+
+### STEADFAST\_GUARD
+
+```ts
+const STEADFAST_GUARD: 0.3 = 0.3;
+```
+
+The same in steadfast gear.
+
+***
+
+### TEMPERS
+
+```ts
+const TEMPERS: readonly ["keen", "ember", "frost", "storm", "ward", "steadfast"];
+```
+
+What a finished piece can be tempered with, once it is good enough.
+
+***
+
+### WARD
+
+```ts
+const WARD: 0.75 = 0.75;
+```
+
+The share of every element that warded gear lets through.
+
+## Functions
+
+### traitsOf()
+
+```ts
+function traitsOf(outfit): Traits;
+```
+
+What an outfit does apart from its numbers. The same temper twice does not count twice.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `outfit` | [`Outfit`](../party/hero.md#outfit) |
+
+#### Returns
+
+[`Traits`](#traits)

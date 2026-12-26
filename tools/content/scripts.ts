@@ -1,18 +1,34 @@
 import { parse } from 'yaml';
 import { z } from 'zod';
 
-import { compileSteps, type Step } from '../../src/core/script/steps';
+import { compileSteps, type PlainLine, type Step } from '../../src/core/script/steps';
 import type { Script } from '../../src/core/script/instructions';
+import { DIRECTIONS, type Direction } from '../../src/core/world/direction';
 import { conditions, position, problemsOf } from './shapes';
 
 /** Words with a meaning of their own. Any other word before a colon is a speaker. */
 const KEYWORDS = [
   ...['ask', 'if', 'set', 'clear', 'give', 'warp', 'sound', 'wait', 'face'],
-  ...['gold', 'pay', 'rest', 'shrine', 'shop', 'battle'],
+  ...['gold', 'pay', 'take', 'rest', 'shrine', 'shop', 'forge', 'reforge', 'battle'],
+  ...['chapter', 'music', 'walk', 'shake', 'flash'],
 ] as const;
 
 const id = z.string().min(1);
 const nested = z.lazy(() => z.array(stepShape).min(1));
+
+const time = z.int().min(1);
+
+/** A step that becomes one line as it is. */
+const plain = (line: PlainLine): Step => ({ kind: 'line', line });
+
+/** Part of a walk, such as `left` or `down 3`. */
+const leg = z
+  .string()
+  .regex(new RegExp(`^(${DIRECTIONS.join('|')})( [1-9])?$`), 'must be a direction such as left or down 3')
+  .transform((text): readonly Direction[] => {
+    const [direction, count] = text.split(' ') as [Direction, string | undefined];
+    return Array.from({ length: Number(count ?? 1) }, () => direction);
+  });
 
 const speech = z
   .record(z.string(), z.string().min(1))
@@ -66,7 +82,7 @@ const stepShape: z.ZodType<Step> = z.union([
     ),
   z.strictObject({ warp: position }).transform((step): Step => ({ kind: 'warp', to: step.warp })),
   z.strictObject({ sound: id }).transform((step): Step => ({ kind: 'sound', soundId: step.sound })),
-  z.strictObject({ wait: z.int().min(1) }).transform((step): Step => ({ kind: 'wait', ms: step.wait })),
+  z.strictObject({ wait: time }).transform((step): Step => ({ kind: 'wait', ms: step.wait })),
   z
     .strictObject({ face: z.tuple([id, z.enum(['up', 'down', 'left', 'right'])]) })
     .transform(
@@ -78,12 +94,49 @@ const stepShape: z.ZodType<Step> = z.union([
     .transform(
       (step): Step => ({ kind: 'pay', amount: step.pay, then: step.then, otherwise: step.else }),
     ),
+  z
+    .strictObject({ take: id, count: z.int().min(1).default(1), then: nested, else: nested.optional() })
+    .transform(
+      (step): Step => ({
+        kind: 'take',
+        itemId: step.take,
+        count: step.count,
+        then: step.then,
+        otherwise: step.else ?? [],
+      }),
+    ),
+  z.strictObject({ forge: z.literal('open') }).transform(() => plain({ op: 'forge' })),
+  z
+    .strictObject({ reforge: z.tuple([id, id]) })
+    .transform(({ reforge: [from, to] }) => plain({ op: 'reforge', from, to })),
+  z
+    .strictObject({ chapter: z.int().min(1).max(7) })
+    .transform(({ chapter }) => plain({ op: 'chapter', chapter })),
+  z
+    .strictObject({ music: id })
+    .transform(({ music }) => plain({ op: 'music', songId: music === 'none' ? null : music })),
+  z
+    .strictObject({ walk: z.tuple([id], leg) })
+    .transform(({ walk: [actorId, ...way] }) => plain({ op: 'walk', actorId, way: way.flat() })),
+  z.strictObject({ shake: time }).transform((step) => plain({ op: 'shake', ms: step.shake })),
+  z.strictObject({ flash: time }).transform((step) => plain({ op: 'flash', ms: step.flash })),
   z.strictObject({ rest: z.literal('everyone') }).transform((): Step => ({ kind: 'rest' })),
   z.strictObject({ shrine: z.literal('here') }).transform((): Step => ({ kind: 'shrine' })),
   z.strictObject({ shop: id }).transform((step): Step => ({ kind: 'shop', shopId: step.shop })),
   z
-    .strictObject({ battle: z.array(id).min(1).max(6), background: id })
-    .transform((step): Step => ({ kind: 'battle', foes: step.battle, background: step.background })),
+    .strictObject({
+      battle: z.array(id).min(1).max(6),
+      background: id,
+      rounds: z.int().min(1).optional(),
+    })
+    .transform(
+      (step): Step => ({
+        kind: 'battle',
+        foes: step.battle,
+        background: step.background,
+        rounds: step.rounds ?? null,
+      }),
+    ),
   speech,
 ]);
 

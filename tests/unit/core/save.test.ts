@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { newPiece } from '../../../src/core/party/hero';
 import { startScript } from '../../../src/core/script/run';
 import {
   canSave,
@@ -36,7 +37,7 @@ const written = (data: unknown, version: number): string => {
 
 describe('a save', () => {
   it('comes back as it was', () => {
-    const save = saveWith({ gold: 12, bag: { tonic: 1 }, armoury: [{ itemId: 'sword' }] });
+    const save = saveWith({ gold: 12, bag: { tonic: 1 }, armoury: [newPiece('sword')] });
     expect(readSave(content, writeSave(save))).toEqual({ isOk: true, save });
   });
 
@@ -92,22 +93,37 @@ describe('an old save', () => {
     expect(reading.isOk && reading.save.state.gold).toBe(20);
   });
 
+  it('from before the forge has plain gear, and no beaten creatures', () => {
+    const { beaten: _beaten, ...state } = makeState(content, { gold: 7 });
+    const [rowan] = state.party;
+    const old = {
+      ...state,
+      party: [{ ...rowan, gear: { ...rowan?.gear, weapon: { itemId: 'hammer' } } }],
+      armoury: [{ itemId: 'sword' }],
+    };
+    const reading = readSave(content, written({ ...saveWith(), state: old }, 1));
+    expect(reading).toEqual({
+      isOk: true,
+      save: saveWith({ gold: 7, armoury: [newPiece('sword')] }),
+    });
+  });
+
   it('forgets items, gear and heroes that no longer exist', () => {
     const party = [
       hero(content, 'rowan', 1, {
         hp: 999,
         mp: 999,
-        gear: { weapon: { itemId: 'gone' }, armour: null, shield: null, charm: { itemId: 'gone' } },
+        gear: { weapon: newPiece('gone'), armour: null, shield: null, charm: newPiece('gone') },
       }),
       { ...hero(content, 'wren'), id: 'nobody' },
     ];
     const state = reread(
-      saveWith({ party, bag: { gone: 1, tonic: 1 }, armoury: [{ itemId: 'gone' }, { itemId: 'sword' }] }),
+      saveWith({ party, bag: { gone: 1, tonic: 1 }, armoury: [newPiece('gone'), newPiece('sword')] }),
     );
     expect(state.party).toHaveLength(1);
     expect(state.party[0]).toMatchObject({ hp: 40, mp: 10, gear: { weapon: null, charm: null } });
     expect(state.bag).toEqual({ tonic: 1 });
-    expect(state.armoury).toEqual([{ itemId: 'sword' }]);
+    expect(state.armoury).toEqual([newPiece('sword')]);
   });
 
   it('moves the party out of walls and lost places', () => {

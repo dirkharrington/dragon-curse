@@ -1,3 +1,4 @@
+import { newPiece } from '../party/hero';
 import { lookup } from '../state/lookup';
 import type { Content, GameState } from '../state/state';
 import { addToBag } from './bag';
@@ -11,7 +12,7 @@ export function gainItem(
 ): GameState | null {
   const item = lookup(content.items, itemId, 'item');
   if (item.kind === 'gear') {
-    const pieces = Array.from({ length: count }, () => ({ itemId }));
+    const pieces = Array.from({ length: count }, () => newPiece(itemId));
     return { ...state, armoury: [...state.armoury, ...pieces] };
   }
   const bag = addToBag(state.bag, item, count);

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { xpForLevel, type Outfit } from '../../../src/core/party/hero';
+import { newPiece, type Outfit, xpForLevel } from '../../../src/core/party/hero';
 import type { Gear } from '../../../src/core/items/bag';
-import { writeSave } from '../../../src/core/save/save';
+import { SAVE_VERSION, writeSave } from '../../../src/core/save/save';
 import type { GameState } from '../../../src/core/state/state';
 import { EquipmentPage } from '../../../src/game/presenters/pages/equipment';
 import { ItemsPage } from '../../../src/game/presenters/pages/items';
@@ -46,7 +46,7 @@ const facts = ({ side }: PageView): string[] =>
     : [];
 
 const wearing = (weapon: string): Outfit => ({
-  weapon: { itemId: weapon },
+  weapon: newPiece(weapon),
   armour: null,
   shield: null,
   charm: null,
@@ -101,7 +101,7 @@ describe('items', () => {
     sessionWith({
       party: two({ hp: 5 }),
       bag: { 'minor-potion': 2, antidote: 1, bitterroot: 1, feast: 1, relic: 1 },
-      armoury: [{ itemId: 'vest' }, { itemId: 'sword' }],
+      armoury: [newPiece('vest'), newPiece('sword')],
       ...changes,
     });
 
@@ -240,7 +240,7 @@ describe('skills', () => {
 });
 
 describe('equipment', () => {
-  const armoury = [{ itemId: 'sword' }, { itemId: 'bow' }, { itemId: 'vest' }];
+  const armoury = [newPiece('sword'), newPiece('bow'), newPiece('vest')];
 
   it('shows what is worn, and what a change would do', () => {
     const session = sessionWith({ party: two(), armoury });
@@ -267,7 +267,7 @@ describe('equipment', () => {
     expect(page.view.detail).toBe('Go without.');
     expect(facts(page.view)[1]).toBe('Attack 20 16 down');
     expect(sounds(press(page, 'up', 'confirm'))).toEqual(['equip']);
-    expect(session.state.party[0]?.gear.weapon).toEqual({ itemId: 'sword' });
+    expect(session.state.party[0]?.gear.weapon).toEqual(newPiece('sword'));
     expect(rows(page.view)[0]).toEqual(['Weapon', 'sword']);
     press(page, 'confirm', 'up', 'confirm');
     expect(session.state.party[0]?.gear.weapon).toBeNull();
@@ -346,7 +346,7 @@ describe('the shop', () => {
     expect(session.state.gold).toBe(100);
     press(page, 'confirm', 'left', 'confirm');
     expect(page.view.detail).toContain('Equipment');
-    expect(session.state).toMatchObject({ gold: 0, armoury: [{ itemId: 'sword' }, { itemId: 'sword' }] });
+    expect(session.state).toMatchObject({ gold: 0, armoury: [newPiece('sword'), newPiece('sword')] });
     expect(press(page, 'up', 'down')).not.toEqual([]);
     expect(page.view.detail).toContain('You cannot afford that.');
   });
@@ -390,7 +390,7 @@ describe('the shop', () => {
     const { session, page } = open({
       gold: 0,
       bag: { 'minor-potion': 2, relic: 1 },
-      armoury: [{ itemId: 'hammer' }, { itemId: 'vest' }],
+      armoury: [newPiece('hammer'), newPiece('vest')],
     });
     press(page, 'right');
     // Nobody would take the relic or the hammer.
@@ -405,7 +405,7 @@ describe('the shop', () => {
     expect(page.view.stepper).toMatchObject({ most: 1 });
     expect(press(page, 'up')).toEqual([]);
     press(page, 'confirm');
-    expect(session.state).toMatchObject({ gold: 35, armoury: [{ itemId: 'hammer' }] });
+    expect(session.state).toMatchObject({ gold: 35, armoury: [newPiece('hammer')] });
     expect(page.view.empty).toBe('Nothing to sell.');
     expect(page.view.side).toBeNull();
   });
@@ -495,7 +495,7 @@ describe('saves', () => {
     expect(sounds(loading.receive('Hello?'))).toEqual(['bump']);
     expect(sounds(loading.receive(text.slice(9)))).toEqual(['bump']);
     expect(loading.view.detail).toContain('is not a saved game');
-    const newer = writeSave(session.toSave(5)).replace('"version":1', '"version":99');
+    const newer = writeSave(session.toSave(5)).replace(`"version":${SAVE_VERSION}`, '"version":99');
     expect(sounds(loading.receive(btoa(newer)))).toEqual(['bump']);
     expect(loading.view.detail).toContain('newer version');
     // Other pages have no use for a text.
@@ -507,7 +507,7 @@ describe('saves', () => {
     slots.write('autosave', session.toSave(9));
     const good = kept.get('autosave') as string;
     kept.set('save-2', good.replace('Field', 'x').slice(3));
-    kept.set('save-3', good.replace('"version":1', '"version":99'));
+    kept.set('save-3', good.replace(`"version":${SAVE_VERSION}`, '"version":99'));
     expect(rows(loading.view)).toEqual([
       ['Slot 1', 'Empty'],
       ['Slot 2', 'Damaged'],
@@ -657,7 +657,7 @@ describe('PageNarrator', () => {
 
   it('reads out what a hero can do once, and what each change would do', () => {
     const narrator = new PageNarrator();
-    const page = new EquipmentPage(sessionWith({ armoury: [{ itemId: 'sword' }, { itemId: 'sword' }] }));
+    const page = new EquipmentPage(sessionWith({ armoury: [newPiece('sword'), newPiece('sword')] }));
     expect(narrator.tell(page.view)).toMatch(
       /^Equipment\. Rowan\. Weapon: hammer\. .*Level 1, XP to next level \d+, Attack 20, /,
     );

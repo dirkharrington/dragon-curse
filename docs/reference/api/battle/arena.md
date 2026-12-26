@@ -15,17 +15,19 @@ changes them, and writes down everything it does.
 new Arena(
    dice, 
    party, 
-   foes
+   foes, 
+   leastHp?
 ): Arena;
 ```
 
 ###### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `dice` | [`Dice`](../rng/rng.md#dice) |
-| `party` | readonly [`Fighter`](#fighter)[] |
-| `foes` | readonly [`Fighter`](#fighter)[] |
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `dice` | [`Dice`](../rng/rng.md#dice) | `undefined` | - |
+| `party` | readonly [`Fighter`](#fighter)[] | `undefined` | - |
+| `foes` | readonly [`Fighter`](#fighter)[] | `undefined` | - |
+| `leastHp?` | `number` | `0` | The least health a blow can leave. More than 0 when nobody may fall. |
 
 ###### Returns
 
@@ -162,37 +164,29 @@ Someone who takes part, with everything about them that a round can change.
 
 #### Properties
 
-| Property | Modifier | Type |
-| ------ | ------ | ------ |
-| <a id="property-conditions"></a> `conditions` | `public` | `Partial`\<`Record`\<[`Status`](effects.md#status), `number`\>\> |
-| <a id="property-elements"></a> `elements` | `readonly` | [`Resistance`](battle.md#resistance) |
-| <a id="property-hp"></a> `hp` | `public` | `number` |
-| <a id="property-immune"></a> `immune` | `readonly` | readonly (`"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"`)[] |
-| <a id="property-isguarding"></a> `isGuarding` | `public` | `boolean` |
-| <a id="property-mp"></a> `mp` | `public` | `number` |
-| <a id="property-power"></a> `power` | `readonly` | [`Power`](../party/hero.md#power) |
-| <a id="property-prepared"></a> `prepared` | `public` | `string` \| `null` |
-| <a id="property-who"></a> `who` | `readonly` | [`Who`](battle.md#who) |
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-conditions"></a> `conditions` | `public` | `Partial`\<`Record`\<[`Status`](effects.md#status), `number`\>\> | - |
+| <a id="property-cover"></a> `cover` | `public` | `number` | How many more blows a raised shield can take, or 0 without one. |
+| <a id="property-elements"></a> `elements` | `readonly` | [`Resistance`](battle.md#resistance) | - |
+| <a id="property-hp"></a> `hp` | `public` | `number` | - |
+| <a id="property-immune"></a> `immune` | `readonly` | readonly (`"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"`)[] | - |
+| <a id="property-isguarding"></a> `isGuarding` | `public` | `boolean` | - |
+| <a id="property-mp"></a> `mp` | `public` | `number` | - |
+| <a id="property-power"></a> `power` | `readonly` | [`Power`](../party/hero.md#power) | - |
+| <a id="property-prepared"></a> `prepared` | `public` | `string` \| `null` | - |
+| <a id="property-traits"></a> `traits` | `readonly` | [`Traits`](../forge/tempers.md#traits) | - |
+| <a id="property-who"></a> `who` | `readonly` | [`Who`](battle.md#who) | - |
 
 ## Variables
 
-### CRITICAL\_CHANCE
+### COVER
 
 ```ts
-const CRITICAL_CHANCE: number;
+const COVER: 0.2 = 0.2;
 ```
 
-How often a hero lands a critical hit.
-
-***
-
-### GUARD
-
-```ts
-const GUARD: 0.5 = 0.5;
-```
-
-The share of the damage that a guard lets through.
+The share of the damage that gets past a raised shield.
 
 ***
 

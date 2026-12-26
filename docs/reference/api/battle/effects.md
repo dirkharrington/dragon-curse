@@ -41,6 +41,7 @@ How a status behaves.
 ```ts
 type Effect = 
   | {
+  breaks?: true;
   element: Element | null;
   power: number;
   type: "strike";
@@ -74,6 +75,10 @@ type Effect =
   type: "revive";
 }
   | {
+  blows: number;
+  type: "cover";
+}
+  | {
   next: string;
   type: "windUp";
 }
@@ -91,13 +96,14 @@ One thing that a skill or an item does to its target.
 
 ```ts
 {
+  breaks?: true;
   element: Element | null;
   power: number;
   type: "strike";
 }
 ```
 
-A blow with the weapon. Defence softens it.
+A blow with the weapon. Defence softens it. One that `breaks` ends any cover at once.
 
 ***
 
@@ -176,6 +182,19 @@ Gives back magic.
 ```
 
 Brings back someone who has fallen, with a share of all health.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  blows: number;
+  type: "cover";
+}
+```
+
+Hides behind a shield that lets little through, until this many blows have worn it down.
 
 ***
 

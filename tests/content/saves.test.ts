@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { GEAR_SLOTS, newPiece, type GearPiece } from '../../src/core/party/hero';
 import { readSave, summarise, type Save } from '../../src/core/save/save';
 import { buildContent } from '../../tools/content/build';
 import { errandFor } from '../../tools/play/way';
@@ -11,13 +12,21 @@ const content = buildContent();
 const folder = join(import.meta.dirname, '../saves');
 const kept = readdirSync(folder).filter((name) => name.endsWith('.json'));
 
+/** Gear is listed with a level and a temper since version 2. */
+const plain = (piece: GearPiece | null): GearPiece | null =>
+  piece === null ? null : { ...newPiece(piece.itemId), ...piece };
+
 /** What nobody would forgive the game for losing. */
 const belongings = ({ state }: Save): unknown => ({
   gold: state.gold,
   bag: state.bag,
-  armoury: state.armoury,
+  armoury: state.armoury.map(plain),
   flags: state.flags,
-  heroes: state.party.map(({ id, xp, gear }) => ({ id, xp, gear })),
+  heroes: state.party.map(({ id, xp, gear }) => ({
+    id,
+    xp,
+    gear: GEAR_SLOTS.map((slot) => plain(gear[slot])),
+  })),
 });
 
 describe('saves from earlier versions', () => {

@@ -27,6 +27,12 @@ export interface KeyItem extends ItemBase {
   readonly limit: number;
 }
 
+/** Something to work with at a forge. */
+export interface Material extends ItemBase {
+  readonly kind: 'material';
+  readonly limit: number;
+}
+
 /** Something to wear or to wield. */
 export interface Gear extends ItemBase {
   readonly kind: 'gear';
@@ -37,7 +43,7 @@ export interface Gear extends ItemBase {
 }
 
 /** One kind of item. */
-export type Item = Potion | KeyItem | Gear;
+export type Item = Potion | Material | KeyItem | Gear;
 
 /** How many of an item the party carries. */
 export function countOf(bag: Bag, itemId: string): number {
@@ -45,7 +51,7 @@ export function countOf(bag: Bag, itemId: string): number {
 }
 
 /** The bag with more of an item in it, or null when they would not all fit. */
-export function addToBag(bag: Bag, item: Potion | KeyItem, count: number): Bag | null {
+export function addToBag(bag: Bag, item: Exclude<Item, Gear>, count: number): Bag | null {
   if (!Number.isInteger(count) || count < 1) {
     throw new RangeError(`Cannot add ${count} of ${item.id}`);
   }
