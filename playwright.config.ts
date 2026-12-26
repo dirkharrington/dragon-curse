@@ -5,8 +5,8 @@ const PORT = 4173;
 export default defineConfig({
   testDir: 'tests/e2e',
   outputDir: 'test-results',
-  // Pictures are only compared on the machine type that made them.
   snapshotPathTemplate: 'tests/e2e/pictures/{arg}{ext}',
+  expect: { toHaveScreenshot: { stylePath: './tests/e2e/pictures.css' } },
   forbidOnly: process.env['CI'] !== undefined,
   retries: 0,
   reporter: 'list',

@@ -1,0 +1,8 @@
+/*
+ * Applied while a picture is taken. The words on the touch buttons use the font
+ * of the device, so they look different on every machine. The tests check them
+ * by name instead.
+ */
+#pad .buttons button {
+  color: transparent !important;
+}

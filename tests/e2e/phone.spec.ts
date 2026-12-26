@@ -17,6 +17,8 @@ test('held sideways, the buttons lie beside the picture', async ({ page }) => {
   await page.setViewportSize({ width: 839, height: 412 });
   await page.goto('/?seed=7');
   await expect(page.locator('#spoken')).toHaveText('New Game');
+  await expect(page.getByRole('button', { name: 'OK' })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeInViewport({ ratio: 1 });
   await page.waitForTimeout(400);
   await expect(page).toHaveScreenshot('phone-sideways.png');
 });
