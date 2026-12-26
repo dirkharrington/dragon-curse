@@ -40,5 +40,12 @@ export const TERRAINS: readonly TerrainEntry[] = [
   { id: 'heartwood-floor', letter: 'r', kind: 'plain', walkable: true },
   { id: 'heartwood-wall', letter: 'X', kind: 'wall', walkable: false },
   { id: 'sap', letter: 's', kind: 'blob', walkable: false },
+  // The coast, its harbour and the lighthouse
+  { id: 'sand', letter: 'S', kind: 'blob', walkable: true },
+  { id: 'sea', letter: 'w', kind: 'blob', walkable: false, sailable: true },
+  { id: 'quay', letter: 'q', kind: 'blob', walkable: true },
+  { id: 'cliff', letter: 'k', kind: 'wall', walkable: false },
+  { id: 'slate', letter: 'l', kind: 'plain', walkable: true },
+  { id: 'tower-wall', letter: 'T', kind: 'wall', walkable: false },
   { id: 'void', letter: ' ', kind: 'plain', walkable: false },
 ];

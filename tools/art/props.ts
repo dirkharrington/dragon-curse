@@ -4,6 +4,7 @@ import { house } from './house';
 import { RAMPS, type Colour, type Ramp } from './palette';
 import { limb, sculpt, type Ball, type Part } from './sculpt';
 import { buildTownProps } from './townProps';
+import { buildCoastProps } from './coastProps';
 import { buildValeProps } from './valeProps';
 import { buildWoodProps } from './woodProps';
 
@@ -737,5 +738,6 @@ export function buildProps(): Record<string, Canvas> {
     ...buildTownProps(),
     ...buildCastleProps(),
     ...buildWoodProps(),
+    ...buildCoastProps(),
   };
 }

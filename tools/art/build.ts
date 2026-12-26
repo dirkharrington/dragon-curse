@@ -6,11 +6,13 @@ import { buildBackdrops } from './backdrops';
 import { buildBosses } from './bosses';
 import type { Canvas } from './canvas';
 import { buildCharacters } from './characters';
+import { buildCoastEnemies } from './coastEnemies';
 import { buildEnemies } from './enemies';
 import { buildFont, fontWidths, GLYPHS } from './font';
 import { drawIcon } from './icon';
 import { fromPng, toPng } from './png';
 import { buildProps } from './props';
+import { buildShip } from './ship';
 import { buildTiles } from './tiles';
 import { carve, titleScene } from './title';
 import { buildUi } from './ui';
@@ -25,8 +27,8 @@ export function drawSprites(): Record<string, Canvas> {
     Object.entries(pictures).map(([name, canvas]) => [`${group}/${name}`, canvas]);
   return Object.fromEntries([
     ...named('prop', buildProps()),
-    ...named('character', buildCharacters()),
-    ...named('enemy', { ...buildEnemies(), ...buildWoodEnemies(), ...buildBosses() }),
+    ...named('character', { ...buildCharacters(), ...buildShip() }),
+    ...named('enemy', { ...buildEnemies(), ...buildWoodEnemies(), ...buildCoastEnemies(), ...buildBosses() }),
     ...named('backdrop', buildBackdrops()),
     ...Object.entries(buildUi()),
     ['ui/logo', carve(LOGO_TEXT, GLYPHS, 2)],

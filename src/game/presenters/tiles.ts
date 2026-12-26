@@ -33,7 +33,12 @@ const JOINED: Readonly<Record<string, readonly string[]>> = {
   water: ['water', 'bridge'],
   path: ['path', 'cobble', 'bridge'],
   // Streets run right up to the foot of the town wall.
-  cobble: ['cobble', 'path', 'rampart'],
+  cobble: ['cobble', 'path', 'rampart', 'quay'],
+  // The sea washes the piles of a pier and the foot of a cliff.
+  sea: ['sea', 'quay', 'cliff'],
+  quay: ['quay', 'cobble', 'sand'],
+  // Only grass grows out over the sand.
+  sand: ['sand', 'sea', 'quay', 'cliff', 'cobble', 'path', 'tower-wall'],
 };
 
 const tileNumber = (map: WorldMap, sheet: TileSheet, at: Point): number => {
