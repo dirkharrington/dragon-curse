@@ -67,5 +67,13 @@ export const FORGE: ForgeBook = {
       price: { gold: 160, materials: { heartwood: 1, 'sharp-fang': 2 } },
       recipe: 'recipe-thorn',
     },
+    {
+      id: 'tide',
+      name: 'Tide',
+      description: 'What it takes, it brings back. An eighth of every blow returns to you as health.',
+      slots: ['weapon'],
+      price: { gold: 200, materials: { pearl: 2 } },
+      recipe: 'recipe-tide',
+    },
   ],
 };

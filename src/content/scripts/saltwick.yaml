@@ -1,0 +1,383 @@
+# Chapter 3: the harbour that no ship leaves
+
+saltwick-first:
+  - A harbour, and hardly a sound. Ropes creak. Nobody calls, nobody loads, nobody swears.
+  - Wren: "I always thought that harbours were loud."
+  - look: right 8
+  - The boats have been pulled up out of the water. Only one ship lies at the far pier, all by herself.
+  - look: hero
+  - set: saw-saltwick
+
+locked-house:
+  - if: light-burns
+    then:
+      - Everybody has gone down to the quay. The door isn't even locked. There is a pie on the table, and a note, "FOR WHOEVER IT WAS."
+    else:
+      - Locked. Behind the door somebody reads aloud from a very dull book, so that nobody has to listen to the sea.
+
+net-house:
+  - A house full of nets, with a door full of nets. If anybody lives here, they have been caught.
+
+marga:
+  - if: light-burns
+    then:
+      - Marga: "Nine berths asked for since this morning! NINE! I've had to sit down twice."
+      - Marga: "You want to know about the gentleman? He took passage on the Petrel, to Dunmarrow, across the Sound. He paid in advance, and he thanked the gulls."
+      - Marga: "I've been harbourmaster for twenty-six years. I should have known by the gulls."
+    else:
+      - if: '!osric-joined'
+        then:
+          - Marga: "No ship leaves this harbour. That's the rule, the rule is me, and you may shout at me like everybody else."
+          - Marga: "We've lit the lamp three times since it went dark. It burns for a minute, and in that minute it shows a channel where there's nothing but rock."
+          - Marga: "A dark light, you can sail by. You know that you know nothing. But a light that lies..."
+          - Marga: "Osric has it all written down, at the infirmary. The house with the lantern over the door."
+        else:
+          - Marga: "You're going UP there? With Osric? ...Well. It's not my place to say it's high time."
+          - Marga: "Past the end of the main street, and up the hill. If the old man on the path lets you by."
+
+sailor:
+  - if: light-burns
+    then:
+      - Sailor: "You can see the Teeth again! I've never been so pleased to see anything that wants to kill me."
+    else:
+      - Sailor: "I'm not superstitious. I only turned back that night because my left boot told me to."
+
+jory-coast:
+  - if: light-burns
+    then:
+      - Jory: "Nine days I shouted at that tower. All it needed was somebody to go up and ask."
+    else:
+      - Jory: "The horse has forgiven me. It took eleven apples, and an apology."
+      - Jory: "You found Osric, then. Good. If anybody can talk to a lighthouse, it's him."
+
+# The way up ------------------------------------------------------------------
+
+pell:
+  - if: '!osric-joined'
+    then:
+      - Pell: "This way's the lighthouse, and nobody goes up. I've got the key, and I've got all day."
+      - Pell: "There's one I'd give it to. He walks past here every morning, and he looks at his feet, and he doesn't ask."
+    else:
+      - if: '!has-lamp-key'
+        then:
+          - Osric: "Good morning, Pell."
+          - Pell: "Nine days."
+          - Osric: "I know."
+          - Pell: "Thirty years I've been under-keeper to your father. He's the best man I ever argued with, and you walk past me for NINE DAYS."
+          - Wren: "Your father?"
+          - Osric: "Josiah Vane. He keeps the light. I... ought to have said."
+          - Osric: "There has always been a Vane at the lamp. I told him that there was also such a thing as people, and went down the hill. I was seventeen."
+          - Osric: "We haven't spoken since. It's two miles."
+          - Pell holds out a key as long as a hand. He doesn't quite let go of it.
+          - Pell: "He rowed out that night, when he saw where she was heading. I saw him go. I didn't see him come back."
+          - Pell: "But somebody up there closes the shutters, every time we open them. So you tell me, boy. You tell me who that is."
+          - sound: item
+          - set: has-lamp-key
+          - Pell: "A chain works the shutters. It hangs down through the whole tower. Wax gives way to light, and what has come up from the rocks is the other way about. You'll see."
+        else:
+          - if: light-burns
+            then:
+              - Pell: "I can see it from here. I've turned my chair round."
+              - if: '!beat-tallow'
+                then:
+                  - Pell: "If you go up again, leave it burning. The last time it was out for good, those things in the store were awake for a week."
+                else:
+                  - Pell: "And it's quiet up there now, too. You've no idea how long I've been pretending not to hear that."
+            else:
+              - Pell: "Wax gives way to light. The sea roses open up for it, and then there's no getting past them. Pull the chain, and think."
+          - if: '!candle-store'
+            then:
+              - Pell: "We never threw out a candle end, up there. There was a store for them, by the keeper's rooms. A hundred years of them. Then his grandfather nailed it up."
+              - Pell: "He said that they whisper when it's dark. And that you could see them, between the boards."
+              - set: heard-of-store
+
+# The far piers -----------------------------------------------------------------
+
+tarn:
+  - if: '!light-burns'
+    then:
+      - if: '!met-tarn'
+        then:
+          - Captain Tarn: "She isn't mine. I'm only sitting here."
+          - At the bow, where a ship has her name, the wood has been scraped white.
+          - Captain Tarn: "I was ashore that night. I had a tooth pulled. A TOOTH."
+          - Captain Tarn: "She came in the next morning, on the tide, with every sail set and not a scratch on her. Nineteen people, and not one of them on board."
+          - Captain Tarn: "A ship that does that can do without a name."
+          - set: met-tarn
+        else:
+          - Captain Tarn: "I took the name off with a kitchen knife. It took all night. It had been painted by somebody who meant it."
+    else:
+      - if: '!ship-yours'
+        then:
+          - Captain Tarn: "It's burning. White, as it used to."
+          - She doesn't turn round.
+          - Captain Tarn: "Tell me what it was."
+          - Osric: "It was the light, captain. Not the ship, and not the helm. My father wrote it down. 'She steered true, by the light she had.'"
+          - For a while there is only the water.
+          - Captain Tarn: "Then it wasn't her."
+          - Osric: "No."
+          - Captain Tarn: "And it wasn't them."
+          - A pot of paint has been standing beside her for nine days, with the lid on. She takes the lid off.
+          - wait: 700
+          - sound: secret
+          - set: ship-yours
+          - '"HOMEWARD", it says on the bow.'
+          - Captain Tarn: "I can't sail her. Not this year. But she shouldn't lie here and be looked at. Where are you going?"
+          - Wren: "Dunmarrow. There's a very polite man who was here before us."
+          - Captain Tarn: "Then take her. She half knows the way. Keep between the red buoys, and stay off the Teeth."
+          - Captain Tarn: "And bring her back. You can bring her back late. Only bring her back."
+        else:
+          - Captain Tarn: "She likes the wind from behind. Well, who doesn't?"
+
+gangway:
+  - if: ship-yours
+    then:
+      - ask: "The Homeward pulls a little at her ropes. Set sail?"
+        options:
+          - label: Set sail
+            then:
+              - sound: waves
+              - warp: [grey-sound, 21, 8, down]
+          - label: Not yet
+            then:
+              - She has waited before.
+    else:
+      - The gangway is down. Nobody has gone up it for nine days.
+
+nat:
+  - if: bottle-done
+    then:
+      - Nat: "Four more tides! I've got a stick, and I'm cutting them into it."
+    else:
+      - if: has-reply
+        then:
+          - Nat: "Is that... That's his writing! He never gets the N the right way round!"
+          - take: dovs-answer
+            then:
+              - '"DEAR NAT. GOT YOUR BOTTLE BY SPECIAL SHIP. HOME IN FIVE TIDES. SAVE ME SOME JAM. DA."'
+              - Nat reads it four times. Then he folds it up very small, and puts it into his cap, and puts on the cap.
+          - sound: item
+          - { give: pearl, count: 3, once: bottle-done }
+          - Nat: "You can have my marbles. I found them in oysters. They don't roll very well."
+        else:
+          - if: has-bottle
+            then:
+              - Nat: "That's number seven! It only got as far as Bell Rock? It was a really good throw, too."
+              - Nat: "Can you take it the rest of the way? He's called Dov, and he's on the Petrel, and he's quite tall."
+            else:
+              - Nat: "I'm posting a letter."
+              - He throws a bottle into the harbour, with great care.
+              - Nat: "That's eleven. I do one a day."
+              - Nat: "My da is on the Petrel. She sailed for Dunmarrow the day before it went dark, and now they can't come home. There's no light."
+              - Nat: "He hasn't answered yet. He's a slow reader."
+          - set: bottle-asked
+
+# The infirmary -------------------------------------------------------------------
+
+osric:
+  - if: '!met-osric'
+    then:
+      - Osric: "If you're ill, sit down. If you aren't, hold this."
+      - He hands Wren a bowl without looking up. She holds it.
+      - Wren: "Jory sent us. He says that you write everything down."
+      - Osric: "Only the names."
+      - On the desk lies a book, open, full of small upright writing. The last line is empty.
+      - Osric: "When somebody is lost at sea there's no stone. So I keep a list. As long as somebody can read it, they're not quite so lost."
+      - Osric: "Nineteen came off one ship. She followed the light, and the light was wrong. That was the night of the dragon."
+      - Wren: "We've been following somebody who puts things where they don't belong. He was in my forest before he was here."
+      - Osric: "A gentleman? Good boots? He asked me the way to the lighthouse. I told him. I even drew him a map."
+      - He puts the pen down, very straight, beside the book.
+      - set: met-osric
+    else:
+      - Osric: "Still here? ...So am I."
+  - ask: "Every morning I tell myself that I can't leave the beds. Would you tell me something else?"
+    by: Osric
+    options:
+      - label: Come with us
+        then:
+          - Posy: "I can do the beds! I've BEEN doing the beds! Since Tuesday!"
+          - Osric: "Posy. The blue bottle is for..."
+          - Posy: "Burns. Brown is for coughs, and green is for you, for when you finally stop. GO."
+          - Osric takes down his coat, a bag, and a long grey stick that the sea has made smooth. Then he goes back for the book.
+          - sound: secret
+          - join: osric
+          - set: osric-joined
+          - Osric: "The way up begins behind the last house. There's an old man sitting on it. I'll... Let me do the talking."
+      - label: Not yet
+        then:
+          - Osric: "No. Quite. That's what I say, too."
+
+drowned-list:
+  - if: light-burns
+    then:
+      - A new list, on good paper. So far there is nobody on it. Posy has drawn a small lighthouse in the corner.
+    else:
+      - if: osric-joined
+        then:
+          - Osric has taken the book along. Posy has laid out a clean sheet, and ruled the lines herself. They are nearly straight.
+        else:
+          - Name under name, in small upright writing. The last line is empty.
+
+brass-plates:
+  - Small plates of brass, one for each. Somebody polishes them on Sundays.
+
+sick-bed:
+  - Somebody is asleep in here, up to the ears. A note says, "LET HIM."
+
+posy:
+  - if: [boots-name, oar-name, slate-name, '!names-done']
+    then:
+      - You tell her. Tam Hallet. Will Anstey. Ned Pask.
+      - Posy doesn't say anything. She gets the good pen. She writes slowly, with the tip of her tongue between her teeth.
+      - Osric: "That's a fine W."
+      - Posy: "I practised. In case."
+      - sound: item
+      - { give: sailors-knot, once: names-done }
+      - Posy: "One of them had this round his wrist. He'd want somebody to have it who's still going somewhere."
+    else:
+      - if: names-done
+        then:
+          - Posy: "Tam, Will and Ned. I say good morning to them. I know that's silly."
+          - Osric: "It isn't."
+        else:
+          - if: osric-joined
+            then:
+              - Posy: "Three came ashore that night that nobody knows. He's left them three lines, and it bothers me. Every time I dust."
+              - Posy: "One had no boots, and his socks were very clean. One had a carving knife, and wood shavings in all his pockets. And one had a mouth organ, and gravy on his collar. OUR gravy, from the Low Tide."
+              - Posy: "If you hear a name anywhere, bring it to me? I've got the pen."
+              - set: names-asked
+            else:
+              - Posy: "He's been at that desk since it happened. He writes, and then he looks out of the window, and then he says that he can't leave the beds."
+              - Posy: "I can do the beds."
+  - ask: "Something out of the cupboard?"
+    by: Posy
+    options:
+      - label: Yes, please
+        then:
+          - shop: posy-cupboard
+          - Posy: "Blue for burns! And don't sniff the brown one."
+      - label: Not now
+        then:
+          - Posy: "Then mind the third bed. He kicks."
+
+# The Low Tide ----------------------------------------------------------------------
+
+barnaby:
+  - if: cat-home
+    then:
+      - if: '!cat-paid'
+        then:
+          - Barnaby: "ADMIRAL! He's walked in, and he's looked at everything, and he's sat down. He's forgiven me!"
+          - gold: 400
+          - set: cat-paid
+          - Barnaby: "That's what I'd put by for a new cat. As if there were such a thing. And you sleep here for nothing now. He insists."
+        else:
+          - Barnaby: "He's put on weight, out there. It suits him."
+    else:
+      - if: '!has-herring'
+        then:
+          - Barnaby: "Welcome to the Low Tide! It's quiet. It's never quiet. I've polished everything twice, and now I've started on the potatoes."
+          - Barnaby: "You haven't seen a cat? Orange, very large, and looks at you as if you owed him rent. The Admiral. He went out with the herring boats, and the boats came back."
+          - sound: item
+          - { give: smoked-herring, once: has-herring }
+          - Barnaby: "Take one along. He won't come when he's called. He has never in his life said no to a herring."
+        else:
+          - if: light-burns
+            then:
+              - Barnaby: "Full house tonight! And no Admiral to disapprove of it. The herring boats always put in at Gull Skerry, in the west of the Sound."
+            else:
+              - Barnaby: "Still no Admiral. I keep putting a plate out. The gulls think that it's for them."
+  - if: cat-paid
+    then:
+      - ask: "The best bed has a cat on it. Would you like one of the others?"
+        by: Barnaby
+        options:
+          - label: Stay
+            then:
+              - sound: rest
+              - rest: everyone
+              - shrine: here
+              - Barnaby: "Morning! He came to look at you twice in the night."
+          - label: Not now
+            then:
+              - Barnaby: "Come back when you're tired. He'll keep it warm."
+    else:
+      - ask: "Twenty gold for a bed, and you can hear the sea for nothing. Will you stay?"
+        by: Barnaby
+        options:
+          - label: Stay (20 gold)
+            then:
+              - pay: 20
+                then:
+                  - sound: rest
+                  - rest: everyone
+                  - shrine: here
+                  - Barnaby: "Morning! You talk in your sleep. Something about a goose."
+                else:
+                  - Barnaby: "That's not twenty. That's a button, and it's one of mine."
+          - label: Not now
+            then:
+              - Barnaby: "The beds are free. I mean, they aren't. But there's nobody in them."
+
+inn-slate:
+  - if: '!slate-name'
+    then:
+      - 'A slate with what people owe. The last line has not been wiped. "NED PASK, TWO SUPPERS. PAYS IN MOUTH ORGAN."'
+      - set: slate-name
+    else:
+      - '"NED PASK, TWO SUPPERS." Barnaby has drawn a line under it, and written, "PAID."'
+
+low-tide-beds:
+  - Three beds. One of them has a dent in the middle, about the size of an admiral.
+
+admiral-home:
+  - The Admiral opens one eye, finds that you are still here, and closes it again.
+
+# Thora's slip ------------------------------------------------------------------------
+
+thora:
+  - if: [light-burns, '!heard-of-sunsteel']
+    then:
+      - Thora: "Hold that up. No, the blade, not your face."
+      - She looks along it for a long time.
+      - Thora: "Orla did that weld. It's good. But it isn't finished, and it knows. That's why it hums."
+      - Thora: "It wants sunsteel. There's only one place for that, and that's the desert behind Dunmarrow. Bring a hat."
+      - set: heard-of-sunsteel
+    else:
+      - Thora: "Mind the boat! Mind the OTHER boat!"
+  - ask: "What's it to be?"
+    by: Thora
+    options:
+      - label: To the forge
+        then:
+          - forge: open
+          - Thora: "You strike like Brannoc's lot. All shoulder, no hurry."
+      - label: Show me your work
+        then:
+          - shop: thora-slip
+          - Thora: "It floats, too. Don't ask how I know."
+      - label: Any secrets?
+        then:
+          - Thora: "My mother cast the bell for Bell Rock, out in the east of the Sound. When the sea took the chapel, it took the bell. It couldn't lift it far."
+          - Thora: "She had a trick with the tide. What it takes, it brings back. She put it round the rim, where a clapper couldn't rub it off."
+          - set: heard-of-tide
+      - label: Not now
+        then:
+          - Thora: "Then hand me that. No, that. Never mind. I'd got it the whole time."
+
+thora-boat:
+  - A boat with no bottom in it yet. She has already painted the name on. "PROBABLY."
+
+# The harbour office ----------------------------------------------------------------------
+
+harbour-book:
+  - '"DEPARTURES. PETREL, for Dunmarrow. One passenger, a gentleman. Paid in advance."'
+  - '"ARRIVALS. HOMEWARD." It has been crossed out so hard that the pen went through. Beneath it stands, "A SHIP."'
+
+chart:
+  - The Grey Sound. Gull Skerry in the west, Bell Rock in the east, Dunmarrow in the south.
+  - Between them somebody has drawn a row of teeth, and has written "THE TEETH" beside it, in case that helps.
+
+office-chest:
+  - sound: chest
+  - { give: storm-glass, count: 2, once: office-chest }

@@ -1,0 +1,35 @@
+id: candle-store
+name: The Candle Store
+music: lighthouse
+ground: |2
+  TTTTTTTTTTTTTTTTT
+  TTTTTTTTTTTTTTTTT
+  TTTllllllllllTTTT
+  TTlllllllllllllTT
+  TTlllllllllllllTT
+  lllllllllllllllTT
+  TTlllllllllllllTT
+  TTTllllllllllTTTT
+  TTTTTTTTTTTTTTTTT
+place:
+  - { prop: candle-shelf, at: [3, 2] }
+  - { prop: candle-shelf, at: [5, 2] }
+  - { prop: candle-shelf, at: [8, 2] }
+  - { prop: candle-shelf, at: [10, 2] }
+  - { prop: chest, at: [12, 2], when: '!candle-chest' }
+  - { prop: chest-open, at: [12, 2], when: candle-chest }
+  - { prop: tallow-heap, at: [11, 4], when: '!light-burns' }
+  - { prop: tallow-heap, at: [11, 4], when: [light-burns, lamp-lit, '!beat-tallow'] }
+  - { prop: tallow-heap-awake, at: [11, 4], when: [light-burns, '!lamp-lit', '!beat-tallow'] }
+exits:
+  - { at: [0, 5], to: [lighthouse-rooms, 20, 11, left] }
+spots:
+  - { id: candle-chest, at: [12, 2], on: search, script: candle-chest, when: '!candle-chest' }
+  - { id: tallow-heap-1, at: [11, 5], on: search, script: tallow-heap, when: '!beat-tallow' }
+  - { id: tallow-heap-2, at: [12, 5], on: search, script: tallow-heap, when: '!beat-tallow' }
+  - { id: tallow-heap-3, at: [13, 5], on: search, script: tallow-heap, when: '!beat-tallow' }
+  - { id: tallow-heap-4, at: [11, 4], on: search, script: tallow-heap, when: '!beat-tallow' }
+  - { id: candle-shelf-1, at: [3, 2], on: search, script: candle-shelf }
+  - { id: candle-shelf-2, at: [5, 2], on: search, script: candle-shelf }
+  - { id: candle-shelf-3, at: [8, 2], on: search, script: candle-shelf }
+  - { id: candle-shelf-4, at: [10, 2], on: search, script: candle-shelf }

@@ -2,6 +2,7 @@ import type { ArtFacts } from '../content/validate';
 import { buildBackdrops } from './backdrops';
 import { buildBosses } from './bosses';
 import { CHARACTER_NAMES } from './characters';
+import { buildCoastEnemies } from './coastEnemies';
 import { buildEnemies } from './enemies';
 import { GLYPHS } from './font';
 import { buildWoodEnemies } from './woodEnemies';
@@ -10,7 +11,7 @@ import { buildWoodEnemies } from './woodEnemies';
 export function artFacts(): ArtFacts {
   return {
     characterSprites: new Set(CHARACTER_NAMES),
-    enemyPictures: new Set(Object.keys({ ...buildEnemies(), ...buildBosses(), ...buildWoodEnemies() })),
+    enemyPictures: new Set(Object.keys({ ...buildEnemies(), ...buildBosses(), ...buildWoodEnemies(), ...buildCoastEnemies() })),
     backgrounds: new Set(Object.keys(buildBackdrops())),
     glyphs: new Set(GLYPHS.keys()),
   };

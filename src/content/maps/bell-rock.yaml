@@ -1,0 +1,69 @@
+id: bell-rock
+name: Bell Rock
+music: lighthouse
+ground: |2
+  wwwwwwwwwwwwwwwwwwwwwwwwwww
+  wwwwwwwwwwwwwwwwwwwwwwwwwww
+  wwwwwwwwwwwwwwwwwwwwwwwwwww
+  wwwwwwwwwwSwSwwwwwwwwwwwwww
+  wwwwwwwwSSSSSSSSSSwwwwwwwww
+  wwwwwwSSSSS--------Swwwwwww
+  wwwwwSSSSS----------Swwwwww
+  wwwwSSSSS------------Swwwww
+  wwwSSSSSS------------SSwwww
+  wwwSSSSSS------------SSwwww
+  wwSSSSSSS------------SSSwww
+  wwSSSSSSSS----------SSSwwww
+  wwwSSSSSSSS--------SSSSSwww
+  wwwSSSSSSSSSSSSSSSSSSSSwwww
+  wwwwSSSSSSSSSSSSSSSSSSwwwww
+  wwwwSSSSSSSSSSSSSSSSSSwwwww
+  wwwwwwSSSSSSSSSSSSSSwwwwwww
+  wwwwwwwwSSSSSSSSSSSwwwwwwww
+  wwwwwwwwwwwqqqSwwwwwwwwwwww
+  wwwwwwwwwwwqqqwwwwwwwwwwwww
+  wwwwwwwwwwwwwwwwwwwwwwwwwww
+  wwwwwwwwwwwwwwwwwwwwwwwwwww
+props: |2
+  ...........................
+  ...........................
+  ...........................
+  ..........3..5..5..........
+  .5.........................
+  ....5.r...r........15.5....
+  ...........................
+  .....2.....................
+  .........M.M...............
+  ...1.n.....................
+  ....22...M.M..........3....
+  ...........................
+  ........1..............2...
+  ........2....r..r...1......
+  ....2...1.1...n.....1......
+  .....2...........2.1.....5.
+  .......1.......n........5..
+  ...............1...........
+  ...........................
+  ...........................
+  ...........................
+  ...........................
+zones:
+  sand: islands
+  flagstone: islands
+place:
+  - { prop: ruined-tower, at: [14, 6] }
+  - { prop: fallen-bell, at: [18, 10] }
+  - { prop: bottle, at: [5, 12], when: '!has-bottle' }
+  - { prop: chest, at: [15, 7], when: '!bell-chest' }
+  - { prop: chest-open, at: [15, 7], when: bell-chest }
+exits:
+  - { at: [12, 19], to: [grey-sound, 38, 30, down] }
+spots:
+  - { id: sunken-bell, at: [18, 10], on: search, script: sunken-bell }
+  - { id: sunken-bell-right, at: [19, 10], on: search, script: sunken-bell }
+  - { id: nats-bottle, at: [5, 12], on: search, script: nats-bottle, when: '!has-bottle' }
+  - { id: bell-grave-1, at: [9, 8], on: search, script: bell-grave }
+  - { id: bell-grave-2, at: [11, 8], on: search, script: bell-grave }
+  - { id: bell-grave-3, at: [9, 10], on: search, script: bell-grave }
+  - { id: bell-grave-4, at: [11, 10], on: search, script: bell-grave }
+  - { id: bell-chest, at: [15, 7], on: search, script: bell-chest, when: '!bell-chest' }

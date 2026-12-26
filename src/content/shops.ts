@@ -36,4 +36,14 @@ export const SHOPS: readonly Shop[] = [
     name: "Sorrel's Herbs",
     stock: ['minor-potion', 'potion', 'waking-salts', 'mana-tonic', 'antidote', 'salve', 'bitterroot'],
   },
+  {
+    id: 'thora-slip',
+    name: "Thora's Slip",
+    stock: ['whalebone-staff', 'seal-coat', 'whalebone-shield', 'iron-scrap', 'sharp-fang', 'old-steel', 'heartwood'],
+  },
+  {
+    id: 'posy-cupboard',
+    name: "Posy's Cupboard",
+    stock: ['potion', 'waking-salts', 'mana-tonic', 'antidote', 'salve', 'bitterroot'],
+  },
 ];

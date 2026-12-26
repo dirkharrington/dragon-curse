@@ -87,6 +87,8 @@ people:
   - { id: linnet, sprite: linnet, at: [25, 13], facing: left, script: linnet }
   - { id: jory, sprite: jory, at: [37, 15], facing: left, script: jory, when: names-back }
 exits:
+  - { at: [43, 16], to: [grey-coast, 1, 14, right] }
+  - { at: [43, 17], to: [grey-coast, 1, 15, right] }
   - { at: [0, 16], to: [thornwood, 44, 10, left] }
   - { at: [0, 17], to: [thornwood, 44, 11, left] }
   - { at: [21, 0], to: [paths-stones, 12, 15, up] }
@@ -108,5 +110,3 @@ spots:
   - { id: home-at-last-18, at: [5, 18], on: touch, script: home-at-last, when: '!saw-thornhollow' }
   - { id: coast-road, at: [41, 16], on: touch, script: coast-road, when: '!chapter-three' }
   - { id: coast-road-below, at: [41, 17], on: touch, script: coast-road, when: '!chapter-three' }
-  - { id: coast-end, at: [43, 16], on: touch, script: coast-end }
-  - { id: coast-end-below, at: [43, 17], on: touch, script: coast-end }

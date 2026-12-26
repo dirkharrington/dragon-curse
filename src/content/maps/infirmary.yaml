@@ -1,0 +1,53 @@
+id: infirmary
+name: The Sailors' Infirmary
+music: saltwick
+later:
+  - { music: saltwick-lit, when: light-burns }
+ground: |2
+  ##################
+  ##################
+  #________________#
+  #________________#
+  #________________#
+  #________________#
+  #________________#
+  #________________#
+  #________________#
+  #________________#
+  ########_#########
+props: |2
+  ..................
+  ..E...........E...
+  .........k........
+  ..................
+  ..................
+  .....s..s....s....
+  ..................
+  ..................
+  ..................
+  .p..............p.
+  ........m.........
+place:
+  - { prop: bed, at: [2, 3] }
+  - { prop: bed, at: [4, 3] }
+  - { prop: bed, at: [12, 3] }
+  - { prop: bed, at: [14, 3] }
+  - { prop: bed, at: [16, 3] }
+  - { prop: potion-shelf, at: [6, 2] }
+  - { prop: hearth, at: [10, 2] }
+  - { prop: name-plates, at: [7, 1] }
+  - { prop: name-plates, at: [8, 1] }
+  - { prop: desk, at: [8, 4] }
+  - { prop: table, at: [3, 7] }
+  - { prop: rug, at: [8, 6] }
+people:
+  - { id: osric, sprite: osric, at: [9, 3], script: osric, when: '!osric-joined' }
+  - { id: posy, sprite: posy, at: [12, 6], facing: left, script: posy }
+exits:
+  - { at: [8, 10], to: [saltwick, 9, 10, down] }
+spots:
+  - { id: drowned-list, at: [8, 4], on: search, script: drowned-list }
+  - { id: drowned-list-right, at: [9, 4], on: search, script: drowned-list }
+  - { id: sick-bed, at: [4, 4], on: search, script: sick-bed }
+  - { id: sick-bed-right, at: [14, 4], on: search, script: sick-bed }
+  - { id: brass-plates, at: [8, 1], on: search, script: brass-plates }

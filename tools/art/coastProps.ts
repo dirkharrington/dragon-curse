@@ -387,11 +387,44 @@ const buoy = (): Canvas => new Canvas(16, 24).rect(7, 1, 2, 7, 'bark1').box(4, 6
 /** A small landing stage, seen from far above. */
 const landing = (): Canvas => new Canvas(16, 16).box(3, 0, 10, 14, 'bark2', 'bark0').rect(4, 3, 8, 1, 'bark0').rect(4, 7, 8, 1, 'bark0').rect(4, 11, 8, 1, 'bark0').rect(4, 1, 8, 1, 'bark3').rect(2, 14, 2, 2, 'bark0').rect(12, 14, 2, 2, 'bark0');
 
-const farLighthouse = (isLit: boolean): Canvas => {
+const farLighthouse = (): Canvas => {
   const canvas = new Canvas(34, 44);
-  if (isLit) canvas.paint((x, y) => (Math.abs(y - 9) < 1 + Math.abs(x - 16) * 0.3 && dither(x, y) > 0.36 + Math.abs(x - 16) / 40 ? 'fire4' : null));
-  const tower = new Canvas(34, 44).polygon([[12, 14], [21, 14], [24, 42], [9, 42]], 'stone3').rect(10, 20, 13, 5, 'fire1').rect(9, 31, 15, 5, 'fire1').rect(19, 15, 2, 27, 'stone1').rect(10, 12, 13, 2, 'stone1').rect(13, 6, 7, 6, isLit ? 'fire4' : 'dusk').polygon([[12, 6], [16, 1], [21, 6]], 'fire1').rect(15, 37, 3, 6, 'bark0');
+  canvas.paint((x, y) => (Math.abs(y - 9) < 1 + Math.abs(x - 16) * 0.3 && dither(x, y) > 0.36 + Math.abs(x - 16) / 40 ? 'fire4' : null));
+  const tower = new Canvas(34, 44).polygon([[12, 14], [21, 14], [24, 42], [9, 42]], 'stone3').rect(10, 20, 13, 5, 'fire1').rect(9, 31, 15, 5, 'fire1').rect(19, 15, 2, 27, 'stone1').rect(10, 12, 13, 2, 'stone1').rect(13, 6, 7, 6, 'fire4').polygon([[12, 6], [16, 1], [21, 6]], 'fire1').rect(15, 37, 3, 6, 'bark0');
   return canvas.draw(tower.outline('ink'), 0, 0);
+};
+
+/** Dunmarrow, seen from the sea: flat roofs, white domes, and one tree that has seen it all. */
+const portFar = (): Canvas => {
+  const canvas = new Canvas(80, 52);
+  const block = (x: number, y: number, wide: number, tall: number): void => {
+    canvas.rect(x, y, wide, tall, 'bark4').rect(x, y, wide, 1, 'stone4').rect(x + wide - 3, y + 1, 3, tall - 1, 'bark3');
+    for (let px = x + 2; px < x + wide - 4; px += 5) canvas.rect(px, y + 4, 2, 3, 'bark1');
+  };
+  const dome = (x: number, y: number, r: number): void =>
+    void canvas.paint((px, py, current) => (py <= y && Math.hypot(px + 0.5 - x, (py - y) * 1.1) < r ? (px > x + r * 0.3 ? 'sky2' : 'sky3') : current)).rect(x, y - r - 2, 1, 3, 'fire4');
+  dome(40, 18, 11);
+  block(27, 18, 26, 22);
+  block(6, 26, 16, 14);
+  block(58, 25, 17, 15);
+  dome(66, 25, 6);
+  dome(14, 26, 5);
+  block(17, 31, 13, 10);
+  block(50, 32, 12, 9);
+  // A wall towards the sea, with a gate in it
+  canvas.rect(1, 39, 78, 11, 'bark3').rect(1, 39, 78, 1, 'bark4').rect(1, 49, 78, 1, 'bark1');
+  for (let x = 2; x < 78; x += 6) canvas.rect(x, 36, 3, 3, 'bark3').rect(x, 36, 3, 1, 'bark4');
+  canvas.rect(36, 41, 8, 9, 'bark0').rect(37, 40, 6, 1, 'bark0');
+  // The tree
+  canvas.line(72, 24, 74, 10, 'bark2');
+  for (const [dx, dy] of [[-7, 1], [-5, -3], [0, -4], [4, -3], [5, 1]] as const) canvas.line(74, 9, 74 + dx, 9 + dy, 'leaf2').line(74, 10, 74 + dx, 10 + dy, 'leaf1');
+  return canvas.outline('ink');
+};
+
+const chapelFar = (): Canvas => {
+  const canvas = new Canvas(30, 34).rect(4, 8, 14, 24, 'stone1').rect(4, 8, 2, 24, 'stone2').rect(18, 18, 8, 14, 'stone1').rect(16, 6, 2, 4, 'stone1').rect(4, 5, 3, 4, 'stone2').rect(24, 15, 2, 4, 'stone1');
+  for (let y = 11; y < 32; y += 4) canvas.rect(5 + (y % 3), y, 5, 1, 'stone0').rect(15, y + 2, 8, 1, 'stone0');
+  return canvas.rect(8, 21, 7, 11, 'ink').rect(9, 20, 5, 1, 'ink').rect(9, 11, 4, 5, 'sky0').outline('ink');
 };
 
 /** Everything that stands on the coast, by the name of its prop. */
@@ -451,7 +484,8 @@ export function buildCoastProps(): Record<string, Canvas> {
     reef: reef(),
     buoy: buoy(),
     landing: landing(),
-    'far-lighthouse': farLighthouse(false),
-    'far-lighthouse-lit': farLighthouse(true),
+    'port-far': portFar(),
+    'chapel-far': chapelFar(),
+    'far-lighthouse': farLighthouse(),
   };
 }

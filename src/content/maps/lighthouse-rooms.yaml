@@ -1,0 +1,90 @@
+id: lighthouse-rooms
+name: The Keeper's Rooms
+music: lighthouse
+ground: |2
+  TTTTTTTTTTTTTTTTTTTTTTTTT
+  TTTTTTTTTTTTTTTTTTTTTTTTT
+  TTTTlllllTTTTTTlllllTTTTT
+  TTTllllllTTTTTllllllllTTT
+  TTTllllllTTTTTllllllllTTT
+  TTTllllllllllllllllllllTT
+  TTlllllllTTTTTlllllllllTT
+  TTlllllllTTTTTlllllllllTT
+  TTTTTTTTTTTTTTTTTTlTTTTTT
+  TTTTTTTTTTTTTTTTTTlTTTTTT
+  TTTlllllTTTTTlllllllllTTT
+  TTllllllTTTTTllllllllllTT
+  TTllllllTTTTTllllllllllTT
+  TTllllllllllllllllllllTTT
+  TTTlllllTTTTTlllllllllTTT
+  TTTTllllTTTTTllllllllTTTT
+  TTTTTTTTTTTTTTTTTTTTTTTTT
+props: |2
+  .........................
+  .........................
+  .........................
+  .........................
+  .........................
+  .........................
+  .........................
+  .........................
+  .........................
+  .........................
+  ......8.......7..........
+  .........................
+  .........................
+  .........................
+  ...y..........y....88....
+  .........................
+  .........................
+zones:
+  slate: lighthouse
+place:
+  - { prop: sea-rose, at: [11, 5], when: [lamp-lit, '!light-burns'] }
+  - { prop: sea-rose-shut, at: [11, 5], when: ['!lamp-lit', '!light-burns'] }
+  - { prop: wax-wall, at: [18, 9], when: ['!lamp-lit', '!light-burns'] }
+  - { prop: wax-pool, at: [18, 9], when: lamp-lit }
+  - { prop: wax-pool, at: [18, 9], when: [light-burns, '!lamp-lit'] }
+  - { prop: sea-rose, at: [10, 13], when: [lamp-lit, '!light-burns'] }
+  - { prop: sea-rose-shut, at: [10, 13], when: ['!lamp-lit', '!light-burns'] }
+  - { prop: lamp-chain, at: [7, 1], when: '!lamp-lit' }
+  - { prop: lamp-chain-down, at: [7, 1], when: lamp-lit }
+  - { prop: lamp-chain, at: [16, 1], when: '!lamp-lit' }
+  - { prop: lamp-chain-down, at: [16, 1], when: lamp-lit }
+  - { prop: lamp-chain, at: [15, 9], when: '!lamp-lit' }
+  - { prop: lamp-chain-down, at: [15, 9], when: lamp-lit }
+  - { prop: stairs-down, at: [5, 3] }
+  - { prop: stairs-up, at: [4, 11] }
+  - { prop: bed, at: [18, 3] }
+  - { prop: table, at: [20, 6] }
+  - { prop: cupboard, at: [20, 3] }
+  - { prop: oar, at: [3, 6] }
+  - { prop: chest, at: [15, 3], when: '!rooms-chest' }
+  - { prop: chest-open, at: [15, 3], when: rooms-chest }
+  - { prop: loose-boards, at: [21, 11], when: [lamp-lit, '!candle-store'] }
+  - { prop: loose-boards-glow, at: [21, 11], when: ['!lamp-lit', '!candle-store'] }
+  - { prop: porthole, at: [4, 1], when: '!lamp-lit' }
+  - { prop: porthole-day, at: [4, 1], when: lamp-lit }
+  - { prop: porthole, at: [19, 1], when: '!lamp-lit' }
+  - { prop: porthole-day, at: [19, 1], when: lamp-lit }
+  - { prop: porthole, at: [5, 9], when: '!lamp-lit' }
+  - { prop: porthole-day, at: [5, 9], when: lamp-lit }
+  - { prop: lamplight, at: [5, 5], when: lamp-lit }
+  - { prop: lamplight, at: [16, 4], when: lamp-lit }
+  - { prop: lamplight, at: [15, 11], when: lamp-lit }
+exits:
+  - { at: [22, 11], to: [candle-store, 2, 5, right] }
+  - { at: [5, 3], to: [lighthouse-foot, 7, 4, down] }
+  - { at: [4, 11], to: [lighthouse-stair, 4, 14, up] }
+spots:
+  - { id: rose-rooms-upper, at: [11, 5], on: search, script: sea-rose, when: [lamp-lit, '!light-burns'] }
+  - { id: wax-rooms, at: [18, 9], on: search, script: wax-wall, when: ['!lamp-lit', '!light-burns'] }
+  - { id: rose-rooms-lower, at: [10, 13], on: search, script: sea-rose, when: [lamp-lit, '!light-burns'] }
+  - { id: chain-rooms-west, at: [7, 1], on: search, script: lamp-chain }
+  - { id: chain-rooms-east, at: [16, 1], on: search, script: lamp-chain }
+  - { id: chain-rooms-south, at: [15, 9], on: search, script: lamp-chain }
+  - { id: keepers-log-two, at: [20, 6], on: search, script: keepers-log-two }
+  - { id: keepers-log-two-right, at: [21, 6], on: search, script: keepers-log-two }
+  - { id: keepers-bed, at: [18, 4], on: search, script: keepers-bed }
+  - { id: rooms-chest, at: [15, 3], on: search, script: rooms-chest, when: '!rooms-chest' }
+  - { id: loose-boards, at: [21, 11], on: search, script: loose-boards, when: '!candle-store' }

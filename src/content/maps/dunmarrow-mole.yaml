@@ -1,0 +1,67 @@
+id: dunmarrow-mole
+name: The Mole of Dunmarrow
+music: sea
+ground: |2
+  wwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+  wwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+  wwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+  wwwwwwwwwwwwqqqqqwwwwwwwwwwwww
+  wwwwwwwwwwwwqqqqqwwwwwwwwwwwww
+  wwwwwwwwwwwwqqqqqwwwwwwwwwwwww
+  wwwwwwwwwwwwqqqqqwwwwwwwwwwwww
+  wwwwwwwwwwwwqqqqqwwwwwwwwwwwww
+  wwwwwwwwwwwwqqqqqwwwwwwwwwwwww
+  wwwwwqqqqqqqqqqqqqqqqqqqqwwwww
+  wwwwwqqqqqqqqqqqqqqqqqqqqwwwww
+  wwwwwqqqqqqqqqqqqqqqqqqqqwwwww
+  SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+  SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+  SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+  SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+  SSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+  WWWWWWWWWWWWWWSSWWWWWWWWWWWWWW
+  WWWWWWWWWWWWWWSSWWWWWWWWWWWWWW
+  WWWWWWWWWWWWWWSSWWWWWWWWWWWWWW
+props: |2
+  ..............................
+  ..............................
+  ..............................
+  ..............................
+  ..............................
+  ............4...4.............
+  ..............................
+  ..............................
+  ..............................
+  ......................xo......
+  ......oxx.7........3..x.......
+  .....4..................4.....
+  ..2.......2z.............z.2..
+  ..............................
+  ...2.............2..........r.
+  ...2.....z.............z......
+  ..........z................r..
+  ..............................
+  ..............................
+  ..............................
+place:
+  - { prop: portcullis, at: [14, 18] }
+  - { prop: portcullis, at: [15, 18] }
+  - { prop: boat, at: [20, 15] }
+  - { prop: nets, at: [5, 14] }
+people:
+  - { id: dov, sprite: dov, at: [9, 12], script: dov }
+  - { id: sailor-south, sprite: sailor, at: [19, 13], facing: left, script: sailor-south }
+exits:
+  - { at: [14, 3], to: [grey-sound, 24, 36, up] }
+  - { at: [13, 3], to: [grey-sound, 24, 36, up] }
+  - { at: [15, 3], to: [grey-sound, 24, 36, up] }
+  - { at: [12, 3], to: [grey-sound, 24, 36, up] }
+  - { at: [16, 3], to: [grey-sound, 24, 36, up] }
+spots:
+  - { id: dunmarrow-gate, at: [14, 18], on: search, script: dunmarrow-gate }
+  - { id: dunmarrow-gate-right, at: [15, 18], on: search, script: dunmarrow-gate }
+  - { id: new-shore-1, at: [14, 8], on: touch, script: new-shore, when: '!saw-dunmarrow' }
+  - { id: new-shore-2, at: [12, 8], on: touch, script: new-shore, when: '!saw-dunmarrow' }
+  - { id: new-shore-3, at: [13, 8], on: touch, script: new-shore, when: '!saw-dunmarrow' }
+  - { id: new-shore-4, at: [15, 8], on: touch, script: new-shore, when: '!saw-dunmarrow' }
+  - { id: new-shore-5, at: [16, 8], on: touch, script: new-shore, when: '!saw-dunmarrow' }

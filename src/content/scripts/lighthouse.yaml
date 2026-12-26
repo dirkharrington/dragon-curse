@@ -1,0 +1,264 @@
+# Chapter 3: the lighthouse, which can be crossed in one way by light and in another by dark
+
+# The way through -------------------------------------------------------------
+
+lamp-chain:
+  - if: light-burns
+    then:
+      - if: lamp-lit
+        then:
+          - Osric: "Everybody is in harbour. Five minutes, and no more."
+          - ask: Put the light out on purpose?
+            options:
+              - label: Pull the chain
+                then:
+                  - sound: chain
+                  - clear: lamp-lit
+                  - High above you the shutters close. The tower holds its breath.
+              - label: Let it burn
+                then:
+                  - The chain sways a little, and hangs still.
+        else:
+          - sound: chain
+          - set: lamp-lit
+          - flash: 300
+          - White light comes down the stairs, and everything in the corners goes back to being only a corner.
+    else:
+      - if: lamp-lit
+        then:
+          - sound: chain
+          - clear: lamp-lit
+          - The shutters close, and the red light goes out of the tower.
+        else:
+          - sound: chain
+          - set: lamp-lit
+          - flash: 300
+          - High above you the shutters open. A red light comes down the stairs, as if it were looking for something.
+          - if: '!heard-keeper'
+            then:
+              - shake: 300
+              - '"SHUT THEM!" That came from above.'
+              - Wren: "There's somebody up there."
+              - Osric: "...That's how he says it."
+              - set: heard-keeper
+
+shutters-fall:
+  - sound: chain
+  - clear: lamp-lit
+  - Behind you the chain runs, all by itself. High up, the shutters close. Nobody has gone near it.
+
+light-again:
+  - sound: chain
+  - set: lamp-lit
+  - Osric pulls the chain on the way out. He doesn't even have to look for it.
+
+wax-wall:
+  - Wax, from the floor to the ceiling, and as hard as stone. It has run down here from the lamp for a hundred years.
+  - if: '!heard-of-wax'
+    then:
+      - Osric: "It goes soft when the lamp burns. We used to walk through it. He used to be cross about the footprints."
+      - set: heard-of-wax
+
+sea-rose:
+  - A rose from the rocks, as wide as a cartwheel. It leans into the light, with all its arms open, and there's no way past them.
+  - if: '!heard-of-rose'
+    then:
+      - Osric: "Those stay down where it's wet. As a rule. They close up in the dark, like shops."
+      - set: heard-of-rose
+
+# Foot of the lighthouse --------------------------------------------------------
+
+keepers-log-one:
+  - "The keeper's log. It lies open where somebody would put a pen down for a moment."
+  - '"TWELFTH. WIND WEST. A GENTLEMAN CAME UP TO SEE THE LAMP. WIPED HIS BOOTS."'
+  - '"ASKED IF HE MIGHT LEAVE A THING SOMEWHERE HIGH, WHERE IT CAN BE SEEN. TOLD HIM THIS IS NOT A LUGGAGE ROOM. HE THANKED ME."'
+  - if: '!read-log'
+    then:
+      - Osric: "He always wrote like that. As if ink were dear."
+      - set: read-log
+
+ember-stove:
+  - if: '!ember-stove'
+    then:
+      - The stove is warm. Nobody has carried wood up here for nine days, and there's no ash in it.
+      - sound: secret
+      - { give: lost-ember, once: ember-stove }
+      - Osric: "It never went out, that stove. I thought that all stoves were like that."
+    else:
+      - A cold stove. It has earned it.
+
+foot-chest:
+  - sound: chest
+  - { give: frost-glass, count: 2, once: foot-chest }
+
+# The keeper's rooms --------------------------------------------------------------
+
+keepers-log-two:
+  - '"THIRTEENTH. RED SKY IN THE NORTH, AND A NOISE LIKE A DOOR. LAMP LIT AT SIX."'
+  - '"ELEVEN. LIGHT IS WRONG. RED AT THE HEART. IT SHOWS OPEN WATER WHERE THE TEETH ARE. CLOSED THE SHUTTERS."'
+  - '"HOMEWARD HAD SEEN IT ALREADY. SHE STEERED TRUE, BY THE LIGHT SHE HAD. TAKING THE BOAT."'
+  - if: '!read-log-two'
+    then:
+      - It is the last thing on the page. Osric reads it standing up.
+      - Osric: "He couldn't swim. He told everybody. He thought that it was funny."
+      - set: read-log-two
+
+keepers-bed:
+  - The bed has been made. Under it stand two pairs of slippers, and one of them would fit a boy of seventeen.
+
+rooms-chest:
+  - sound: chest
+  - { give: seal-coat, once: rooms-chest }
+
+loose-boards:
+  - if: lamp-lit
+    then:
+      - Boards, nailed across a gap in the wall. The nails are older than anybody you know.
+    else:
+      - Light falls through the gaps between the boards. It is yellow, and it flickers, and there ought to be nobody in there.
+      - ask: Pull the boards away?
+        options:
+          - label: Pull
+            then:
+              - sound: break
+              - sound: secret
+              - set: candle-store
+              - The nails give up all at once. Behind them it smells of a hundred birthdays.
+          - label: Leave them
+            then:
+              - The light behind the boards goes on flickering. It isn't offended.
+
+# Under the lamp ----------------------------------------------------------------------
+
+keepers-log-three:
+  - 'A shelf full of old logs. Once a year, always on the same day, there is one line more. "LIGHT IN O.''S WINDOW. SO HE IS WELL."'
+  - Osric: "...I didn't know that one could see it from here."
+  - 'The newest book is wet through. "FOURTEENTH. SOMEBODY OPENED THEM. SHUT THEM. FIFTEENTH. SOMEBODY OPENED THEM. SHUT THEM."'
+  - It goes on like that to the end. The ink has not dried. It never will.
+
+stair-chest-north:
+  - sound: chest
+  - { give: whalebone-shield, once: stair-chest-north }
+
+stair-chest-south:
+  - sound: chest
+  - { give: waking-salts, count: 2, once: stair-chest-south }
+
+# The lamp ----------------------------------------------------------------------------
+
+keeper:
+  - music: none
+  - wait: 500
+  - Up here there is only glass, and behind the glass there is only sea.
+  - look: up 4
+  - Somebody stands in front of the lamp with his back to you. Water runs out of his sleeves, and does not stop.
+  - Osric: "Father."
+  - The Keeper: "Who opened them? There's a ship out there. There is ALWAYS a ship out there."
+  - Osric: "There isn't. They're all in."
+  - The Keeper: "It shows them water where there's rock. So I shut it. And somebody opens it. And I shut it."
+  - Behind him, in the heart of the lamp, burns a letter.
+  - Wren: "He isn't guarding it. He's guarding everybody else."
+  - Osric: "Let us take it out, Father. Then you can stop."
+  - The Keeper: "NOBODY GOES NEAR THAT LIGHT. NOT ONE MORE."
+  - look: hero
+  - shake: 600
+  - sound: growl
+  - set: lamp-lit
+  - The shutters glow, and burst open. Red light falls over all of you.
+  - battle: [drowned-keeper]
+    background: lamp-lit
+  - music: none
+  - wait: 700
+  - The water stops running. It is so quiet that you can hear the sea.
+  - The Keeper: "...Osric. You've got thin."
+  - Osric: "Nobody is out there, Father. I've been down at the harbour every morning. They're all in."
+  - The Keeper: "And the Homeward?"
+  - Osric: "At the pier. Not a scratch on her."
+  - The Keeper: "Her people."
+  - Osric does not look away.
+  - Osric: "I have them written down. Every name. Anybody can read it."
+  - The Keeper: "I rowed, you know. I rowed as hard as I could."
+  - Osric: "I know. Pell saw you."
+  - The Keeper: "Then somebody saw it. ...That's good. Mind the top step, it's loose."
+  - Osric: "I know. I'll mend it."
+  - wait: 900
+  - clear: lamp-lit
+  - Where he stood there's a puddle, and in it a cap.
+  - Osric takes the book out of his bag. There was one empty line left in it. He writes slowly, and then there is none.
+  - wait: 900
+  - You reach into the lamp and take the letter out, as one takes a coal out of a fire. It doesn't hold on. It never belonged here.
+  - sound: hammer
+  - flash: 500
+  - Osric fills the oil, trims the wick, and wipes the glass with his sleeve. He was seventeen when he last did it. His hands have kept it for him.
+  - sound: chain
+  - set: lamp-lit
+  - set: light-burns
+  - flash: 900
+  - sound: secret
+  - music: saltwick-lit
+  - White light goes out over the water, for as far as there is water.
+  - Down in the harbour somebody begins to ring a bell. Then somebody shouts, and then everybody does.
+  - wait: 600
+  - Wren puts the letter down on the floor. With a wet finger you draw two more beside it, the one from the rat and the one from the oak.
+  - Wren: "Look at the edges. Where this one stops, that one goes on. It's like a broken plate."
+  - Osric: "Then those aren't three words. It's one."
+  - Wren: "He isn't leaving things for people. He's getting rid of something. One piece here, one piece there, so that nobody can ever read it again."
+  - Osric: "There's only one kind of word that anybody would be so afraid of. ...It's a name."
+
+great-lamp:
+  - if: '!fragment-keeper'
+    then:
+      - The letter lies beside the lamp, where Wren has left it. It is dragon script. It is an R.
+      - ask: Take the letter along?
+        options:
+          - label: Take it
+            then:
+              - sound: secret
+              - { give: name-letter, once: fragment-keeper }
+              - Osric: "Good. I should like to sweep in here."
+          - label: Leave it
+            then:
+              - It is cold now, and in no hurry.
+    else:
+      - The lamp turns, white and steady. On the brass there is one fresh thumbprint. Osric says that he will get to it.
+
+# The candle store -----------------------------------------------------------------------
+
+candle-chest:
+  - sound: chest
+  - { give: ember-glass, count: 3, once: candle-chest }
+
+candle-shelf:
+  - Candle ends, sorted by length. A hundred years of them. Nobody up here ever threw a light away.
+
+tallow-heap:
+  - if: '!light-burns'
+    then:
+      - A heap of old candles, taller than you are. Something in it has pulled its head in.
+      - Wren: "It's afraid. Not of us. Of whatever is burning up there."
+    else:
+      - if: lamp-lit
+        then:
+          - A heap of old candles, taller than you are. In this light it's only wax. It has a face, but so do clouds.
+        else:
+          - The heap has opened its eyes. All over it, one after the other, small flames sit up.
+          - '"IS IT OUR TURN?" It is a hundred voices, and all of them are very thin.'
+          - Osric: "Great-grandfather said they whisper. I thought that he only wanted the biscuits to himself."
+          - ask: '"IT IS DARK. NOW IT IS OUR TURN." It leans towards you. Stay?'
+            options:
+              - label: Stay
+                then:
+                  - sound: growl
+                  - battle: [tallow-ghost]
+                    background: lamp-dark
+                  - music: none
+                  - wait: 500
+                  - The heap sinks down with a sigh. One candle is left standing, a short one. It has never been lit.
+                  - Osric takes it, and lights it, and puts it on the shelf where one can see it from the door.
+                  - Osric: "There. That was all it wanted, I think. One evening."
+                  - sound: secret
+                  - { give: lamplighters-pole, once: beat-tallow }
+                  - music: lighthouse
+              - label: Step back
+                then:
+                  - '"LATER, THEN," it says. "WE ARE USED TO LATER."'

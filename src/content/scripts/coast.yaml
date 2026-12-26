@@ -1,0 +1,75 @@
+# Chapter 3: the road along the sea, and the head on which the lighthouse stands
+
+first-sea:
+  - The forest ends as if somebody had drawn a line. Behind the line there is only sky, and below the sky something that moves.
+  - look: right 3
+  - Wren: "...It doesn't stop."
+  - Wren: "Gran said it was a forest that has lain down. She never said that it was still breathing."
+  - Far out on a rock stands a tower, red and white. Any lamp is dark at noon. This one looks darker than that.
+  - look: hero
+  - set: saw-the-sea
+
+coast-sign:
+  - if: light-burns
+    then:
+      - '"SALTWICK, EAST. HARBOUR, INFIRMARY, SMOKED HERRING. NO SHIPS." Somebody has crossed out the last two words, and then danced on the paint.'
+    else:
+      - '"SALTWICK, EAST. HARBOUR, INFIRMARY, SMOKED HERRING." In another hand it says, "NO SHIPS."'
+
+ember-pool:
+  - if: '!ember-pool'
+    then:
+      - The other pools are as cold as the sea. This one steams, and a crab sits in it up to its eyes, looking like a rich uncle.
+      - sound: secret
+      - { give: lost-ember, once: ember-pool }
+      - You reach in under the crab. It is not pleased, but it understands business.
+    else:
+      - The pool is as cold as the others now. The crab has written you off.
+
+tide-pool:
+  - The tide has forgotten a piece of itself here. Something small takes offence, and leaves sideways.
+
+boots-in-sand:
+  - A pair of boots, side by side, as one leaves them at a door.
+  - if: '!boots-name'
+    then:
+      - 'Inside the left one somebody has sewn a strip of cloth. "THESE ARE TAM HALLET''S BOOTS. HANDS OFF."'
+      - set: boots-name
+      - if: osric-joined
+        then:
+          - Osric: "Tam Hallet. ...That is somebody's needlework. Somebody expected these to come home."
+        else:
+          - Wren: "Nobody leaves boots like that and means to be long."
+    else:
+      - if: names-done
+        then:
+          - Somebody has been here since. There is a shell in each of them.
+        else:
+          - "Tam Hallet, it says. You leave them where they stand."
+
+old-boat:
+  - A boat, keel up. Under it are three dry sacks, a lantern, and forty years of argument about who has to paint it.
+
+coast-chest:
+  - sound: chest
+  - { give: potion, count: 3, once: coast-chest }
+
+coast-chest-east:
+  - sound: chest
+  - { give: pearl, once: coast-chest-east }
+
+# Keeper's Head ---------------------------------------------------------------
+
+tower-door:
+  - Osric stops, a few steps before the door.
+  - Osric: "The top step is loose. It has been loose since I was four."
+  - Wren: "Shall we go first?"
+  - Osric: "No. ...Yes. If you wouldn't mind."
+  - set: saw-tower
+
+keepers-bench:
+  - 'Two names are cut into the back. "J. VANE." And very much lower down, "O. VANE, SIX AND A HALF."'
+
+head-chest:
+  - sound: chest
+  - { give: mana-tonic, count: 2, once: head-chest }

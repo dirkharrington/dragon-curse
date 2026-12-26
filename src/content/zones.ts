@@ -133,4 +133,55 @@ export const ZONES: readonly Zone[] = [
       { weight: 2, foes: ['acorn-knight', 'whisper-moth', 'acorn-knight'] },
     ],
   },
+  {
+    id: 'grey-coast',
+    steps: [18, 30],
+    background: 'shore',
+    groups: [
+      { weight: 3, foes: ['squatter-crab', 'bold-gull'] },
+      { weight: 2, foes: ['bold-gull', 'bold-gull'] },
+      { weight: 2, foes: ['oilskin'] },
+      { weight: 1, foes: ['squatter-crab', 'squatter-crab'] },
+    ],
+  },
+  {
+    id: 'lighthouse',
+    steps: [20, 32],
+    background: 'lamp-dark',
+    groups: [
+      { weight: 3, foes: ['wickling', 'wickling'] },
+      { weight: 2, foes: ['oilskin'] },
+      { weight: 2, foes: ['wickling', 'oilskin'] },
+    ],
+  },
+  {
+    id: 'lighthouse-stair',
+    steps: [20, 32],
+    background: 'lamp-dark',
+    groups: [
+      { weight: 3, foes: ['oilskin', 'wickling'] },
+      { weight: 2, foes: ['wickling', 'wickling', 'wickling'] },
+      { weight: 2, foes: ['oilskin', 'oilskin'] },
+    ],
+  },
+  {
+    id: 'grey-sound',
+    steps: [16, 28],
+    background: 'sea',
+    groups: [
+      { weight: 3, foes: ['lantern-jelly', 'lantern-jelly'] },
+      { weight: 2, foes: ['timber-shark'] },
+      { weight: 2, foes: ['bold-gull', 'lantern-jelly', 'bold-gull'] },
+    ],
+  },
+  {
+    id: 'islands',
+    steps: [20, 32],
+    background: 'shore',
+    groups: [
+      { weight: 3, foes: ['squatter-crab', 'lantern-jelly'] },
+      { weight: 2, foes: ['bold-gull', 'bold-gull', 'bold-gull'] },
+      { weight: 2, foes: ['squatter-crab', 'squatter-crab', 'bold-gull'] },
+    ],
+  },
 ];

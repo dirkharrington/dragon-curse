@@ -36,6 +36,23 @@ export const HEROES: readonly HeroPlan[] = [
     ],
     gear: { weapon: 'hunters-bow', armour: 'rangers-cloak' },
   },
+  {
+    id: 'osric',
+    name: 'Osric',
+    sprite: 'osric',
+    joinsAt: 17,
+    base: { hp: 24, mp: 14, strength: 6, toughness: 5, agility: 7, wisdom: 9 },
+    growth: { hp: 4.8, mp: 3.4, strength: 1.5, toughness: 1.6, agility: 1.1, wisdom: 2.2 },
+    skills: [
+      { level: 3, skillId: 'steady-hands' },
+      { level: 6, skillId: 'cold-water' },
+      { level: 10, skillId: 'shelter' },
+      { level: 14, skillId: 'all-hands' },
+      { level: 18, skillId: 'not-yet' },
+      { level: 21, skillId: 'high-water' },
+    ],
+    gear: { weapon: 'driftwood-staff', armour: 'rangers-cloak' },
+  },
 ];
 
 /** The heroes who are there from the start. */

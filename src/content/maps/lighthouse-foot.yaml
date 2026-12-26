@@ -1,0 +1,80 @@
+id: lighthouse-foot
+name: Foot of the Lighthouse
+music: lighthouse
+ground: |2
+  TTTTTTTTTTTTTTTTTTTTTTTTT
+  TTTTTTTTTTTTTTTTTTTTTTTTT
+  TTTTTTllllTTTTTllllTTTTTT
+  TTTTlllllllTTTlllllllTTTT
+  TTTllllllllTTTllllllllTTT
+  TTTllllllllTTTllllllllTTT
+  TTTllllllllTTTllllllllTTT
+  TTTTTTTlTTTTTTTTTlTTTTTTT
+  TTTTTTTlTTTTTTTTTlTTTTTTT
+  TTTllllllllllllllllllllTT
+  TTlllllllllllllllllllllTT
+  TTlllllllllllllllllllllTT
+  TTlllllllllllllllllllllTT
+  TTllllllllllllllllllllTTT
+  TTTllllllllllllllllllTTTT
+  TTTTTllllllllllllllTTTTTT
+  TTTTTTTTTTTllTTTTTTTTTTTT
+  TTTTTTTTTTTllTTTTTTTTTTTT
+  TTTTTTTTTTTllTTTTTTTTTTTT
+props: |2
+  .........................
+  .........................
+  .........................
+  .........8......8........
+  .........................
+  .....y...................
+  .........y...........y...
+  .........................
+  .........................
+  ....................y....
+  .........................
+  .........................
+  .....................8...
+  ...7...............88....
+  .....8...................
+  .........................
+  .........................
+  .........................
+  .........................
+zones:
+  slate: lighthouse
+place:
+  - { prop: wax-wall, at: [7, 8], when: ['!lamp-lit', '!light-burns'] }
+  - { prop: wax-pool, at: [7, 8], when: lamp-lit }
+  - { prop: wax-pool, at: [7, 8], when: [light-burns, '!lamp-lit'] }
+  - { prop: sea-rose, at: [17, 8], when: [lamp-lit, '!light-burns'] }
+  - { prop: sea-rose-shut, at: [17, 8], when: ['!lamp-lit', '!light-burns'] }
+  - { prop: lamp-chain, at: [12, 8], when: '!lamp-lit' }
+  - { prop: lamp-chain-down, at: [12, 8], when: lamp-lit }
+  - { prop: stairs-up, at: [7, 3] }
+  - { prop: stove, at: [19, 3], when: '!ember-stove' }
+  - { prop: stove-cold, at: [19, 3], when: ember-stove }
+  - { prop: chest, at: [15, 5], when: '!foot-chest' }
+  - { prop: chest-open, at: [15, 5], when: foot-chest }
+  - { prop: porthole, at: [4, 8], when: '!lamp-lit' }
+  - { prop: porthole-day, at: [4, 8], when: lamp-lit }
+  - { prop: porthole, at: [20, 8], when: '!lamp-lit' }
+  - { prop: porthole-day, at: [20, 8], when: lamp-lit }
+  - { prop: lamplight, at: [11, 10], when: lamp-lit }
+  - { prop: desk, at: [3, 11] }
+exits:
+  - { at: [11, 18], to: [keepers-head, 16, 15, down] }
+  - { at: [12, 18], to: [keepers-head, 17, 15, down] }
+  - { at: [7, 3], to: [lighthouse-rooms, 5, 4, down] }
+spots:
+  - { id: wax-foot, at: [7, 8], on: search, script: wax-wall, when: ['!lamp-lit', '!light-burns'] }
+  - { id: rose-foot, at: [17, 8], on: search, script: sea-rose, when: [lamp-lit, '!light-burns'] }
+  - { id: chain-foot, at: [12, 8], on: search, script: lamp-chain }
+  - { id: ember-stove, at: [19, 3], on: search, script: ember-stove }
+  - { id: foot-chest, at: [15, 5], on: search, script: foot-chest, when: '!foot-chest' }
+  - { id: keepers-log-one, at: [3, 11], on: search, script: keepers-log-one }
+  - { id: keepers-log-one-right, at: [4, 11], on: search, script: keepers-log-one }
+  - { id: shutters-fall, at: [11, 16], on: touch, script: shutters-fall, when: [lamp-lit, '!light-burns'] }
+  - { id: shutters-fall-right, at: [12, 16], on: touch, script: shutters-fall, when: [lamp-lit, '!light-burns'] }
+  - { id: light-again, at: [11, 15], on: touch, script: light-again, when: [light-burns, '!lamp-lit'] }
+  - { id: light-again-right, at: [12, 15], on: touch, script: light-again, when: [light-burns, '!lamp-lit'] }

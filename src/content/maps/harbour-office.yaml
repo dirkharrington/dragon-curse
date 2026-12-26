@@ -1,0 +1,42 @@
+id: harbour-office
+name: The Harbour Office
+music: saltwick
+later:
+  - { music: saltwick-lit, when: light-burns }
+ground: |2
+  ############
+  ############
+  #__________#
+  #__________#
+  #__________#
+  #__________#
+  #__________#
+  #__________#
+  #####_######
+props: |2
+  ............
+  ............
+  .........K..
+  ............
+  ..........K.
+  ....s.......
+  ............
+  .p..........
+  .....m......
+place:
+  - { prop: bookshelf, at: [2, 2] }
+  - { prop: bookshelf, at: [4, 2] }
+  - { prop: sea-chart, at: [7, 1] }
+  - { prop: sea-chart, at: [8, 1] }
+  - { prop: desk, at: [4, 4] }
+  - { prop: rug, at: [5, 5] }
+  - { prop: chest, at: [10, 6], when: '!office-chest' }
+  - { prop: chest-open, at: [10, 6], when: office-chest }
+exits:
+  - { at: [5, 8], to: [saltwick, 18, 10, down] }
+spots:
+  - { id: harbour-book, at: [4, 4], on: search, script: harbour-book }
+  - { id: harbour-book-right, at: [5, 4], on: search, script: harbour-book }
+  - { id: chart, at: [7, 1], on: search, script: chart }
+  - { id: chart-right, at: [8, 1], on: search, script: chart }
+  - { id: office-chest, at: [10, 6], on: search, script: office-chest, when: '!office-chest' }

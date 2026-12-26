@@ -1,0 +1,39 @@
+id: slip
+name: Thora's Slip
+music: saltwick
+later:
+  - { music: saltwick-lit, when: light-burns }
+ground: |2
+  ##############
+  ##############
+  #llllllllllll#
+  #llllllllllll#
+  #llllllllllll#
+  #llllllllllll#
+  #llllllllllll#
+  #llllllllllll#
+  #llllllllllll#
+  ######l#######
+props: |2
+  ..............
+  ..............
+  ..............
+  ............4.
+  ....a.....9...
+  ..q...........
+  ............7.
+  ..............
+  .7.........xx.
+  ......m.......
+place:
+  - { prop: forge-fire, at: [1, 2] }
+  - { prop: weapon-rack, at: [8, 2] }
+  - { prop: oar, at: [11, 2] }
+  - { prop: boat, at: [9, 6] }
+people:
+  - { id: thora, sprite: thora, at: [5, 4], facing: left, script: thora }
+exits:
+  - { at: [6, 9], to: [saltwick, 36, 18, down] }
+spots:
+  - { id: thora-boat, at: [9, 6], on: search, script: thora-boat }
+  - { id: thora-boat-right, at: [10, 6], on: search, script: thora-boat }

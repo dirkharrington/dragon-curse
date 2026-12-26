@@ -32,6 +32,9 @@ export const QUESTS: readonly Quest[] = [
       from('chapter-two', 'You have crossed into Thornwood, where the paths do not stay where they are.'),
       from('names-back', 'Whoever cursed the king also stole the names of Thornwood. He is looking for one that fits.'),
       from('sent-to-coast', 'In the same night the lighthouse of Saltwick went dark. Take the road east, to the sea.'),
+      from('light-burns', 'The marks are letters of one name. Whoever cursed the king is trying to lose it, piece by piece.'),
+      from('ship-yours', 'He sailed for Dunmarrow, far in the south. Now you have a ship as well.'),
+      from('saw-dunmarrow', 'You have crossed the Grey Sound. In Dunmarrow he asked for the way to the mines.'),
     ],
     // It ends with the last chapter.
     done: null,
@@ -121,5 +124,67 @@ export const QUESTS: readonly Quest[] = [
       from('lily-done', 'B and L. It says so on the inside.'),
     ],
     done: flags('lily-done'),
+  },
+  {
+    id: 'lighthouse',
+    name: 'The Dark Lighthouse',
+    from: 'Jory',
+    notes: [
+      from('saw-the-sea', 'The lighthouse has been dark for nine days. Go east along the coast, to Saltwick.'),
+      from('saw-saltwick', 'No ship leaves Saltwick. Ask for Osric, in the house with the lantern over the door.'),
+      from('osric-joined', 'Go up to the lighthouse with Osric. The path begins at the end of the main street.'),
+      from('has-lamp-key', 'You have the key. A chain works the shutters: wax gives way to light, sea roses to the dark.'),
+      from('heard-keeper', 'Somebody at the top of the lighthouse wants the shutters closed.'),
+      from('light-burns', 'The light burns again. Captain Tarn, at the far pier, should hear what it was.'),
+      from('ship-yours', 'The Homeward has her name back, and people to sail her.'),
+    ],
+    done: flags('ship-yours'),
+  },
+  {
+    id: 'sunsteel',
+    name: 'Not Yet Whole',
+    from: 'Thora',
+    notes: [
+      from('heard-of-sunsteel', 'Dawnbrand is mended, but not finished. It wants sunsteel, from the desert behind Dunmarrow.'),
+    ],
+    // It ends with the sunsteel, in chapter 4.
+    done: null,
+  },
+  {
+    id: 'three-names',
+    name: 'Three Empty Lines',
+    from: 'Posy',
+    notes: [
+      from('names-asked', 'Three of the drowned have no names: one without boots, one who carved, one who owed for a supper.'),
+      { when: flags('names-asked', 'boots-name'), text: 'The boots on the coast road belonged to Tam Hallet.' },
+      { when: flags('names-asked', 'oar-name'), text: 'Will Anstey carved a whale into an oar, on Gull Skerry.' },
+      { when: flags('names-asked', 'slate-name'), text: 'Ned Pask still owes the Low Tide for two suppers.' },
+      { when: flags('boots-name', 'oar-name', 'slate-name'), text: 'You know all three names. Posy has the good pen.' },
+      from('names-done', 'Tam Hallet. Will Anstey. Ned Pask.'),
+    ],
+    done: flags('names-done'),
+  },
+  {
+    id: 'admiral',
+    name: 'The Missing Admiral',
+    from: 'Barnaby',
+    notes: [
+      from('has-herring', "Barnaby's cat sailed with the herring boats, and has not come back. They always put in at Gull Skerry."),
+      from('cat-home', 'The Admiral has gone home on your ship. Barnaby will have noticed.'),
+      from('cat-paid', 'The Admiral has the best bed. You may have one of the others.'),
+    ],
+    done: flags('cat-paid'),
+  },
+  {
+    id: 'bottle',
+    name: 'Number Seven',
+    from: 'Nat',
+    notes: [
+      from('bottle-asked', 'Nat throws a letter to his father into the harbour every day. Dov is on the Petrel, in Dunmarrow.'),
+      from('has-bottle', 'Number seven got as far as Bell Rock. Take it to Dov, in Dunmarrow.'),
+      from('has-reply', 'Dov has written an answer. Take it to Nat, in Saltwick.'),
+      from('bottle-done', 'Four more tides. Nat is cutting them into a stick.'),
+    ],
+    done: flags('bottle-done'),
   },
 ];

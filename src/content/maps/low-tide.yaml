@@ -1,0 +1,46 @@
+id: low-tide
+name: The Low Tide
+music: saltwick
+later:
+  - { music: saltwick-lit, when: light-burns }
+ground: |2
+  ###############
+  ###############
+  #_____________#
+  #_____________#
+  #_____________#
+  #_____________#
+  #_____________#
+  #_____________#
+  #_____________#
+  ######_########
+props: |2
+  ...............
+  ...............
+  .k...oo........
+  ...............
+  .CCCC..........
+  ...............
+  .......s..s..s.
+  ...............
+  .p...........p.
+  ......m........
+place:
+  - { prop: hearth, at: [3, 2] }
+  - { prop: table, at: [8, 6] }
+  - { prop: table, at: [11, 6] }
+  - { prop: bed, at: [9, 2] }
+  - { prop: bed, at: [11, 2] }
+  - { prop: bed, at: [13, 2] }
+  - { prop: porthole, at: [8, 1] }
+  - { prop: porthole, at: [10, 1] }
+  - { prop: porthole, at: [12, 1] }
+  - { prop: cat, at: [5, 6], when: cat-home }
+people:
+  - { id: barnaby, sprite: barnaby, at: [2, 3], script: barnaby }
+exits:
+  - { at: [6, 9], to: [saltwick, 37, 10, down] }
+spots:
+  - { id: admiral-home, at: [5, 6], on: search, script: admiral-home, when: cat-home }
+  - { id: inn-slate, at: [4, 4], on: search, script: inn-slate }
+  - { id: low-tide-beds, at: [11, 3], on: search, script: low-tide-beds }

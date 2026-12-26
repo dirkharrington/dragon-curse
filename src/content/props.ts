@@ -240,6 +240,7 @@ export const PROPS: readonly PropEntry[] = [
 
   // The Grey Sound, seen from the ship
   { ...OPEN, id: 'landing', floats: true },
-  { ...SOLID, id: 'far-lighthouse' },
-  { ...SOLID, id: 'far-lighthouse-lit' },
+  { ...SOLID, id: 'far-lighthouse', width: 2, solid: ['##'] },
+  { ...SOLID, id: 'port-far', width: 5, height: 2, solid: ['#####', '#####'] },
+  { ...SOLID, id: 'chapel-far', width: 2, solid: ['##'] },
 ];

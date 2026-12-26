@@ -1,0 +1,110 @@
+id: grey-coast
+name: The Grey Coast
+music: saltwick
+later:
+  - { music: saltwick-lit, when: light-burns }
+ground: |2
+  FFFFFFkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+  FFFFFFkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+  FFFFFFkkkkkkkkkkkkkkk,,,,,,,,kkkkkkkkkkkkkkkkkkkkkk,,,,,,,,k
+  FFFFFFkkkk,,,,,,,,,,,,,,,,,,,,,,kkkkkkk,,,kkkkkk,,,,,,,,,,,,
+  FFFFFF,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+  FFFFFFF,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+  FFFFFFF,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+  FFFFFFF,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+  FFFFFFF,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+  FFFFFF,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+  FFFFFF,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+  FFFFFF,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+  FFFFFF,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,================
+  FFFFFFFF,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,===================
+  ====================,,,,,,,,,,,,,,,,,,=======,,,,,,,,,,,,,,,
+  =======================,,,,,,,,,,,,=======,,,,,,,,,,,,,,,,,,
+  FFFFFFFF,,,,,,,,,,,====================,,,,,,,,,,,,,,,,,,,,,
+  FFFFFFF,,,,,,,,,SSSSSS==============,,,,,,,,,,,,,,,,,SSSSSSS
+  FFFFFFF,,,,SSSSSSSSSSSSS==SSSSSSSS,,,,,,,,,,,,,,,SSSSSSSSSSS
+  FFFFFFFSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+  FFFFFFFSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+  FFFFFFSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+  FFFFFFSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+  FFFFFFSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
+  FFFFFFFFSSSSSSSSSSSSSSSSSwwwwwwwwwwwwwwwwwSSSSSSSSSSSSSSSSSS
+  FFFFFFFFSSSSSSSSSSSSSwwwwwwwwwwwwwwwwwwwwSSSSSSSSSSSSSSSSSSS
+  FFFFFFFFwwwwwSSSSSSSSwwwwwwwwwwwwwwwwwwwSSSSSSSSwwwwwwwwwwww
+  FFFFFFFFwwwwwSSSSSSSSwwwwwwwwwwwwwwwwwwwSSSSSSSSwwwwwwwwwwww
+  FFFFFFFFwwwwwSSSSSSSSwwwwwwwwwwwwwwwwwwwwSSSSSSwwwwwwwwwwwww
+  FFFFFFFFwwwwwwSSSSSSwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+  FFFFFFFFwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+  FFFFFFFFwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+props: |2
+  ............................................................
+  ............................................................
+  ......................................................gt....
+  ..............t....................................t......t.
+  .............t..b...t...............1.......................
+  ........................b........t......t..b....f...........
+  ....................b.......t.........tb....f...........t...
+  .......1................g..f...............g....1...........
+  ..........1..t..................r....b............t......f..
+  .......g..1.....................g...t..................f....
+  .........................1............t...........t.........
+  ...............1t.1.....t.....g.............................
+  ........t..................1................................
+  ................1.....t1...t............1...................
+  ............................t...............................
+  .......................................................t....
+  ..................t............................r.....t......
+  ...............t..........................................1.
+  .............1.9...........1..2........b................2...
+  ........9........2.......2.1.2..............................
+  .......2.........9...1.....................1..............2.
+  ..............1...2...................1....1................
+  .........................1....................2.322...1.2...
+  ........r.........3............1.....................1......
+  ..........9....r....9.......................2.......1.2..3..
+  ...............................................2...2........
+  ............................................................
+  ............................................................
+  ............................................................
+  ............................................................
+  ............................................................
+  ............................................................
+zones:
+  grass: grey-coast
+  sand: grey-coast
+place:
+  - { prop: tide-pool-warm, at: [16, 28] }
+  - { prop: tide-pool, at: [27, 22] }
+  - { prop: tide-pool, at: [38, 23] }
+  - { prop: boots-in-sand, at: [44, 27] }
+  - { prop: boat, at: [32, 20] }
+  - { prop: nets, at: [50, 18] }
+  - { prop: signpost, at: [26, 15] }
+  - { prop: chest, at: [12, 20], when: '!coast-chest' }
+  - { prop: chest-open, at: [12, 20], when: coast-chest }
+  - { prop: chest, at: [56, 20], when: '!coast-chest-east' }
+  - { prop: chest-open, at: [56, 20], when: coast-chest-east }
+  - { prop: shrine, at: [42, 10] }
+exits:
+  - { at: [0, 14], to: [thornhollow, 42, 16, left] }
+  - { at: [0, 15], to: [thornhollow, 42, 17, left] }
+  - { at: [59, 12], to: [saltwick, 1, 11, right] }
+  - { at: [59, 13], to: [saltwick, 1, 12, right] }
+spots:
+  - { id: ember-pool, at: [16, 28], on: search, script: ember-pool }
+  - { id: ember-pool-right, at: [17, 28], on: search, script: ember-pool }
+  - { id: tide-pool-1, at: [27, 22], on: search, script: tide-pool }
+  - { id: tide-pool-2, at: [28, 22], on: search, script: tide-pool }
+  - { id: tide-pool-3, at: [38, 23], on: search, script: tide-pool }
+  - { id: tide-pool-4, at: [39, 23], on: search, script: tide-pool }
+  - { id: red-boots, at: [44, 27], on: search, script: boots-in-sand }
+  - { id: old-boat, at: [32, 20], on: search, script: old-boat }
+  - { id: old-boat-right, at: [33, 20], on: search, script: old-boat }
+  - { id: coast-sign, at: [26, 15], on: search, script: coast-sign }
+  - { id: coast-chest, at: [12, 20], on: search, script: coast-chest, when: '!coast-chest' }
+  - { id: coast-chest-east, at: [56, 20], on: search, script: coast-chest-east, when: '!coast-chest-east' }
+  - { id: coast-shrine, at: [42, 10], on: search, script: shrine }
+  - { id: first-sea, at: [9, 14], on: touch, script: first-sea, when: '!saw-the-sea' }
+  - { id: first-sea-below, at: [9, 15], on: touch, script: first-sea, when: '!saw-the-sea' }
+  - { id: first-sea-above, at: [9, 13], on: touch, script: first-sea, when: '!saw-the-sea' }
+  - { id: first-sea-lower, at: [9, 16], on: touch, script: first-sea, when: '!saw-the-sea' }

@@ -313,7 +313,3 @@ coast-road:
   - sound: secret
   - set: chapter-three
   - chapter: 3
-
-coast-end:
-  - Beyond the last trees the road goes down to the sea. There ought to be a light out there. There is none.
-  - Chapter 3 begins here, in the next version of the game. Behind you lie the first thirteen of the game's fifty secrets.

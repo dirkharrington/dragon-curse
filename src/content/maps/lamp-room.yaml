@@ -1,0 +1,61 @@
+id: lamp-room
+name: The Lamp
+music: lighthouse
+ground: |2
+  TTTTTTTTTTTTTTTTTTTTTTT
+  TTTTTTTTTTTTTTTTTTTTTTT
+  TTTTTTTlllllllllTTTTTTT
+  TTTTTlllllllllllllTTTTT
+  TTTTlllllllllllllllTTTT
+  TTTlllllllllllllllllTTT
+  TTTlllllllllllllllllTTT
+  TTTlllllllllllllllllTTT
+  TTTlllllllllllllllllTTT
+  TTTlllllllllllllllllTTT
+  TTTTlllllllllllllllTTTT
+  TTTTTlllllllllllllTTTTT
+  TTTTTTTlllllllllTTTTTTT
+  TTTTTTTTTlllllTTTTTTTTT
+  TTTTTTTTTTTlTTTTTTTTTTT
+props: |2
+  .......................
+  .......................
+  .......................
+  .......................
+  .......................
+  .......................
+  .......................
+  .......................
+  .......................
+  .......................
+  .....8...........8.....
+  ......8.........7......
+  .......................
+  .......................
+  .......................
+place:
+  - { prop: great-lamp-shut, at: [10, 5], when: ['!lamp-lit', '!light-burns'] }
+  - { prop: great-lamp-false, at: [10, 5], when: [lamp-lit, '!light-burns'] }
+  - { prop: great-lamp, at: [10, 5], when: light-burns }
+  - { prop: stairs-down, at: [11, 14] }
+  - { prop: porthole, at: [8, 1], when: '!light-burns' }
+  - { prop: porthole-day, at: [8, 1], when: light-burns }
+  - { prop: porthole, at: [10, 1], when: '!light-burns' }
+  - { prop: porthole-day, at: [10, 1], when: light-burns }
+  - { prop: porthole, at: [12, 1], when: '!light-burns' }
+  - { prop: porthole-day, at: [12, 1], when: light-burns }
+  - { prop: porthole, at: [14, 1], when: '!light-burns' }
+  - { prop: porthole-day, at: [14, 1], when: light-burns }
+people:
+  - { id: keeper, sprite: keeper, at: [11, 8], script: keeper, when: '!light-burns' }
+exits:
+  - { at: [11, 14], to: [lighthouse-stair, 20, 4, down] }
+spots:
+  - { id: keeper-near-1, at: [9, 12], on: touch, script: keeper, when: '!light-burns' }
+  - { id: keeper-near-2, at: [10, 12], on: touch, script: keeper, when: '!light-burns' }
+  - { id: keeper-near-3, at: [11, 12], on: touch, script: keeper, when: '!light-burns' }
+  - { id: keeper-near-4, at: [12, 12], on: touch, script: keeper, when: '!light-burns' }
+  - { id: keeper-near-5, at: [13, 12], on: touch, script: keeper, when: '!light-burns' }
+  - { id: great-lamp-1, at: [10, 6], on: search, script: great-lamp, when: light-burns }
+  - { id: great-lamp-2, at: [11, 6], on: search, script: great-lamp, when: light-burns }
+  - { id: great-lamp-3, at: [12, 6], on: search, script: great-lamp, when: light-burns }

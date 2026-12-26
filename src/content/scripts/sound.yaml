@@ -1,0 +1,115 @@
+# Chapter 3: the Grey Sound, its two islands, and the far shore
+
+open-water:
+  - Wren has both arms around the mast.
+  - Wren: "It's fine. It's a forest that has lain down. It's fine. It's FINE."
+  - Osric: "Stay between the red buoys. Gull Skerry lies in the west, Bell Rock in the east, and Dunmarrow is as far south as there is any south."
+  - set: sailed
+
+# Gull Skerry --------------------------------------------------------------------------
+
+ember-nest:
+  - if: '!ember-nest'
+    then:
+      - A gull sits on three eggs, very upright, like somebody on a hot stove. One of the eggs glows.
+      - sound: secret
+      - { give: lost-ember, once: ember-nest }
+      - You put a round stone in its place. The gull looks at it, and at you, and sits down again. It's a relief for everybody.
+    else:
+      - Two eggs and a stone. She's proud of all three.
+
+gull-nest:
+  - Three eggs, and a gull that knows your face now, and will tell the others.
+
+admiral:
+  - if: '!has-herring'
+    then:
+      - An orange cat, very large, sits in the sun. He looks at you as if you owed him rent. When you come closer, he's exactly as far away as before.
+    else:
+      - take: smoked-herring
+        then:
+          - The Admiral considers the herring. Then he considers you. Then he eats the herring, all of it, with his back to you.
+          - sound: item
+          - set: cat-home
+          - He walks past you to the ship, goes on board, and sits down in the captain's place.
+
+carved-oar:
+  - if: '!oar-name'
+    then:
+      - 'An oar, washed up and set upright. Somebody has carved a whale into the blade, and beside it, "WILL ANSTEY". He had got as far as the tail.'
+      - set: oar-name
+      - Osric: "Carving knife. Wood shavings in every pocket."
+      - He stands there for a while.
+      - Osric: "So that's Will."
+    else:
+      - if: names-done
+        then:
+          - There's a head on the whale now. The gulls won't say who it was.
+        else:
+          - Will Anstey, and most of a whale.
+
+skerry-chest:
+  - sound: chest
+  - { give: gullfeather-bow, once: skerry-chest }
+
+# Bell Rock ------------------------------------------------------------------------------
+
+sunken-bell:
+  - if: '!recipe-tide'
+    then:
+      - 'The bell lies on its side, half full of sand. Around the rim, where no clapper could rub it off, runs a line of writing.'
+      - '"WHAT THE TIDE TAKES, THE TIDE BRINGS BACK. PEARL, GROUND FINE, WHILE THE IRON SWEATS."'
+      - sound: secret
+      - set: recipe-tide
+      - A recipe for the forge. Any smith could do it, now that you can tell them how.
+    else:
+      - You knock on it. It still knows how. All the gulls get up at once.
+
+nats-bottle:
+  - A green bottle, with the cork put in by somebody who meant it.
+  - '"DEAR DA. IT IS DARK HERE BUT WE ARE ALL RITE. I HAVE LEARND TO CUT BREAD. WHEN ARE YOU COMING. NAT. THIS IS NUMBER SEVEN."'
+  - sound: item
+  - { give: nats-letter, once: has-bottle }
+
+bell-grave:
+  - A stone with nothing on it but salt. Somebody has laid a shell on each of them. The shells are fresh.
+
+bell-chest:
+  - sound: chest
+  - { give: lantern-of-the-rock, once: bell-chest }
+
+# Dunmarrow --------------------------------------------------------------------------------
+
+new-shore:
+  - The heat comes off the stones as it comes off a forge. For the first time in weeks you feel at home.
+  - Wren: "There's nothing green. There's nothing green ANYWHERE. How do they know where they are?"
+  - set: saw-dunmarrow
+
+dov:
+  - if: has-reply
+    then:
+      - Dov: "Five tides! Tell him five. He'll cut them into a stick, I know him."
+    else:
+      - if: '!has-bottle'
+        then:
+          - Dov: "Nine days without a light, and now there it is again, as white as you like! Five tides till the Petrel has loaded, and then it's home."
+          - Dov: "I've got a boy over there. He'll be cross with me. He gets that from his mother, and the throwing arm from me."
+        else:
+          - Dov: "That's a Saltwick bottle. That's... Where did you get that?"
+          - take: nats-letter
+            then:
+              - He reads it with his lips moving. At the bread he stops, and has to begin again.
+              - Dov: "He's six. Who lets him have a KNIFE?"
+              - He wipes his face with his cap.
+              - Dov: "Straight slices, I'll bet you."
+          - Dov: "Have you got a pen? Don't look, I can't do my N's."
+          - sound: item
+          - { give: dovs-answer, once: has-reply }
+
+sailor-south:
+  - Sailor: "A gentleman with good boots? He's been through here. He thanked the guard, he thanked the gate, and he asked for the way to the mines."
+  - Sailor: "People ask for the way OUT of the mines. That's how I remember him."
+
+dunmarrow-gate:
+  - The gate of Dunmarrow is shut until the heat of the day is over. Behind it you can hear hammers, a great many of them, and somebody counting.
+  - Chapter 4 begins here, in the next version of the game. Behind you lie the first twenty of the game's fifty secrets.
