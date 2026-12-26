@@ -16,7 +16,7 @@ import { HeroRow } from './heroRow';
 import { Label } from './label';
 import { MenuList, menuSize, type Pointing } from './menuList';
 import { textBlock } from './textBlock';
-import { heroSpacing, THEME } from './theme';
+import { heroSpacing, isCrowded, THEME } from './theme';
 import { Window } from './window';
 
 const { window: padding, gap } = THEME.space;
@@ -141,8 +141,9 @@ export class PageBoard extends Phaser.GameObjects.Container {
     const window = this.#window(THEME.page.side);
     if (side.kind === 'party') {
       const heroHeight = heroSpacing(THEME.page, side.heroes.length);
+      const layout = isCrowded(side.heroes.length) ? 'snug' : 'tall';
       side.heroes.forEach((hero, index) => {
-        const row = new HeroRow(this.scene, padding, padding + index * heroHeight, 'tall');
+        const row = new HeroRow(this.scene, padding, padding + index * heroHeight, layout);
         row.listen(index, window.width - padding * 2, heroHeight, this.#pointingAt('hero'));
         window.add(row.show(hero, index === side.cursor ? 'cursor' : null));
       });

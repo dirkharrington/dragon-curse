@@ -42,6 +42,10 @@ type Command =
   type: "flee";
 }
   | {
+  option: number;
+  type: "answer";
+}
+  | {
   itemId: string;
   target: number;
   type: "useItem";
@@ -80,6 +84,10 @@ type Command =
   place: GearPlace;
   temper: TemperId;
   type: "temper";
+}
+  | {
+  placeId: string;
+  type: "travel";
 };
 ```
 
@@ -123,7 +131,7 @@ Something the player asks for.
 }
 ```
 
-Goes on after a line of text, a found item, a pause, a battle or a visit to a shop or a forge.
+Goes on after a line of text, a found item, a pause, a battle or a visit to a shop, a forge or a shrine.
 
 ***
 
@@ -158,6 +166,19 @@ Plays a round of a battle, with one order for each hero.
   type: "flee";
 }
 ```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  option: number;
+  type: "answer";
+}
+```
+
+Answers a riddle in the middle of a battle.
 
 ***
 
@@ -261,6 +282,19 @@ Makes a piece of gear one level better, at a forge.
 
 ***
 
+##### Type Literal
+
+```ts
+{
+  placeId: string;
+  type: "travel";
+}
+```
+
+Goes from one shrine to another.
+
+***
+
 ### GameEvent
 
 ```ts
@@ -355,6 +389,9 @@ type GameEvent =
 }
   | {
   type: "forgeOpened";
+}
+  | {
+  type: "travelOpened";
 }
   | {
   itemId: string;
@@ -650,6 +687,16 @@ Somebody belongs to the party from now on.
 ```ts
 {
   type: "forgeOpened";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  type: "travelOpened";
 }
 ```
 

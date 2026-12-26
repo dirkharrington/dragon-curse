@@ -1,6 +1,8 @@
+import { expect, type Page } from '@playwright/test';
+
 import { newHero, newPiece, powerOf, xpForLevel, type Hero } from '../../src/core/party/hero';
 import type { GameState } from '../../src/core/state/state';
-import { content } from './player';
+import { content, type Player } from './player';
 
 /** What has happened in the story so far. */
 export const flags = (...names: readonly string[]): GameState['flags'] =>
@@ -13,4 +15,16 @@ export const ready = (id: string, level: number, gear: Readonly<Record<string, s
   const hero = { ...fresh, xp: xpForLevel(level), gear: { ...fresh.gear, ...worn } };
   const { maxHp, maxMp } = powerOf(content, hero);
   return { ...hero, hp: maxHp, mp: maxMp };
+};
+
+/** Saves into the first place, closes the page, and goes on from there. */
+export const comeBack = async (page: Page, player: Player, place: string): Promise<void> => {
+  await player.press('Escape', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'Enter');
+  await expect(player.spoken).toContainText('Saved.');
+  expect(await player.saved('save-1')).toEqual(player.state);
+  await page.reload();
+  await expect(player.spoken).toHaveText('Continue');
+  await player.press('ArrowDown', 'ArrowDown', 'Enter', 'Enter');
+  await expect(player.spoken).toHaveText(place);
+  await page.waitForTimeout(900);
 };

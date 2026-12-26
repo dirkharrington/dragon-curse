@@ -18,10 +18,11 @@ const END = battle.party.width - space.window * 2;
 const MP_X = END - battle.party.ailments - space.gap - MP_WIDTH;
 const HP_X = space.cursor + battle.party.name;
 
-/** Where the parts of a hero go: on one line in a battle, on two in the menu. */
+/** Where the parts of a hero go: on one line in a battle, on two in the menu, and there closer together for four. */
 const LAYOUTS = {
   wide: { hp: [HP_X, 0], mp: [MP_X, 0], ailments: [END, 0], level: null },
   tall: { hp: [space.cursor, 12], mp: [88, 12], ailments: null, level: 164 },
+  snug: { hp: [space.cursor, 11], mp: [88, 11], ailments: null, level: 164 },
 } as const;
 
 /** One hero at a glance: name, health, magic, and what is wrong. */
@@ -70,10 +71,10 @@ export class HeroRow extends Phaser.GameObjects.Container {
     this.#mp.setText(`MP ${mp}/${maxMp}`);
     this.#hpGauge.show(hp / maxHp);
     this.#mpGauge.show(maxMp === 0 ? 0 : mp / maxMp);
-    if (this.layout === 'tall') {
-      this.#end.setText(`Level ${level}`);
-    } else {
+    if (this.layout === 'wide') {
       this.#end.setText(hp === 0 ? FALLEN : ailments.join(' ')).setTone('worse');
+    } else {
+      this.#end.setText(`Level ${level}`);
     }
     return this;
   }

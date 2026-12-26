@@ -37,4 +37,11 @@ Everything that fights back. **Bosses are listed too**, so this page spoils who 
 | Timber Shark | Whoever builds a raft out there should ask first whose back it is. | 240 | 108 | 36 | 26 | weak to storm | Attack, Circle | 155 | 130 | `timber-shark` |
 | The Drowned Keeper (boss) | Josiah Vane, who kept the light for forty years, and then kept everybody from it. | 1400 | 185 | 44 | 24 |  | Call the Tide, Attack, Boathook, Cold Hands, Undertow | 900 | 800 | `drowned-keeper` |
 | The Tallow Ghost (boss) | A hundred years of candle ends that nobody ever let burn down. | 1800 | 150 | 36 | 26 | weak to fire, resists frost | Breathe In, Attack, Every Wick, Wax Over, Burn Low | 800 | 900 | `tallow-ghost` |
+| Lamp Bug | It ate a miner's lamp once, and has been very pleased with itself ever since. | 120 | 104 | 26 | 34 | weak to frost, resists fire | Attack, Light Snack | 85 | 60 | `lamp-bug` |
+| Grumblestone | Three hundred years in one place, and then somebody takes a pickaxe to it. | 230 | 116 | 62 | 8 | weak to frost, resists storm | Attack, Grumble | 140 | 105 | `grumblestone` |
+| Overtime Mole | Nobody has told him that the shift is over. Nobody has dared. | 175 | 118 | 34 | 28 | weak to storm | Attack, Dig In | 110 | 90 | `overtime-mole` |
+| Runaway | It slipped its brake one evening, and found out that it liked that. | 205 | 122 | 50 | 40 | weak to storm, resists fire | Attack, Pick Up Speed | 140 | 110 | `runaway` |
+| Firedamp | Miners call it by its first name, very quietly, and leave the room. | 150 | 100 | 12 | 24 | resists fire, weak to frost | Bad Air, Going Off | 130 | 80 | `firedamp` |
+| Tallyman | Lost tags add up. This is what they come to. | 260 | 128 | 44 | 30 | weak to storm | Attack, Strike Off, One, Two | 190 | 190 | `tallyman` |
+| Ironmaw (boss) | The digging engine of Dunmarrow. For nineteen years she was the best-loved colleague of the whole shift. | 2500 | 202 | 48 | 26 | weak to storm, resists fire | Stoke the Fire, Attack, Teeth of Iron, Hot Steam | 1500 | 1600 | `ironmaw` |
 | Cindermaw (boss) | A dragon with an iron ring around its neck. It sings one note, over and over, and it is always the same wrong one. | 9000 | 90 | 400 | 60 | resists fire | Draw Breath, Tail Sweep, Attack | 0 | 0 | `cindermaw` |

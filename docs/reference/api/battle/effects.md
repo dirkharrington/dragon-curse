@@ -109,7 +109,7 @@ One thing that a skill or an item does to its target.
 }
 ```
 
-A blow with the weapon. Defence softens it. One that `breaks` ends any cover at once.
+A blow with the weapon. Defence softens it. One that `breaks` ends any cover, or takes a plate off, at once.
 
 ***
 
@@ -305,7 +305,7 @@ The rules for every status.
 ### STATUSES
 
 ```ts
-const STATUSES: readonly ["poison", "burn", "sleep", "silence", "stun", "weakened", "shielded"];
+const STATUSES: readonly ["poison", "burn", "sleep", "silence", "stun", "weakened", "exposed", "shielded", "roused"];
 ```
 
-What can be wrong with a fighter for a few rounds, and the one thing that can be right.
+What can be wrong with a fighter for a few rounds, and the two things that can be right.

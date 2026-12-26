@@ -14,6 +14,7 @@ import { lookup } from '../../src/core/state/lookup';
 import { newGame, type GameState } from '../../src/core/state/state';
 import type { Direction } from '../../src/core/world/direction';
 import { currentMap } from '../../src/core/world/explore';
+import { isHere, isTravelOpen, travelPlaces } from '../../src/core/world/travel';
 import { beatOf } from '../../src/game/presenters/battleWords';
 import { LINES_PER_PAGE, type Message } from '../../src/game/presenters/dialogue';
 import { messageOf, REST_MS, STEP_MS } from '../../src/game/presenters/field';
@@ -48,6 +49,8 @@ export class Player {
   /** What everyone does in a round. A test may have other plans, and look around first. */
   plan: (state: GameState) => readonly Order[] | Promise<readonly Order[]> = (state) =>
     ordersFor(content, state);
+  /** Where to go from a shrine, when the list of places opens. */
+  destination = '';
   #state: GameState;
 
   private constructor(
@@ -183,7 +186,11 @@ export class Player {
     if (events.some(({ type }) => type === 'mapChanged')) {
       await expect(this.spoken).toHaveText(currentMap(content, this.#state).name);
     }
-    await this.#listen(events, answer);
+    // A door has been waited for already.
+    await this.#listen(
+      events.filter(({ type }) => type !== 'mapChanged'),
+      answer,
+    );
   }
 
   /** Follows a way until it ends or something else happens. Tells whether it got to the end. */
@@ -208,6 +215,8 @@ export class Player {
         await this.page.waitForTimeout(REST_MS);
       } else if (event.type === 'waited') {
         await this.page.waitForTimeout(event.ms);
+      } else if (event.type === 'mapChanged') {
+        await this.page.waitForTimeout(CURTAIN_MS);
       } else if (event.type === 'actorWalked') {
         await this.page.waitForTimeout(event.way.length * STEP_MS);
       } else if (event.type === 'chapterBegan') {
@@ -225,6 +234,9 @@ export class Player {
         await this.#shop();
       } else if (isForgeOpen(content, this.#state)) {
         await this.#forge();
+      } else if (isTravelOpen(content, this.#state)) {
+        await this.#travel();
+        return;
       }
       const line = lookup(content.scripts, script.scriptId, 'script')[script.line];
       await this.#listen(
@@ -297,6 +309,20 @@ export class Player {
       wish = forging(content, this.#state);
     }
     await this.press('Escape');
+  }
+
+  /** Goes from one shrine to another. The cursor begins where the party is. */
+  async #travel(): Promise<void> {
+    const places = travelPlaces(content, this.#state);
+    const from = places.findIndex((place) => isHere(this.#state, place));
+    const to = places.findIndex(({ id }) => id === this.destination);
+    await expect(this.spoken).toContainText('You are here.');
+    await this.press(...Array<string>(Math.abs(to - from)).fill(to > from ? 'ArrowDown' : 'ArrowUp'));
+    await expect(this.spoken).toContainText(places[to]?.name ?? 'nowhere');
+    await this.press('Enter');
+    this.do({ type: 'travel', placeId: this.destination });
+    await expect(this.spoken).toHaveText(currentMap(content, this.#state).name);
+    await this.page.waitForTimeout(CURTAIN_MS);
   }
 
   // Battles

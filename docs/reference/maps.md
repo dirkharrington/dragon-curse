@@ -12,8 +12,13 @@ Every area, with its size in tiles.
 | The Nest | 17 x 13 | 0 | The Old Barrow | `barrow-nest` |
 | Bell Rock | 27 x 22 | 0 | The Grey Sound | `bell-rock` |
 | The Candle Store | 17 x 9 | 0 | The Keeper's Rooms | `candle-store` |
-| The Mole of Dunmarrow | 30 x 20 | 2 | The Grey Sound | `dunmarrow-mole` |
+| The Counting House | 15 x 10 | 2 | Dunmarrow | `counting-house` |
+| The Mole of Dunmarrow | 30 x 20 | 2 | Dunmarrow, The Grey Sound | `dunmarrow-mole` |
+| Dunmarrow | 46 x 40 | 18 | The Mole of Dunmarrow, The Pit Head, The Counting House, The Glassworks, Number Nine, Works No. 5, Tull's House | `dunmarrow` |
 | The House of Embers | 11 x 9 | 1 | Aldercrest | `ember-house` |
+| The Last Gallery | 26 x 22 | 6 | Below the Galleries | `engine-hall` |
+| Gallery 13 | 13 x 10 | 0 | Galleries 7 to 14 | `gallery-thirteen` |
+| The Glassworks | 15 x 10 | 1 | Dunmarrow | `glass-works` |
 | The Great Hall | 22 x 20 | 10 | Aldercrest, The Castle Library, The Undercroft | `great-hall` |
 | The Grey Coast | 60 x 32 | 0 | Thornhollow, Saltwick | `grey-coast` |
 | The Grey Sound | 48 x 44 | 0 | Saltwick, Gull Skerry, Bell Rock, The Mole of Dunmarrow | `grey-sound` |
@@ -35,12 +40,17 @@ Every area, with its size in tiles.
 | Elder Maud's Cottage | 11 x 8 | 1 | Hearthmere | `maud-cottage` |
 | Mill Cellars | 24 x 18 | 0 | Hearthmere Mill, The Old Barrow | `mill-cellar` |
 | Hearthmere Mill | 14 x 9 | 1 | Hearthmere, Mill Cellars | `mill` |
+| Below the Galleries | 44 x 30 | 4 | Galleries 7 to 14, The Last Gallery | `mine-deep` |
+| Galleries 1 to 6 | 38 x 30 | 2 | The Pit Head, Galleries 7 to 14 | `mine-one` |
+| Galleries 7 to 14 | 44 x 35 | 2 | Galleries 1 to 6, Below the Galleries, Gallery 13 | `mine-two` |
+| Number Nine | 14 x 10 | 1 | Dunmarrow | `ninth-house` |
 | The Hollow Oak | 30 x 24 | 0 | Inside the Hollow Oak, The Shifting Paths | `oak-clearing` |
 | Among the Roots | 30 x 29 | 0 | Inside the Hollow Oak | `oak-roots` |
 | The Old Barrow | 28 x 23 | 0 | Mill Cellars, The Nest | `old-barrow` |
 | The Shifting Paths | 26 x 18 | 0 | The Shifting Paths, The Hollow Oak | `paths-brook` |
 | The Shifting Paths | 26 x 18 | 0 | The Shifting Paths, Where Lost Things Go | `paths-flowers` |
 | The Shifting Paths | 26 x 18 | 0 | Thornhollow, The Shifting Paths | `paths-stones` |
+| The Pit Head | 32 x 24 | 4 | Dunmarrow, Galleries 1 to 6 | `pit-head` |
 | The Royal Forge | 14 x 9 | 1 | Aldercrest | `royal-forge` |
 | Saltwick | 54 x 40 | 8 | The Grey Coast, Keeper's Head, The Sailors' Infirmary, The Harbour Office, The Low Tide, Thora's Slip | `saltwick` |
 | The Sleeping Lion | 14 x 9 | 1 | Aldercrest | `sleeping-lion` |
@@ -50,7 +60,9 @@ Every area, with its size in tiles.
 | The Place with the Beds | 14 x 9 | 1 | Thornhollow | `thornhollow-inn` |
 | Thornhollow | 44 x 30 | 6 | The Grey Coast, Thornwood, The Shifting Paths, The Place with the Beds, The Hot Place, Sorrel's House | `thornhollow` |
 | Thornwood | 46 x 28 | 1 | Aldermere Vale, Thornhollow | `thornwood` |
+| Tull's House | 11 x 9 | 1 | Dunmarrow | `tull-house` |
 | The Deep Undercroft | 30 x 25 | 0 | The Undercroft, The Last Post | `undercroft-lower` |
 | The Undercroft | 30 x 25 | 0 | The Great Hall, The Deep Undercroft | `undercroft-upper` |
 | Aldermere Vale | 64 x 48 | 0 | Hearthmere, Aldercrest, Thornwood | `vale` |
+| Works No. 5 | 14 x 10 | 1 | Dunmarrow | `works-five` |
 | Sorrel's House | 12 x 8 | 1 | Thornhollow | `wrens-home` |

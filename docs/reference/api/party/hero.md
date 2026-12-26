@@ -12,7 +12,7 @@ One piece of gear. Two swords of the same kind are two pieces.
 | ------ | ------ | ------ | ------ |
 | <a id="property-itemid"></a> `itemId` | `readonly` | `string` | - |
 | <a id="property-level"></a> `level` | `readonly` | `number` | How often it was improved at a forge. |
-| <a id="property-temper"></a> `temper` | `readonly` | \| `"frost"` \| `"storm"` \| `"keen"` \| `"ember"` \| `"ward"` \| `"steadfast"` \| `"thorn"` \| `"tide"` \| `null` | - |
+| <a id="property-temper"></a> `temper` | `readonly` | \| `"frost"` \| `"storm"` \| `"keen"` \| `"ember"` \| `"ward"` \| `"steadfast"` \| `"thorn"` \| `"tide"` \| `"mirage"` \| `"wellspring"` \| `null` | - |
 
 ***
 

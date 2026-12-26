@@ -1,9 +1,9 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 import type { Hero } from '../../src/core/party/hero';
 import { terrainAt, type WorldMap } from '../../src/core/world/map';
 import { findWay, type Place } from '../../tools/play/way';
-import { flags, ready } from './party';
+import { comeBack, flags, ready } from './party';
 import { content, Player } from './player';
 
 const party = (level: number): Hero[] => [
@@ -17,18 +17,6 @@ const IN_SALTWICK = {
   ...flags('sent-to-coast', 'chapter-three', 'saw-the-sea', 'saw-saltwick', 'met-osric'),
 };
 const IN_THE_TOWER = { ...IN_SALTWICK, ...flags('osric-joined', 'has-lamp-key', 'saw-tower') };
-
-/** Saves into the first place, closes the page, and goes on from there. */
-const comeBack = async (page: Page, player: Player, place: string): Promise<void> => {
-  await player.press('Escape', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'Enter');
-  await expect(player.spoken).toContainText('Saved.');
-  expect(await player.saved('save-1')).toEqual(player.state);
-  await page.reload();
-  await expect(player.spoken).toHaveText('Continue');
-  await player.press('ArrowDown', 'ArrowDown', 'Enter', 'Enter');
-  await expect(player.spoken).toHaveText(place);
-  await page.waitForTimeout(900);
-};
 
 test('Osric closes the book and comes along', async ({ page }) => {
   const [rowan, wren] = party(17) as [Hero, Hero];
@@ -115,6 +103,8 @@ test('the ship sails, is still at sea after a break, and lands', async ({ page }
   expect(player.state.bag['lost-ember']).toBe(1);
   await player.walkTo('grey-sound');
   await player.walkTo('dunmarrow-mole');
-  await player.visit('dunmarrow-gate');
-  expect((await player.heard()).join(' ')).toContain('Chapter 4 begins here');
+  await player.visit('dunmarrow-gate', 1);
+  const heard = (await player.heard()).join(' ');
+  expect(heard).toContain("There's nothing green");
+  expect(heard).toContain("It'll still be hot when you come back");
 });

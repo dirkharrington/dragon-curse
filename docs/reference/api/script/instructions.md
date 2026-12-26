@@ -109,6 +109,9 @@ type Instruction =
   op: "forge";
 }
   | {
+  op: "travel";
+}
+  | {
   from: string;
   op: "reforge";
   to: string;
@@ -365,6 +368,18 @@ Makes this the place where the party wakes up after a defeat.
 ```
 
 A forge to work at.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  op: "travel";
+}
+```
+
+The list of shrines to go to. The script only goes on when the party stays.
 
 ***
 

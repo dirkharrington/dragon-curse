@@ -8,6 +8,7 @@
 type PlainLine = Extract<Instruction, {
   op:   | "join"
      | "forge"
+     | "travel"
      | "reforge"
      | "chapter"
      | "music"

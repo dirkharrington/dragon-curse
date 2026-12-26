@@ -10,8 +10,22 @@ What can be done at a forge.
 
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
+| <a id="property-marks"></a> `marks` | `readonly` | `Readonly`\<`Record`\<[`GearSlot`](../party/hero.md#gearslot), [`Mark`](#mark)\>\> | What a piece does once it cannot get any better, by the place where it is worn. |
 | <a id="property-tempers"></a> `tempers` | `readonly` | readonly [`TemperPlan`](#temperplan)[] | - |
 | <a id="property-upgrades"></a> `upgrades` | `readonly` | readonly [`Price`](#price)[] | What every level costs, from +1. |
+
+***
+
+### Mark
+
+What the mark of the smith on a finished piece does.
+
+#### Properties
+
+| Property | Modifier | Type |
+| ------ | ------ | ------ |
+| <a id="property-description"></a> `description` | `readonly` | `string` |
+| <a id="property-name"></a> `name` | `readonly` | `string` |
 
 ***
 
@@ -36,9 +50,9 @@ One way to temper a piece.
 
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
-| <a id="property-description"></a> `description` | `readonly` | `string` | - |
-| <a id="property-id"></a> `id` | `readonly` | \| `"frost"` \| `"storm"` \| `"keen"` \| `"ember"` \| `"ward"` \| `"steadfast"` \| `"thorn"` \| `"tide"` | - |
-| <a id="property-name"></a> `name` | `readonly` | `string` | - |
+| <a id="property-description-1"></a> `description` | `readonly` | `string` | - |
+| <a id="property-id"></a> `id` | `readonly` | \| `"frost"` \| `"storm"` \| `"keen"` \| `"ember"` \| `"ward"` \| `"steadfast"` \| `"thorn"` \| `"tide"` \| `"mirage"` \| `"wellspring"` | - |
+| <a id="property-name-1"></a> `name` | `readonly` | `string` | - |
 | <a id="property-price"></a> `price` | `readonly` | [`Price`](#price) | - |
 | <a id="property-recipe"></a> `recipe` | `readonly` | `string` \| `null` | The story flag that comes with the recipe, or null when every smith knows it. |
 | <a id="property-slots"></a> `slots` | `readonly` | readonly (`"weapon"` \| `"armour"` \| `"shield"` \| `"charm"`)[] | What can be tempered like this. |
@@ -116,7 +130,7 @@ readonly [`GearPlace`](#gearplace)[]
 ### isForgeOpen()
 
 ```ts
-function isForgeOpen(content, __namedParameters): boolean;
+function isForgeOpen(content, state): boolean;
 ```
 
 Whether a script has led the party to a forge.
@@ -126,7 +140,27 @@ Whether a script has led the party to a forge.
 | Parameter | Type |
 | ------ | ------ |
 | `content` | [`Content`](../state/state.md#content) |
-| `__namedParameters` | [`GameState`](../state/state.md#gamestate) |
+| `state` | [`GameState`](../state/state.md#gamestate) |
+
+#### Returns
+
+`boolean`
+
+***
+
+### isMarked()
+
+```ts
+function isMarked(__namedParameters): boolean;
+```
+
+Whether the smith has put a mark on a piece.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `__namedParameters` | [`GearPiece`](../party/hero.md#gearpiece) |
 
 #### Returns
 
@@ -249,7 +283,7 @@ Tempers a piece. Whatever it was tempered with before is lost.
 | `content` | [`Content`](../state/state.md#content) |
 | `state` | [`GameState`](../state/state.md#gamestate) |
 | `place` | [`GearPlace`](#gearplace) |
-| `temperId` | \| `"frost"` \| `"storm"` \| `"keen"` \| `"ember"` \| `"ward"` \| `"steadfast"` \| `"thorn"` \| `"tide"` |
+| `temperId` | \| `"frost"` \| `"storm"` \| `"keen"` \| `"ember"` \| `"ward"` \| `"steadfast"` \| `"thorn"` \| `"tide"` \| `"mirage"` \| `"wellspring"` |
 
 #### Returns
 

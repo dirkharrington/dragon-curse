@@ -23,6 +23,7 @@ Everything that was written in advance: maps, scripts, items and so on.
 | <a id="property-start"></a> `start` | `readonly` | [`Position`](../world/map.md#position) | - |
 | <a id="property-startingparty"></a> `startingParty` | `readonly` | readonly `string`[] | The heroes who are there from the start. |
 | <a id="property-terrains"></a> `terrains` | `readonly` | `Readonly`\<`Record`\<`string`, [`Terrain`](../world/map.md#terrain)\>\> | - |
+| <a id="property-travel"></a> `travel` | `readonly` | readonly [`TravelPlace`](../world/travel.md#travelplace)[] | The shrines that lead to each other, in the order of the story. |
 | <a id="property-zones"></a> `zones` | `readonly` | `Readonly`\<`Record`\<`string`, [`Zone`](../battle/battle.md#zone)\>\> | - |
 
 ***

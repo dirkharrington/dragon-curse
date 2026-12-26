@@ -55,7 +55,7 @@ export const THEME = {
     tabGap: 12,
     /** From one hero to the next, with two lines for each, and the same when there are four. */
     heroHeight: 32,
-    crowdedHeight: 24,
+    crowdedHeight: 25,
     /** From one column of a small table to the next. */
     column: 60,
   },
@@ -117,11 +117,14 @@ export const THEME = {
   },
 } as const;
 
+/** Whether there are so many heroes that they have to stand closer together. */
+export const isCrowded = (count: number): boolean => count > 3;
+
 /** How far it is from one hero to the next, when so many of them have to fit. */
 export const heroSpacing = (
   { heroHeight, crowdedHeight }: { readonly heroHeight: number; readonly crowdedHeight: number },
   count: number,
-): number => (count > 3 ? crowdedHeight : heroHeight);
+): number => (isCrowded(count) ? crowdedHeight : heroHeight);
 
 /** Whether something that blinks can be seen at a moment. */
 export const isLit = (now: number): boolean => now % (THEME.time.blink * 2) < THEME.time.blink;

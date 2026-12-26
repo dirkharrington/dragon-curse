@@ -12,6 +12,32 @@ The share of the gold that a defeat costs.
 
 ## Functions
 
+### answer()
+
+```ts
+function answer(
+   content, 
+   state, 
+   option
+): Outcome;
+```
+
+Answers the riddle that somebody asked. Ignores answers that do not exist.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `content` | [`Content`](../state/state.md#content) |
+| `state` | [`GameState`](../state/state.md#gamestate) |
+| `option` | `number` |
+
+#### Returns
+
+[`Outcome`](../state/events.md#outcome)
+
+***
+
 ### enterArena()
 
 ```ts

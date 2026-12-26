@@ -13,14 +13,23 @@ What the heroes learn, and at which level.
 | Rowan | 10 | White Heat | 6 | The blade goes white, and so do the faces in front of it. |
 | Rowan | 13 | Stand Fast | 5 | Steps in front of the others for a round. Blows meant for one of them hit him instead, at half strength. |
 | Rowan | 17 | Quench | 7 | Hot steel and cold water. A blow of frost that often weakens. |
+| Rowan | 25 | Falling Star | 14 | All the sparks of a long day at the anvil, in one blow. Burns everyone on the other side. |
 | Wren | 3 | Pin Down | 4 | An arrow through the sleeve. Often weakens whoever wears it. |
 | Wren | 7 | Fire Arrow | 4 | What grows back does not grow back where it burns. |
 | Wren | 11 | Arrow Rain | 7 | Straight up, and then wait. Hits everyone on the other side. |
 | Wren | 15 | Gran's Tea | 6 | Nobody asks what is in it. Restores HP and cures poison, burns and silence. |
 | Wren | 19 | Heartshot | 10 | One breath in, half a breath out. A single arrow, where it counts. |
+| Wren | 24 | Two Birds | 14 | Two arrows, one after the other. The second one knows the way already. |
 | Osric | 3 | Steady Hands | 5 | He has done this in a rowing boat, at night. Restores a great deal of HP. |
 | Osric | 6 | Cold Water | 5 | A wave, for one person only. Bites like frost. |
 | Osric | 10 | Shelter | 8 | Out of the wind, everybody. The whole party takes a quarter less harm for five rounds. |
 | Osric | 14 | All Hands | 13 | Nobody is left out. Restores HP to the whole party. |
 | Osric | 18 | Not Yet | 14 | There is a line for this name, and it stays empty. Wakes somebody who has fallen. |
 | Osric | 21 | High Water | 15 | The sea asks nobody. A flood for everyone on the other side. |
+| Osric | 26 | Fresh Sheets | 20 | Restores HP to the whole party, and cures whatever is wrong with anybody. |
+| Tamsin | 3 | Loose Spark | 5 | It has been in the glass all day, and would like to get out. Cracks like thunder. |
+| Tamsin | 7 | Burning Glass | 7 | Shows where it hurts. For two rounds, every blow on the one in the light does half as much again. |
+| Tamsin | 12 | Down the Line | 10 | Lightning is lazy. It takes whoever stands nearest, and then the next. Hits all foes. |
+| Tamsin | 16 | Lights Out | 9 | Turns down every lamp at once. Often sends everyone on the other side to sleep. |
+| Tamsin | 20 | Thunderclap | 14 | First the light, then the noise, both in the same place. Sometimes stuns. |
+| Tamsin | 27 | The Whole Sky | 20 | She has been saving it. A storm for everyone on the other side. |

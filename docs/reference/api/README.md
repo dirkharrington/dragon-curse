@@ -21,6 +21,7 @@
 - [script/instructions](script/instructions.md)
 - [script/run](script/run.md)
 - [script/steps](script/steps.md)
+- [script/waiting](script/waiting.md)
 - [shop/shop](shop/shop.md)
 - [state/conditions](state/conditions.md)
 - [state/events](state/events.md)
@@ -30,3 +31,4 @@
 - [world/direction](world/direction.md)
 - [world/explore](world/explore.md)
 - [world/map](world/map.md)
+- [world/travel](world/travel.md)

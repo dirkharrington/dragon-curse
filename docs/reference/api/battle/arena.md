@@ -149,7 +149,7 @@ Takes a round off a status, and ends it when none are left.
 | Parameter | Type |
 | ------ | ------ |
 | `fighter` | [`Fighter`](#fighter) |
-| `status` | `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"weakened"` \| `"shielded"` |
+| `status` | \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"weakened"` \| `"exposed"` \| `"shielded"` \| `"roused"` |
 | `left` | `number` |
 
 ###### Returns
@@ -166,21 +166,26 @@ Someone who takes part, with everything about them that a round can change.
 
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
+| <a id="property-armour"></a> `armour` | `readonly` | [`Plates`](battle.md#plates) \| `null` | The armour it was built with, if that comes off piece by piece, and what is left of it. |
 | <a id="property-conditions"></a> `conditions` | `public` | `Partial`\<`Record`\<[`Status`](effects.md#status), `number`\>\> | - |
 | <a id="property-cover"></a> `cover` | `public` | `number` | How many more blows a raised shield can take, or 0 without one. |
 | <a id="property-elements"></a> `elements` | `readonly` | [`Resistance`](battle.md#resistance) | - |
+| <a id="property-hasstruck"></a> `hasStruck` | `public` | `boolean` | What its gear has already done in this battle. |
 | <a id="property-hp"></a> `hp` | `public` | `number` | - |
-| <a id="property-immune"></a> `immune` | `readonly` | readonly (`"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"weakened"` \| `"shielded"`)[] | - |
+| <a id="property-immune"></a> `immune` | `readonly` | readonly ( \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"weakened"` \| `"exposed"` \| `"shielded"` \| `"roused"`)[] | - |
 | <a id="property-isguarding"></a> `isGuarding` | `public` | `boolean` | - |
 | <a id="property-isinfront"></a> `isInFront` | `public` | `boolean` | Whether this one stands in front of the others in this round. |
 | <a id="property-isscorched"></a> `isScorched` | `public` | `boolean` | Whether fire has touched this one in this round. |
 | <a id="property-magic"></a> `magic` | `readonly` | `number` | - |
 | <a id="property-mp"></a> `mp` | `public` | `number` | - |
+| <a id="property-plates"></a> `plates` | `public` | `number` | - |
 | <a id="property-power"></a> `power` | `readonly` | [`Power`](../party/hero.md#power) | - |
 | <a id="property-prepared"></a> `prepared` | `public` | `string` \| `null` | - |
 | <a id="property-regrowth"></a> `regrowth` | `readonly` | `number` | The share of all health that grows back every round. |
 | <a id="property-steel"></a> `steel` | `readonly` | `number` | The share of a blow with a weapon, and of a spell, that gets through. |
 | <a id="property-traits"></a> `traits` | `readonly` | [`Traits`](../forge/tempers.md#traits) | - |
+| <a id="property-wassaved"></a> `wasSaved` | `public` | `boolean` | - |
+| <a id="property-wear"></a> `wear` | `public` | `number` | - |
 | <a id="property-who"></a> `who` | `readonly` | [`Who`](battle.md#who) | - |
 
 ## Variables

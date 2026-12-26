@@ -21,6 +21,7 @@ Each number is the share of 1000 fights that were won.
 | Mother Bramble | 16 | Rowan: Dawnbrand +2, Bark Mail +2, Round of Oak +2. Wren: Yew Bow +2, Bark Mail +2, Round of Oak +2. 5 × Potion. 1 × Waking Salts | 82% | 14 | 28% without upgrades, 0% without fire | 100% |
 | The Drowned Keeper | 20 | Rowan: Dawnbrand +2, Seal Coat +2, Whalebone Shield +2. Wren: Briar Bow +2, Seal Coat +2, Round of Oak +2. Osric: Whalebone Staff +2, Bark Mail +2, Round of Oak +2. 5 × Potion. 1 × Waking Salts | 73% | 17 | 43% without upgrades, 41% without an eye on the light | 100% |
 | The Tallow Ghost | 22 | Rowan: Dawnbrand +2, Seal Coat +2, Whalebone Shield +2. Wren: Briar Bow +2, Seal Coat +2, Round of Oak +2. Osric: Whalebone Staff +2, Bark Mail +2, Round of Oak +2. 5 × Potion. 1 × Waking Salts | 73% | 20 | 47% without upgrades, 40% without fire | 100% |
+| Ironmaw | 26 | Rowan: Dawnbrand +3, Pit Coat +3, Oven Door +3. Wren: Crank Bow +3, Seal Coat +3, Whalebone Shield +3. Osric: Pit Crook +3, Pit Coat +3, Whalebone Shield +3. Tamsin: Copper Rod +3, Glassblower's Coat +3, Round of Oak +3. 5 × Potion. 3 × Strong Potion. 2 × Waking Salts | 73% | 11 | 47% without upgrades, 36% without blows that break plates | 97% |
 
 ## Wild creatures
 
@@ -92,3 +93,15 @@ For a party that has just arrived, without potions, in 300 fights each. At least
 | islands | 20 | Squatter Crab, Lantern Jelly | 100% | 18% | 3.2 |
 | islands | 20 | Bold Gull, Bold Gull, Bold Gull | 100% | 22% | 2.0 |
 | islands | 20 | Squatter Crab, Squatter Crab, Bold Gull | 100% | 18% | 3.0 |
+| mine-upper | 23 | Lamp Bug, Overtime Mole | 100% | 19% | 3.0 |
+| mine-upper | 23 | Lamp Bug, Lamp Bug, Lamp Bug | 100% | 2% | 1.0 |
+| mine-upper | 23 | Grumblestone | 100% | 16% | 3.3 |
+| mine-upper | 23 | Overtime Mole, Overtime Mole | 100% | 23% | 3.7 |
+| mine-junction | 24 | Runaway, Lamp Bug | 100% | 20% | 4.1 |
+| mine-junction | 24 | Grumblestone, Overtime Mole | 100% | 28% | 5.5 |
+| mine-junction | 24 | Firedamp, Lamp Bug | 100% | 41% | 3.1 |
+| mine-junction | 24 | Runaway, Runaway | 100% | 27% | 6.5 |
+| mine-deep | 25 | Tallyman | 100% | 18% | 3.1 |
+| mine-deep | 25 | Firedamp, Grumblestone | 100% | 28% | 5.2 |
+| mine-deep | 25 | Runaway, Overtime Mole | 100% | 23% | 4.9 |
+| mine-deep | 25 | Firedamp, Firedamp | 99% | 39% | 3.6 |

@@ -48,5 +48,43 @@ Everyone who can speak.
 | Sailor | One of those who sail, when anybody does. | `sailor` |
 | Dov | Nat's father. Sails on the Petrel. Quite tall. | `dov` |
 | The Keeper | Josiah Vane kept the light for forty years. One night he rowed out, and somebody came back. | `keeper` |
+| Number 88 | What Kester is called for as long as the city counts. | `kester` |
+| Kester | Keeps the gate of Dunmarrow, and the count of everybody who comes through it. | `kester` |
+| Number 1 | What Provost Halla is called for as long as the city counts. | `halla` |
+| Provost Halla | Runs Dunmarrow from the counting house. Twenty-three is as much as she can carry. | `halla` |
+| Number 212 | What Tamsin is called for as long as the city counts. | `tamsin` |
+| Tamsin | Makes glass and lamps, and would rather not be asked where she learned it. | `tamsin` |
+| Number 5 | What Idris is called for as long as the city counts. | `idris` |
+| Idris | The smith of Dunmarrow. Used to make gates. Now he makes ones and sevens. | `idris` |
+| Number 9 | What Safi is called for as long as the city counts. | `safi` |
+| Safi | Keeps the inn on the square, and remembers what it was called. | `safi` |
+| Number 3 | What Grandfather Tull is called for as long as the city counts. | `tull` |
+| Grandfather Tull | Sixty years a miner. Retired, but his ears have not been told. | `tull` |
+| Number 30 | What Nima is called for as long as the city counts. | `nima` |
+| Nima | Sells potions from a stall. Has tried numbering them. It did not go well. | `nima` |
+| Number 640 | What Juno is called for as long as the city counts. | `juno` |
+| Juno | Eight years old. She is counting, and must not be interrupted. | `juno` |
+| Number 641 | What Bo is called for as long as the city counts. | `bo` |
+| Bo | Seven. The best hiding place in the city is his. | `bo` |
+| Number 642 | What Mab is called for as long as the city counts. | `mab` |
+| Mab | Six, or six hundred and forty-two. She has been told both. | `mab` |
+| Number 40 | What Odo is called for as long as the city counts. | `odo` |
+| Odo | Works the winding wheel at the mine. Somebody has to be there when they come up. | `odo` |
+| Number 1204 | What Farid is called for as long as the city counts. | `porter` |
+| Farid | Carries water through Dunmarrow, and gossip in the other direction. | `porter` |
+| Number 386 | What Amara is called for as long as the city counts. | `weaver` |
+| Amara | Weaves carpets. Her best one took nine years, and a cat lives on it. | `weaver` |
+| Number 2 | What Perrow is called for as long as the city counts. | `clerk` |
+| Perrow | Clerk of the counting house. Very good at numbers, and rather lonely with them. | `clerk` |
+| Bettany Crow | Forewoman of the shift. Has driven Ironmaw for nineteen years, and never once shouted at her. | `bettany` |
+| Joren | Number seventeen of the shift. The provost's son. | `joren` |
+| Miner | One of the twenty-three. | `miner` |
+| Wim Ferrow | A miner. Afraid of the dark, which he has never told anybody. | `miner` |
+| Jem Tolliver | A miner. Knows the points, and talks to them. | `jem` |
+| Ada Pike | A miner. Has kept the tea warm on a lamp for seven days. | `ada` |
+| Marrick | A miner. Never lost his way until somebody took the thirteen off the wall. | `marrick` |
+| Hatty Coe | A miner. Sings, so that the dark knows where she is. | `hatty` |
+| Old Bassett | A miner. Was going to retire on Tuesday. | `bassett` |
+| Little Oske | A miner. Seven feet of him, more or less. | `oske` |
 | Mother Bramble | The oldest tree in Thornwood. Every name in the village was whispered to her first. | `null` |
 | Vezarin | A wizard with very good manners. So far, only a voice. | `null` |
