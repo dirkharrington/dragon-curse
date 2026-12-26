@@ -32,7 +32,7 @@ const belongings = ({ state }: Save): unknown => ({
 });
 
 describe('saves from earlier versions', () => {
-  it.each(['milestone-2', 'milestone-3', 'chapter-2', 'chapter-3'])('are kept for %s', (part) => {
+  it.each(['milestone-2', 'milestone-3', 'chapter-2', 'chapter-3', 'dunmarrow'])('are kept for %s', (part) => {
     expect(kept).toContain(`${part}-story.json`);
     expect(kept).toContain(`${part}-secrets.json`);
   });
@@ -73,5 +73,11 @@ describe('saves from earlier versions', () => {
     const { party, chapter } = goOn(`chapter-2-${route}`, ['osric']);
     expect(party.map(({ id }) => id)).toEqual(['rowan', 'wren', 'osric']);
     expect(chapter).toBe(3);
+  });
+
+  it.each(['story', 'secrets'])('from the end of chapter 3 go on through the gate, %s', (route) => {
+    const { party, chapter } = goOn(`chapter-3-${route}`, ['dunmarrow-gate', 'halla', 'tamsin']);
+    expect(party.map(({ id }) => id)).toEqual(['rowan', 'wren', 'osric', 'tamsin']);
+    expect(chapter).toBe(4);
   });
 });

@@ -8,7 +8,7 @@ Rowan, a blacksmith's apprentice of eighteen, carries a sword to the castle for 
 
 ## What the story is about
 
-**Names, and what is done to those who lose them.** Every chapter shows it once more: a grave with the name scratched out, a forest that forgets its paths, a ship nobody will claim. Rowan's trade is the answer to it. A smith puts a name on his work and answers for it.
+**Names, and what is done to those who lose them.** Every chapter shows it once more: a grave with the name scratched out, a forest that forgets its paths, a ship nobody will claim, a city that has put numbers in their place. Rowan's trade is the answer to it. A smith puts a name on his work and answers for it.
 
 ## How things work here
 
@@ -65,6 +65,25 @@ Rowan, a blacksmith's apprentice of eighteen, carries a sword to the castle for 
 
 **What Vezarin did there.** He asked the keeper whether he might leave a thing somewhere high, where it can be seen. It was the letter R. From then on the light showed open water where there was rock. The Homeward steered by it, and nineteen people drowned. Josiah Vane rowed out for them, although he could not swim, and came back to keep everyone from the light. Wren lays the three letters side by side, and they fit: they are pieces of one name. Then Vezarin took passage to Dunmarrow, and thanked the gulls.
 
+## The people of chapter 4
+
+| Name | Wants | Hides |
+|---|---|---|
+| Tamsin | To be nobody in particular. She was very content as number 212 | That she was Vezarin's pupil. She recognises every one of his sentences |
+| Provost Halla, Number 1 | To run the city well, and not to feel anything until that is done | That number 17 is her son Joren |
+| Idris, Number 5 | To make gates with leaves on | Nothing. You can see it from the corners |
+| Grandfather Tull, Number 3 | His canary back | That he has to sit down when she comes home |
+| Juno, Number 640 | To be told that she may stop counting | The names of her friends. They only say them when they are hiding |
+| Ada, Jem, Wim, Marrick, Hatty, Bassett, Oske | To go home | That there is a Gallery 13 |
+| Bettany Crow | Nobody to be hurt, the engine included | That she no longer knew her own name |
+| Ironmaw | Her Sunday off | Nothing. She is an engine, and did not know that it was them |
+
+**What Vezarin did there.** He showed the Provost how much quicker a city runs with numbers, and he was right. "Nobody grieves for a number," he said, and nobody did: when twenty-three people did not come up again, the counting house wrote down 23. He had put the letter E into the fire of the engine, to see whether something works harder if you make it angry. She dug for seven days, down to a wall that was built two thousand years before the mine. That was what he wanted: the wall names the temple in the desert, where the sunsteel is.
+
+**What the party does about it.** Osric asks for the names, one by one, and then reads them out. The last one is missing from his list, and the Provost has to say it herself.
+
+**Tamsin** says things too quickly and then nothing at all. She knows how Vezarin thinks, and lets it slip more often as the chapter goes on. Nobody asks. She tells them in the desert.
+
 ## What has happened before
 
 1. **Two hundred years ago** Dawnbrand broke in the last dragon war. Sir Halvard carried it. He was buried with the heart of the steel, and the rest went into the vault.
@@ -73,7 +92,7 @@ Rowan, a blacksmith's apprentice of eighteen, carries a sword to the castle for 
 4. **Thirty years ago** Vezarin asked his question at court. King Aldric, young and new to the crown, banished him instead of asking how he knew the answer.
 5. **This spring** Vezarin took the name of Aurelis and called what was left Cindermaw.
 
-The name has seven letters, and so there are seven fragments: A, U, R, E, L, I, S. The A was on Gnawbrand, the U in Mother Bramble, the R in the lamp of Saltwick.
+The name has seven letters, and so there are seven fragments: A, U, R, E, L, I, S. The A was on Gnawbrand, the U in Mother Bramble, the R in the lamp of Saltwick, the E in the fire of Ironmaw.
 
 ## Chapter by chapter
 
@@ -82,7 +101,7 @@ The name has seven letters, and so there are seven fragments: A, U, R, E, L, I, 
 | 1 | Hearthmere, Aldercrest | The king is cursed, Dawnbrand breaks and is mended for the first time | The blade has a name. So had the dragon |
 | 2 | Thornhollow | The forest forgets its paths. Wren joins | Somebody is stealing names |
 | 3 | Saltwick | The lighthouse is dark. Osric joins, and the party earns a ship | The brands are letters of one word |
-| 4 | Dunmarrow | Sunsteel for the sword. Tamsin joins | Tamsin was Vezarin's pupil |
+| 4 | Dunmarrow, the Sea of Glass | A city has given up its names. Tamsin joins. Sunsteel for the sword | Vezarin does all this to find something out. Tamsin was his pupil |
 | 5 | Frostgate | Ice that slows the curse | Why Tamsin left him |
 | 6 | Ashen Peak | The dragon is fought, and spared | It has been singing one wrong note, over and over, trying to remember |
 | 7 | The Wizard's Spire | Morrow, then Vezarin | What the question was |

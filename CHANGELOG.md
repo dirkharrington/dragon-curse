@@ -2,6 +2,21 @@
 
 Milestones are listed newest first.
 
+## Milestone 5, first half: chapter 4, The City That Counts
+
+- The gate of Dunmarrow opens: a white city in the desert where everybody has a number instead of a name, and the mines below it. Twelve new places.
+- Tamsin, who makes lamps, joins for good. She has six skills, and is the first to use lightning. Now the party is complete.
+- Carts that cross the dark, and levers that decide where they go.
+- Ironmaw, the sixth boss. Its armour comes off plate by plate, and every plate makes it faster.
+- Travel from any shrine to any other that you have touched, as soon as Tamsin has joined.
+- Gear at +5 bears Rowan's mark, and can do something new. The material for it lies in the desert, which is not open yet.
+- One more skill each for Rowan, Wren and Osric.
+- Six new wild creatures, twelve new pieces of gear, a stronger potion, and the hidden temper Wellspring.
+- Two side quests and five secrets, so ten and twenty-five in all.
+- Three new songs.
+- Changed: with four heroes, a shop shows in a small table what a piece would do for each of them.
+- Saves from chapter 3 go on through the gate.
+
 ## Milestone 4, second half: chapter 3
 
 - The dark lighthouse: the Grey Coast, the harbour of Saltwick, the lighthouse with its keeper's rooms, and the Grey Sound with two islands. Sixteen new places.

@@ -77,7 +77,7 @@ const chasm = blob(
   1.2,
   (x, y, _depth, mask) => {
     const isUnderEdge = (mask & 1) === 0 && y < 13;
-    if (!isUnderEdge) return noise(x, y, 871) > 0.995 ? 'dusk' : 'ink';
+    if (!isUnderEdge) return 'ink';
     const layer = y + Math.round(Math.sin(x * 0.8) * 0.8);
     if (layer > 10) return noise(x, y, 872) > 0.6 ? 'dusk' : 'ink';
     if (layer > 7) return noise(x >> 1, y, 873) > 0.5 ? 'bark0' : 'dusk';

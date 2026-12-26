@@ -34,7 +34,7 @@ const mesaFace = (): Canvas =>
     const bend = noise(x >> 2, 0, 840) > 0.6 ? 1 : 0;
     const layer = Math.floor((y + bend) / 3);
     if (noise(x >> 1, y >> 2, 841) > 0.93) return 'bark0';
-    const tone = (['skin2', 'bark3', 'bark2', 'bark3', 'bark1', 'bark0'] as const)[layer] ?? 'bark0';
+    const tone = ['skin2', 'bark3', 'bark2', 'bark3', 'bark1', 'bark0'][layer] as Colour;
     return (y + bend) % 3 === 2 ? (layer > 2 ? 'bark0' : 'bark1') : tone;
   });
 

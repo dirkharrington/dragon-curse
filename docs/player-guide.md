@@ -33,6 +33,8 @@ Wild creatures turn up in cellars, caves and open country. You are safe on a roa
 
 **When an enemy changes, change with it.** One may shrug off blows for a few rounds, and magic for the next few. The text above says so a round before it happens. Save your MP for the rounds in which it counts.
 
+**When an enemy wears plates, take them off.** Behind them hardly anything gets through. Every blow wears one down, lightning twice as fast, and a Hammer Blow takes one off at once. But something heavy gets faster with every plate it loses.
+
 Some creatures cannot stand fire, frost or storm, and some hardly notice them. The game says so when you try.
 
 | Status | What it does |
@@ -61,6 +63,12 @@ Others join you on the way, and stay. They walk behind Rowan and never block a p
 
 Later on you will have a ship. Search the gangway where she lies to set sail. At sea the water is open and the land is not, so to go ashore, sail onto a landing stage. The ship waits there until you come back.
 
+## From shrine to shrine
+
+Later on, one of your companions knows how the light in the shrines hangs together. From then on every shrine asks whether you want to stay or to travel. It costs nothing, and takes you to any shrine you have touched before. That is the quickest way back to an anvil, or to somebody you promised something.
+
+If you leave the ship behind like that, she sails after you.
+
 ## If you lose
 
 You wake up at the last shrine you touched or the last bed you slept in, healthy again. You keep all experience and everything in your bag, but lose a quarter of your gold. So spend it before a hard fight.
@@ -79,6 +87,7 @@ Gear matters more than a level or two. If a boss keeps beating you, visit a shop
 The first forge you can use is in the capital. Later Brannoc lets you work at his as well. Both do the same.
 
 - **Upgrade** takes gold and materials, from +0 to +5. Every level adds 8% to what a piece does, and at least 2 points. The last level needs a material that only turns up in a later chapter.
+- **At +5 a piece bears Rowan's mark**, and does something it could not do before. Weapons, armour, shields and charms each have a mark of their own. The forge says which before you pay.
 - **Temper** gives a piece from +3 on something of its own, such as a blade that burns. A piece holds one temper. A new one replaces the old one.
 - **Materials** come from creatures, from chests, from the scrap crate in the capital, and from other smiths. The Journal says what a creature drops once you have beaten it.
 

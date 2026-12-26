@@ -192,7 +192,7 @@ export const QUESTS: readonly Quest[] = [
     from: 'Grandfather Tull',
     notes: [
       from('duchess-asked', "Tull's canary is still in the mine. She has no number, so nobody has missed her. She likes seed."),
-      from('found-duchess', 'The Duchess was in a gallery off the junction, where the points usually do not lead.'),
+      from('found-duchess', 'The Duchess has been found, and sits on Wren. Take her home to Grandfather Tull.'),
       from('duchess-home', 'Twenty-four came home. Tull has always said so.'),
     ],
     done: flags('duchess-home'),

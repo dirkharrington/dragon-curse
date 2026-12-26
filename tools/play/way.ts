@@ -20,7 +20,52 @@ export interface Errand {
 }
 
 const same = (a: Point, b: Point): boolean => a.x === b.x && a.y === b.y;
-const keyOf = ({ mapId, x, y }: Place): string => `${mapId} ${x},${y}`;
+const nameOf = ({ mapId, x, y }: Place): string => `${mapId} ${x},${y}`;
+
+/** Every square in the world has a number, so that looking for ways is quick. */
+interface Atlas {
+  readonly maps: readonly WorldMap[];
+  /** The number of the first square of each map. */
+  readonly starts: ReadonlyMap<string, number>;
+  /** Which map each square is on. */
+  readonly mapAt: Uint16Array;
+}
+
+const atlases = new WeakMap<Content, Atlas>();
+
+function atlasOf(content: Content): Atlas {
+  const known = atlases.get(content);
+  if (known !== undefined) {
+    return known;
+  }
+  const maps = Object.values(content.maps);
+  const starts = new Map<string, number>();
+  let size = 0;
+  for (const { id, width, height } of maps) {
+    starts.set(id, size);
+    size += width * height;
+  }
+  const mapAt = new Uint16Array(size);
+  maps.forEach(({ id, width, height }, index) => {
+    const start = starts.get(id) as number;
+    mapAt.fill(index, start, start + width * height);
+  });
+  const atlas = { maps, starts, mapAt };
+  atlases.set(content, atlas);
+  return atlas;
+}
+
+const numberOf = (content: Content, { mapId, x, y }: Place): number =>
+  (atlasOf(content).starts.get(mapId) as number) + y * lookup(content.maps, mapId, 'map').width + x;
+
+/** The map that a numbered square is on, and where it is there. */
+function squareAt(content: Content, square: number): { readonly map: WorldMap; readonly start: number } & Place {
+  const { maps, starts, mapAt } = atlasOf(content);
+  const map = maps[mapAt[square] as number] as WorldMap;
+  const start = starts.get(map.id) as number;
+  const index = square - start;
+  return { map, start, mapId: map.id, x: index % map.width, y: Math.floor(index / map.width) };
+}
 
 /** Where somebody is carried who steps on a square, or null if they stay there or nobody can tell. */
 function carriedFrom({ scripts }: Content, map: WorldMap, flags: Flags, at: Point): Place | null {
@@ -41,8 +86,10 @@ function carriedFrom({ scripts }: Content, map: WorldMap, flags: Flags, at: Poin
   return null;
 }
 
-/** Where a step onto each square of a map leads, row by row. Null where nobody can go. */
-type Landings = readonly (Place | null)[];
+/** Nobody can go there. */
+const NOWHERE = -1;
+/** The number of the square where a step onto each square of a map leads, row by row, or `NOWHERE`. */
+type Landings = Int32Array;
 
 /** What is known about a map: the flags that open and close ways on it, and its landings so far. */
 interface Survey {
@@ -72,11 +119,13 @@ function surveyOf(content: Content, map: WorldMap): Survey {
   return survey;
 }
 
-const landOn = (content: Content, map: WorldMap, flags: Flags, at: Point): Place | null =>
-  canEnter(content, map, flags, at)
-    ? (map.exits.find((one) => same(one, at))?.to ??
-      carriedFrom(content, map, flags, at) ?? { mapId: map.id, x: at.x, y: at.y })
-    : null;
+function landOn(content: Content, map: WorldMap, flags: Flags, at: Point): number {
+  if (!canEnter(content, map, flags, at)) {
+    return NOWHERE;
+  }
+  const away = map.exits.find((one) => same(one, at))?.to ?? carriedFrom(content, map, flags, at);
+  return numberOf(content, away ?? { mapId: map.id, x: at.x, y: at.y });
+}
 
 /** Works out the landings of a map only once for all times at which they are the same. */
 function landingsOn(content: Content, map: WorldMap, flags: Flags): Landings {
@@ -84,62 +133,60 @@ function landingsOn(content: Content, map: WorldMap, flags: Flags): Landings {
   const key = survey.flags.filter((flag) => flags[flag]).join();
   const landings =
     survey.landings.get(key) ??
-    Array.from({ length: map.width * map.height }, (_none, index) =>
+    Int32Array.from({ length: map.width * map.height }, (_none, index) =>
       landOn(content, map, flags, { x: index % map.width, y: Math.floor(index / map.width) }),
     );
   survey.landings.set(key, landings);
   return landings;
 }
 
-/** A place somebody can get to, and the step that leads there. */
-interface Found {
-  readonly place: Place;
-  /** Null where the search began. */
-  readonly step: { readonly from: Found; readonly direction: Direction } | null;
-}
-
 /** Everywhere somebody can go from one place, the nearest first, as far as anybody has looked. */
 interface Search {
   readonly content: Content;
   readonly flags: Flags;
-  readonly start: string;
-  readonly found: Found[];
-  /** Where in that list each place stands. */
-  readonly order: Map<string, number>;
+  /** The squares found so far. The search began at the first. */
+  readonly found: number[];
+  /** For each of them, which one it was found from, and in what direction. */
+  readonly steps: { readonly from: number; readonly direction: Direction }[];
+  /** Where in that list each square of the world stands, from 1, or 0 if it has not been found. */
+  readonly order: Uint32Array;
   /** How many of them have been looked around from. */
   done: number;
   /** The landings of each map that has come up. */
-  readonly landings: Map<string, Landings>;
+  readonly landings: Map<WorldMap, Landings>;
 }
 
-/** Where a step leads, through a door if there is one, or null if it is blocked. */
-function stepInto(search: Pick<Search, 'content' | 'flags' | 'landings'>, from: Place, direction: Direction) {
+/** The number of the square to which a step leads, through a door if there is one, or `NOWHERE`. */
+function stepInto(search: Search, square: number, direction: Direction): number {
   const { content, flags, landings } = search;
-  const map = lookup(content.maps, from.mapId, 'map');
+  const { map, ...from } = squareAt(content, square);
   const to = stepFrom(from, direction);
-  const known = landings.get(map.id) ?? landingsOn(content, map, flags);
-  landings.set(map.id, known);
-  return isInside(map, to) ? (known[to.y * map.width + to.x] as Place | null) : null;
+  const known = landings.get(map) ?? landingsOn(content, map, flags);
+  landings.set(map, known);
+  return isInside(map, to) ? (known[to.y * map.width + to.x] as number) : NOWHERE;
 }
 
 /** The last search, so that somebody who looks for several things from one place looks only once. */
 const searches = new WeakMap<Flags, Search>();
 
 function searchFrom(content: Content, { flags, position }: GameState): Search {
-  const start = keyOf(position);
+  const start = numberOf(content, position);
   const last = searches.get(flags);
-  if (last?.content === content && last.start === start) {
+  if (last?.content === content && last.found[0] === start) {
     return last;
   }
+  const order = new Uint32Array(atlasOf(content).mapAt.length);
+  order[start] = 1;
   const search: Search = {
     content,
     flags,
-    start,
-    found: [{ place: position, step: null }],
-    order: new Map([[start, 0]]),
+    found: [start],
+    // Nobody ever asks for the first one, which leads nowhere.
+    steps: [{ from: 0, direction: 'down' }],
+    order,
     done: 0,
     // The ground is the same from wherever somebody sets out.
-    landings: last?.content === content ? last.landings : new Map<string, Landings>(),
+    landings: last?.content === content ? last.landings : new Map<WorldMap, Landings>(),
   };
   searches.set(flags, search);
   return search;
@@ -147,28 +194,29 @@ function searchFrom(content: Content, { flags, position }: GameState): Search {
 
 /** Looks around from the next place of a search. Tells whether there was one left. */
 function lookFurther(search: Search): boolean {
-  const { found, order } = search;
-  const from = found[search.done];
+  const { found, steps, order, done } = search;
+  const from = found[done];
   if (from === undefined) {
     return false;
   }
   for (const direction of DIRECTIONS) {
-    const place = stepInto(search, from.place, direction);
-    const key = place === null ? '' : keyOf(place);
-    if (place !== null && !order.has(key)) {
-      order.set(key, found.length);
-      found.push({ place, step: { from, direction } });
+    const square = stepInto(search, from, direction);
+    if (square !== NOWHERE && order[square] === 0) {
+      steps.push({ from: done, direction });
+      order[square] = found.push(square);
     }
   }
   search.done += 1;
   return true;
 }
 
-/** The steps that led to a place, from the first to the last. */
-function trace(goal: Found): readonly Direction[] {
+/** The steps that led to the place that was found as number so and so, from the first to the last. */
+function trace({ steps }: Search, index: number): readonly Direction[] {
   const way: Direction[] = [];
-  for (let { step } = goal; step !== null; { step } = step.from) {
-    way.push(step.direction);
+  for (let at = index; at > 0; ) {
+    const { from, direction } = steps[at] as Search['steps'][number];
+    way.push(direction);
+    at = from;
   }
   return way.reverse();
 }
@@ -181,10 +229,11 @@ export function findWay(
 ): readonly Direction[] | null {
   const search = searchFrom(content, state);
   for (let index = 0; index < search.found.length || lookFurther(search); ) {
-    const here = search.found[index];
-    if (here !== undefined) {
-      if (isGoal(here.place)) {
-        return trace(here);
+    const square = search.found[index];
+    if (square !== undefined) {
+      const { mapId, x, y } = squareAt(content, square);
+      if (isGoal({ mapId, x, y })) {
+        return trace(search, index);
       }
       index += 1;
     }
@@ -192,18 +241,23 @@ export function findWay(
   return null;
 }
 
-/** The nearest of several places, given by their keys, or null if nobody can get to any of them. */
-function nearestOf(search: Search, keys: Iterable<string>): Found | null {
-  const goals = [...keys];
-  for (;;) {
-    const at = Math.min(...goals.map((key) => search.order.get(key) ?? Infinity));
-    if (at < Infinity) {
-      return search.found[at] as Found;
-    }
-    if (!lookFurther(search)) {
-      return null;
+/** Which of several squares was found first, by its place in the search, or null if none can be reached. */
+function nearestOf(search: Search, squares: ReadonlyMap<number, unknown>): number | null {
+  const { found, order } = search;
+  const known = [...squares.keys()].flatMap((square) => order[square] || []);
+  if (known.length > 0) {
+    return Math.min(...known) - 1;
+  }
+  for (let index = found.length; index < found.length || lookFurther(search); ) {
+    const square = found[index];
+    if (square !== undefined) {
+      if (squares.has(square)) {
+        return index;
+      }
+      index += 1;
     }
   }
+  return null;
 }
 
 /** Somebody or something to go to, and the map it is on. */
@@ -218,7 +272,9 @@ function useFrom(content: Content, state: GameState, target: Target, place: Plac
   if (target.on === 'touch') {
     // Nobody can stay there if it carries them off, so the way there ends one step before.
     const onto = DIRECTIONS.find((direction) => same(stepFrom(place, direction), target));
-    const isOpen = onto !== undefined && stepInto(searchFrom(content, state), place, onto) !== null;
+    const isOpen =
+      onto !== undefined &&
+      stepInto(searchFrom(content, state), numberOf(content, place), onto) !== NOWHERE;
     return isOpen ? { way: [onto], facing: null } : null;
   }
   const facing = DIRECTIONS.find((direction) =>
@@ -242,30 +298,33 @@ export function nearestErrand(content: Content, state: GameState, ids: readonly 
       .filter(({ id }) => wanted.has(id))
       .map((target) => ({ ...target, mapId: map.id })),
   );
-  const uses = new Map<string, Errand>();
+  const uses = new Map<number, Errand>();
   for (const target of targets) {
     for (const { x, y } of REACH) {
       const place = { mapId: target.mapId, x: target.x + x, y: target.y + y };
-      const key = keyOf(place);
-      const use = uses.has(key) ? null : useFrom(content, state, target, place);
-      if (use !== null) {
-        uses.set(key, use);
+      if (isInside(lookup(content.maps, target.mapId, 'map'), place)) {
+        const square = numberOf(content, place);
+        const use = uses.has(square) ? null : useFrom(content, state, target, place);
+        if (use !== null) {
+          uses.set(square, use);
+        }
       }
     }
   }
-  const goal = nearestOf(searchFrom(content, state), uses.keys());
+  const search = searchFrom(content, state);
+  const goal = nearestOf(search, uses);
   if (goal === null) {
     return null;
   }
-  const { way, facing } = uses.get(keyOf(goal.place)) as Errand;
-  return { way: [...trace(goal), ...way], facing };
+  const { way, facing } = uses.get(search.found[goal] as number) as Errand;
+  return { way: [...trace(search, goal), ...way], facing };
 }
 
 /** The way to a person, to something that can be searched, or onto a square that starts something. */
 export function errandFor(content: Content, state: GameState, id: string): Errand {
   const errand = nearestErrand(content, state, [id]);
   if (errand === null) {
-    throw new Error(`There is no way to "${id}" from ${keyOf(state.position)}`);
+    throw new Error(`There is no way to "${id}" from ${nameOf(state.position)}`);
   }
   return errand;
 }
@@ -283,11 +342,12 @@ function isSwitch(script: readonly Instruction[]): boolean {
 /** How things stand after an errand has been done, with the first answer to every question. */
 function afterwards(content: Content, state: GameState, { way, facing }: Errand): GameState {
   const search = searchFrom(content, state);
-  const place = way.reduce<Place>(
-    (from, direction) => stepInto(search, from, direction) as Place,
-    state.position,
+  const square = way.reduce(
+    (from, direction) => stepInto(search, from, direction),
+    numberOf(content, state.position),
   );
-  const position = { ...place, facing: facing as Direction };
+  const { mapId, x, y } = squareAt(content, square);
+  const position = { mapId, x, y, facing: facing as Direction };
   let next = perform(content, { ...state, position }, { type: 'interact' }).state;
   while (!isFree(next)) {
     const { scriptId, line } = next.script as NonNullable<GameState['script']>;
@@ -308,7 +368,7 @@ interface Standing {
 
 /** Whether somebody could walk to where another one stands, and find everything there just the same. */
 const leadsTo = (one: Standing, other: Standing): boolean =>
-  one.flags === other.flags && one.search.order.has(keyOf(other.state.position));
+  one.flags === other.flags && one.search.order[other.search.found[0] as number] !== 0;
 
 /**
  * What to use first when there is no way to somewhere: the chain, the lever or the

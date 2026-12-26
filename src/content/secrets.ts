@@ -232,7 +232,7 @@ export const SECRETS: readonly Secret[] = [
   },
   {
     id: 'ember-kettle',
-    name: 'The Kettle That Stays Warm',
+    name: 'The Kettle Nobody Lit',
     place: 'Dunmarrow Mines',
     about: 'Twenty-three mugs of tea a day, and nobody ever had to carry coal.',
     found: 'ember-kettle',

@@ -43,7 +43,19 @@
 | 35 | The Lamp | Beat the Drowned Keeper at about level 20 |
 | 36 | Saltwick, far pier | Talk to Captain Tarn. Now the ship is yours. Search the gangway to set sail |
 | 37 | The Grey Sound | Sail south to Dunmarrow, between the red buoys. Gull Skerry lies in the west, Bell Rock in the east |
-| 38 | Dunmarrow | Go to the gate. Chapter 4 begins, in the next version |
+| 38 | Dunmarrow, the gate | Wait in the shade until evening, then go in. **Chapter 4** begins |
+| 39 | Dunmarrow, counting house | Talk to Provost Halla. Twenty-three people are missing, and nobody can say who |
+| 40 | Dunmarrow, glassworks | Talk to Tamsin, and take her along. From now on every shrine asks whether you want to **travel** to another one |
+| 41 | Dunmarrow, Works No. 5 | Buy from the smith, first a shield called Oven Door for everyone. The anvil is there as well |
+| 42 | The Pit Head, outside the east gate | Touch the shrine, and go down |
+| 43 | Galleries 1 to 6 | Get into the cart. It takes you to the north side. Or pull the lever in the south-west first, and it takes you to the south |
+| 44 | Galleries 7 to 14 | Each lever sets the points for one cart. If a cart brings you to a dead end, ride back and pull the lever |
+| 45 | Gallery 14 | Talk to Ada, and touch the shrine |
+| 46 | Below Gallery 14 | The track is torn. Work the miners' anvil with three Iron Scrap, some of which lie in the crate nearby. Then take the pit prop, and lift the beam off Oske with it |
+| 47 | Works No. 5 | Go back by shrine, and upgrade everything three times |
+| 48 | The Engine Hall | Beat Ironmaw at about level 26, then take the lift |
+| 49 | Dunmarrow, east gate | Bring the miners home |
+| 50 | Dunmarrow, south gate | The way into the desert opens in the next version |
 
 ## Side quests
 
@@ -56,11 +68,13 @@
 | Three Empty Lines | Ask Posy in the infirmary. The names are in the boots on the coast road, on the slate in the Low Tide, and on the oar on Gull Skerry. Bring them to her | Sailor's Knot, a charm |
 | The Missing Admiral | Ask Barnaby in the Low Tide about his cat. Take the herring to Gull Skerry, give it to the Admiral, and go back to Barnaby | 400 gold, and a bed for nothing |
 | Number Seven | Talk to Nat at the harbour. Pick up his bottle on Bell Rock, take it to Dov in Dunmarrow, and bring Nat the answer | Three Pearls |
+| Ready or Not | Talk to Juno on the square in Dunmarrow. Bo is in the big jar in the north-west corner, Mab in the cart with the sacks, and the dog Biscuit under the tipped cart at the Pit Head | Knucklebones, a charm |
+| The Twenty-Fourth | Ask Grandfather Tull in Dunmarrow about the empty cage. His canary sits in the gallery where the third cart in Galleries 7 to 14 ends as long as the lever by the kettle has not been pulled. Give her the seed, and take her home | Canary Feather, a charm |
 | Flowers for Nobody | After Gnawbrand, talk to Elder Maud. Pick the dawnbells in the northern hills of the Vale, lay them on the stone without a name in the Old Barrow, and tell her | Silver Bell, a charm |
 
 ## Secrets
 
-The Journal counts 50, which is how many the finished game will have. Twenty of them can be found now.
+The Journal counts 50, which is how many the finished game will have. Twenty-five of them can be found now.
 
 | Secret | Where | Clue |
 |---|---|---|
@@ -84,8 +98,13 @@ The Journal counts 50, which is how many the finished game will have. Twenty of 
 | The Third Egg | On Gull Skerry, search the westernmost of the three nests | One gull never gets cold feet |
 | The Rim of the Bell | On Bell Rock, search the sunken bell. It holds the recipe for the temper Tide | Thora, if you ask her for secrets |
 | The Tallow Ghost | When the light burns again, pull a chain to put it out, and search the heap of candles in the store | Pell asks you to leave it burning |
+| The Lamp Without Oil | The street lamp in the south-west of Dunmarrow | Tamsin leaves it out on her round |
+| Gallery Thirteen | In Gallery 14, take the nails out of the boards between the numbers 12 and 14 | Two nails with nothing on them |
+| The Kettle Nobody Lit | The kettle in Gallery Thirteen | The best tea in the south |
+| Behind the Water | Below Gallery 14, reach in behind the spring. It holds the recipe for the temper Wellspring | The smith of Works No. 5, if you ask for secrets |
+| The Fourth Letter | After the fight, search Ironmaw, and take the letter | What burned in her fire |
 
-Fenn in Aldercrest collects Lost Embers. **Five at once earn you the Ember Brooch**, a charm. There are nine so far.
+Fenn in Aldercrest collects Lost Embers. **Five at once earn you the Ember Brooch**, a charm. There are eleven so far. Ten will be worth something, too, in the next version.
 
 ## Bosses
 
@@ -135,6 +154,21 @@ The light changes every three rounds, and the text above says so a round before.
 - **While it is dark, use magic.** Blows go straight through him. Osric has Cold Water and High Water, Wren has Fire Arrow, and Rowan has Spark Shower and White Heat.
 
 In the last round of light he raises his lantern, and in the first round of darkness the tide comes in and hits everyone. Defend in that round, with everyone who is not healing.
+
+### Ironmaw
+
+| | |
+|---|---|
+| **Where** | The Engine Hall, at the bottom of the mines |
+| **Ready at** | Level 26. Rowan with Dawnbrand and an Oven Door, Wren with a Crank Bow and a Seal Coat, Osric with a Pit Crook and a Pit Coat, Tamsin with a Copper Rod and a Glassblower's Coat, everything upgraded three times. Five Potions, three Strong Potions and two Waking Salts |
+| **Weak to** | Storm |
+| **Resists** | Fire |
+
+She wears four plates, and while they are on, hardly anything gets through. **So take them off first.** Every blow wears a plate down, and it takes eight. Tamsin's lightning counts double, and **Rowan's Hammer Blow takes one off at once**. That is worth its magic every time.
+
+With every plate she gets lighter. When the third one is off, she acts twice in a round, so do not begin the rest with everyone half healthy.
+
+Every fourth round her fire goes white, and in the round after that she runs into everyone. Defend with all four. Hot steam goes through armour: Osric's shelter helps.
 
 ### The Tallow Ghost
 

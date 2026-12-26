@@ -91,6 +91,7 @@ shed-chest:
 | `pay`, `then`, `else` | Takes gold, and runs `then`. Runs `else` if there is too little |
 | `rest: everyone` | Gives back all health and magic |
 | `shrine: here` | The party wakes up here after a defeat |
+| `travel: open` | Opens the list of shrines. The script ends there if the party leaves. The places are in `src/content/travel.ts`, and every map with a shrine needs one |
 | `shop`, `forge: open` | Opens a shop or a forge. The script goes on when the player leaves it |
 | `join` | Somebody joins the party for good, on Rowan's level. Their `joinsAt` in `src/content/heroes.ts` is the lowest level they come with |
 | `reforge` | Turns one piece of gear into another: `[from, to]`. It keeps its level and its temper, wherever it is |
@@ -188,6 +189,8 @@ These belong to the enemy itself, and suit a boss:
 | Part | Meaning |
 |---|---|
 | `regrowth` | The share of its health that it gets back in every round, unless fire has touched it |
+| `plates` | Armour that comes off. `count` plates, each of which takes `blows` blows and `blocks` a share of the damage. `hastens` says how much of a further turn every lost plate brings. Each stage needs a picture of its own: `ironmaw` for the full number, then `ironmaw-3` down to `ironmaw-0` |
+| `riddles` | Questions in the middle of the fight, `every` so many rounds. Each has a `question`, three `answers`, and the place of the one that is `right`, counted from 0. What the enemy `says` and `gives` itself after a right and a wrong answer stands beside the list |
 | `phases` | States that take turns, such as a lamp that is lit and dark. Each has its own `moves`, its own picture behind the battle, and how much `steel` and `magic` get through. `nears` is said a round before |
 
 The journal lists every creature. An enemy that nobody can beat yet needs `isListed: false`, or the list could never be completed.
@@ -196,7 +199,7 @@ New moves go into `src/content/skills.ts`. A move that hurts a lot needs a warni
 
 A battle has room for two words about what is wrong with a hero, such as "Poisoned Asleep". A test fails when the enemies of one group can cause more than that.
 
-A boss also needs a trial in `tools/play/trials.ts`, with the level and gear a player should have by then, and with everything that has to make a difference: `without` lists upgrades, or an element that nobody uses. A zone needs one, too.
+A boss also needs a trial in `tools/play/trials.ts`, with the level and gear a player should have by then, and with everything that has to make a difference: `without` lists upgrades, or an element that nobody uses, and `avoid` a kind of blow that nobody strikes. A zone needs one, too.
 
 ## Skills for heroes
 

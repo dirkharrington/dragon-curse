@@ -19,7 +19,14 @@ const play = (id: string, seed: number): Robot => {
   return robot;
 };
 
-/** Every flag that some script can set. */
+/** Whatever goes on and off again, such as a lever. How it stands at the end means nothing. */
+const SWITCHES = new Set(
+  Object.values(content.scripts).flatMap((script) =>
+    script.flatMap((line) => (line.op === 'set' && !line.isSet ? [line.flag] : [])),
+  ),
+);
+
+/** Every flag that some script sets for good. What lies behind a switch has flags of its own. */
 const flagsOfTheGame = (): readonly string[] => {
   const flags = Object.values(content.scripts).flatMap((script) =>
     script.flatMap((line) =>
@@ -30,7 +37,7 @@ const flagsOfTheGame = (): readonly string[] => {
           : [],
     ),
   );
-  return [...new Set(flags)].sort();
+  return [...new Set(flags)].filter((flag) => !SWITCHES.has(flag)).sort();
 };
 
 /** What has to be true at the end of each route. */
@@ -47,7 +54,7 @@ const GOALS: Readonly<Record<string, (robot: Robot) => void>> = {
     expect(state.chapter).toBe(4);
   },
   secrets: ({ state }) => {
-    expect(Object.keys(state.flags).sort()).toEqual(flagsOfTheGame());
+    expect(Object.keys(state.flags)).toEqual(expect.arrayContaining([...flagsOfTheGame()]));
   },
 };
 

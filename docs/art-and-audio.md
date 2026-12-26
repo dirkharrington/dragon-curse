@@ -27,11 +27,11 @@ All pictures share the 32 colours in `src/content/palette.ts`. They come in fami
 | `canvas.ts` | Rectangles, lines, polygons, outlines, and pictures written as rows of letters |
 | `sculpt.ts` | Round things. You place balls of a material, and it lights and shades them |
 | `characters.ts` | People: a shared body, with hair, clothes and extras for each |
-| `props.ts`, `townProps.ts`, `castleProps.ts`, `valeProps.ts`, `woodProps.ts`, `coastProps.ts` | Things on the map |
+| `props.ts`, `townProps.ts`, `castleProps.ts`, `valeProps.ts`, `woodProps.ts`, `coastProps.ts`, `desertProps.ts`, `mineProps.ts` | Things on the map |
 | `ship.ts` | The Homeward, at the pier and at sea |
-| `tiles.ts`, `castleTiles.ts`, `valeTiles.ts`, `woodTiles.ts`, `coastTiles.ts` | The ground. In the Vale, one tile stands for a whole field or hill |
-| `enemies.ts`, `roadEnemies.ts`, `cryptEnemies.ts`, `woodEnemies.ts`, `coastEnemies.ts`, `bosses.ts` | Everything that fights. The picture has the id of the enemy |
-| `backdrops.ts`, `coastBackdrops.ts`, `title.ts` | Pictures that fill the screen |
+| `tiles.ts`, `castleTiles.ts`, `valeTiles.ts`, `woodTiles.ts`, `coastTiles.ts`, `desertTiles.ts`, `mineTiles.ts` | The ground. In the Vale, one tile stands for a whole field or hill |
+| `enemies.ts`, `roadEnemies.ts`, `cryptEnemies.ts`, `woodEnemies.ts`, `coastEnemies.ts`, `mineEnemies.ts`, `bosses.ts` | Everything that fights. The picture has the id of the enemy |
+| `backdrops.ts`, `coastBackdrops.ts`, `desertBackdrops.ts`, `title.ts` | Pictures that fill the screen |
 | `ui.ts` | Cursors, frames and marks |
 | `icon.ts` | The dragon's head that stands for the game on a home screen |
 

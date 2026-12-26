@@ -163,7 +163,7 @@ const tallyman = (): Canvas => {
   const disc = (x: number, y: number, r: number, seed: number): void => {
     const tone: readonly [Colour, Colour, Colour] = seed % 5 === 0 ? ['stone1', 'stone3', 'stone4'] : seed % 3 === 0 ? ['bark1', 'bark3', 'fire4'] : ['bark1', 'fire3', 'fire4'];
     canvas.ellipse(x, y, r + 1, r + 1, 'ink').ellipse(x, y, r, r, tone[1]).line(x - r + 1, y - 1, x, y - r + 1, tone[2]).line(x, y + r - 1, x + r - 1, y, tone[0]);
-    if (r > 2.6) canvas.set(Math.round(x), Math.round(y), 'bark0').set(Math.round(x), Math.round(y) + 1, 'bark0').set(Math.round(x), Math.round(y - r + 1), 'ink');
+    canvas.set(Math.round(x), Math.round(y), 'bark0').set(Math.round(x), Math.round(y) + 1, 'bark0').set(Math.round(x), Math.round(y - r + 1), 'ink');
   };
   // Arms, legs and body, all hung up out of discs
   const strings: readonly (readonly [number, number, number, number, number])[] = [

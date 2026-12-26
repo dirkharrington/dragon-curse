@@ -74,7 +74,7 @@ const RED = ['fire0', 'fire1'] as const;
 
 /** The board above a door, with one large digit or a sign on it. */
 const board = (canvas: Canvas, x: number, y: number, rows: readonly string[], ink: Colour = 'bark0'): Canvas => {
-  const wide = (rows[0]?.length ?? 0) + 6;
+  const wide = Math.max(...rows.map((row) => row.length)) + 6;
   return canvas.box(x - (wide >> 1), y, wide, rows.length + 4, 'fire3', 'bark0').rect(x - (wide >> 1) + 1, y + 1, wide - 2, 1, 'fire4').letters(rows, { '#': ink }, x - (wide >> 1) + 3, y + 2);
 };
 
@@ -184,7 +184,7 @@ const cactus = (): Canvas => {
 const amphora = (): Canvas => {
   const canvas = sculpt(18, 24, [{ ramp: CLAY, balls: [...limb([9, 14, 0, 6.4], [9, 19, 0, 4]), ...limb([9, 8, 0, 2.6], [9, 4, 0, 2.6])] }]);
   canvas.rect(5, 2, 8, 2, 'bark3').rect(6, 2, 6, 1, 'ink').line(5, 6, 3, 10, 'bark2').line(13, 6, 15, 10, 'bark1');
-  for (let x = 4; x < 15; x += 1) if (canvas.get(x, 13) !== null) canvas.set(x, 13, 'sky1').set(x, 15, x % 2 === 0 ? 'sky2' : 'sky1');
+  for (let x = 4; x < 15; x += 1) canvas.set(x, 13, 'sky1').set(x, 15, x % 2 === 0 ? 'sky2' : 'sky1');
   return canvas.outline('ink');
 };
 
