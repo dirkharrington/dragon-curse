@@ -1,4 +1,8 @@
+import type { Enemy } from '../../src/core/battle/battle';
+import type { Skill } from '../../src/core/battle/effects';
+import type { Gear, KeyItem, Potion } from '../../src/core/items/bag';
 import type { Song } from '../../src/core/music/song';
+import type { HeroPlan } from '../../src/core/party/hero';
 import { newGame, type GameState } from '../../src/core/state/state';
 import type { WorldMap } from '../../src/core/world/map';
 import type { GameContent } from '../../src/content/types';
@@ -9,6 +13,144 @@ const LEGEND: Legend = {
   terrains: { ',': 'grass', '~': 'water' },
   props: { T: 'oak', C: 'counter', F: 'flowers-red' },
 };
+
+/** Turns a list into a table by id. */
+export const byId = <T extends { readonly id: string }>(list: readonly T[]): Record<string, T> =>
+  Object.fromEntries(list.map((entry) => [entry.id, entry]));
+
+const skill = (id: string, changes: Partial<Skill>): Skill => ({
+  id,
+  name: id,
+  description: '',
+  cost: 0,
+  target: 'one-foe',
+  effects: [{ type: 'strike', power: 1, element: null }],
+  says: '{name} acts!',
+  ...changes,
+});
+
+const SKILLS: readonly Skill[] = [
+  skill('attack', {}),
+  skill('smash', { cost: 3, effects: [{ type: 'strike', power: 2, element: null }] }),
+  skill('mend', {
+    cost: 2,
+    target: 'one-ally',
+    effects: [{ type: 'heal', amount: 10, perWisdom: 0.5 }],
+  }),
+  skill('sparks', {
+    cost: 4,
+    target: 'all-foes',
+    effects: [{ type: 'blast', amount: 10, perWisdom: 1, element: 'fire' }],
+  }),
+  skill('lullaby', { cost: 1, effects: [{ type: 'afflict', status: 'sleep', chance: 1 }] }),
+  skill('venom', {
+    effects: [
+      { type: 'strike', power: 1, element: null },
+      { type: 'afflict', status: 'poison', chance: 1 },
+    ],
+  }),
+  skill('breather', { target: 'self', effects: [{ type: 'heal', amount: 5, perWisdom: 0 }] }),
+  skill('rear-up', { target: 'self', effects: [{ type: 'windUp', next: 'big-bite' }] }),
+  skill('big-bite', { effects: [{ type: 'strike', power: 3, element: null }] }),
+  skill('choir', { cost: 1, target: 'all-allies', effects: [{ type: 'heal', amount: 5, perWisdom: 0 }] }),
+];
+
+const level1 = [1, 'smash'] as const;
+
+const HEROES: readonly HeroPlan[] = [
+  {
+    id: 'rowan',
+    name: 'Rowan',
+    sprite: 'rowan',
+    base: { hp: 40, mp: 10, strength: 16, toughness: 8, agility: 10, wisdom: 4 },
+    growth: { hp: 5, mp: 1.5, strength: 2, toughness: 1.5, agility: 1, wisdom: 0.5 },
+    skills: [level1, [1, 'mend'], [2, 'sparks'], [3, 'lullaby'], [3, 'breather'], [3, 'venom']].map(
+      ([level, skillId]) => ({ level: level as number, skillId: skillId as string }),
+    ),
+    gear: { weapon: 'hammer' },
+  },
+  {
+    id: 'wren',
+    name: 'Wren',
+    sprite: 'pip',
+    base: { hp: 30, mp: 0, strength: 12, toughness: 6, agility: 20, wisdom: 2 },
+    growth: { hp: 4, mp: 0, strength: 2, toughness: 1, agility: 2, wisdom: 0 },
+    skills: [],
+    gear: {},
+  },
+];
+
+const enemy = (id: string, changes: Partial<Enemy>): Enemy => ({
+  id,
+  name: id,
+  about: '',
+  hp: 20,
+  attack: 14,
+  defence: 8,
+  agility: 5,
+  wisdom: 0,
+  elements: {},
+  immune: [],
+  xp: 5,
+  gold: 3,
+  drop: null,
+  moves: [{ skillId: 'attack', weight: 1 }],
+  isBoss: false,
+  ...changes,
+});
+
+const ENEMIES: readonly Enemy[] = [
+  enemy('Rat', {}),
+  enemy('Moth', { elements: { fire: 1.5, frost: 0.5 }, immune: ['sleep'] }),
+  enemy('Boss', {
+    hp: 200,
+    isBoss: true,
+    moves: [
+      { skillId: 'attack', weight: 1 },
+      { skillId: 'rear-up', weight: 0, every: 3 },
+    ],
+  }),
+];
+
+const potion = (id: string, changes: Partial<Potion>): Potion => ({
+  id,
+  kind: 'potion',
+  name: id,
+  description: '',
+  price: 10,
+  limit: 9,
+  target: 'one-ally',
+  effects: [{ type: 'heal', amount: 40, perWisdom: 0 }],
+  ...changes,
+});
+
+const gear = (id: string, slot: Gear['slot'], bonus: Gear['bonus'], changes: Partial<Gear> = {}): Gear => ({
+  id,
+  kind: 'gear',
+  name: id,
+  description: '',
+  price: 50,
+  slot,
+  bonus,
+  wearers: null,
+  ...changes,
+});
+
+const RELIC: KeyItem = { id: 'relic', kind: 'key', name: 'Relic', description: '', price: null, limit: 1 };
+
+const ITEMS = [
+  potion('minor-potion', { name: 'Minor Potion', description: 'Red.', limit: 2 }),
+  potion('feast', { target: 'all-allies' }),
+  potion('tonic', { effects: [{ type: 'restore', amount: 5 }] }),
+  potion('antidote', { effects: [{ type: 'cure', statuses: ['poison', 'sleep'] }] }),
+  potion('emberwake', { effects: [{ type: 'revive', share: 0.5 }] }),
+  potion('bitterroot', { effects: [{ type: 'repel', steps: 3 }] }),
+  RELIC,
+  gear('hammer', 'weapon', { attack: 4 }, { price: null }),
+  gear('sword', 'weapon', { attack: 10 }),
+  gear('bow', 'weapon', { attack: 12 }, { wearers: ['wren'] }),
+  gear('vest', 'armour', { defence: 6, maxHp: 10 }),
+];
 
 const SILENCE: Song = { loop: false, seconds: 1, voices: [] };
 
@@ -76,6 +218,21 @@ leave:
 again:
   - if: found
     then: [Found it.]
+trade:
+  - shop: stall
+  - Come again.
+duel:
+  - battle: [Rat]
+    background: cellar
+  - You won.
+bed:
+  - pay: 5
+    then:
+      - rest: everyone
+      - shrine: here
+    else: [Too poor.]
+purse:
+  - gold: 30
 `;
 
 /** Reads a map with the small set of letters used in the tests. */
@@ -97,9 +254,20 @@ export function makeContent(changes: Partial<GameContent> = {}): GameContent {
       counter: { id: 'counter', width: 1, height: 1, solid: ['#'], counter: true, flat: false },
       'flowers-red': { id: 'flowers-red', width: 1, height: 1, solid: ['.'], counter: false, flat: true },
     },
-    items: {
-      'minor-potion': { id: 'minor-potion', name: 'Minor Potion', description: 'Red.', limit: 2 },
+    items: byId(ITEMS),
+    heroes: byId(HEROES),
+    startingParty: ['rowan'],
+    skills: byId(SKILLS),
+    enemies: byId(ENEMIES),
+    zones: {
+      wilds: {
+        id: 'wilds',
+        steps: [2, 2],
+        background: 'cellar',
+        groups: [{ foes: ['Rat', 'Rat'], weight: 1 }],
+      },
     },
+    shops: { stall: { id: 'stall', name: 'Stall', stock: ['minor-potion', 'sword', 'hammer'] } },
     maps: { field: map(FIELD), shed: map(SHED) },
     scripts: parseScripts('test.yaml', SCRIPTS),
     songs: { calm: SILENCE },
@@ -110,5 +278,5 @@ export function makeContent(changes: Partial<GameContent> = {}): GameContent {
 
 /** A fresh game in the small world, with some of it changed. */
 export function makeState(content: GameContent, changes: Partial<GameState> = {}): GameState {
-  return { ...newGame(content, 1, 'Rowan'), ...changes };
+  return { ...newGame(content, 1), ...changes };
 }

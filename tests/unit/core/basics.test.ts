@@ -1,14 +1,23 @@
 import { describe, expect, it } from 'vitest';
 
-import { addToBag, countOf, type Item } from '../../../src/core/items/bag';
+import { addToBag, countOf, takeFromBag, type Potion } from '../../../src/core/items/bag';
 import { cuesBetween, type Song } from '../../../src/core/music/song';
 import { meets, withFlag } from '../../../src/core/state/conditions';
-import { lookup } from '../../../src/core/state/state';
+import { lookup } from '../../../src/core/state/lookup';
 import { BLOB_MASKS, blobIndex, neighbourMask, variantAt } from '../../../src/core/world/autotile';
 import { DIRECTIONS, opposite, stepFrom } from '../../../src/core/world/direction';
 
 describe('bag', () => {
-  const potion: Item = { id: 'potion', name: 'Potion', description: '', limit: 3 };
+  const potion: Potion = {
+    id: 'potion',
+    kind: 'potion',
+    name: 'Potion',
+    description: '',
+    price: 1,
+    limit: 3,
+    target: 'one-ally',
+    effects: [],
+  };
 
   it('counts what is in it', () => {
     expect(countOf({}, 'potion')).toBe(0);
@@ -22,6 +31,13 @@ describe('bag', () => {
 
   it.each([0, -1, 1.5])('refuses to add %d', (count) => {
     expect(() => addToBag({}, potion, count)).toThrow('Cannot add');
+    expect(() => takeFromBag({ potion: 2 }, 'potion', count)).toThrow('Cannot take');
+  });
+
+  it('gives items back and forgets the ones that are used up', () => {
+    expect(takeFromBag({ potion: 3, egg: 1 }, 'potion', 2)).toEqual({ potion: 1, egg: 1 });
+    expect(takeFromBag({ potion: 3, egg: 1 }, 'potion', 3)).toEqual({ egg: 1 });
+    expect(takeFromBag({}, 'potion', 1)).toBeNull();
   });
 });
 

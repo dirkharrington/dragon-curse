@@ -1,0 +1,60 @@
+import type { GameContent } from '../../content/types';
+import type { Status } from '../../core/battle/effects';
+import { levelAt, powerOf, type Hero, type Power } from '../../core/party/hero';
+import { lookup } from '../../core/state/lookup';
+import type { GameState } from '../../core/state/state';
+
+/** What the screens show about a hero at a glance. */
+export interface HeroCard {
+  readonly name: string;
+  readonly level: number;
+  readonly hp: number;
+  readonly maxHp: number;
+  readonly mp: number;
+  readonly maxMp: number;
+  /** Words for everything that ails the hero. */
+  readonly ailments: readonly string[];
+}
+
+/** One word for each status, because a colour alone does not reach everyone. */
+export const STATUS_WORDS: Readonly<Record<Status, string>> = {
+  poison: 'Poisoned',
+  burn: 'Burning',
+  sleep: 'Asleep',
+  silence: 'Silenced',
+  stun: 'Stunned',
+};
+
+/** What a stat is called on the screen. */
+export const STAT_WORDS: Readonly<Record<keyof Power, string>> = {
+  attack: 'Attack',
+  defence: 'Defence',
+  agility: 'Agility',
+  wisdom: 'Wisdom',
+  maxHp: 'Most HP',
+  maxMp: 'Most MP',
+};
+
+/** The card of one hero. */
+export function cardOf(content: GameContent, hero: Hero, ailments: readonly string[] = []): HeroCard {
+  const { maxHp, maxMp } = powerOf(content, hero);
+  return {
+    name: lookup(content.heroes, hero.id, 'hero').name,
+    level: levelAt(hero.xp),
+    hp: hero.hp,
+    maxHp,
+    mp: hero.mp,
+    maxMp,
+    ailments,
+  };
+}
+
+/** The cards of the whole party, outside a battle. */
+export function partyCards(content: GameContent, { party }: GameState): readonly HeroCard[] {
+  return party.map((hero) => cardOf(content, hero));
+}
+
+/** The card in words, for people who cannot see it. */
+export function cardWords({ name, hp, maxHp, mp, maxMp, ailments }: HeroCard): string {
+  return [name, `${hp} of ${maxHp} HP`, `${mp} of ${maxMp} MP`, ...ailments].join(', ');
+}

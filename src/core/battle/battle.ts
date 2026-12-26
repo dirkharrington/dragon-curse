@@ -1,0 +1,133 @@
+import type { LevelGain } from '../party/hero';
+import type { Element, Status } from './effects';
+
+/** What a fighter suffers from, with the rounds that are left. */
+export type Conditions = Readonly<Partial<Record<Status, number>>>;
+
+/** One fighter: a place in the party or among the foes. */
+export interface Who {
+  readonly side: 'party' | 'foes';
+  readonly index: number;
+}
+
+/** Elements that do half as much as usual, or half as much again. */
+export type Resistance = Readonly<Partial<Record<Element, 0.5 | 1.5>>>;
+
+/** Something an enemy may do in its turn. */
+export interface Move {
+  readonly skillId: string;
+  /** How likely it is compared with the others. */
+  readonly weight: number;
+  /** If set, it always happens in every round that this number divides. */
+  readonly every?: number;
+  /** If set, it only happens while no more than this share of health is left. */
+  readonly below?: number;
+}
+
+/** One kind of enemy. */
+export interface Enemy {
+  readonly id: string;
+  readonly name: string;
+  readonly about: string;
+  readonly hp: number;
+  readonly attack: number;
+  readonly defence: number;
+  readonly agility: number;
+  readonly wisdom: number;
+  /** How much of each element gets through, if it is not the usual amount. */
+  readonly elements: Resistance;
+  readonly immune: readonly Status[];
+  readonly xp: number;
+  readonly gold: number;
+  readonly drop: { readonly itemId: string; readonly chance: number } | null;
+  readonly moves: readonly Move[];
+  readonly isBoss: boolean;
+}
+
+/** Who fights, and where. */
+export interface Formation {
+  readonly foes: readonly string[];
+  readonly background: string;
+  readonly canFlee: boolean;
+}
+
+/** An area with random battles. */
+export interface Zone {
+  readonly id: string;
+  /** The fewest and the most steps from one battle to the next. */
+  readonly steps: readonly [min: number, max: number];
+  readonly background: string;
+  readonly groups: readonly { readonly foes: readonly string[]; readonly weight: number }[];
+}
+
+/** An enemy in a battle. */
+export interface Foe {
+  readonly enemyId: string;
+  /** The name with a letter when there are several of a kind. */
+  readonly name: string;
+  readonly hp: number;
+  readonly conditions: Conditions;
+  /** The skill it has prepared, if it gave a warning. */
+  readonly prepared: string | null;
+}
+
+/** A battle between two rounds, waiting for orders. */
+export interface Battle {
+  readonly formation: Formation;
+  /** The round that comes next, from 1. */
+  readonly round: number;
+  readonly foes: readonly Foe[];
+  /** What each hero suffers from, in the order of the party. */
+  readonly conditions: readonly Conditions[];
+  readonly escapes: number;
+}
+
+/** What a hero is told to do in a round. */
+export type Order =
+  | { readonly type: 'skill'; readonly skillId: string; readonly target: number }
+  | { readonly type: 'item'; readonly itemId: string; readonly target: number }
+  | { readonly type: 'guard' };
+
+/** How a battle ended. */
+export type BattleResult = 'won' | 'lost' | 'fled';
+
+/** Something that happened in a battle. */
+export type BattleEvent =
+  | { readonly type: 'battleStarted'; readonly formation: Formation; readonly names: readonly string[] }
+  | { readonly type: 'skillUsed'; readonly who: Who; readonly skillId: string }
+  | { readonly type: 'itemUsed'; readonly who: Who; readonly itemId: string }
+  | { readonly type: 'guarded'; readonly who: Who }
+  /** The turn was lost to a status. */
+  | { readonly type: 'turnLost'; readonly who: Who; readonly status: Status }
+  /** Something in the same round made the order impossible. */
+  | { readonly type: 'orderFailed'; readonly who: Who; readonly why: 'silence' | 'item' }
+  | {
+      readonly type: 'hurt';
+      readonly who: Who;
+      readonly amount: number;
+      readonly hp: number;
+      readonly isCritical: boolean;
+      /** Whether an element did more or less than usual. */
+      readonly match: 'weak' | 'strong' | null;
+      /** The status that caused it, or null for a blow. */
+      readonly by: Status | null;
+    }
+  | { readonly type: 'healed'; readonly who: Who; readonly amount: number; readonly hp: number }
+  | { readonly type: 'magicRestored'; readonly who: Who; readonly amount: number; readonly mp: number }
+  | { readonly type: 'magicSpent'; readonly who: Who; readonly mp: number }
+  | { readonly type: 'revived'; readonly who: Who; readonly hp: number }
+  | { readonly type: 'afflicted'; readonly who: Who; readonly status: Status }
+  | { readonly type: 'cured'; readonly who: Who; readonly status: Status }
+  /** Nothing about them needed changing. */
+  | { readonly type: 'unaffected'; readonly who: Who }
+  | { readonly type: 'fell'; readonly who: Who }
+  | { readonly type: 'fleeFailed' }
+  | { readonly type: 'battleWon'; readonly xp: number; readonly gold: number }
+  | {
+      readonly type: 'levelGained';
+      readonly index: number;
+      readonly gain: LevelGain;
+    }
+  | { readonly type: 'battleLost'; readonly gold: number }
+  /** Always the last event of a battle. */
+  | { readonly type: 'battleEnded'; readonly result: BattleResult };

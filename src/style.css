@@ -165,3 +165,52 @@ body {
     height: 62px;
   }
 }
+
+/* The box for copying a saved game and for pasting one. */
+.transfer {
+  width: min(480px, calc(100vw - 32px));
+  padding: 20px;
+  border: 2px solid var(--cream);
+  background: var(--dusk);
+  color: var(--light);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+.transfer::backdrop {
+  background: rgb(26 20 35 / 72%);
+}
+
+.transfer h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.transfer p {
+  margin: 8px 0 12px;
+}
+
+.transfer textarea {
+  width: 100%;
+  border: 2px solid var(--cream);
+  background: var(--ink);
+  color: var(--light);
+  font: 14px/1.4 ui-monospace, monospace;
+  resize: none;
+}
+
+.transfer div {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+  gap: 12px;
+}
+
+.transfer button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 2px solid var(--cream);
+  background: var(--plum);
+  color: var(--light);
+  font: inherit;
+  cursor: pointer;
+}

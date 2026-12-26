@@ -1,10 +1,12 @@
 import content from 'virtual:content';
 
 import { startGame } from './game/game';
+import { TRANSFER_WORDS } from './game/presenters/transfer';
 import { Speakers } from './platform/audio/speakers';
 import { ActionState } from './platform/input/actions';
 import { connectKeyboard, connectTouchPad } from './platform/input/devices';
 import { Store } from './platform/store';
+import { TransferBox } from './platform/transfer';
 import './style.css';
 
 const element = (id: string): HTMLElement => {
@@ -29,6 +31,7 @@ for (const name of ['keydown', 'pointerup'] as const) {
 const fixedSeed = new URLSearchParams(window.location.search).get('seed');
 
 const spoken = element('spoken');
+const dates = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
 
 startGame({
   parent: element('game'),
@@ -37,6 +40,9 @@ startGame({
   actions,
   speakers,
   store: new Store(() => window.localStorage, 'dragon-curse/'),
+  transfer: new TransferBox(element('stage'), TRANSFER_WORDS, () => navigator.clipboard),
+  now: () => Date.now(),
+  formatDate: (time) => dates.format(time),
   announce: (text) => {
     spoken.textContent = text;
   },

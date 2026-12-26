@@ -1,10 +1,10 @@
-import { addToBag } from '../items/bag';
+import { startBattle } from '../battle/fight';
+import { gainItem } from '../items/gain';
+import { rested } from '../party/hero';
 import { meets, withFlag } from '../state/conditions';
 import type { GameEvent, Outcome } from '../state/events';
-import { lookup, type Content, type GameState } from '../state/state';
-
-const fillIn = (text: string, state: GameState): string =>
-  text.replaceAll('{hero}', state.heroName);
+import { lookup } from '../state/lookup';
+import { leaderOf, MOST_GOLD, type Content, type GameState } from '../state/state';
 
 /** Runs lines until one has to wait for the player, or the script ends. */
 function runFrom(content: Content, start: GameState, scriptId: string, from: number): Outcome {
@@ -12,6 +12,9 @@ function runFrom(content: Content, start: GameState, scriptId: string, from: num
   const events: GameEvent[] = [];
   let state = start;
   let line = from;
+
+  const leader = lookup(content.heroes, leaderOf(state).id, 'hero');
+  const fillIn = (text: string): string => text.replaceAll('{hero}', leader.name);
 
   const pause = (): Outcome => ({ state: { ...state, script: { scriptId, line } }, events });
 
@@ -27,13 +30,13 @@ function runFrom(content: Content, start: GameState, scriptId: string, from: num
     }
     switch (step.op) {
       case 'say':
-        events.push({ type: 'said', speaker: step.speaker, text: fillIn(step.text, state) });
+        events.push({ type: 'said', speaker: step.speaker, text: fillIn(step.text) });
         return pause();
       case 'ask':
         events.push({
           type: 'asked',
           speaker: step.speaker,
-          text: fillIn(step.text, state),
+          text: fillIn(step.text),
           options: step.options.map(({ label }) => label),
         });
         return pause();
@@ -41,14 +44,14 @@ function runFrom(content: Content, start: GameState, scriptId: string, from: num
         events.push({ type: 'waited', ms: step.ms });
         return pause();
       case 'give': {
-        const bag = addToBag(state.bag, lookup(content.items, step.itemId, 'item'), step.count);
-        if (bag === null) {
+        const gained = gainItem(content, state, step.itemId, step.count);
+        if (gained === null) {
           // Stopping here leaves the `once` flag alone, so the item is never lost.
           events.push({ type: 'bagFull', itemId: step.itemId });
           line = script.length;
           return pause();
         }
-        state = { ...state, bag };
+        state = gained;
         if (step.once !== null) {
           state = { ...state, flags: withFlag(state.flags, step.once, true) };
           events.push({ type: 'flagChanged', flag: step.once, isSet: true });
@@ -56,6 +59,38 @@ function runFrom(content: Content, start: GameState, scriptId: string, from: num
         events.push({ type: 'itemGained', itemId: step.itemId, count: step.count });
         return pause();
       }
+      case 'gold':
+        state = { ...state, gold: Math.min(MOST_GOLD, state.gold + step.amount) };
+        events.push({ type: 'goldGained', amount: step.amount });
+        return pause();
+      case 'shop':
+        events.push({ type: 'shopOpened', shopId: step.shopId });
+        return pause();
+      case 'battle': {
+        const { foes, background } = step;
+        const battle = startBattle(content, state, { foes, background, canFlee: false });
+        state = battle.state;
+        events.push(...battle.events);
+        return pause();
+      }
+      case 'pay':
+        if (state.gold >= step.amount) {
+          state = { ...state, gold: state.gold - step.amount };
+          events.push({ type: 'goldPaid', amount: step.amount });
+          line += 1;
+        } else {
+          line = step.target;
+        }
+        break;
+      case 'rest':
+        state = { ...state, party: state.party.map((hero) => rested(content, hero)) };
+        events.push({ type: 'rested' });
+        line += 1;
+        break;
+      case 'shrine':
+        state = { ...state, shrine: state.position };
+        line += 1;
+        break;
       case 'jump':
         line = step.target;
         break;
@@ -95,7 +130,7 @@ export function startScript(content: Content, state: GameState, scriptId: string
 
 /** Goes on after the line that is waiting. Does nothing during a question. */
 export function continueScript(content: Content, state: GameState): Outcome {
-  if (state.script === null) {
+  if (state.script === null || state.battle !== null) {
     return { state, events: [] };
   }
   const { scriptId, line } = state.script;
@@ -108,7 +143,7 @@ export function continueScript(content: Content, state: GameState): Outcome {
 
 /** Answers the question that is waiting. Ignores answers that do not exist. */
 export function chooseOption(content: Content, state: GameState, option: number): Outcome {
-  if (state.script === null) {
+  if (state.script === null || state.battle !== null) {
     return { state, events: [] };
   }
   const { scriptId, line } = state.script;

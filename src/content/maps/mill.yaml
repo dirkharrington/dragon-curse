@@ -1,0 +1,41 @@
+id: mill
+name: Hearthmere Mill
+music: village
+ground: |2
+  ##############
+  ##############
+  #____________#
+  #____________#
+  #____________#
+  #____________#
+  #____________#
+  #____________#
+  ######_#######
+props: |2
+  ..............
+  ..............
+  .......FF.....
+  .F............
+  .FF...........
+  ..............
+  ............F.
+  .o.........FF.
+  ......m.......
+place:
+  - { prop: millstones, at: [4, 2] }
+  - { prop: bookshelf, at: [10, 2] }
+  - { prop: table, at: [3, 6] }
+  - { prop: hole, at: [11, 5] }
+  - { prop: hatch, at: [11, 5], when: '!cellar-open' }
+people:
+  - { id: tilda, sprite: tilda, at: [9, 4], script: tilda }
+exits:
+  - { at: [6, 8], to: [hearthmere, 39, 11, down] }
+  - { at: [11, 5], to: [mill-cellar, 3, 3, down] }
+spots:
+  - { id: millstones, at: [4, 3], on: search, script: millstones }
+  - { id: millstones-middle, at: [5, 3], on: search, script: millstones }
+  - { id: millstones-right, at: [6, 3], on: search, script: millstones }
+  - { id: mill-books, at: [10, 2], on: search, script: mill-books }
+  - { id: mill-books-right, at: [11, 2], on: search, script: mill-books-right }
+  - { id: hatch, at: [11, 5], on: search, script: hatch, when: '!cellar-open' }

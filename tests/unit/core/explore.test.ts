@@ -17,7 +17,7 @@ const walk = (state: GameState, direction: Direction) =>
 
 describe('beginGame', () => {
   it('starts at the start with the opening scene', () => {
-    const { state, events } = beginGame(content, 3, 'Rowan');
+    const { state, events } = beginGame(content, 3);
     expect(state.position).toEqual(content.start);
     expect(events[0]).toEqual({ type: 'scriptStarted', scriptId: 'opening' });
     expect(state.script).toEqual({ scriptId: 'opening', line: 0 });
@@ -65,7 +65,7 @@ describe('walking', () => {
   });
 
   it('stands still while someone speaks', () => {
-    const { state } = beginGame(content, 3, 'Rowan');
+    const { state } = beginGame(content, 3);
     expect(walk(state, 'up')).toEqual({ state, events: [] });
     expect(perform(content, state, { type: 'interact' })).toEqual({ state, events: [] });
     expect(perform(content, state, { type: 'continue' }).events[0]?.type).toBe('said');

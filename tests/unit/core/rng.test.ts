@@ -58,3 +58,25 @@ describe('Dice', () => {
     expect(() => dice.pick('loot', [])).toThrow('empty list');
   });
 });
+
+describe('weighted', () => {
+  it('picks heavier entries more often and weightless ones never', () => {
+    const dice = new Dice(createRng(5));
+    const counts = { a: 0, b: 0, c: 0 };
+    for (let roll = 0; roll < 4000; roll += 1) {
+      const { id } = dice.weighted('battle', [
+        { id: 'a', weight: 3 },
+        { id: 'b', weight: 0 },
+        { id: 'c', weight: 1 },
+      ] as const);
+      counts[id] += 1;
+    }
+    expect(counts.b).toBe(0);
+    expect(counts.a / counts.c).toBeGreaterThan(2.6);
+    expect(counts.a / counts.c).toBeLessThan(3.4);
+  });
+
+  it('needs something to pick from', () => {
+    expect(() => new Dice(createRng(1)).weighted('battle', [])).toThrow('without any weight');
+  });
+});

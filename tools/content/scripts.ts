@@ -6,7 +6,10 @@ import type { Script } from '../../src/core/script/instructions';
 import { conditions, position, problemsOf } from './shapes';
 
 /** Words with a meaning of their own. Any other word before a colon is a speaker. */
-const KEYWORDS = ['ask', 'if', 'set', 'clear', 'give', 'warp', 'sound', 'wait', 'face'] as const;
+const KEYWORDS = [
+  ...['ask', 'if', 'set', 'clear', 'give', 'warp', 'sound', 'wait', 'face'],
+  ...['gold', 'pay', 'rest', 'shrine', 'shop', 'battle'],
+] as const;
 
 const id = z.string().min(1);
 const nested = z.lazy(() => z.array(stepShape).min(1));
@@ -69,6 +72,18 @@ const stepShape: z.ZodType<Step> = z.union([
     .transform(
       (step): Step => ({ kind: 'face', actorId: step.face[0], direction: step.face[1] }),
     ),
+  z.strictObject({ gold: z.int().min(1) }).transform((step): Step => ({ kind: 'gold', amount: step.gold })),
+  z
+    .strictObject({ pay: z.int().min(1), then: nested, else: nested })
+    .transform(
+      (step): Step => ({ kind: 'pay', amount: step.pay, then: step.then, otherwise: step.else }),
+    ),
+  z.strictObject({ rest: z.literal('everyone') }).transform((): Step => ({ kind: 'rest' })),
+  z.strictObject({ shrine: z.literal('here') }).transform((): Step => ({ kind: 'shrine' })),
+  z.strictObject({ shop: id }).transform((step): Step => ({ kind: 'shop', shopId: step.shop })),
+  z
+    .strictObject({ battle: z.array(id).min(1).max(6), background: id })
+    .transform((step): Step => ({ kind: 'battle', foes: step.battle, background: step.background })),
   speech,
 ]);
 

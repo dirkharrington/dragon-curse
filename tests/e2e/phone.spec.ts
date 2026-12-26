@@ -13,7 +13,7 @@ test('the game can be played with a thumb', async ({ page }) => {
   const spoken = page.locator('#spoken');
   await expect(spoken).toHaveText('New Game');
   await page.getByRole('button', { name: 'Down' }).tap();
-  await expect(spoken).toHaveText('Settings');
+  await expect(spoken).toHaveText('Load');
   await page.getByRole('button', { name: 'Up' }).tap();
   await page.waitForTimeout(400);
   await expect(page).toHaveScreenshot('phone-title.png');

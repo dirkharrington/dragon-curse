@@ -1,0 +1,230 @@
+import Phaser from 'phaser';
+
+import type {
+  Fact,
+  PageButton,
+  PagePart,
+  PageView,
+  QuestionView,
+  SideView,
+  StepperView,
+} from '../presenters/pages/page';
+import { wrap, type FontWidths } from '../presenters/text';
+import { VIEW } from '../presenters/view';
+import { HeroRow } from './heroRow';
+import { Label } from './label';
+import { MenuList, menuSize, type Pointing } from './menuList';
+import { textBlock } from './textBlock';
+import { THEME } from './theme';
+import { Window } from './window';
+
+const { window: padding, gap } = THEME.space;
+const { lineHeight } = THEME.font;
+const BAR_TEXT_Y = 7;
+/** Between a value, the arrow behind it and what it becomes. */
+const TREND_GAP = 4;
+const ARROW_REACH = 12;
+
+/** What the board does with a mouse or a finger. */
+export interface BoardHandlers {
+  readonly onPoint: (part: PagePart, index: number) => void;
+  readonly onTap: (part: PagePart | PageButton, index: number) => void;
+}
+
+/** Everything a page shows, drawn once. A page that has changed gets a new board. */
+export class PageBoard extends Phaser.GameObjects.Container {
+  constructor(
+    scene: Phaser.Scene,
+    view: PageView,
+    private readonly widths: FontWidths,
+    private readonly handlers: BoardHandlers,
+  ) {
+    super(scene, 0, 0);
+    scene.add.existing(this);
+    const isPickingHero = view.side?.kind === 'party' && view.side.cursor !== null;
+    this.#addBar(view);
+    this.#addList(view, view.question === null && view.stepper === null && !isPickingHero);
+    this.#addSide(view.side);
+    this.#addDetail(view.detail);
+    if (view.question !== null) {
+      this.#addQuestion(view.question);
+    }
+    if (view.stepper !== null) {
+      this.#addStepper(view.stepper);
+    }
+  }
+
+  #window({ x, y, width, height }: Phaser.Types.Math.RectangleLike): Window {
+    const window = new Window(this.scene, x, y, { width, height });
+    this.add(window);
+    return window;
+  }
+
+  /** Makes a label react to a mouse or a finger, with some room around the letters. */
+  #listen(label: Label, onTap: () => void, onPoint?: () => void): Phaser.GameObjects.Zone {
+    const zone = new Phaser.GameObjects.Zone(
+      this.scene,
+      label.x + label.width * (0.5 - label.originX),
+      label.y + lineHeight / 2 - 1,
+      label.width + THEME.space.cursor,
+      lineHeight + 6,
+    );
+    zone.setInteractive({ useHandCursor: true });
+    zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onTap);
+    if (onPoint !== undefined) {
+      zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, onPoint);
+    }
+    return zone;
+  }
+
+  #pointingAt(part: PagePart): Pointing {
+    return {
+      onPoint: (index) => {
+        this.handlers.onPoint(part, index);
+      },
+      onTap: (index) => {
+        this.handlers.onTap(part, index);
+      },
+    };
+  }
+
+  #addBar({ title, tabs, tab, corner }: PageView): void {
+    const bar = this.#window(THEME.page.bar);
+    const back = new Phaser.GameObjects.Image(this.scene, padding, BAR_TEXT_Y + 1, 'sprites', 'ui/back');
+    const name = new Label(this.scene, padding + THEME.space.cursor, BAR_TEXT_Y, title);
+    bar.add([
+      back.setOrigin(0, 0),
+      name,
+      this.#listen(name, () => {
+        this.handlers.onTap('back', 0);
+      }),
+    ]);
+    let x = name.x + Math.ceil(name.width) + THEME.page.tabGap * 2;
+    tabs.forEach((text, index) => {
+      const label = new Label(this.scene, x, BAR_TEXT_Y, text, index === tab ? 'accent' : 'quiet');
+      bar.add([
+        label,
+        this.#listen(label, () => {
+          this.handlers.onTap('tab', index);
+        }),
+      ]);
+      if (index === tab) {
+        const line = new Phaser.GameObjects.Graphics(this.scene, { x, y: BAR_TEXT_Y + lineHeight - 2 });
+        bar.add(line.fillStyle(THEME.text.accent).fillRect(0, 0, Math.ceil(label.width) - 1, 1));
+      }
+      x += Math.ceil(label.width) + THEME.page.tabGap;
+    });
+    bar.add(new Label(this.scene, bar.width - padding, BAR_TEXT_Y, corner, 'quiet').setOrigin(1, 0));
+  }
+
+  #addList({ list, empty, side }: PageView, isActive: boolean): void {
+    const { list: place, bar } = THEME.page;
+    // With nothing at the side, the list has all the room to itself.
+    const window = this.#window(side === null ? { ...place, width: bar.width } : place);
+    if (list === null) {
+      window.add([...textBlock(this.scene, this.widths, empty, this.#inside(window), 'quiet')]);
+    } else {
+      new MenuList(this.scene, window, list, this.#pointingAt('row')).refresh(isActive);
+    }
+  }
+
+  #inside(window: Window): { readonly x: number; readonly y: number; readonly width: number } {
+    return { x: padding, y: padding, width: window.width - padding * 2 };
+  }
+
+  #addSide(side: SideView | null): void {
+    if (side === null) {
+      return;
+    }
+    const window = this.#window(THEME.page.side);
+    const { heroHeight } = THEME.page;
+    if (side.kind === 'party') {
+      side.heroes.forEach((hero, index) => {
+        const row = new HeroRow(this.scene, padding, padding + index * heroHeight, 'tall');
+        row.listen(index, window.width - padding * 2, heroHeight, this.#pointingAt('hero'));
+        window.add(row.show(hero, index === side.cursor ? 'cursor' : null));
+      });
+      return;
+    }
+    window.add(new Label(this.scene, padding, padding, side.title, 'accent'));
+    side.facts.forEach((fact, index) => {
+      this.#addFact(window, fact, padding + (index + 1) * lineHeight);
+    });
+  }
+
+  #addFact(window: Window, { label, value, next, trend }: Fact, y: number): void {
+    const right = window.width - padding;
+    window.add(new Label(this.scene, padding, y, label, 'quiet'));
+    if (next === undefined) {
+      window.add(new Label(this.scene, right, y, value).setOrigin(1, 0));
+      return;
+    }
+    const isBetter = trend === 'up';
+    const then = new Label(this.scene, right, y, next, isBetter ? 'better' : 'worse').setOrigin(1, 0);
+    const picture = isBetter ? 'ui/up' : 'ui/down';
+    const arrow = new Phaser.GameObjects.Image(this.scene, right - then.width - TREND_GAP, y + 2, 'sprites', picture);
+    const now = new Label(this.scene, arrow.x - arrow.width - TREND_GAP, y, value).setOrigin(1, 0);
+    window.add([then, arrow.setOrigin(1, 0), now]);
+  }
+
+  #addDetail(detail: string): void {
+    const window = this.#window(THEME.page.detail);
+    window.add([...textBlock(this.scene, this.widths, detail, this.#inside(window))]);
+  }
+
+  /** A window in the middle of the screen, in front of the page. */
+  #dialog(width: number, height: number): Window {
+    const veil = new Phaser.GameObjects.Graphics(this.scene);
+    veil.fillStyle(THEME.window.shade, THEME.alpha.dim).fillRect(0, 0, VIEW.width, VIEW.height);
+    this.add(veil);
+    return this.#window({
+      x: Math.round((VIEW.width - width) / 2),
+      y: Math.round((VIEW.height - height) / 2),
+      width,
+      height,
+    });
+  }
+
+  #addQuestion({ text, answers }: QuestionView): void {
+    const width = THEME.menuWidth.question;
+    const top = wrap(text, this.widths, width - padding * 2).length * lineHeight + gap;
+    const { height } = menuSize(answers.items, this.widths);
+    const window = this.#dialog(width, height + top);
+    window.add([...textBlock(this.scene, this.widths, text, this.#inside(window))]);
+    new MenuList(this.scene, window, answers, this.#pointingAt('answer'), top);
+  }
+
+  #addStepper({ label, count, most, total }: StepperView): void {
+    const width = THEME.menuWidth.question;
+    const window = this.#dialog(width, lineHeight * 4 + gap * 2 + padding * 2 - 3);
+    const middle = width / 2;
+    const countY = padding + lineHeight + gap;
+    const number = new Label(this.scene, middle, countY, String(count), 'accent').setOrigin(0.5, 0);
+    const tap = (part: PageButton) => () => {
+      this.handlers.onTap(part, 0);
+    };
+    const arrow = (by: 1 | -1): Phaser.GameObjects.Image => {
+      const image = new Phaser.GameObjects.Image(
+        this.scene,
+        middle + by * (number.width / 2 + ARROW_REACH),
+        countY + lineHeight / 2 - 1,
+        'sprites',
+        'ui/back',
+      );
+      image.setFlipX(by > 0).setInteractive({ useHandCursor: true });
+      image.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, tap(by > 0 ? 'more' : 'less'));
+      return image;
+    };
+    const accept = new Label(this.scene, middle, countY + lineHeight * 2 + gap, 'OK', 'accent');
+    window.add([
+      new Label(this.scene, padding, padding, label),
+      new Label(this.scene, width - padding, padding, `Up to ${most}`, 'quiet').setOrigin(1, 0),
+      number,
+      arrow(-1),
+      arrow(1),
+      new Label(this.scene, middle, countY + lineHeight, total, 'quiet').setOrigin(0.5, 0),
+      accept.setOrigin(0.5, 0),
+      this.#listen(accept, tap('accept')),
+    ]);
+  }
+}

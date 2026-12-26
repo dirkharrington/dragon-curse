@@ -38,6 +38,7 @@ const mapShape = z.strictObject({
   spots: z
     .array(z.strictObject({ id, at, on: z.enum(['touch', 'search']), script: id, when }))
     .default([]),
+  zones: z.record(id, id).default({}),
 });
 
 const EMPTY = '.';
@@ -105,5 +106,6 @@ export function parseMap(file: string, text: string, legend: Legend): WorldMap {
     actors: source.people.map(({ at: [x, y], ...person }) => ({ ...person, x, y })),
     exits: source.exits.map(({ at: [x, y], to }) => ({ x, y, to })),
     spots: source.spots.map(({ at: [x, y], ...spot }) => ({ ...spot, x, y })),
+    zones: source.zones,
   };
 }

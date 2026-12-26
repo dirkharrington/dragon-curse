@@ -1,7 +1,9 @@
+import { riskEncounter } from '../battle/encounters';
 import { startScript } from '../script/run';
 import { meets, type Flags } from '../state/conditions';
 import type { GameEvent, Outcome } from '../state/events';
-import { lookup, type Content, type GameState } from '../state/state';
+import { lookup } from '../state/lookup';
+import { isFree, type Content, type GameState } from '../state/state';
 import { opposite, stepFrom, type Direction, type Point } from './direction';
 import { isInside, terrainAt, type Actor, type PlacedProp, type Spot, type WorldMap } from './map';
 
@@ -60,9 +62,17 @@ const spotAt = (
 ): Spot | undefined =>
   map.spots.find((spot) => spot.on === on && isAt(spot, at) && meets(flags, spot.when));
 
-/** Takes one step, or only turns when the way is blocked. */
-export function move(content: Content, state: GameState, direction: Direction): Outcome {
-  if (state.script !== null) {
+/**
+ * Takes one step, or only turns when the way is blocked. `encounterRate` is how
+ * much the step counts towards the next battle.
+ */
+export function move(
+  content: Content,
+  state: GameState,
+  direction: Direction,
+  encounterRate = 1,
+): Outcome {
+  if (!isFree(state)) {
     return { state, events: [] };
   }
   const map = currentMap(content, state);
@@ -94,7 +104,13 @@ export function move(content: Content, state: GameState, direction: Direction): 
     const outcome = startScript(content, walked, spot.script);
     return { state: outcome.state, events: [...events, ...outcome.events] };
   }
-  return { state: walked, events };
+
+  const zoneId = map.zones[terrainAt(map, to) as string];
+  if (zoneId === undefined) {
+    return { state: walked, events };
+  }
+  const risk = riskEncounter(content, walked, zoneId, encounterRate);
+  return { state: risk.state, events: [...events, ...risk.events] };
 }
 
 /** The person in front of the party, also when a counter stands between them. */
@@ -114,7 +130,7 @@ export function personInFront(content: Content, state: GameState): Actor | undef
 
 /** Talks to whoever is in front, or searches the square in front or underfoot. */
 export function interact(content: Content, state: GameState): Outcome {
-  if (state.script !== null) {
+  if (!isFree(state)) {
     return { state, events: [] };
   }
   const map = currentMap(content, state);

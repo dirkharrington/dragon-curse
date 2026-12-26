@@ -16,5 +16,8 @@ export const TERRAINS: readonly TerrainEntry[] = [
   { id: 'flagstone', letter: '-', kind: 'plain', walkable: true },
   { id: 'bridge', letter: 'H', kind: 'plain', walkable: true },
   { id: 'wall', letter: '#', kind: 'wall', walkable: false },
+  { id: 'brick-wall', letter: 'B', kind: 'wall', walkable: false },
+  { id: 'earth', letter: '.', kind: 'plain', walkable: true },
+  { id: 'rock-wall', letter: 'R', kind: 'wall', walkable: false },
   { id: 'void', letter: ' ', kind: 'plain', walkable: false },
 ];

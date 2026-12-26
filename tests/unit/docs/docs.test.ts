@@ -7,10 +7,19 @@ import { makeContent } from '../../helpers/world';
 describe('buildReference', () => {
   it('lists items, characters and maps', () => {
     const pages = buildReference(makeContent(), [{ name: 'A | B', sprite: 'ab', about: 'Two.' }]);
-    expect(pages.get('items.md')).toContain('| Minor Potion | Red. | 2 | `minor-potion` |');
+    expect(pages.get('items.md')).toContain(
+      '| Minor Potion | Potion | Red. | Up to 2 | 10 | `minor-potion` |',
+    );
     expect(pages.get('characters.md')).toContain('| A \\| B | Two. | `ab` |');
     expect(pages.get('maps.md')).toContain('| Field | 6 x 4 | 2 | Shed | `field` |');
     expect(buildReference(makeContent()).get('characters.md')).toContain('Rowan');
+  });
+
+  it('lists what heroes learn and what they fight', () => {
+    const pages = buildReference(makeContent());
+    expect(pages.get('skills.md')).toContain('| Rowan | 1 | smash | 3 |');
+    expect(pages.get('enemies.md')).toContain('| weak to fire, resists frost | attack |');
+    expect(pages.get('enemies.md')).toContain('| Boss (boss) |');
   });
 
   it('names a map by its id when it is missing', () => {

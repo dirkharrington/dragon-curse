@@ -29,22 +29,17 @@ export class HudScene extends Phaser.Scene {
     this.#banner = null;
     this.#place = null;
     this.#narrator = new Narrator();
-    this.#box = new DialogueBox(this, this.services.art.widths, {
-      onPoint: () => {
-        this.services.playSound('cursor');
-      },
-      onTap: () => {
-        this.services.tap();
-      },
-    });
+    this.#box = new DialogueBox(this, this.services.art.widths, (menu) =>
+      this.services.pointingAt(menu),
+    );
   }
 
   override update(time: number): void {
-    const field = this.services.field;
-    if (field === null) {
+    const { game } = this.services;
+    if (game === null) {
       return;
     }
-    const { dialogue, hero, scroll, place } = field;
+    const { dialogue, hero, scroll, place } = game.field;
     if (!dialogue.isOpen) {
       // The box stays where it is until the conversation is over.
       this.#isOnTop = isBoxOnTop(hero.y - scroll.y);
@@ -53,6 +48,10 @@ export class HudScene extends Phaser.Scene {
     if (isNewPlace) {
       this.#place = place.id;
       this.#showName(place.name);
+    }
+    if (dialogue.isOpen && this.#isOnTop) {
+      // The name must not hang out from behind the box.
+      this.#banner?.setVisible(false);
     }
     this.#box.sync(dialogue, this.services.clock(time), this.#isOnTop);
     const words = this.#narrator.tell(isNewPlace ? place.name : null, dialogue);

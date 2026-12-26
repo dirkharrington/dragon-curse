@@ -1,0 +1,150 @@
+import type { GameContent } from '../../src/content/types';
+import { ATTACK } from '../../src/core/battle/effects';
+import type { Item } from '../../src/core/items/bag';
+import type { ArtFacts } from './validate';
+
+/** A part of the content that others can refer to. */
+type Table = 'items' | 'skills' | 'enemies' | 'zones' | 'shops';
+
+const NAMES: Readonly<Record<Table, string>> = {
+  items: 'item',
+  skills: 'skill',
+  enemies: 'enemy',
+  zones: 'zone',
+  shops: 'shop',
+};
+
+/**
+ * Checks everything that battles, shops and the party need: that whatever is
+ * named exists, and that whatever exists is used. Returns one line for each problem.
+ */
+export function findRuleProblems(
+  content: GameContent,
+  art: ArtFacts,
+  checkText: (where: string, text: string) => void,
+): readonly string[] {
+  const problems: string[] = [];
+  const used: Record<Table, Set<string>> = {
+    items: new Set(),
+    skills: new Set([ATTACK]),
+    enemies: new Set(),
+    zones: new Set(),
+    shops: new Set(),
+  };
+  const report = (where: string, what: string): void => {
+    problems.push(`${where}: ${what}`);
+  };
+  const use = (where: string, table: Table, id: string): void => {
+    used[table].add(id);
+    if (!Object.hasOwn(content[table], id)) {
+      report(where, `names the ${NAMES[table]} "${id}", which does not exist`);
+    }
+  };
+  const checkBackground = (where: string, background: string): void => {
+    if (!art.backgrounds.has(background)) {
+      report(where, `is fought on "${background}", which nobody has painted`);
+    }
+  };
+  const { items, skills, enemies, zones, shops, heroes, maps, scripts } = content;
+
+  for (const [id, script] of Object.entries(scripts)) {
+    for (const line of script) {
+      const where = `script ${id}`;
+      if (line.op === 'give') {
+        used.items.add(line.itemId);
+      }
+      if (line.op === 'shop') {
+        use(where, 'shops', line.shopId);
+      }
+      if (line.op === 'battle') {
+        line.foes.forEach((foe) => {
+          use(where, 'enemies', foe);
+        });
+        checkBackground(where, line.background);
+      }
+    }
+  }
+
+  for (const map of Object.values(maps)) {
+    for (const [terrain, zone] of Object.entries(map.zones)) {
+      use(`map ${map.id}`, 'zones', zone);
+      if (!map.terrain.includes(terrain)) {
+        report(`map ${map.id}`, `has creatures on "${terrain}", but none of that ground`);
+      }
+    }
+  }
+
+  for (const zone of Object.values(zones)) {
+    checkBackground(`zone ${zone.id}`, zone.background);
+    zone.groups.flatMap(({ foes }) => foes).forEach((foe) => {
+      use(`zone ${zone.id}`, 'enemies', foe);
+    });
+  }
+
+  for (const enemy of Object.values(enemies)) {
+    const where = `enemy ${enemy.id}`;
+    checkText(where, enemy.name + enemy.about);
+    if (!art.enemyPictures.has(enemy.id)) {
+      report(where, 'has no picture');
+    }
+    enemy.moves.forEach(({ skillId }) => {
+      use(where, 'skills', skillId);
+    });
+    if (enemy.drop !== null) {
+      use(where, 'items', enemy.drop.itemId);
+    }
+  }
+
+  for (const skill of Object.values(skills)) {
+    checkText(`skill ${skill.id}`, skill.name + skill.description + skill.says);
+    for (const effect of skill.effects) {
+      if (effect.type === 'windUp') {
+        use(`skill ${skill.id}`, 'skills', effect.next);
+      }
+    }
+  }
+
+  for (const hero of Object.values(heroes)) {
+    const where = `hero ${hero.id}`;
+    hero.skills.forEach(({ skillId }) => {
+      use(where, 'skills', skillId);
+    });
+    for (const [slot, itemId] of Object.entries(hero.gear)) {
+      use(where, 'items', itemId);
+      const item = items[itemId];
+      if (item !== undefined && (item.kind !== 'gear' || item.slot !== slot)) {
+        report(where, `cannot wear "${itemId}" as ${slot}`);
+      }
+    }
+  }
+  for (const id of content.startingParty) {
+    if (!Object.hasOwn(heroes, id)) {
+      report('start', `begins with the hero "${id}", who does not exist`);
+    }
+  }
+
+  for (const shop of Object.values(shops)) {
+    const where = `shop ${shop.id}`;
+    checkText(where, shop.name);
+    for (const itemId of shop.stock) {
+      use(where, 'items', itemId);
+      const item: Item | undefined = items[itemId];
+      if (item?.price === null) {
+        report(where, `sells "${itemId}", which has no price`);
+      }
+    }
+  }
+
+  for (const item of Object.values(items)) {
+    checkText(`item ${item.id}`, item.name + item.description);
+  }
+
+  for (const table of Object.keys(NAMES) as Table[]) {
+    for (const id of Object.keys(content[table])) {
+      if (!used[table].has(id)) {
+        report(`${NAMES[table]} ${id}`, 'is never used');
+      }
+    }
+  }
+  return problems;
+}

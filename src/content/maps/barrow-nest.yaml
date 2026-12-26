@@ -1,0 +1,40 @@
+id: barrow-nest
+name: The Nest
+music: cellar
+ground: |2
+  RRRRRRRRRRRRRRRRR
+  RRRRRRRRRRRRRRRRR
+  RRR...........RRR
+  RR.............RR
+  RR.............RR
+  RR.............RR
+  RRR...........RRR
+  RRRRRRR...RRRRRRR
+  RRRRRRR...RRRRRRR
+  RRRRR.......RRRRR
+  RRRRR.......RRRRR
+  RRRRR.......RRRRR
+  RRRRRRRR.RRRRRRRR
+props: |2
+  .................
+  .................
+  ...i.........i...
+  ..z..........nz..
+  ...z.........z...
+  ..n.zzz.zzzz.....
+  ....n..z...z.....
+  .................
+  .................
+  .....u.....i.....
+  .................
+  .....i.....n.....
+  .................
+place:
+  - { prop: gnawbrand-asleep, at: [6, 3], when: '!beat-gnawbrand' }
+exits:
+  - { at: [8, 12], to: [old-barrow, 24, 16, down] }
+spots:
+  - { id: gnawbrand-left, at: [7, 7], on: touch, script: gnawbrand, when: '!beat-gnawbrand' }
+  - { id: gnawbrand, at: [8, 7], on: touch, script: gnawbrand, when: '!beat-gnawbrand' }
+  - { id: gnawbrand-right, at: [9, 7], on: touch, script: gnawbrand, when: '!beat-gnawbrand' }
+  - { id: scabbard, at: [8, 4], on: search, script: scabbard, when: '!has-scabbard' }

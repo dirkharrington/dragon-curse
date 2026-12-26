@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
 import { DialogueModel } from '../../../src/game/presenters/dialogue';
-import { MenuModel } from '../../../src/game/presenters/menu';
+import { firstShown, MenuModel } from '../../../src/game/presenters/menu';
 import {
   adjust,
+  beatMs,
   cycle,
   DEFAULT_SETTINGS,
-  isSettingName,
+  encounterRate,
   lettersPerSecond,
   parseSettings,
-  settingsMenu,
 } from '../../../src/game/presenters/settings';
 import { measure, paginate, wrap } from '../../../src/game/presenters/text';
-import { cameraScroll, fitZoom, isBoxOnTop } from '../../../src/game/presenters/view';
+import { cameraScroll, fitZoom, isBoxOnTop, spreadOut } from '../../../src/game/presenters/view';
 
 const WIDTHS = Object.fromEntries(Array.from('abcdefghijklmnopqrstuvwxyz ', (letter) => [letter, 1]));
 
@@ -55,6 +55,17 @@ describe('MenuModel', () => {
     expect(model.selected.id).toBe('c');
   });
 
+  it('can begin further down, but not below the last line', () => {
+    const items = ['a', 'b'].map((id) => ({ id, label: id }));
+    expect(new MenuModel(items, 1).selected.id).toBe('b');
+    expect(new MenuModel(items, 7).selected.id).toBe('b');
+  });
+
+  it('keeps the cursor in sight when not all lines fit', () => {
+    expect([0, 1, 2, 3, 4, 5].map((index) => firstShown(index, 6, 4))).toEqual([0, 0, 0, 1, 2, 2]);
+    expect(firstShown(1, 2, 4)).toBe(0);
+  });
+
   it('needs at least one line', () => {
     expect(() => new MenuModel([])).toThrow('at least one line');
   });
@@ -66,7 +77,13 @@ describe('settings', () => {
   });
 
   it('come back as they were stored', () => {
-    const own = { textSpeed: 'fast', music: 0, sound: 10 } as const;
+    const own = {
+      textSpeed: 'fast',
+      encounters: 'fewer',
+      effects: 'gentle',
+      music: 0,
+      sound: 10,
+    } as const;
     expect(parseSettings(JSON.stringify(own))).toEqual(own);
   });
 
@@ -90,10 +107,18 @@ describe('settings', () => {
     expect(cycle({ ...DEFAULT_SETTINGS, textSpeed: 'instant' }, 'textSpeed').textSpeed).toBe('slow');
   });
 
-  it('are shown in words', () => {
-    const values = settingsMenu({ textSpeed: 'slow', music: 0, sound: 4 }).map(({ value }) => value);
-    expect(values).toEqual(['Slow', 'Off', '4', undefined]);
-    expect(settingsMenu(DEFAULT_SETTINGS).filter(({ id }) => isSettingName(id))).toHaveLength(3);
+  it('decide how long a battle takes and how often there is one', () => {
+    const beats = (['slow', 'normal', 'fast', 'instant'] as const).map(beatMs);
+    expect(beats).toEqual([...beats].sort((a, b) => b - a));
+    const rates = (['fewer', 'normal', 'more'] as const).map(encounterRate);
+    expect(rates).toEqual([0.5, 1, 1.5]);
+  });
+
+  it('with a few words to choose from work like the text speed', () => {
+    expect(adjust(DEFAULT_SETTINGS, 'encounters', 1).encounters).toBe('more');
+    expect(adjust(DEFAULT_SETTINGS, 'effects', -1)).toBe(DEFAULT_SETTINGS);
+    expect(cycle(DEFAULT_SETTINGS, 'effects').effects).toBe('gentle');
+    expect(cycle({ ...DEFAULT_SETTINGS, encounters: 'more' }, 'encounters').encounters).toBe('fewer');
   });
 
   it('make text appear faster and faster', () => {
@@ -186,6 +211,13 @@ describe('view', () => {
 
   it('puts a small room in the middle', () => {
     expect(cameraScroll({ x: 0, y: 0 }, { width: 184, height: 116 })).toEqual({ x: -100, y: -50 });
+  });
+
+  it('stands pictures next to each other', () => {
+    expect(spreadOut([60], 300, 10)).toEqual([192]);
+    expect(spreadOut([60, 40], 300, 10)).toEqual([167, 227]);
+    // Too many for the room: they overlap, but stay inside.
+    expect(spreadOut([200, 200], 300, 10)).toEqual([142, 242]);
   });
 
   it('moves the dialogue box away from the hero', () => {

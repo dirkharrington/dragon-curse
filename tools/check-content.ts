@@ -1,13 +1,9 @@
-import { CHARACTER_NAMES } from './art/characters';
-import { GLYPHS } from './art/font';
+import { artFacts } from './art/facts';
 import { buildContent } from './content/build';
 import { findProblems } from './content/validate';
 
 const content = buildContent();
-const problems = findProblems(content, {
-  characterSprites: new Set(CHARACTER_NAMES),
-  glyphs: new Set(GLYPHS.keys()),
-});
+const problems = findProblems(content, artFacts());
 
 if (problems.length > 0) {
   console.error(problems.join('\n'));

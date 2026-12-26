@@ -1,0 +1,537 @@
+import type { Battle, Conditions, Order, Who } from '../../core/battle/battle';
+import { ATTACK, STATUS_RULES, type Status, type Target } from '../../core/battle/effects';
+import { countOf, type Potion } from '../../core/items/bag';
+import { worksIn } from '../../core/items/use';
+import { skillsOf, type Hero } from '../../core/party/hero';
+import type { GameEvent } from '../../core/state/events';
+import { lookup } from '../../core/state/lookup';
+import type { Direction } from '../../core/world/direction';
+import { beatOf, type Look } from './battleWords';
+import { MenuModel, wrapAround, type MenuItem } from './menu';
+import { cardOf, cardWords, STATUS_WORDS, type HeroCard } from './party';
+import type { Session } from './session';
+
+/** What the player is pressing. */
+export interface BattleInput {
+  readonly cursor: Direction | null;
+  readonly confirm: boolean;
+  readonly cancel: boolean;
+}
+
+/** Something the screen or the speakers have to do. */
+export type BattleSignal =
+  | { readonly type: 'sound'; readonly soundId: string }
+  | { readonly type: 'look'; readonly look: Look }
+  /** The battle was decided, so its music stops. */
+  | { readonly type: 'decided' }
+  /** Back to the field, with what is left to show there. */
+  | { readonly type: 'over'; readonly events: readonly GameEvent[] };
+
+/** An enemy as it should be drawn. */
+export interface FoeView {
+  readonly name: string;
+  readonly enemyId: string;
+  readonly isStanding: boolean;
+  /** Whether it is about to do something terrible. */
+  readonly isPreparing: boolean;
+  readonly ailments: readonly string[];
+}
+
+/** Who can be picked at the moment, and who the cursor is on. */
+export interface Picking {
+  readonly side: Who['side'];
+  readonly index: number;
+}
+
+type MenuKind = 'root' | 'skills' | 'items';
+
+interface OpenMenu {
+  readonly kind: MenuKind;
+  readonly model: MenuModel<BattleItem>;
+}
+
+interface BattleItem extends MenuItem {
+  readonly detail: string;
+}
+
+interface OpenPicking {
+  readonly side: Who['side'];
+  readonly choices: readonly number[];
+  at: number;
+  readonly make: (target: number) => Order;
+}
+
+/** What is known about a fighter so far. The rules are always further on than the story. */
+interface Told {
+  readonly name: string;
+  isStanding: boolean;
+  isPreparing: boolean;
+  readonly ailments: Set<Status>;
+}
+
+const untold = ({ name, hp }: { readonly name: string; readonly hp: number }): Told => ({
+  name,
+  isStanding: hp > 0,
+  isPreparing: false,
+  ailments: new Set(),
+});
+
+const words = ({ ailments }: Told): readonly string[] =>
+  [...ailments].map((status) => STATUS_WORDS[status]);
+
+/**
+ * Tells a battle moment by moment, and collects the orders for the next round
+ * in between.
+ */
+export class BattleModel {
+  readonly #enemyIds: readonly string[];
+  readonly #foes: readonly Told[];
+  readonly #heroes: readonly Told[];
+  #cards: HeroCard[];
+  #queue: GameEvent[];
+  #lines: readonly string[] = [];
+  /** How long the current moment still lasts. `press` waits for the player. */
+  #left: number | 'press' = 0;
+  #isEnding = false;
+  #isOver = false;
+  #orders: (Order | null)[] = [];
+  #hero = 0;
+  #menus: OpenMenu[] = [];
+  #picking: OpenPicking | null = null;
+
+  constructor(
+    private readonly session: Session,
+    start: GameEvent,
+  ) {
+    const { content, state } = session;
+    const battle = this.#battle;
+    this.#enemyIds = battle.foes.map(({ enemyId }) => enemyId);
+    this.#cards = state.party.map((hero) => cardOf(content, hero));
+    this.#foes = battle.foes.map(untold);
+    this.#heroes = this.#cards.map(untold);
+    this.#queue = [start];
+  }
+
+  /** What is being told, or what the player has to know to give an order. */
+  get lines(): readonly string[] {
+    if (this.#picking !== null) {
+      const { side, index } = this.picking as Picking;
+      return [side === 'foes' ? this.#pickedName : `For ${this.#cards[index]?.name as string}?`];
+    }
+    const menu = this.#menus.at(-1);
+    if (menu === undefined) {
+      return this.#lines;
+    }
+    const { reason, detail } = menu.model.selected;
+    return [reason ?? detail];
+  }
+
+  /** The menu that is open, if it is time for orders. */
+  get menu(): MenuModel | null {
+    return this.#picking === null ? (this.#menus.at(-1)?.model ?? null) : null;
+  }
+
+  /** The menus to draw, from the first to the latest. Only the first stays while a target is picked. */
+  get menus(): readonly MenuModel[] {
+    const models = this.#menus.map(({ model }) => model);
+    return this.#picking === null ? models : models.slice(0, 1);
+  }
+
+  /** Who the cursor for targets is on. */
+  get picking(): Picking | null {
+    const picking = this.#picking;
+    return picking === null
+      ? null
+      : { side: picking.side, index: picking.choices[picking.at] as number };
+  }
+
+  /** The hero who is waiting for an order. */
+  get activeHero(): number | null {
+    return this.#menus.length === 0 ? null : this.#hero;
+  }
+
+  /** Whether the story waits for a button. */
+  get isWaiting(): boolean {
+    return this.#left === 'press';
+  }
+
+  /** The party, as far as the story has been told. */
+  get heroes(): readonly HeroCard[] {
+    return this.#cards;
+  }
+
+  /** The enemies, as far as the story has been told. */
+  get foes(): readonly FoeView[] {
+    return this.#foes.map((foe, index) => ({
+      name: foe.name,
+      enemyId: this.#enemyIds[index] as string,
+      isStanding: foe.isStanding,
+      isPreparing: foe.isPreparing,
+      ailments: words(foe),
+    }));
+  }
+
+  /** The screen in words, for people who cannot see it. */
+  get words(): string {
+    if (this.#picking !== null) {
+      return this.#pickedName;
+    }
+    const menu = this.#menus.at(-1);
+    if (menu === undefined) {
+      return this.#lines.join(' ');
+    }
+    const { label, value, reason, detail } = menu.model.selected;
+    const line = value === undefined ? label : `${label}: ${value}`;
+    return menu.kind === 'root'
+      ? `${cardWords(this.#cards[this.#hero] as HeroCard)}. ${line}${reason === undefined ? '' : `. ${reason}`}`
+      : `${line}. ${reason ?? detail}`;
+  }
+
+  /** Puts the cursor on an enemy, a hero or a line of the menu. Tells whether it moved. */
+  point(part: 'foe' | 'hero' | 'row', index: number): boolean {
+    if (part === 'row') {
+      return this.menu?.select(index) ?? false;
+    }
+    const picking = this.#picking;
+    const at = picking?.side === (part === 'foe' ? 'foes' : 'party') ? picking.choices.indexOf(index) : -1;
+    if (picking === null || at < 0 || at === picking.at) {
+      return false;
+    }
+    picking.at = at;
+    return true;
+  }
+
+  /**
+   * Lets time pass and reacts to the player.
+   *
+   * @param beatMs How long an ordinary moment lasts.
+   */
+  update(ms: number, input: BattleInput, beatMs: number): readonly BattleSignal[] {
+    const signals: BattleSignal[] = [];
+    if (this.#isOver) {
+      return signals;
+    }
+    if (this.#picking !== null) {
+      this.#pick(this.#picking, input, signals);
+    } else if (this.#menus.length > 0) {
+      this.#useMenu(input, signals);
+    } else {
+      const isPressed = input.confirm || input.cancel;
+      if (isPressed) {
+        this.#left = 0;
+      } else if (this.#left !== 'press') {
+        this.#left -= ms;
+      }
+    }
+    if (this.#menus.length === 0) {
+      this.#tell(signals, beatMs);
+    }
+    return signals;
+  }
+
+  get #battle(): Battle {
+    const { battle } = this.session.state;
+    if (battle === null) {
+      throw new Error('There is no battle to show');
+    }
+    return battle;
+  }
+
+  get #pickedName(): string {
+    const { side, index } = this.picking as Picking;
+    if (side === 'party') {
+      return cardWords(this.#cards[index] as HeroCard);
+    }
+    const foe = this.#foes[index] as Told;
+    return [foe.name, ...words(foe)].join(', ');
+  }
+
+  // Telling
+
+  #tell(signals: BattleSignal[], beatMs: number): void {
+    while (this.#left !== 'press' && this.#left <= 0) {
+      if (this.#isEnding) {
+        // The last word has been said. What is left belongs to the field.
+        this.#isOver = true;
+        signals.push({ type: 'over', events: this.#queue });
+        return;
+      }
+      const event = this.#queue.shift();
+      if (event === undefined) {
+        this.#askForOrders();
+        if (this.#menus.length > 0) {
+          return;
+        }
+        continue;
+      }
+      this.#show(event, signals, beatMs);
+      this.#isEnding = event.type === 'battleEnded';
+    }
+  }
+
+  #show(event: GameEvent, signals: BattleSignal[], beatMs: number): void {
+    this.#apply(event);
+    const beat = beatOf(this.session.content, event, (who) => this.#told(who).name);
+    if (beat.isNew) {
+      this.#lines = beat.lines;
+    } else if (beat.lines.length > 0) {
+      // Who did it stays in the first line, and what came of it goes below.
+      this.#lines = [...this.#lines.slice(0, 1), ...beat.lines];
+    }
+    if (event.type === 'battleWon' || event.type === 'battleLost') {
+      signals.push({ type: 'decided' });
+    }
+    if (beat.soundId !== null) {
+      signals.push({ type: 'sound', soundId: beat.soundId });
+    }
+    if (beat.look !== null) {
+      signals.push({ type: 'look', look: beat.look });
+    }
+    this.#left = beat.time === 'press' ? 'press' : beat.time * beatMs;
+  }
+
+  #told({ side, index }: Who): Told {
+    return (side === 'foes' ? this.#foes : this.#heroes)[index] as Told;
+  }
+
+  /** Brings what is shown one event further. */
+  #apply(event: GameEvent): void {
+    switch (event.type) {
+      case 'hurt':
+      case 'healed':
+      case 'revived':
+        this.#told(event.who).isStanding = true;
+        this.#refreshCard(event.who, { hp: event.hp });
+        break;
+      case 'magicSpent':
+      case 'magicRestored':
+        this.#refreshCard(event.who, { mp: event.mp });
+        break;
+      case 'afflicted':
+        this.#told(event.who).ailments.add(event.status);
+        this.#refreshCard(event.who, {});
+        break;
+      case 'cured':
+        this.#told(event.who).ailments.delete(event.status);
+        this.#refreshCard(event.who, {});
+        break;
+      case 'fell':
+        this.#told(event.who).ailments.clear();
+        this.#told(event.who).isStanding = false;
+        this.#told(event.who).isPreparing = false;
+        this.#refreshCard(event.who, {});
+        break;
+      case 'skillUsed':
+        this.#told(event.who).isPreparing = lookup(
+          this.session.content.skills,
+          event.skillId,
+          'skill',
+        ).effects.some(({ type }) => type === 'windUp');
+        break;
+      case 'levelGained': {
+        const hero = this.session.state.party[event.index] as Hero;
+        this.#cards[event.index] = cardOf(this.session.content, hero);
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  #refreshCard({ side, index }: Who, changes: Partial<HeroCard>): void {
+    if (side === 'party') {
+      const card = this.#cards[index] as HeroCard;
+      const ailments = words(this.#heroes[index] as Told);
+      this.#cards[index] = { ...card, ailments, ...changes };
+    }
+  }
+
+  // Giving orders
+
+  /** Whether a hero can do anything this round. */
+  #isAwake(index: number): boolean {
+    const hero = this.session.state.party[index] as Hero;
+    const conditions = Object.keys(this.#battle.conditions[index] as Conditions) as Status[];
+    return hero.hp > 0 && !conditions.some((status) => STATUS_RULES[status].skipsTurn);
+  }
+
+  #askForOrders(): void {
+    this.#orders = this.session.state.party.map(() => null);
+    this.#next(0);
+  }
+
+  /** Asks the next hero who can act, or plays the round when everyone has an order. */
+  #next(from: number): void {
+    const { party } = this.session.state;
+    const next = party.findIndex((_hero, index) => index >= from && this.#isAwake(index));
+    this.#menus = [];
+    if (next < 0) {
+      this.#queue.push(
+        ...this.session.do({
+          type: 'fight',
+          orders: this.#orders.map((order) => order ?? { type: 'guard' }),
+        }),
+      );
+      return;
+    }
+    this.#hero = next;
+    this.#menus = [{ kind: 'root', model: new MenuModel(this.#rootItems()) }];
+  }
+
+  #rootItems(): readonly BattleItem[] {
+    const { name } = this.#cards[this.#hero] as HeroCard;
+    const detail = `What will ${name} do?`;
+    const { canFlee } = this.#battle.formation;
+    return [
+      { id: ATTACK, label: 'Attack', detail },
+      {
+        id: 'skills',
+        label: 'Skills',
+        detail,
+        reason: this.#skillItems().length === 0 ? `${name} has not learned any skills yet.` : undefined,
+      },
+      {
+        id: 'items',
+        label: 'Items',
+        detail,
+        reason: this.#bagItems().length === 0 ? 'Nothing in the bag would help here.' : undefined,
+      },
+      { id: 'guard', label: 'Defend', detail },
+      {
+        id: 'flee',
+        label: 'Flee',
+        detail,
+        reason: canFlee ? undefined : 'There is no way out of this fight.',
+      },
+    ];
+  }
+
+  #skillItems(): readonly BattleItem[] {
+    const { content, state } = this.session;
+    const hero = state.party[this.#hero] as Hero;
+    const isSilenced = this.#battle.conditions[this.#hero]?.silence !== undefined;
+    return skillsOf(content, hero)
+      .map((id) => lookup(content.skills, id, 'skill'))
+      .filter((skill) => worksIn(skill, 'battle'))
+      .map(({ id, name, description, cost }) => ({
+        id,
+        label: name,
+        value: `${cost} MP`,
+        detail: description,
+        reason: isSilenced
+          ? 'Silenced: skills do not work.'
+          : cost > hero.mp
+            ? 'Not enough MP.'
+            : undefined,
+      }));
+  }
+
+  /** How many of an item are left after what the others have been told to use. */
+  #remaining(itemId: string): number {
+    const planned = this.#orders.filter((order) => order?.type === 'item' && order.itemId === itemId);
+    return countOf(this.session.state.bag, itemId) - planned.length;
+  }
+
+  #bagItems(): readonly BattleItem[] {
+    return Object.values(this.session.content.items)
+      .filter(
+        (item): item is Potion =>
+          item.kind === 'potion' && this.#remaining(item.id) > 0 && worksIn(item, 'battle'),
+      )
+      .map(({ id, name, description }) => ({
+        id,
+        label: name,
+        value: String(this.#remaining(id)),
+        detail: description,
+      }));
+  }
+
+  #useMenu({ cursor, confirm, cancel }: BattleInput, signals: BattleSignal[]): void {
+    const { kind, model } = this.#menus.at(-1) as OpenMenu;
+    if ((cursor === 'up' || cursor === 'down') && model.move(cursor === 'up' ? -1 : 1)) {
+      signals.push({ type: 'sound', soundId: 'cursor' });
+    }
+    if (confirm) {
+      const { id, reason } = model.selected;
+      signals.push({ type: 'sound', soundId: reason === undefined ? 'confirm' : 'bump' });
+      if (reason === undefined) {
+        this.#choose(kind, id);
+      }
+    } else if (cancel && this.#goBack(kind)) {
+      signals.push({ type: 'sound', soundId: 'cancel' });
+    }
+  }
+
+  #choose(kind: MenuKind, id: string): void {
+    const { content } = this.session;
+    if (kind === 'skills') {
+      const { target } = lookup(content.skills, id, 'skill');
+      this.#aim(target, (index) => ({ type: 'skill', skillId: id, target: index }));
+    } else if (kind === 'items') {
+      const { target } = lookup(content.items, id, 'item') as Potion;
+      this.#aim(target, (index) => ({ type: 'item', itemId: id, target: index }));
+    } else if (id === 'skills') {
+      this.#menus.push({ kind: 'skills', model: new MenuModel(this.#skillItems()) });
+    } else if (id === 'items') {
+      this.#menus.push({ kind: 'items', model: new MenuModel(this.#bagItems()) });
+    } else if (id === 'flee') {
+      this.#menus = [];
+      this.#queue.push(...this.session.do({ type: 'flee' }));
+    } else if (id === 'guard') {
+      this.#order({ type: 'guard' });
+    } else {
+      this.#aim('one-foe', (index) => ({ type: 'skill', skillId: ATTACK, target: index }));
+    }
+  }
+
+  #aim(target: Target, make: OpenPicking['make']): void {
+    if (target === 'one-foe') {
+      const choices = this.#foes.flatMap(({ isStanding }, index) => (isStanding ? [index] : []));
+      this.#picking = { side: 'foes', choices, at: 0, make };
+    } else if (target === 'one-ally') {
+      const choices = this.#cards.map((_card, index) => index);
+      this.#picking = { side: 'party', choices, at: this.#hero, make };
+    } else {
+      this.#order(make(this.#hero));
+    }
+  }
+
+  #pick(picking: OpenPicking, { cursor, confirm, cancel }: BattleInput, signals: BattleSignal[]): void {
+    if (cursor !== null) {
+      const by = cursor === 'left' || cursor === 'up' ? -1 : 1;
+      const at = wrapAround(picking.at + by, picking.choices.length);
+      if (at !== picking.at) {
+        picking.at = at;
+        signals.push({ type: 'sound', soundId: 'cursor' });
+      }
+    }
+    if (confirm) {
+      signals.push({ type: 'sound', soundId: 'confirm' });
+      this.#picking = null;
+      this.#order(picking.make(picking.choices[picking.at] as number));
+    } else if (cancel) {
+      signals.push({ type: 'sound', soundId: 'cancel' });
+      this.#picking = null;
+    }
+  }
+
+  #order(order: Order): void {
+    this.#orders[this.#hero] = order;
+    this.#next(this.#hero + 1);
+  }
+
+  /** One step back: to the menu before, or to the hero before. Tells whether there was one. */
+  #goBack(kind: MenuKind): boolean {
+    if (kind !== 'root') {
+      this.#menus.pop();
+      return true;
+    }
+    const before = this.#orders.findLastIndex((order, index) => index < this.#hero && order !== null);
+    if (before < 0) {
+      return false;
+    }
+    this.#orders[before] = null;
+    this.#next(before);
+    return true;
+  }
+}

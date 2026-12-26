@@ -371,6 +371,200 @@ const gatehouse = (): Canvas => {
   return new Canvas(80, 66).draw(canvas.cut(0, 0, 80, 46), 0, 0).draw(canvas.cut(0, 64, 80, 20), 0, 46).draw(canvas.cut(28, 46, 24, 20), 28, 46).outline('ink');
 };
 
+/** The watermill. Its wheel hangs over the river on the left. */
+const mill = (): Canvas => {
+  const canvas = new Canvas(124, 86);
+  canvas.draw(
+    house({ width: 80, height: 82, wall: 38, walls: 'stone', roof: ['fire0', 'fire1', 'fire1', 'fire2'], door: 40, windows: [16, 64], chimney: 62 }),
+    22,
+    4,
+  );
+  const [cx, cy, r] = [16, 62, 15] as const;
+  const wheel = new Canvas(124, 86);
+  wheel.paint((x, y) => {
+    const far = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+    const angle = Math.atan2(y - cy, x - cx);
+    if (far < 2.6) return 'stone2';
+    if (far > 11 && far < 13.4) return angle < -0.6 && angle > -2.6 ? 'bark4' : 'bark2';
+    const spoke = Math.abs(Math.sin(angle * 4)) * far;
+    if (far < 11.4 && spoke < 1.4) return 'bark3';
+    // Paddles
+    return far >= 13.4 && far < r + 1.4 && Math.abs(Math.sin(angle * 6)) > 0.72 ? 'bark1' : null;
+  });
+  canvas.draw(wheel.outline('ink'), 0, 0).rect(16, 61, 9, 3, 'stone0').rect(16, 61, 9, 1, 'stone2');
+  // Water running off the wheel
+  for (const [x, y] of [[4, 76], [10, 79], [17, 80], [24, 77], [7, 73]] as const) canvas.set(x, y, 'sky3').set(x + 1, y, 'sky3').set(x, y + 1, 'sky2');
+  return canvas;
+};
+
+const wheat = (): Canvas => {
+  const canvas = new Canvas(16, 20);
+  for (let index = 0; index < 8; index += 1) {
+    const x = 1 + index * 2;
+    const top = 3 + Math.floor(noise(index, 0, 82) * 4);
+    canvas.line(x, 18, x, top + 4, 'bark3').rect(x, top, 1, 5, 'fire4').set(x - 1, top + 1, 'fire3').set(x + 1, top + 2, 'fire3').set(x - 1, top + 3, 'bark3');
+  }
+  return canvas;
+};
+
+const millstones = (): Canvas => {
+  const canvas = new Canvas(50, 52);
+  canvas.rect(6, 6, 3, 44, 'bark1').rect(41, 6, 3, 44, 'bark1').box(2, 3, 46, 5, 'bark3', 'bark1').rect(3, 4, 44, 1, 'bark4');
+  canvas.rect(23, 7, 4, 16, 'bark2').rect(23, 7, 1, 16, 'bark4').ellipse(25, 14, 9, 3, 'bark1').ellipse(25, 13, 9, 3, 'bark3').ellipse(25, 13, 6, 1.6, 'bark1');
+  canvas.box(5, 40, 40, 10, 'bark2', 'bark0').rect(6, 41, 38, 1, 'bark4');
+  const disc = (y: number, light: Colour, dark: Colour): void => {
+    canvas.ellipse(25, y + 5, 17, 5, dark).rect(8, y, 34, 5, dark).ellipse(25, y, 17, 5, light);
+  };
+  disc(34, 'stone1', 'stone0');
+  disc(25, 'stone3', 'stone1');
+  canvas.ellipse(25, 25, 4, 1.6, 'ink');
+  for (const [x, y] of [[14, 24], [19, 28], [33, 27], [35, 23], [25, 21.5]] as const) canvas.rect(x, Math.round(y), 3, 1, 'stone2');
+  canvas.ellipse(12, 42, 4, 1.6, 'stone4').ellipse(38, 42, 3, 1.4, 'stone4');
+  return canvas.outline('ink');
+};
+
+const flourSack = (): Canvas => {
+  const cloth: Ramp = ['bark1', 'bark3', 'bark4', 'stone4'];
+  return sculpt(18, 22, [
+    { ramp: cloth, balls: limb([9, 15, 0, 6.8], [9, 11, 0, 5.6]), rough: 0.12, glow: -0.08 },
+    // The tied neck and the frill above it
+    { ramp: cloth, balls: [{ x: 9, y: 6, z: 1, r: 2.4 }], rough: 0.1 },
+    { ramp: cloth, balls: [{ x: 7, y: 3.6, z: 2, r: 1.6 }, { x: 9, y: 3, z: 3, r: 1.8 }, { x: 11, y: 3.6, z: 2, r: 1.6 }] },
+  ])
+    .rect(7, 6, 5, 1, 'fire0')
+    .box(6, 11, 7, 6, 'bark4', 'bark2')
+    .line(9, 12, 9, 15, 'bark2')
+    .set(8, 13, 'bark2')
+    .set(10, 13, 'bark2')
+    .outline('ink');
+};
+
+const hatch = (): Canvas =>
+  new Canvas(18, 22)
+    .box(1, 6, 16, 15, 'bark2', 'bark0')
+    .rect(2, 7, 14, 1, 'bark4')
+    .rect(6, 7, 1, 13, 'bark1')
+    .rect(11, 7, 1, 13, 'bark1')
+    .rect(7, 16, 4, 2, 'stone2')
+    .draw(flourSack().cut(2, 2, 14, 19), 2, 0)
+    .outline('ink');
+
+const hole = (): Canvas =>
+  new Canvas(18, 18)
+    .ellipse(9, 9, 8, 7, 'bark0')
+    .ellipse(9, 9.6, 7, 6, 'ink')
+    .rect(5, 4, 1, 11, 'bark3')
+    .rect(12, 4, 1, 11, 'bark2')
+    .rect(5, 7, 8, 1, 'bark3')
+    .rect(5, 10, 8, 1, 'bark2')
+    .rect(5, 13, 8, 1, 'bark1');
+
+const ladder = (): Canvas => {
+  const canvas = new Canvas(16, 34);
+  canvas.rect(3, 0, 2, 32, 'bark3').rect(11, 0, 2, 32, 'bark2').rect(3, 0, 1, 32, 'bark4');
+  for (let y = 3; y < 32; y += 5) canvas.rect(3, y, 10, 2, 'bark3').rect(3, y + 1, 10, 1, 'bark1');
+  return canvas.outline('ink');
+};
+
+const crackedBricks = (): Canvas =>
+  bricks(new Canvas(16, 16), 0, 0, 16, 16)
+    .rect(0, 0, 16, 2, 'ink')
+    .rect(0, 15, 16, 1, 'ink')
+    .line(8, 2, 6, 6, 'ink')
+    .line(6, 6, 10, 9, 'ink')
+    .line(10, 9, 7, 14, 'ink')
+    .line(10, 9, 14, 11, 'dusk')
+    .line(6, 6, 2, 8, 'dusk')
+    .line(9, 3, 7, 6, 'stone3');
+
+const standingStone = (): Canvas => {
+  const canvas = sculpt(18, 34, [
+    { ramp: ['ink', 'dusk', 'stone0', 'stone1', 'stone2'], balls: limb([9, 28, 0, 7], [9, 18, 0, 6.4], [8, 8, 0, 5]), rough: 0.2 },
+  ]).outline('ink');
+  for (const [x, y] of [[7, 11], [7, 12], [8, 13], [10, 11], [6, 17], [7, 18], [9, 17], [10, 18], [7, 22], [8, 22], [10, 23]] as const) canvas.set(x, y, 'sky2');
+  return canvas.set(4, 29, 'leaf2').set(5, 30, 'leaf3').set(6, 30, 'leaf2').set(13, 28, 'leaf2').set(12, 30, 'leaf3');
+};
+
+const stalagmite = (): Canvas =>
+  sculpt(18, 26, [
+    { ramp: ['ink', 'bark0', 'bark1', 'bark2', 'bark3'], balls: limb([8, 22, 0, 6], [8, 12, 0, 3.4], [9, 3, 0, 1]), rough: 0.2 },
+    { ramp: ['ink', 'bark0', 'bark1', 'bark2'], balls: limb([13, 22, 3, 3.6], [13, 15, 3, 1.4]), rough: 0.2 },
+  ]).outline('ink');
+
+const shrine = (): Canvas => {
+  const canvas = new Canvas(24, 36);
+  const rock: Ramp = ['dusk', 'stone0', 'stone1', 'stone2', 'stone3'];
+  // A warm glow around it
+  canvas.paint((x, y) => {
+    const far = Math.hypot((x + 0.5 - 12) / 12, (y - 21) / 15);
+    return far < 1 && dither(x, y) > 0.5 + far * 0.5 ? 'fire4' : null;
+  });
+  // Someone in a long hood, holding a flame
+  const figure = sculpt(24, 36, [
+    { ramp: rock, balls: limb([12, 27, 0, 6.4], [12, 17, 0, 5]), rough: 0.12 },
+    { ramp: rock, balls: limb([12, 12, 2, 5.4], [12.5, 5, 0, 1.8]), rough: 0.1 },
+    { ramp: rock, balls: [...limb([7, 19, 4, 2.2], [11, 22, 7, 1.8]), ...limb([17, 19, 4, 2.2], [13, 22, 7, 1.8])] },
+  ])
+    .ellipse(12, 13, 3, 3.4, 'ink')
+    .box(4, 29, 16, 6, 'stone1', 'stone0')
+    .rect(4, 29, 16, 1, 'stone3')
+    .outline('ink');
+  return canvas
+    .draw(figure, 0, 0)
+    .rect(11, 18, 3, 4, 'fire3')
+    .rect(11, 19, 2, 3, 'fire4')
+    .set(12, 17, 'fire3')
+    .set(11, 13, 'stone2')
+    .set(13, 13, 'stone2');
+};
+
+const gnawbrandAsleep = (): Canvas => {
+  const fur: Ramp = ['ink', 'bark0', 'bark1', 'bark1', 'bark2', 'bark3'];
+  const canvas = sculpt(84, 50, [
+    { ramp: ['skin0', 'skin1', 'skin1', 'skin2'], balls: limb([70, 38, 8, 4.4], [58, 45, 12, 3.6], [40, 46, 14, 2.8], [26, 45, 14, 1.6]), glow: -0.1 },
+    { ramp: fur, balls: limb([30, 30, 0, 14], [46, 24, 0, 20], [62, 30, 0, 15]), rough: 0.18 },
+    { ramp: fur, balls: limb([26, 34, 9, 9], [16, 39, 12, 6], [9, 42, 13, 3.6]), rough: 0.18, glow: 0.04 },
+    { ramp: ['skin0', 'skin1', 'skin1'], balls: [{ x: 6, y: 42, z: 16, r: 2.2 }] },
+    { ramp: fur, balls: [{ x: 28, y: 24, z: 12, r: 5.4 }] },
+    { ramp: ['skin0', 'skin0', 'skin1'], balls: [{ x: 27.4, y: 25, z: 15.4, r: 3.4 }] },
+    { ramp: fur, balls: limb([64, 34, 10, 9], [58, 43, 12, 4]), rough: 0.2, glow: 0.05 },
+  ]).outline('ink');
+  canvas.line(15, 37, 21, 38, 'ink').line(21, 38, 22, 36, 'ink');
+  // The brand glows in its sleep
+  canvas.line(46, 16, 46, 27, 'fire3').line(47, 16, 47, 27, 'fire4').line(47, 18, 52, 15, 'fire3').line(47, 22, 53, 19, 'fire4').line(47, 27, 52, 24, 'fire3').line(42, 24, 46, 22, 'fire3');
+  return canvas;
+};
+
+const bones = (): Canvas =>
+  new Canvas(16, 16)
+    .ellipse(5, 6, 3, 2.6, 'stone3')
+    .rect(4, 8, 3, 1, 'stone2')
+    .set(4, 6, 'ink')
+    .set(6, 6, 'ink')
+    .line(8, 12, 13, 9, 'stone3')
+    .rect(7, 11, 2, 2, 'stone4')
+    .rect(13, 8, 2, 2, 'stone4')
+    .line(3, 13, 6, 14, 'stone2')
+    .set(11, 14, 'stone2');
+
+const mushrooms = (): Canvas => {
+  const canvas = new Canvas(16, 16);
+  for (const [x, y, r] of [[5, 7, 3], [11, 10, 2.4], [7, 13, 1.8]] as const) {
+    canvas.rect(x - 1, y, 2, 4, 'bark4').ellipse(x, y, r, r * 0.7, 'plum1').rect(x - 1, y - 1, 1, 1, 'leaf4').set(x + 1, y, 'leaf3');
+  }
+  return canvas;
+};
+
+const straw = (): Canvas => {
+  const canvas = new Canvas(16, 16);
+  for (let index = 0; index < 13; index += 1) {
+    const [x, y] = [noise(index, 1, 84) * 12, 3 + noise(index, 2, 84) * 11];
+    const lean = noise(index, 3, 84) * 4 - 2;
+    canvas.line(Math.round(x), Math.round(y), Math.round(x + 4), Math.round(y + lean), index % 3 === 0 ? 'fire4' : index % 3 === 1 ? 'bark3' : 'bark4');
+  }
+  return canvas;
+};
+
 const anvil = (): Canvas =>
   new Canvas(18, 17)
     .rect(4, 12, 10, 4, 'bark1')
@@ -590,6 +784,21 @@ export function buildProps(): Record<string, Canvas> {
     cottage: house({ width: 80, height: 74, wall: 34, walls: 'plaster', roof: ROOF_THATCH, door: 40, windows: [16, 64], chimney: 62 }),
     'cottage-blue': house({ width: 80, height: 74, wall: 34, walls: 'plaster', roof: ROOF_BLUE, door: 40, windows: [16, 64], chimney: 18 }),
     gatehouse: gatehouse(),
+    mill: mill(),
+    wheat: wheat(),
+    millstones: millstones(),
+    'flour-sack': flourSack(),
+    hatch: hatch(),
+    hole: hole(),
+    ladder: ladder(),
+    'cracked-bricks': crackedBricks(),
+    'standing-stone': standingStone(),
+    stalagmite: stalagmite(),
+    shrine: shrine(),
+    'gnawbrand-asleep': gnawbrandAsleep(),
+    bones: bones(),
+    mushrooms: mushrooms(),
+    straw: straw(),
     anvil: anvil(),
     'forge-fire': forgeFire(),
     'quench-tub': quenchTub(),

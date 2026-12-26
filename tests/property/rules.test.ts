@@ -1,6 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
+import type { KeyItem, Potion } from '../../src/core/items/bag';
 import { beginGame, perform } from '../../src/core/engine';
 import type { Command } from '../../src/core/state/events';
 import { createRng, Dice } from '../../src/core/rng/rng';
@@ -34,7 +35,7 @@ describe('whatever the player does', () => {
   it('the hero stands on open ground, items stay within limits, and nothing old changes', async () => {
     await fc.assert(
       fc.property(fc.nat(), fc.array(command, { maxLength: 120 }), (seed, commands) => {
-        let state = frozen(beginGame(content, seed, 'Rowan').state);
+        let state = frozen(beginGame(content, seed).state);
         for (const next of commands) {
           state = frozen(perform(content, state, next).state);
           const { position, flags, bag } = state;
@@ -43,7 +44,7 @@ describe('whatever the player does', () => {
           if (map !== undefined) expect(isOpenGround(content, map, flags, position)).toBe(true);
           for (const [id, count] of Object.entries(bag)) {
             expect(count).toBeGreaterThan(0);
-            expect(count).toBeLessThanOrEqual(content.items[id]?.limit ?? 0);
+            expect(count).toBeLessThanOrEqual((content.items[id] as Potion | KeyItem).limit);
           }
         }
       }),
@@ -56,7 +57,7 @@ describe('whatever the player does', () => {
       fc.property(fc.nat(), fc.array(command, { maxLength: 40 }), command, (seed, before, next) => {
         const state = before.reduce(
           (current, one) => perform(content, current, one).state,
-          beginGame(content, seed, 'Rowan').state,
+          beginGame(content, seed).state,
         );
         const stored = JSON.parse(JSON.stringify(state)) as typeof state;
         expect(perform(content, stored, next)).toEqual(perform(content, state, next));

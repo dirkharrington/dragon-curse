@@ -74,4 +74,15 @@ export class Dice {
     }
     return list[this.int(stream, 0, list.length - 1)] as T;
   }
+
+  /** One entry of a list, where twice the weight is twice as likely. */
+  weighted<T extends { readonly weight: number }>(stream: RngStream, list: readonly T[]): T {
+    const total = list.reduce((sum, { weight }) => sum + weight, 0);
+    let left = this.fraction(stream) * total;
+    const found = list.find(({ weight }) => (left -= weight) < 0);
+    if (found === undefined) {
+      throw new RangeError('Cannot pick from a list without any weight');
+    }
+    return found;
+  }
 }

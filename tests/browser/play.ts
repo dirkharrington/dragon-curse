@@ -1,0 +1,186 @@
+import type Phaser from 'phaser';
+import content from 'virtual:content';
+import { expect, vi } from 'vitest';
+
+import { writeSave } from '../../src/core/save/save';
+import { newGame, type GameState } from '../../src/core/state/state';
+import { startGame } from '../../src/game/game';
+import type { Transfer } from '../../src/game/presenters/transfer';
+import type { Game, Services } from '../../src/game/services';
+import { Speakers } from '../../src/platform/audio/speakers';
+import { ActionState, type Action } from '../../src/platform/input/actions';
+import { Store } from '../../src/platform/store';
+
+const WAIT = { timeout: 5000, interval: 16 };
+const QUIET = { textSpeed: 'instant', music: 0, sound: 0 };
+
+/** What a test may choose about the visit. */
+export interface Visit {
+  /** Goes straight on with a game in this state. */
+  readonly state?: Partial<GameState>;
+  readonly settings?: object;
+  readonly isCalm?: boolean;
+}
+
+/** One visit to the page, with everything a player can do and hear. */
+export class Play {
+  readonly spoken: string[] = [];
+  readonly kept: Map<string, string>;
+  readonly transfer = { show: vi.fn<Transfer['show']>(), ask: vi.fn<Transfer['ask']>() };
+  readonly #parent = document.createElement('div');
+  readonly #actions = new ActionState();
+  phaser!: Phaser.Game;
+  services!: Services;
+
+  constructor({ state, settings = {} }: Visit) {
+    this.kept = new Map([['settings', JSON.stringify({ ...QUIET, ...settings })]]);
+    if (state !== undefined) {
+      const whole = { ...newGame(content, 7), ...state };
+      this.kept.set('autosave', writeSave({ state: whole, seconds: 60, savedAt: 1 }));
+    }
+    this.transfer.show.mockResolvedValue();
+    this.transfer.ask.mockResolvedValue(null);
+  }
+
+  /** Opens the game and waits for the title screen, or for the game to go on. */
+  static async open(visit: Visit = {}): Promise<Play> {
+    const play = new Play(visit);
+    await play.#start(visit.isCalm ?? true);
+    if (visit.state !== undefined) {
+      await play.hears('Continue');
+      await play.press('confirm');
+      await play.until(() => play.services.game?.field.isFree === true && play.isActive('field'));
+      await play.frames(2);
+    }
+    return play;
+  }
+
+  async #start(isCalm: boolean): Promise<void> {
+    this.#parent.style.cssText = 'position: fixed; inset: 0; width: 768px; height: 432px;';
+    document.body.append(this.#parent);
+    const { kept } = this;
+    this.services = await new Promise<Services>((resolve) => {
+      this.phaser = startGame({
+        parent: this.#parent,
+        content,
+        assets: '/assets/',
+        actions: this.#actions,
+        speakers: new Speakers(() => new AudioContext()),
+        store: new Store(
+          () => ({
+            getItem: (name) => kept.get(name) ?? null,
+            setItem: (name, text) => {
+              kept.set(name, text);
+            },
+          }),
+          '',
+        ),
+        transfer: this.transfer,
+        now: () => 1000,
+        formatDate: (time) => `day ${time}`,
+        announce: (text) => this.spoken.push(text),
+        makeSeed: () => 7,
+        isCalm,
+        onReady: resolve,
+      });
+    });
+    await this.until(() => this.spoken.length > 0);
+  }
+
+  /** Closes the page. */
+  async close(): Promise<void> {
+    this.phaser.destroy(true);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    this.#parent.remove();
+  }
+
+  /** The game being played. */
+  get game(): Game {
+    return this.services.game as Game;
+  }
+
+  get parent(): HTMLElement {
+    return this.#parent;
+  }
+
+  isActive(key: string): boolean {
+    return this.phaser.scene.isActive(key);
+  }
+
+  async until(isTrue: () => boolean): Promise<void> {
+    await vi.waitFor(() => {
+      expect(isTrue(), `after "${this.spoken.at(-1) ?? ''}"`).toBe(true);
+    }, WAIT);
+  }
+
+  /** Waits until the last thing said contains a text. */
+  async hears(text: string): Promise<void> {
+    await vi.waitFor(() => {
+      expect(this.spoken.at(-1)).toContain(text);
+    }, WAIT);
+  }
+
+  async frames(count: number): Promise<void> {
+    const goal = this.phaser.loop.frame + count;
+    await this.until(() => this.phaser.loop.frame >= goal);
+  }
+
+  async press(...actions: Action[]): Promise<void> {
+    for (const action of actions) {
+      this.#actions.press('test', action);
+      this.#actions.release('test', action);
+      await this.frames(3);
+    }
+  }
+
+  hold(action: Action): void {
+    this.#actions.press('hold', action);
+  }
+
+  letGo(action: Action): void {
+    this.#actions.release('hold', action);
+  }
+
+  /** Clicks a place on the game's own screen. */
+  async click(x: number, y: number): Promise<void> {
+    const { canvas } = this.phaser;
+    const box = canvas.getBoundingClientRect();
+    const at = {
+      clientX: box.left + (x * box.width) / 384,
+      clientY: box.top + (y * box.height) / 216,
+      bubbles: true,
+      button: 0,
+    };
+    canvas.dispatchEvent(new MouseEvent('mousemove', at));
+    await this.frames(2);
+    canvas.dispatchEvent(new MouseEvent('mousedown', { ...at, buttons: 1 }));
+    await this.frames(1);
+    canvas.dispatchEvent(new MouseEvent('mouseup', at));
+    await this.frames(3);
+  }
+
+  /** Starts a new game from the title screen. */
+  async begin(): Promise<void> {
+    await this.press('confirm');
+    await this.hears('Dawn over Hearthmere');
+  }
+
+  /** Reads on until nobody speaks any more, giving the first answer to every question. */
+  async readOn(): Promise<void> {
+    while (this.game.session.state.script !== null) {
+      await this.press('confirm');
+    }
+  }
+
+  /** Walks a number of steps, or fewer if something is in the way. */
+  async walk(direction: 'up' | 'down' | 'left' | 'right', steps: number): Promise<void> {
+    const { field } = this.game;
+    const goal = field.state.steps + steps;
+    this.hold(direction);
+    await this.until(() => field.state.steps >= goal);
+    this.letGo(direction);
+    await this.until(
+      () => field.isFree || field.isTravelling || field.dialogue.isOpen || field.state.battle !== null,
+    );
+  }
+}

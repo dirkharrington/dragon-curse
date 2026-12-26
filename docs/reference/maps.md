@@ -6,7 +6,11 @@ Every area, with its size in tiles.
 
 | Name | Size | People | Leads to | Id |
 | --- | --- | --- | --- | --- |
-| Hearthmere | 40 x 30 | 3 | Hearthmere Smithy, The Copper Kettle, Elder Maud's Cottage | `hearthmere` |
+| The Nest | 17 x 13 | 0 | The Old Barrow | `barrow-nest` |
+| Hearthmere | 50 x 30 | 3 | Hearthmere Smithy, The Copper Kettle, Elder Maud's Cottage, Hearthmere Mill | `hearthmere` |
 | The Copper Kettle | 14 x 9 | 1 | Hearthmere | `inn` |
 | Elder Maud's Cottage | 11 x 8 | 1 | Hearthmere | `maud-cottage` |
+| Mill Cellars | 24 x 18 | 0 | Hearthmere Mill, The Old Barrow | `mill-cellar` |
+| Hearthmere Mill | 14 x 9 | 1 | Hearthmere, Mill Cellars | `mill` |
+| The Old Barrow | 28 x 23 | 0 | Mill Cellars, The Nest | `old-barrow` |
 | Hearthmere Smithy | 13 x 9 | 1 | Hearthmere | `smithy` |

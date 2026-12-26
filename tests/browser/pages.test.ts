@@ -1,0 +1,162 @@
+import { afterEach, describe, expect, it } from 'vitest';
+
+import type { GameState } from '../../src/core/state/state';
+import { SCENES } from '../../src/game/scenes/keys';
+import { Play } from './play';
+
+let play: Play;
+
+afterEach(async () => {
+  await play.close();
+});
+
+const STATE: Partial<GameState> = {
+  position: { mapId: 'smithy', x: 4, y: 5, facing: 'up' },
+  flags: { 'has-blade': true },
+  gold: 230,
+  bag: { 'minor-potion': 4, potion: 1, antidote: 2, 'kings-blade': 1 },
+  armoury: [{ itemId: 'pot-lid' }, { itemId: 'boar-spear' }],
+  party: [
+    {
+      id: 'rowan',
+      xp: 600,
+      hp: 9,
+      mp: 14,
+      gear: { weapon: { itemId: 'smiths-hammer' }, armour: null, shield: null, charm: null },
+    },
+  ],
+};
+
+const openMenu = async (state: Partial<GameState> = {}): Promise<GameState> => {
+  play = await Play.open({ state: { ...STATE, ...state } });
+  await play.press('cancel');
+  await play.hears('Menu');
+  return play.game.session.state;
+};
+
+const now = (): GameState => play.game.session.state;
+
+describe('the menu', () => {
+  it('uses a potion on a hero', async () => {
+    const before = await openMenu();
+    await play.press('confirm');
+    await play.hears('Items. Potions. Minor Potion: 4');
+    await play.press('confirm');
+    await play.hears('Rowan, 9 of');
+    // Tapping a hero uses it as well.
+    await play.click(260, 50);
+    await play.hears('recovers 40 HP');
+    expect(now().party[0]?.hp).toBe((before.party[0]?.hp ?? 0) + 40);
+    await play.press('cancel', 'right');
+    await play.hears('Gear.');
+    // The tabs can be clicked too.
+    await play.click(185, 20);
+    await play.hears('Keepsakes');
+    await play.press('cancel');
+    await play.hears('Menu');
+  });
+
+  it('changes the gear', async () => {
+    await openMenu();
+    await play.press('down', 'confirm');
+    await play.hears('Weapon');
+    await play.press('confirm');
+    await play.hears('Boar Spear');
+    await play.press('confirm');
+    expect(now().party[0]?.gear.weapon).toEqual({ itemId: 'boar-spear' });
+    await play.click(60, 75);
+    await play.hears('Pot Lid');
+  });
+
+  it('uses a skill', async () => {
+    await openMenu();
+    await play.press('down', 'down', 'confirm');
+    await play.hears('Hammer Blow');
+    await play.press('down', 'confirm', 'confirm');
+    await play.hears('recovers');
+  });
+
+  it('saves into a slot and hands over a text', async () => {
+    await openMenu();
+    await play.press('down', 'down', 'down', 'confirm');
+    await play.hears('Slot 1: Empty');
+    await play.press('confirm');
+    await play.hears('Saved.');
+    expect(play.kept.has('save-1')).toBe(true);
+    await play.press('confirm');
+    await play.hears('Replace what is in Slot 1?');
+    await play.click(200, 118);
+    expect(play.isActive(SCENES.page)).toBe(true);
+
+    // While the box is open, the page waits.
+    let close = (): void => undefined;
+    play.transfer.show.mockReturnValue(
+      new Promise((resolve) => {
+        close = resolve;
+      }),
+    );
+    await play.press('cancel', 'confirm', 'up', 'confirm');
+    await play.hears('Export');
+    await play.press('cancel');
+    await play.hears('Export');
+    close();
+    await play.frames(2);
+    await play.press('cancel');
+    await play.hears('Menu');
+  });
+
+  it('goes back to the title after asking', async () => {
+    await openMenu();
+    await play.press('up', 'confirm');
+    await play.hears('Stop playing?');
+    await play.press('confirm');
+    await play.press('confirm', 'down', 'confirm');
+    await play.hears('Continue');
+    expect(play.services.game).toBeNull();
+    expect(play.isActive(SCENES.field)).toBe(false);
+    // A second game starts from the beginning.
+    await play.press('down', 'confirm');
+    await play.hears('Dawn over Hearthmere');
+    expect(play.game.session.state.gold).toBe(0);
+  });
+
+  it('closes with the button that opened it', async () => {
+    await openMenu();
+    await play.press('cancel');
+    expect(play.isActive(SCENES.page)).toBe(false);
+    expect(play.isActive(SCENES.field)).toBe(true);
+    expect(play.phaser.scene.isActive(SCENES.hud)).toBe(true);
+  });
+});
+
+describe('a shop', () => {
+  it('buys and sells with the keys and with a mouse', async () => {
+    play = await Play.open({ state: STATE });
+    await play.press('confirm');
+    await play.hears('Brannoc');
+    await play.press('confirm');
+    await play.hears('Show me');
+    await play.press('confirm');
+    await play.hears('Hearthmere Smithy. 230 gold. Buy. Boar Spear');
+    await play.press('confirm');
+    await play.hears('Buy Boar Spear: 1');
+    // The arrows and the button of the stepper can be clicked.
+    await play.click(204, 101);
+    await play.hears('Buy Boar Spear: 2');
+    await play.click(176, 101);
+    await play.hears('Buy Boar Spear: 1');
+    await play.click(190, 128);
+    await play.hears('Sold!');
+    expect(now()).toMatchObject({ gold: 170 });
+    expect(now().armoury).toHaveLength(3);
+
+    await play.press('right');
+    await play.hears('Sell');
+    await play.press('confirm', 'confirm');
+    expect(now()).toMatchObject({ gold: 175 });
+    await play.press('cancel');
+    await play.hears('Brannoc: Look after it');
+    await play.readOn();
+    await play.until(() => play.game.field.isFree);
+  });
+});

@@ -2,10 +2,18 @@ import { describe, expect, it } from 'vitest';
 
 import { CHARACTERS } from '../../src/content/characters';
 import { TERRAINS } from '../../src/content/terrains';
+import { ItemsPage } from '../../src/game/presenters/pages/items';
+import type { Page } from '../../src/game/presenters/pages/page';
+import { SkillsPage } from '../../src/game/presenters/pages/skills';
+import { Session } from '../../src/game/presenters/session';
+import { measure, wrap } from '../../src/game/presenters/text';
 import { planGround } from '../../src/game/presenters/tiles';
+import { THEME } from '../../src/game/ui/theme';
+import { newHero, xpForLevel } from '../../src/core/party/hero';
+import { newGame } from '../../src/core/state/state';
 import { drawSprites } from '../../tools/art/build';
-import { CHARACTER_NAMES } from '../../tools/art/characters';
-import { GLYPHS } from '../../tools/art/font';
+import { artFacts } from '../../tools/art/facts';
+import { fontWidths, GLYPHS } from '../../tools/art/font';
 import { buildTiles } from '../../tools/art/tiles';
 import { buildContent } from '../../tools/content/build';
 import { findProblems } from '../../tools/content/validate';
@@ -16,8 +24,7 @@ const { sheet } = buildTiles();
 
 describe('the content of the game', () => {
   it('has no broken references, dead ends or unreadable letters', () => {
-    const art = { characterSprites: new Set(CHARACTER_NAMES), glyphs: new Set(GLYPHS.keys()) };
-    expect(findProblems(content, art)).toEqual([]);
+    expect(findProblems(content, artFacts())).toEqual([]);
   });
 
   it('has a picture for every prop and every character', () => {
@@ -46,5 +53,70 @@ describe('the content of the game', () => {
   it('has a loop for every song and an end for every sound', () => {
     expect(Object.values(content.songs).every(({ loop }) => loop)).toBe(true);
     expect(Object.values(content.sounds).every(({ loop, seconds }) => !loop && seconds < 3)).toBe(true);
+  });
+});
+
+describe('the words of the game', () => {
+  const widths = fontWidths(GLYPHS);
+  const { page, message } = { page: THEME.page, message: THEME.battle.message };
+  const padding = THEME.space.window * 2;
+  const linesOf = (text: string, width: number): number => wrap(text, widths, width - padding).length;
+
+  /** Everything a page can say about its lines. */
+  const details = (shown: Page): string[] =>
+    shown.view.tabs.flatMap((_tab, index) => {
+      shown.point('tab', index);
+      return (shown.view.list?.items ?? []).map(({ detail, reason }) => reason ?? detail);
+    });
+
+  it('fit into the window at the bottom of a page', () => {
+    const items = Object.values(content.items);
+    const state = {
+      ...newGame(content, 1),
+      party: Object.keys(content.heroes).map((id) => ({
+        ...newHero(content, id),
+        xp: xpForLevel(50),
+        mp: 0,
+      })),
+      bag: Object.fromEntries(items.map(({ id }) => [id, 1])),
+      armoury: items.filter(({ kind }) => kind === 'gear').map(({ id }) => ({ itemId: id })),
+    };
+    const session = new Session(content, state);
+    const texts = [...details(new ItemsPage(session)), ...details(new SkillsPage(session))];
+    expect(texts.length).toBeGreaterThan(items.length);
+    expect(texts.filter((text) => linesOf(text, page.detail.width) > 3)).toEqual([]);
+  });
+
+  it('leave room for what comes of a skill in a battle', () => {
+    const names = Object.values(content.enemies).map(({ name }) => `${name} B`);
+    const longest = names.reduce((a, b) => (measure(a, widths) > measure(b, widths) ? a : b));
+    const tooLong = Object.values(content.skills)
+      .filter(({ effects }) => effects.some(({ type }) => type !== 'windUp'))
+      .filter(({ says }) => linesOf(says.replace('{name}', longest), message.width) > 1);
+    expect(tooLong).toEqual([]);
+  });
+
+  it('fit into the lists', () => {
+    const room = page.list.width - padding - THEME.space.cursor - measure('Weapon', widths) - 6;
+    const names = [...Object.values(content.items), ...Object.values(content.skills)].map(
+      ({ name }) => name,
+    );
+    expect(names.filter((name) => measure(name, widths) > room)).toEqual([]);
+  });
+});
+
+describe('the enemies', () => {
+  it('stand next to each other on the screen, all of them', () => {
+    const { room, gap } = THEME.battle;
+    const groups = [
+      ...Object.values(content.zones).flatMap(({ groups }) => groups.map(({ foes }) => foes)),
+      ...Object.values(content.scripts).flatMap((script) =>
+        script.flatMap((line) => (line.op === 'battle' ? [line.foes] : [])),
+      ),
+    ];
+    for (const foes of groups) {
+      const width = foes.reduce((sum, id) => sum + (sprites[`enemy/${id}`]?.width ?? Infinity), 0);
+      expect(width + gap * (foes.length - 1), foes.join()).toBeLessThanOrEqual(room);
+    }
   });
 });

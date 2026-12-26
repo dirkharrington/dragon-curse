@@ -1,0 +1,136 @@
+# The mill, its cellar and what the rats have dug their way into.
+
+mill-sign:
+  - '"HEARTHMERE MILL. We grind on every day that ends in Y."'
+
+tilda:
+  - if: '!has-blade'
+    then:
+      - Tilda: "Mind the dust, {hero}. It gets into everything. Even the cat sneezes white."
+      - Tilda: "And tell Brannoc my hinges still squeak."
+    else:
+      - if: '!cellar-open'
+        then:
+          - Tilda: "The scabbard? It's down in my cellar, where Brannoc left it."
+          - Tilda: "So is something else. Three nights now. Scratching, and then a sort of... humming."
+          - ask: "I've put the hatch down and four sacks on top. Would you look?"
+            by: Tilda
+            options:
+              - label: I'll go down
+                then:
+                  - Tilda: "You're a good lad. Don't be a hero about it."
+              - label: Humming?
+                then:
+                  - Tilda: "Like a kettle that is angry with you personally."
+                  - Tilda: "But you have a hammer, and I have a bad feeling. So down you go."
+          - set: cellar-open
+          - sound: door
+          - Tilda drags the sacks aside and opens the hatch.
+          - Tilda: "Take these. When you get tired, come back up. The rats will wait."
+          - sound: item
+          - { give: minor-potion, count: 3 }
+        else:
+          - if: '!beat-gnawbrand'
+            then:
+              - Tilda: "It goes quiet when you stand still. That's the worst part."
+              - Tilda: "There's no shame in coming up for air. Hesper's broth is just over the bridge."
+            else:
+              - if: '!tilda-thanked'
+                then:
+                  - Tilda: "Listen! ...Nothing. Not one scratch. I'd forgotten what my own house sounds like."
+                  - Tilda: "A barrow, under my flour? Well. That explains why grandmother never let us dig."
+                  - set: tilda-thanked
+                  - sound: coin
+                  - gold: 40
+                  - Tilda: "It isn't much, but it's honest. Mostly it's flour."
+                else:
+                  - Tilda: "Best flour in the valley, and now with no rats in it."
+
+millstones:
+  - The stones turn slowly, and the whole floor hums along.
+
+mill-books:
+  - '"Accounts of the Mill." Three hundred years of flour, in three hundred hands.'
+  - '"Grandmother had the COLD ROOM bricked up in the year of the flood. She never said why. We ask her every feast day."'
+
+mill-books-right:
+  - '"Rats: a Practical Guide." The last chapter has been eaten.'
+
+hatch:
+  - Four sacks of flour lie on the hatch. Under them, something goes scritch.
+
+cellar-chest-coins:
+  - sound: chest
+  - set: cellar-chest-coins
+  - gold: 35
+
+cellar-chest-lid:
+  - sound: chest
+  - { give: pot-lid, once: cellar-chest-lid }
+
+cellar-wall:
+  - The mortar here is newer than the rest, and somebody was in a hurry.
+  - ask: Give it a knock?
+    options:
+      - label: Knock
+        then:
+          - sound: break
+          - set: cellar-wall
+          - The bricks fall inwards. Cold air breathes out.
+      - label: Leave it
+        then:
+          - Walls are usually there for a reason.
+
+ember-cold-room:
+  - An empty shelf, a child's shoe, and something that glows.
+  - sound: secret
+  - { give: lost-ember, once: ember-cold-room }
+  - The whole room is freezing, except for the stone in your hand.
+
+cellar-digging:
+  - Something has chewed right through the floor. A tunnel leads down into the dark.
+  - The stones down there are far older than the mill.
+  - set: seen-digging
+
+barrow-stone-left:
+  - '"HERE LIES ORREN, WHO KEPT HIS WORD."'
+
+barrow-stone-middle:
+  - '"HERE LIES YSOLT, WHO KEPT THE FLAME."'
+
+barrow-stone-right:
+  - This name has been scratched out with great care. Someone brings flowers here all the same.
+
+barrow-chest-potion:
+  - sound: chest
+  - { give: potion, once: barrow-chest-potion }
+
+barrow-chest-horseshoe:
+  - sound: chest
+  - { give: lucky-horseshoe, once: barrow-chest-horseshoe }
+
+barrow-chest-tonic:
+  - sound: chest
+  - { give: mana-tonic, once: barrow-chest-tonic }
+
+gnawbrand:
+  - A heap of straw, silver spoons and fur fills the end of the cave.
+  - The heap breathes in.
+  - sound: growl
+  - It is a rat, and it is the size of a cart. On its side a brand glows like iron from the forge.
+  - battle: [gnawbrand]
+    background: barrow
+  - set: beat-gnawbrand
+  - The brand flickers and goes dark. With every breath the beast grows smaller.
+  - In the end it is only a rat. It looks at you, as surprised as you are, and runs.
+  - The mark was a letter. It belongs to no alphabet you have ever seen.
+
+scabbard:
+  - if: '!beat-gnawbrand'
+    then:
+      - Something silver glints under all that fur.
+    else:
+      - Under the straw lie eleven spoons, a door knob and the king's scabbard.
+      - sound: item
+      - { give: kings-scabbard, once: has-scabbard }
+      - Time to show Brannoc. And to get out of the dark.

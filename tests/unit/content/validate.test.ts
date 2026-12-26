@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import type { GameContent } from '../../../src/content/types';
 import { parseScripts } from '../../../tools/content/scripts';
-import { findProblems } from '../../../tools/content/validate';
+import { findProblems, type ArtFacts } from '../../../tools/content/validate';
 import { FIELD, makeContent, map, SCRIPTS } from '../../helpers/world';
 
-const ART = {
+const ART: ArtFacts = {
   characterSprites: new Set(['brannoc', 'pip']),
-  glyphs: new Set('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,!?'),
+  enemyPictures: new Set(['Rat', 'Moth', 'Boss']),
+  backgrounds: new Set(['cellar']),
+  glyphs: new Set('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,!?-'),
 };
 
 // The rest of the small world uses this script nowhere.
@@ -16,8 +18,22 @@ const SOUND_SCRIPTS = SCRIPTS.replace(/again:[^]*/, '').replace(
   '  - if: found\n    then: [Hello again.]\n  - Good morning.',
 );
 
+const base = makeContent();
+const pick = <T>(table: Readonly<Record<string, T>>, ...ids: string[]): Record<string, T> =>
+  Object.fromEntries(ids.map((id) => [id, table[id] as T]));
+
+/** The small world without everything that nobody uses in it. */
+const SOUND: Partial<GameContent> = {
+  scripts: parseScripts('t', SOUND_SCRIPTS),
+  items: pick(base.items, 'minor-potion', 'hammer'),
+  skills: pick(base.skills, 'attack', 'smash', 'mend', 'sparks', 'lullaby', 'breather', 'venom'),
+  enemies: {},
+  zones: {},
+  shops: {},
+};
+
 const problems = (changes: Partial<GameContent>): readonly string[] =>
-  findProblems(makeContent({ scripts: parseScripts('t', SOUND_SCRIPTS), ...changes }), ART);
+  findProblems(makeContent({ ...SOUND, ...changes }), ART);
 
 const withField = (from: string, to: string): Partial<GameContent> => {
   expect(FIELD).toContain(from);
@@ -27,6 +43,22 @@ const withField = (from: string, to: string): Partial<GameContent> => {
 const withScript = (steps: string): Partial<GameContent> => ({
   scripts: parseScripts('t', SOUND_SCRIPTS.replace('  - Good morning.', `  - ${steps}`)),
 });
+
+/** A world with a battle, a shop and creatures in the grass. */
+const wild = (changes: Partial<GameContent> = {}): Partial<GameContent> => ({
+  ...withScript('{ battle: [Boss], background: cellar }\n  - { shop: stall }'),
+  maps: { ...base.maps, field: map(FIELD.replace('music: calm', 'music: calm\nzones: { grass: wilds }')) },
+  items: pick(base.items, 'minor-potion', 'hammer', 'sword'),
+  skills: { ...pick(base.skills, 'rear-up', 'big-bite'), ...SOUND.skills },
+  enemies: pick(base.enemies, 'Rat', 'Boss'),
+  zones: base.zones,
+  shops: { stall: { id: 'stall', name: 'Stall', stock: ['minor-potion', 'sword'] } },
+  ...changes,
+});
+
+const rat = base.enemies['Rat'] as GameContent['enemies'][string];
+const rowan = base.heroes['rowan'] as GameContent['heroes'][string];
+const wilds = base.zones['wilds'] as GameContent['zones'][string];
 
 describe('findProblems', () => {
   it('has nothing to say about a sound world', () => {
@@ -84,12 +116,66 @@ describe('findProblems', () => {
   });
 
   it('notices maps and scripts that are never used', () => {
-    const base = makeContent();
     const lonely = map(FIELD.replace('id: field', 'id: lonely').replace(/people:[^]*/, ''));
     expect(problems({ maps: { ...base.maps, lonely } })).toEqual([
       'map lonely: cannot be reached from anywhere',
     ]);
-    expect(problems({ scripts: base.scripts })).toEqual(['script again: is never run']);
+    expect(problems({ scripts: base.scripts })).toContain('script again: is never run');
+  });
+
+  it('is content with a world where people fight and trade', () => {
+    expect(problems(wild())).toEqual([]);
+  });
+
+  it.each<[string, Partial<GameContent>, string]>([
+    ['a shop nobody runs', wild({ shops: {} }), 'names the shop "stall", which does not exist'],
+    ['an enemy nobody knows', wild({ enemies: {} }), 'names the enemy "Boss", which does not exist'],
+    ['a zone nobody knows', wild({ zones: {} }), 'names the zone "wilds", which does not exist'],
+    [
+      'a battle in front of nothing',
+      wild({ zones: { wilds: { ...wilds, background: 'moon' } } }),
+      'zone wilds: is fought on "moon", which nobody has painted',
+    ],
+    [
+      'creatures on ground that is not there',
+      { maps: { ...base.maps, field: map(FIELD.replace('music: calm', 'music: calm\nzones: { lava: wilds }')) } },
+      'has creatures on "lava", but none of that ground',
+    ],
+    [
+      'an enemy without a picture',
+      wild({ enemies: { ...base.enemies, Rat: { ...rat, id: 'cat' } } }),
+      'enemy cat: has no picture',
+    ],
+    [
+      'an enemy that drops nothing real',
+      wild({ enemies: { ...base.enemies, Rat: { ...rat, drop: { itemId: 'moon', chance: 1 } } } }),
+      'enemy Rat: names the item "moon", which does not exist',
+    ],
+    [
+      'gear in the wrong place',
+      { heroes: { rowan: { ...rowan, gear: { shield: 'hammer', charm: 'moon' } } } },
+      'hero rowan: cannot wear "hammer" as shield',
+    ],
+    ['a hero nobody knows', { startingParty: ['zed'] }, 'begins with the hero "zed", who does not exist'],
+    [
+      'goods without a price',
+      wild({ shops: { stall: { id: 'stall', name: 'Stall', stock: ['hammer'] } } }),
+      'shop stall: sells "hammer", which has no price',
+    ],
+    ['things nobody uses', { items: base.items }, 'item vest: is never used'],
+  ])('notices %s', (_what, changes, message) => {
+    expect(problems(changes).join('\n')).toContain(message);
+  });
+
+  it('knows that a hatch may be opened later', () => {
+    // The corner behind the smith is closed by a tree, until the child has left.
+    const closed = FIELD.replace('  ......\n  .T..C.', '  ...T..\n  .T..CT').replace('at: [3, 2]', 'at: [5, 0]');
+    const found = problems({ maps: { ...base.maps, field: map(closed) } });
+    expect(found).toEqual(['map field: stump at 5, 0 cannot be reached']);
+    const field = closed
+      .replace('.T..CT', '.T..C.')
+      .replace('people:', "place:\n  - { prop: oak, at: [5, 1], when: '!child-left' }\npeople:");
+    expect(problems({ maps: { ...base.maps, field: map(field) } })).toEqual([]);
   });
 
   it('notices a game that starts with a script that does not exist', () => {

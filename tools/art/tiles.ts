@@ -200,7 +200,37 @@ const wallFace = (): Canvas =>
     return noise(x, y, 50) > 0.985 ? 'bark3' : 'bark4';
   });
 
-const wallTop = (mask: number): Canvas => {
+const brickFace = (): Canvas =>
+  new Canvas(TILE, TILE).paint((x, y) => {
+    if (y < 2) return 'ink';
+    if (y > 14) return 'ink';
+    const course = (y - 2) >> 2;
+    const along = (x + (course % 2) * 4) % 8;
+    if ((y - 2) % 4 === 3 || along === 7) return 'dusk';
+    if ((y - 2) % 4 === 0) return noise(x >> 3, course, 55) > 0.4 ? 'stone2' : 'stone1';
+    return noise((x + (course % 2) * 4) >> 3, course, 56) > 0.6 ? 'stone0' : 'stone1';
+  });
+
+const rockFace = (): Canvas =>
+  new Canvas(TILE, TILE).paint((x, y) => {
+    if (y < 2) return 'ink';
+    if (y > 14) return 'ink';
+    const lump = Math.sin(((x + 0.5) / TILE) * Math.PI * 4 + Math.floor(y / 5) * 2) * 0.5 + 0.5;
+    const shade = lump * 0.6 + (1 - y / 16) * 0.45 + (noise(x, y, 57) - 0.5) * 0.3;
+    if (y % 5 === 4 && lump < 0.6) return 'dusk';
+    return shade > 0.86 ? 'bark2' : shade > 0.42 ? 'bark1' : 'bark0';
+  });
+
+const earth = (variant: number): Canvas =>
+  new Canvas(TILE, TILE).paint((x, y) => {
+    const clod = noise(x >> 1, y >> 1, 60 + variant);
+    if (clod > 0.95) return 'bark2';
+    if (clod < 0.07) return 'bark0';
+    return noise(x, y, 70 + variant) > 0.965 ? 'bark2' : 'bark1';
+  });
+
+/** The top of a wall seen from above: darkness, with a rim where the wall ends. */
+const wallTop = (line: Colour) => (mask: number): Canvas => {
   const has = (bit: number): boolean => (mask & bit) !== 0;
   return new Canvas(TILE, TILE).paint((x, y) => {
     const rim =
@@ -212,7 +242,7 @@ const wallTop = (mask: number): Canvas => {
       (has(1) && has(4) && !has(2) && x > 13 && y < 2) ||
       (has(16) && has(64) && !has(32) && x < 2 && y > 13) ||
       (has(16) && has(4) && !has(8) && x > 13 && y > 13);
-    return rim ? 'bark1' : 'ink';
+    return rim ? line : 'ink';
   });
 };
 
@@ -237,7 +267,10 @@ const DRAWINGS: Readonly<Record<string, Drawing>> = {
   flagstone: still([0, 1].map(flagstone)),
   bridge: still([bridge()]),
   // The front of a wall comes first, then its top in every shape.
-  wall: still([wallFace(), ...eachMask(wallTop)]),
+  wall: still([wallFace(), ...eachMask(wallTop('bark1'))]),
+  'brick-wall': still([brickFace(), ...eachMask(wallTop('stone0'))]),
+  'rock-wall': still([rockFace(), ...eachMask(wallTop('bark0'))]),
+  earth: still([0, 1, 2, 3].map(earth)),
   void: still([new Canvas(TILE, TILE).rect(0, 0, TILE, TILE, 'ink')]),
 };
 

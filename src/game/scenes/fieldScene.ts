@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
 
+import type { GameEvent } from '../../core/state/events';
 import { visibleProps } from '../../core/world/explore';
-import type { FieldModel, FieldSignal, Figure } from '../presenters/field';
-import { lettersPerSecond } from '../presenters/settings';
+import { REST_MS, type FieldModel, type FieldSignal, type Figure } from '../presenters/field';
+import { encounterRate, lettersPerSecond } from '../presenters/settings';
 import { planGround, type AnimatedTile } from '../presenters/tiles';
 import { TILE_SIZE } from '../presenters/view';
-import type { Services } from '../services';
+import type { AnyPageId, Services } from '../services';
 import { THEME } from '../ui/theme';
 import { SCENES } from './keys';
 
@@ -33,11 +34,11 @@ export class FieldScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { field } = this.services;
-    if (field === null) {
+    const { game } = this.services;
+    if (game === null) {
       throw new Error('The field needs a game to be started first');
     }
-    this.#model = field;
+    this.#model = game.field;
     this.#layer = null;
     this.#props = [];
     this.#bodies = new Map();
@@ -53,6 +54,10 @@ export class FieldScene extends Phaser.Scene {
       }
     });
     this.scene.launch(SCENES.hud);
+    this.events.on(Phaser.Scenes.Events.RESUME, this.#comeBack, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Phaser.Scenes.Events.RESUME, this.#comeBack, this);
+    });
     this.#drawMap();
     this.#syncBodies(0);
     this.cameras.main.fadeIn(THEME.time.fade * 2);
@@ -72,7 +77,10 @@ export class FieldScene extends Phaser.Scene {
         confirm: actions.isFresh('confirm'),
         cancel: actions.isFresh('cancel'),
       },
-      lettersPerSecond(settings.textSpeed),
+      {
+        lettersPerSecond: lettersPerSecond(settings.textSpeed),
+        encounterRate: encounterRate(settings.encounters),
+      },
     );
     signals.forEach((signal) => {
       this.#handle(signal);
@@ -94,8 +102,25 @@ export class FieldScene extends Phaser.Scene {
         break;
       case 'menuOpened':
         this.services.playSound('confirm');
-        this.scene.pause();
-        this.scene.launch(SCENES.pause);
+        this.#openPage('menu');
+        break;
+      case 'shopOpened':
+        this.events.once(Phaser.Scenes.Events.RESUME, () => {
+          this.#model.comeBack();
+        });
+        this.#openPage('shop');
+        break;
+      case 'battleOpened':
+        this.#openBattle(signal.start);
+        break;
+      case 'rested':
+        this.cameras.main.fadeOut(THEME.time.fade);
+        this.time.delayedCall(REST_MS - THEME.time.fade, () => {
+          this.cameras.main.fadeIn(THEME.time.fade);
+        });
+        break;
+      case 'saveDue':
+        this.services.autosave();
         break;
       case 'mapChanged': {
         const camera = this.cameras.main;
@@ -109,6 +134,41 @@ export class FieldScene extends Phaser.Scene {
         break;
       }
     }
+  }
+
+  /** Goes on after another screen has lain over the map. */
+  #comeBack(): void {
+    this.scene.wake(SCENES.hud);
+    this.services.actions.stopRepeating();
+    // A battle that was lost ends somewhere else, and one that was won may have changed something.
+    this.#drawMap();
+    this.#syncBodies(0);
+  }
+
+  #openPage(page: AnyPageId): void {
+    this.scene.sleep(SCENES.hud);
+    this.scene.pause();
+    this.scene.launch(SCENES.page, { page, from: SCENES.field });
+  }
+
+  #openBattle(start: GameEvent): void {
+    const camera = this.cameras.main;
+    this.services.playMusic(null);
+    this.services.playSound('encounter');
+    if (!this.services.isGentle) {
+      camera.flash(THEME.time.fade);
+    }
+    this.time.delayedCall(THEME.time.fade, () => {
+      camera.fadeOut(THEME.time.fade);
+    });
+    this.time.delayedCall(THEME.time.fade * 2, () => {
+      this.events.once(Phaser.Scenes.Events.RESUME, () => {
+        camera.fadeIn(THEME.time.fade * 2);
+      });
+      this.scene.sleep(SCENES.hud);
+      this.scene.pause();
+      this.scene.launch(SCENES.battle, { start });
+    });
   }
 
   #drawMap(): void {

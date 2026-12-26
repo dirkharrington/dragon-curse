@@ -1,11 +1,29 @@
 import type { GameContent } from '../content/types';
+import { beginGame } from '../core/engine';
+import { canSave, type Save } from '../core/save/save';
+import type { GameEvent } from '../core/state/events';
 import type { ActionState } from '../platform/input/actions';
 import type { Speakers } from '../platform/audio/speakers';
 import type { Store } from '../platform/store';
-import type { FieldModel } from './presenters/field';
+import { DialogueModel } from './presenters/dialogue';
+import { FieldModel } from './presenters/field';
+import type { MenuModel } from './presenters/menu';
+import { EquipmentPage } from './presenters/pages/equipment';
+import { ItemsPage } from './presenters/pages/items';
+import { MainMenuPage } from './presenters/pages/mainMenu';
+import type { Page, PageId } from './presenters/pages/page';
+import { SettingsPage } from './presenters/pages/settings';
+import { ShopPage } from './presenters/pages/shop';
+import { SkillsPage } from './presenters/pages/skills';
+import { LoadPage, SavePage } from './presenters/pages/slots';
+import { AUTOSAVE, SaveSlots } from './presenters/saves';
+import { Session } from './presenters/session';
 import { parseSettings, type Settings } from './presenters/settings';
 import type { FontWidths } from './presenters/text';
 import type { TileSheet } from './presenters/tiles';
+import type { Transfer } from './presenters/transfer';
+import type { Pointing } from './ui/menuList';
+import { DIALOGUE_LINE_WIDTH } from './ui/theme';
 
 const SETTINGS_NAME = 'settings';
 const VOLUME_STEPS = 10;
@@ -16,28 +34,67 @@ export interface ArtInfo {
   readonly widths: FontWidths;
 }
 
+/** What the screens need from the world outside the game. */
+export interface Outside {
+  readonly actions: ActionState;
+  readonly speakers: Speakers;
+  readonly store: Store;
+  readonly transfer: Transfer;
+  /** Hands a text to screen readers. */
+  readonly announce: (text: string) => void;
+  /** Picks the luck of a new game. */
+  readonly makeSeed: () => number;
+  /** The time, in milliseconds since 1970. */
+  readonly now: () => number;
+  /** Writes a moment the way the player's device does. */
+  readonly formatDate: (time: number) => string;
+  /** Whether the player asked their device for less motion. */
+  readonly isCalm: boolean;
+}
+
+/** A page of the menu, or one of the two that other things open. */
+export type AnyPageId = PageId | 'menu' | 'shop';
+
+/** A game being played, with the walk around its world. */
+export interface Game {
+  readonly session: Session;
+  readonly field: FieldModel;
+}
+
 /** Everything the screens share. */
 export class Services {
-  /** The walk around the world, from starting a game until going back to the title. */
-  field: FieldModel | null = null;
+  /** The game being played, from starting it until going back to the title. */
+  game: Game | null = null;
+  readonly slots: SaveSlots;
 
   #settings: Settings;
 
   constructor(
     readonly content: GameContent,
     readonly art: ArtInfo,
-    readonly actions: ActionState,
-    readonly speakers: Speakers,
-    private readonly store: Store,
-    /** Hands a text to screen readers. */
-    readonly announce: (text: string) => void,
-    /** Picks the luck of a new game. */
-    readonly makeSeed: () => number,
-    /** Whether the player asked their device for less motion. */
-    readonly isCalm: boolean,
+    private readonly outside: Outside,
   ) {
-    this.#settings = parseSettings(store.read(SETTINGS_NAME));
+    this.slots = new SaveSlots(content, outside.store);
+    this.#settings = parseSettings(outside.store.read(SETTINGS_NAME));
     this.#applyVolumes();
+  }
+
+  get actions(): ActionState {
+    return this.outside.actions;
+  }
+
+  get transfer(): Transfer {
+    return this.outside.transfer;
+  }
+
+  /** Whether the player asked their device for less motion. */
+  get isCalm(): boolean {
+    return this.outside.isCalm;
+  }
+
+  /** Whether the screen must not shake or flash. */
+  get isGentle(): boolean {
+    return this.isCalm || this.#settings.effects === 'gentle';
   }
 
   get settings(): Settings {
@@ -48,7 +105,54 @@ export class Services {
   changeSettings(settings: Settings): void {
     this.#settings = settings;
     this.#applyVolumes();
-    this.store.write(SETTINGS_NAME, JSON.stringify(settings));
+    this.outside.store.write(SETTINGS_NAME, JSON.stringify(settings));
+  }
+
+  /** Starts a new game. */
+  startNew(): void {
+    const { state, events } = beginGame(this.content, this.outside.makeSeed());
+    this.#play(new Session(this.content, state), events);
+  }
+
+  /** Goes on with a saved game. */
+  startFrom({ state, seconds }: Save): void {
+    this.#play(new Session(this.content, state, seconds), []);
+  }
+
+  /** Counts the time that a game has been played. */
+  pass(ms: number): void {
+    this.game?.session.pass(ms);
+  }
+
+  /** Fills the slot that the player does not have to think about. */
+  autosave(): void {
+    const session = this.game?.session;
+    if (session !== undefined && canSave(session.state)) {
+      this.slots.write(AUTOSAVE, session.toSave(this.outside.now()));
+    }
+  }
+
+  /** Makes a page of the menu. */
+  makePage(id: AnyPageId): Page {
+    const { formatDate, now } = this.outside;
+    switch (id) {
+      case 'load':
+        return new LoadPage(this.content, this.slots, formatDate);
+      case 'settings':
+        return new SettingsPage(this);
+      case 'menu':
+        return new MainMenuPage(this.#session);
+      case 'items':
+        return new ItemsPage(this.#session);
+      case 'equipment':
+        return new EquipmentPage(this.#session);
+      case 'skills':
+        return new SkillsPage(this.#session);
+      case 'save':
+        return new SavePage(this.#session, this.slots, formatDate, now);
+      case 'shop':
+        return new ShopPage(this.#session);
+    }
   }
 
   /** The time for things that move without end, which stand still for calm players. */
@@ -56,17 +160,22 @@ export class Services {
     return this.isCalm ? 0 : time;
   }
 
+  /** Hands a text to screen readers. */
+  announce(text: string): void {
+    this.outside.announce(text);
+  }
+
   /** Plays a sound effect by name. */
   playSound(soundId: string): void {
     const sound = this.content.sounds[soundId];
     if (sound !== undefined) {
-      this.speakers.playSound(sound);
+      this.outside.speakers.playSound(sound);
     }
   }
 
-  /** Plays a song by name. A song that already plays goes on. */
-  playMusic(songId: string): void {
-    this.speakers.playMusic(this.content.songs[songId] ?? null);
+  /** Plays a song by name, or none. A song that already plays goes on. */
+  playMusic(songId: string | null): void {
+    this.outside.speakers.playMusic(songId === null ? null : (this.content.songs[songId] ?? null));
   }
 
   /** Presses the main button for one frame, for taps and clicks. */
@@ -75,8 +184,35 @@ export class Services {
     this.actions.release('tap', 'confirm');
   }
 
+  /** Lets a mouse or a finger use a menu. */
+  pointingAt(menu: MenuModel): Pointing {
+    return {
+      onPoint: (index) => {
+        if (menu.select(index)) {
+          this.playSound('cursor');
+        }
+      },
+      onTap: (index) => {
+        menu.select(index);
+        this.tap();
+      },
+    };
+  }
+
+  get #session(): Session {
+    if (this.game === null) {
+      throw new Error('This page needs a game to be started first');
+    }
+    return this.game.session;
+  }
+
+  #play(session: Session, events: readonly GameEvent[]): void {
+    const dialogue = new DialogueModel(this.art.widths, DIALOGUE_LINE_WIDTH);
+    this.game = { session, field: new FieldModel(session, events, dialogue) };
+  }
+
   #applyVolumes(): void {
-    this.speakers.setVolumes(
+    this.outside.speakers.setVolumes(
       this.#settings.music / VOLUME_STEPS,
       this.#settings.sound / VOLUME_STEPS,
     );

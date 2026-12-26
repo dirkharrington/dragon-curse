@@ -1,17 +1,27 @@
 import { expect, type Page } from '@playwright/test';
 
+import type { Battle, Conditions, Order } from '../../src/core/battle/battle';
+import { ATTACK, STATUS_RULES, type Status } from '../../src/core/battle/effects';
 import { beginGame, perform } from '../../src/core/engine';
+import { countOf } from '../../src/core/items/bag';
+import { worksIn } from '../../src/core/items/use';
+import { powerOf, skillsOf, type Hero } from '../../src/core/party/hero';
+import { readSave, writeSave } from '../../src/core/save/save';
+import { openShop } from '../../src/core/shop/shop';
 import type { Command, GameEvent } from '../../src/core/state/events';
-import type { GameState } from '../../src/core/state/state';
-import { DIRECTIONS, stepFrom, type Direction, type Point } from '../../src/core/world/direction';
-import { canEnter, currentMap } from '../../src/core/world/explore';
-import { HERO_NAME } from '../../src/content/characters';
+import { lookup } from '../../src/core/state/lookup';
+import { newGame, type GameState } from '../../src/core/state/state';
+import type { Direction } from '../../src/core/world/direction';
+import { currentMap } from '../../src/core/world/explore';
+import { beatOf } from '../../src/game/presenters/battleWords';
 import { LINES_PER_PAGE, type Message } from '../../src/game/presenters/dialogue';
-import { messageOf } from '../../src/game/presenters/field';
+import { messageOf, REST_MS } from '../../src/game/presenters/field';
 import { paginate, wrap } from '../../src/game/presenters/text';
 import { DIALOGUE_LINE_WIDTH } from '../../src/game/ui/theme';
 import { fontWidths, GLYPHS } from '../../tools/art/font';
 import { buildContent } from '../../tools/content/build';
+import { ordersFor, shopping } from '../../tools/play/tactics';
+import { errandFor, findWay, type Place } from '../../tools/play/way';
 
 const KEYS: Readonly<Record<Direction, string>> = {
   up: 'ArrowUp',
@@ -19,37 +29,14 @@ const KEYS: Readonly<Record<Direction, string>> = {
   left: 'ArrowLeft',
   right: 'ArrowRight',
 };
+/** How long the screen takes to change over to a battle and back. */
+const CURTAIN_MS = 900;
+const STORE = 'dragon-curse/';
 
-const content = buildContent();
+export const content = buildContent();
 const WIDTHS = fontWidths(GLYPHS);
 
 const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-const same = (a: Point, b: Point): boolean => a.x === b.x && a.y === b.y;
-
-/** The way to a square, not counting the exits next to the road. */
-function findWay(state: GameState, target: Point): readonly Direction[] {
-  const map = currentMap(content, state);
-  const start = state.position;
-  const ways = new Map<string, readonly Direction[]>([[`${start.x},${start.y}`, []]]);
-  const open: Point[] = [start];
-  for (let here = open.shift(); here !== undefined; here = open.shift()) {
-    const way = ways.get(`${here.x},${here.y}`) as readonly Direction[];
-    if (same(here, target)) {
-      return way;
-    }
-    for (const direction of DIRECTIONS) {
-      const next = stepFrom(here, direction);
-      const isExit = map.exits.some((exit) => same(exit, next));
-      const isKnown = ways.has(`${next.x},${next.y}`);
-      if (!isKnown && canEnter(content, map, state.flags, next) && (!isExit || same(next, target))) {
-        ways.set(`${next.x},${next.y}`, [...way, direction]);
-        open.push(next);
-      }
-    }
-  }
-  throw new Error(`There is no way to ${target.x},${target.y} on ${map.id}`);
-}
 
 /**
  * Plays the game in the browser with the keyboard. The same rules run here as
@@ -68,19 +55,42 @@ export class Player {
   /** Opens the page and waits for the title. */
   static async open(page: Page): Promise<void> {
     await page.goto('/?seed=7');
-    await expect(page.locator('#spoken')).toHaveText('New Game');
+    await expect(page.locator('#spoken')).toHaveText(/^(New Game|Continue)$/);
+  }
+
+  /** Puts something into the page's storage before it opens. */
+  static async store(page: Page, name: string, text: string): Promise<void> {
+    await page.addInitScript(
+      ([key, value]) => {
+        if (window.localStorage.getItem(key) === null) {
+          window.localStorage.setItem(key, value);
+        }
+      },
+      [STORE + name, text] as const,
+    );
   }
 
   /** Starts a new game from the title and reads the opening, with text that appears at once. */
   static async begin(page: Page): Promise<Player> {
-    await page.addInitScript(() => {
-      window.localStorage.setItem('dragon-curse/settings', '{"textSpeed":"instant"}');
-    });
+    await Player.store(page, 'settings', '{"textSpeed":"instant"}');
     await Player.open(page);
     await page.keyboard.press('Enter', { delay: 50 });
-    const { state, events } = beginGame(content, 7, HERO_NAME);
+    const { state, events } = beginGame(content, 7);
     const player = new Player(page, state);
     await player.#listen(events);
+    return player;
+  }
+
+  /** Goes on with a saved game in the given state. */
+  static async resume(page: Page, changes: Partial<GameState>): Promise<Player> {
+    const state = { ...newGame(content, 7), ...changes };
+    await Player.store(page, 'settings', '{"textSpeed":"instant"}');
+    await Player.store(page, 'autosave', writeSave({ state, seconds: 3600, savedAt: 0 }));
+    await Player.open(page);
+    await page.keyboard.press('Enter', { delay: 50 });
+    const player = new Player(page, state);
+    await expect(player.spoken).toHaveText(currentMap(content, state).name);
+    await page.waitForTimeout(CURTAIN_MS);
     return player;
   }
 
@@ -93,71 +103,101 @@ export class Player {
     return this.page.locator('#spoken');
   }
 
-  async press(key: string): Promise<void> {
-    await this.page.keyboard.press(key, { delay: 40 });
+  /** What was saved, or null. */
+  async saved(name: string): Promise<GameState | null> {
+    const text = await this.page.evaluate((key) => window.localStorage.getItem(key), STORE + name);
+    const reading = text === null ? null : readSave(content, text);
+    return reading?.isOk === true ? reading.save.state : null;
   }
 
-  /** Walks to a square, through a door if it is one. */
-  async walkTo(x: number, y: number): Promise<void> {
-    for (const direction of findWay(this.#state, { x, y })) {
-      await this.#step(direction);
+  async press(...keys: string[]): Promise<void> {
+    for (const key of keys) {
+      await this.page.keyboard.press(key, { delay: 40 });
+      await this.page.waitForTimeout(40);
     }
   }
 
-  /** Walks next to a square, turns to it and presses the button. Answers questions as told. */
-  async use(x: number, y: number, from: Direction, answer = 0): Promise<void> {
-    const beside = stepFrom({ x, y }, from);
-    await this.walkTo(beside.x, beside.y);
-    const towards = DIRECTIONS.find((way) => same(stepFrom(beside, way), { x, y })) as Direction;
-    if (this.#state.position.facing !== towards) {
-      await this.#step(towards);
+  /** Walks to a square, or to any other place, through doors if necessary. */
+  async walkTo(mapId: string, isThere: (place: Place) => boolean = () => true): Promise<void> {
+    const isGoal = (place: Place): boolean => place.mapId === mapId && isThere(place);
+    while (!isGoal(this.#state.position)) {
+      const way = findWay(content, this.#state, isGoal);
+      if (way === null) {
+        throw new Error(`There is no way to ${mapId}`);
+      }
+      await this.#follow(way);
     }
-    await this.press('Enter');
-    const events = this.#do({ type: 'interact' });
-    expect(events, `nothing to use at ${x},${y}`).not.toHaveLength(0);
-    await this.#listen(events, answer);
   }
 
-  /** Walks out of the house. */
-  async leave(): Promise<void> {
-    const [door] = currentMap(content, this.#state).exits;
-    if (door === undefined) {
-      throw new Error('There is no way out');
+  /** Goes to a person or a thing and uses it. Answers questions as told. */
+  async visit(id: string, answer = 0): Promise<void> {
+    let errand = errandFor(content, this.#state, id);
+    while (!(await this.#follow(errand.way, answer))) {
+      errand = errandFor(content, this.#state, id);
     }
-    await this.walkTo(door.x, door.y);
+    const { facing } = errand;
+    if (facing !== null) {
+      if (this.#state.position.facing !== facing) {
+        await this.step(facing);
+      }
+      await this.press('Enter');
+      await this.#listen(this.do({ type: 'interact' }), answer);
+    }
   }
 
-  #do(command: Command): readonly GameEvent[] {
+  /** Follows the rules in step with something that was done on the screen. */
+  do(command: Command): readonly GameEvent[] {
     const { state, events } = perform(content, this.#state, command);
+    expect(events, `${command.type} did nothing`).not.toHaveLength(0);
     this.#state = state;
     return events;
   }
 
-  async #step(direction: Direction): Promise<void> {
+  /** Takes a step, or turns. */
+  async step(direction: Direction, answer = 0): Promise<void> {
     await this.page.keyboard.press(KEYS[direction], { delay: 40 });
     await this.page.waitForTimeout(170);
-    const events = this.#do({ type: 'move', direction });
+    const events = this.do({ type: 'move', direction });
     if (events.some(({ type }) => type === 'mapChanged')) {
       await expect(this.spoken).toHaveText(currentMap(content, this.#state).name);
     }
-    await this.#listen(events);
+    await this.#listen(events, answer);
   }
 
-  /** Checks that the game says what the rules say, page by page, and reads on to the end. */
+  /** Follows a way until it ends or something else happens. Tells whether it got to the end. */
+  async #follow(way: readonly Direction[], answer = 0): Promise<boolean> {
+    for (const [index, direction] of way.entries()) {
+      const { party } = this.#state;
+      await this.step(direction, answer);
+      if (this.#state.party !== party) {
+        return index === way.length - 1;
+      }
+    }
+    return true;
+  }
+
+  /** Checks that the game shows what the rules say, and goes on to the end of the script. */
   async #listen(events: readonly GameEvent[], answer = 0): Promise<void> {
     for (const event of events) {
       const message = messageOf(event, content.items);
       if (message !== null) {
         await this.#read(message, answer);
-        await this.#listen(
-          this.#do(
-            event.type === 'asked' ? { type: 'choose', option: answer } : { type: 'continue' },
-          ),
-          answer,
-        );
-      } else if (event.type === 'waited') {
-        await this.#listen(this.#do({ type: 'continue' }), answer);
+      } else if (event.type === 'rested') {
+        await this.page.waitForTimeout(REST_MS);
       }
+    }
+    const { battle, script } = this.#state;
+    if (battle !== null) {
+      await this.#fight(answer);
+    } else if (script !== null) {
+      if (openShop(content, this.#state) !== null) {
+        await this.#shop();
+      }
+      const line = lookup(content.scripts, script.scriptId, 'script')[script.line];
+      await this.#listen(
+        this.do(line?.op === 'ask' ? { type: 'choose', option: answer } : { type: 'continue' }),
+        answer,
+      );
     }
   }
 
@@ -181,5 +221,110 @@ export class Player {
       }
       await this.press('Enter');
     }
+  }
+
+  // Shops
+
+  async #shop(): Promise<void> {
+    const shop = openShop(content, this.#state) as NonNullable<ReturnType<typeof openShop>>;
+    await expect(this.spoken).toContainText(shop.name);
+    let at = 0;
+    for (let wish = shopping(content, this.#state, shop); wish?.type === 'buy'; ) {
+      const row = shop.stock.indexOf(wish.itemId);
+      await this.press(...Array<string>(Math.abs(row - at)).fill(row > at ? 'ArrowDown' : 'ArrowUp'));
+      at = row;
+      await this.press('Enter');
+      await expect(this.spoken).toContainText('Buy ');
+      await this.press('Enter');
+      this.do(wish);
+      await expect(this.spoken).toContainText(`${this.#state.gold} gold`);
+      await expect(this.spoken).toContainText('Sold!');
+      wish = shopping(content, this.#state, shop);
+    }
+    await this.press('Escape');
+  }
+
+  // Battles
+
+  async #fight(answer: number): Promise<void> {
+    // Who appears is only said for a moment, before the first question.
+    await expect(this.spoken).toHaveText(/((appears?|blocks the way)!|\. Attack)$/);
+    let after: readonly GameEvent[] = [];
+    while (this.#state.battle !== null) {
+      const orders = ordersFor(content, this.#state);
+      for (const [index, order] of orders.entries()) {
+        if (this.#isAwake(index)) {
+          await this.#give(index, order);
+        }
+      }
+      const events = this.do({ type: 'fight', orders });
+      const end = events.findIndex(({ type }) => type === 'battleEnded');
+      after = end < 0 ? [] : events.slice(end + 1);
+      await this.#watch(events);
+    }
+    await this.page.waitForTimeout(CURTAIN_MS);
+    await this.#listen(after, answer);
+  }
+
+  /** Reads everything that waits for a button. */
+  async #watch(events: readonly GameEvent[]): Promise<void> {
+    for (const event of events) {
+      // Only heroes are named in what waits for a button.
+      const beat = beatOf(content, event, ({ index }) => {
+        const { id } = this.#state.party[index] ?? { id: 'rowan' };
+        return lookup(content.heroes, id, 'hero').name;
+      });
+      if (beat.time === 'press') {
+        await expect(this.spoken).toHaveText(beat.lines.join(' '), { timeout: 20_000 });
+        await this.press('Enter');
+      }
+    }
+  }
+
+  #isAwake(index: number): boolean {
+    const { conditions } = this.#state.battle as Battle;
+    const { hp } = this.#state.party[index] as Hero;
+    const ailments = Object.keys(conditions[index] as Conditions) as Status[];
+    return hp > 0 && !ailments.some((status) => STATUS_RULES[status].skipsTurn);
+  }
+
+  async #give(index: number, order: Order): Promise<void> {
+    await expect(this.spoken).toHaveText(/\. Attack$/, { timeout: 20_000 });
+    const down = (count: number): Promise<void> => this.press(...Array<string>(count).fill('ArrowDown'));
+    const hero = this.#state.party[index] as Hero;
+    if (order.type === 'guard') {
+      await down(3);
+      await this.press('Enter');
+      return;
+    }
+    if (order.type === 'item') {
+      const bag = Object.values(content.items).filter(
+        (item) =>
+          item.kind === 'potion' && countOf(this.#state.bag, item.id) > 0 && worksIn(item, 'battle'),
+      );
+      await down(2);
+      await this.press('Enter');
+      await down(bag.findIndex(({ id }) => id === order.itemId));
+      await this.press('Enter', 'Enter');
+      return;
+    }
+    if (order.skillId !== ATTACK) {
+      await down(1);
+      await this.press('Enter');
+      await down(skillsOf(content, hero).indexOf(order.skillId));
+    }
+    await this.press('Enter');
+    if (lookup(content.skills, order.skillId, 'skill').target === 'one-foe') {
+      const { foes } = this.#state.battle as Battle;
+      const isBefore = foes.filter(({ hp }, at) => hp > 0 && at < order.target);
+      await this.press(...isBefore.map(() => 'ArrowRight'), 'Enter');
+    } else if (lookup(content.skills, order.skillId, 'skill').target === 'one-ally') {
+      await this.press('Enter');
+    }
+  }
+
+  /** The most health the hero in front can have. */
+  get maxHp(): number {
+    return powerOf(content, this.#state.party[0] as Hero).maxHp;
   }
 }

@@ -1,0 +1,289 @@
+import Phaser from 'phaser';
+
+import type { GameEvent } from '../../core/state/events';
+import { BattleModel, type BattleSignal } from '../presenters/battle';
+import type { Look } from '../presenters/battleWords';
+import type { MenuModel } from '../presenters/menu';
+import { beatMs } from '../presenters/settings';
+import { wrap } from '../presenters/text';
+import { spreadOut, VIEW } from '../presenters/view';
+import type { Game, Services } from '../services';
+import { floatNumber } from '../ui/floatingNumber';
+import { FoeFigure } from '../ui/foeFigure';
+import { HeroRow } from '../ui/heroRow';
+import { Label, type TextTone } from '../ui/label';
+import { MenuList, menuSize, type Pointing } from '../ui/menuList';
+import { THEME } from '../ui/theme';
+import { Window } from '../ui/window';
+import { SCENES } from './keys';
+
+const { battle: LAYOUT, space: SPACE, font: FONT, time: TIME } = THEME;
+const PADDING = SPACE.window;
+const LINES = 2;
+const BLINK_MS = 400;
+
+const TONES: Partial<Readonly<Record<Look['kind'], TextTone>>> = {
+  critical: 'accent',
+  heal: 'better',
+  magic: 'better',
+};
+
+interface OpenMenu {
+  readonly window: Window;
+  readonly list: MenuList;
+}
+
+/** A battle: the enemies, what is happening, the orders and the party. */
+export class BattleScene extends Phaser.Scene {
+  #start!: GameEvent;
+  #game!: Game;
+  #model!: BattleModel;
+  #foes: readonly FoeFigure[] = [];
+  #rows: readonly HeroRow[] = [];
+  #party!: Window;
+  #message!: Window;
+  #more!: Phaser.GameObjects.Image;
+  #text: { readonly key: string; readonly labels: readonly Label[] } = { key: '', labels: [] };
+  readonly #menus = new Map<MenuModel, OpenMenu>();
+  #said = '';
+  #isLeaving = false;
+
+  constructor(private readonly services: Services) {
+    super(SCENES.battle);
+  }
+
+  init({ start }: { readonly start: GameEvent }): void {
+    this.#start = start;
+  }
+
+  create(): void {
+    const { game, content, actions } = this.services;
+    const battle = game?.session.state.battle ?? null;
+    if (game === null || battle === null) {
+      throw new Error('The battle screen needs a battle');
+    }
+    this.#game = game;
+    this.#model = new BattleModel(game.session, this.#start);
+    this.#text = { key: '', labels: [] };
+    this.#menus.clear();
+    this.#said = '';
+    this.#isLeaving = false;
+    actions.stopRepeating();
+    this.input.on(Phaser.Input.Events.POINTER_UP, () => {
+      // Tapping anywhere reads on, but orders are given by tapping them.
+      if (this.#model.menu === null && this.#model.picking === null) {
+        this.services.tap();
+      }
+    });
+
+    this.add
+      .image(0, 0, 'sprites', `backdrop/${battle.formation.background}`)
+      .setOrigin(0, 0);
+    this.#addFoes();
+    this.#addMessage();
+    this.#addParty();
+    const isBoss = battle.formation.foes.some((id) => content.enemies[id]?.isBoss === true);
+    this.services.playMusic(isBoss ? 'boss' : 'battle');
+    this.cameras.main.fadeIn(TIME.fade * 2);
+  }
+
+  override update(time: number, delta: number): void {
+    if (this.#isLeaving) {
+      return;
+    }
+    const { actions, settings } = this.services;
+    const signals = this.#model.update(
+      delta,
+      {
+        cursor: actions.cursor,
+        confirm: actions.isFresh('confirm'),
+        cancel: actions.isFresh('cancel'),
+      },
+      beatMs(settings.textSpeed),
+    );
+    this.#sync(this.services.clock(time));
+    signals.forEach((signal) => {
+      this.#handle(signal);
+    });
+  }
+
+  // Building
+
+  #addFoes(): void {
+    const { foes } = this.#model;
+    const widths = foes.map(
+      ({ enemyId }) => this.textures.getFrame('sprites', `enemy/${enemyId}`).realWidth,
+    );
+    const places = spreadOut(widths, LAYOUT.room, LAYOUT.gap);
+    this.#foes = foes.map(
+      ({ enemyId }, index) =>
+        new FoeFigure(this, places[index] as number, index, enemyId, this.#pointingAt('foe')),
+    );
+  }
+
+  #addMessage(): void {
+    const { x, y, width } = LAYOUT.message;
+    this.#message = new Window(this, x, y, { width, height: this.#messageHeight(LINES) });
+    this.#more = new Phaser.GameObjects.Image(this, width - 10, 0, 'sprites', 'ui/more');
+    this.#message.add(this.#more);
+  }
+
+  #messageHeight(lines: number): number {
+    return lines * FONT.lineHeight + PADDING * 2 - 3;
+  }
+
+  #addParty(): void {
+    const { x, width, heroHeight } = LAYOUT.party;
+    const { heroes } = this.#model;
+    const height = heroes.length * heroHeight + PADDING * 2 - 4;
+    this.#party = new Window(this, x, LAYOUT.bottom - height, { width, height });
+    this.#rows = heroes.map((_hero, index) => {
+      const row = new HeroRow(this, PADDING, PADDING + index * heroHeight, 'wide');
+      row.listen(index, width - PADDING * 2, heroHeight, this.#pointingAt('hero'));
+      this.#party.add(row);
+      return row;
+    });
+  }
+
+  /** Lets a mouse or a finger pick someone, while someone is being picked. */
+  #pointingAt(part: 'foe' | 'hero'): Pointing {
+    return {
+      onPoint: (index) => {
+        if (this.#model.point(part, index)) {
+          this.services.playSound('cursor');
+        }
+      },
+      onTap: (index) => {
+        this.#model.point(part, index);
+        const { picking } = this.#model;
+        const isPicked = picking?.side === (part === 'foe' ? 'foes' : 'party') && picking.index === index;
+        if (isPicked) {
+          this.services.tap();
+        }
+      },
+    };
+  }
+
+  // Keeping up with the model
+
+  #sync(now: number): void {
+    const { foes, heroes, picking, activeHero, isWaiting } = this.#model;
+    this.#foes.forEach((figure, index) => {
+      figure.sync(
+        foes[index] as (typeof foes)[number],
+        picking?.side === 'foes' && picking.index === index,
+      );
+    });
+    this.#rows.forEach((row, index) => {
+      const isPicked = picking?.side === 'party' && picking.index === index;
+      row.show(
+        heroes[index] as (typeof heroes)[number],
+        isPicked ? 'cursor' : index === activeHero ? 'active' : null,
+      );
+    });
+    this.#syncMessage();
+    this.#more.setVisible(isWaiting && now % (BLINK_MS * 2) < BLINK_MS);
+    this.#syncMenus();
+    const { words } = this.#model;
+    if (words !== this.#said && words !== '') {
+      this.services.announce(words);
+      this.#said = words;
+    }
+  }
+
+  #syncMessage(): void {
+    const { lines } = this.#model;
+    const key = lines.join('\n');
+    if (key === this.#text.key) {
+      return;
+    }
+    this.#text.labels.forEach((label) => {
+      label.destroy();
+    });
+    const { width } = LAYOUT.message;
+    const wrapped = lines.flatMap((line) => wrap(line, this.services.art.widths, width - PADDING * 2 - 8));
+    const height = this.#messageHeight(Math.max(LINES, wrapped.length));
+    const labels = wrapped.map(
+      (line, index) => new Label(this, PADDING, PADDING + index * FONT.lineHeight, line),
+    );
+    this.#message.resize({ width, height }).add([...labels]);
+    this.#more.setY(height - 9);
+    this.#text = { key, labels };
+  }
+
+  #syncMenus(): void {
+    const { menus, menu } = this.#model;
+    for (const [model, { window }] of this.#menus) {
+      if (!menus.includes(model)) {
+        window.destroy();
+        this.#menus.delete(model);
+      }
+    }
+    menus.forEach((model, depth) => {
+      const open = this.#menus.get(model) ?? this.#openMenu(model, depth === 0);
+      open.list.refresh(model === menu);
+    });
+  }
+
+  #openMenu(model: MenuModel, isFirst: boolean): OpenMenu {
+    const { widths } = this.services.art;
+    const size = menuSize(model.items, widths, THEME.menuWidth.battle, LAYOUT.lines);
+    const window = isFirst
+      ? new Window(this, SPACE.screen, LAYOUT.bottom - size.height, size)
+      : new Window(this, LAYOUT.party.x, this.#party.y - SPACE.gap - size.height, size);
+    const open = { window, list: new MenuList(this, window, model, this.services.pointingAt(model)) };
+    this.#menus.set(model, open);
+    return open;
+  }
+
+  // Showing what happens
+
+  #handle(signal: BattleSignal): void {
+    switch (signal.type) {
+      case 'sound':
+        this.services.playSound(signal.soundId);
+        break;
+      case 'look':
+        this.#look(signal.look);
+        break;
+      case 'decided':
+        this.services.playMusic(null);
+        break;
+      case 'over':
+        this.#leave(signal.events);
+        break;
+    }
+  }
+
+  #look(look: Look): void {
+    const { isGentle, isCalm } = this.services;
+    const { who, kind, amount } = look;
+    const isBlow = kind === 'hurt' || kind === 'critical';
+    if (who.side === 'foes') {
+      this.#foes[who.index]?.play(look, isGentle);
+    } else if (isBlow && !isGentle) {
+      this.cameras.main.shake(TIME.look * 2, LAYOUT.shake / VIEW.width);
+    }
+    if (kind === 'critical' && !isGentle) {
+      this.cameras.main.flash(TIME.look, 255, 255, 255);
+    }
+    if (amount !== undefined) {
+      const at =
+        who.side === 'foes'
+          ? (this.#foes[who.index] as FoeFigure).head
+          : { x: this.#party.x + LAYOUT.party.number, y: this.#party.y + who.index * LAYOUT.party.heroHeight - SPACE.gap };
+      const tone = TONES[kind] ?? (who.side === 'foes' ? 'normal' : 'worse');
+      floatNumber(this, at, String(amount), tone, isCalm);
+    }
+  }
+
+  #leave(events: readonly GameEvent[]): void {
+    this.#isLeaving = true;
+    this.cameras.main.fadeOut(TIME.fade * 2);
+    this.time.delayedCall(TIME.fade * 2, () => {
+      this.#game.field.comeBack(events);
+      this.scene.resume(SCENES.field);
+      this.scene.stop();
+    });
+  }
+}

@@ -28,7 +28,18 @@ export type Step =
   | { readonly kind: 'warp'; readonly to: Position }
   | { readonly kind: 'sound'; readonly soundId: string }
   | { readonly kind: 'wait'; readonly ms: number }
-  | { readonly kind: 'face'; readonly actorId: string; readonly direction: Direction };
+  | { readonly kind: 'face'; readonly actorId: string; readonly direction: Direction }
+  | { readonly kind: 'gold'; readonly amount: number }
+  | {
+      readonly kind: 'pay';
+      readonly amount: number;
+      readonly then: readonly Step[];
+      readonly otherwise: readonly Step[];
+    }
+  | { readonly kind: 'rest' }
+  | { readonly kind: 'shrine' }
+  | { readonly kind: 'shop'; readonly shopId: string }
+  | { readonly kind: 'battle'; readonly foes: readonly string[]; readonly background: string };
 
 /** Flattens nested steps into a list of lines with jumps between them. */
 export function compileSteps(steps: readonly Step[]): Script {
@@ -37,6 +48,22 @@ export function compileSteps(steps: readonly Step[]): Script {
   const reserve = (): number => {
     lines.push({ op: 'jump', target: -1 });
     return lines.length - 1;
+  };
+
+  /** One way or the other: `test` makes the line that decides, given where the other way starts. */
+  const fork = (
+    test: (otherwise: number) => Instruction,
+    then: readonly Step[],
+    otherwise: readonly Step[],
+  ): void => {
+    const testLine = reserve();
+    then.forEach(emit);
+    const exit = otherwise.length > 0 ? reserve() : null;
+    lines[testLine] = test(lines.length);
+    if (exit !== null) {
+      otherwise.forEach(emit);
+      lines[exit] = { op: 'jump', target: lines.length };
+    }
   };
 
   const emit = (step: Step): void => {
@@ -59,17 +86,12 @@ export function compileSteps(steps: readonly Step[]): Script {
         }
         break;
       }
-      case 'if': {
-        const testLine = reserve();
-        step.then.forEach(emit);
-        const exit = step.otherwise.length > 0 ? reserve() : null;
-        lines[testLine] = { op: 'unless', when: step.when, target: lines.length };
-        if (exit !== null) {
-          step.otherwise.forEach(emit);
-          lines[exit] = { op: 'jump', target: lines.length };
-        }
+      case 'if':
+        fork((target) => ({ op: 'unless', when: step.when, target }), step.then, step.otherwise);
         break;
-      }
+      case 'pay':
+        fork((target) => ({ op: 'pay', amount: step.amount, target }), step.then, step.otherwise);
+        break;
       case 'set':
         lines.push({ op: 'set', flag: step.flag, isSet: step.isSet });
         break;
@@ -87,6 +109,19 @@ export function compileSteps(steps: readonly Step[]): Script {
         break;
       case 'face':
         lines.push({ op: 'face', actorId: step.actorId, direction: step.direction });
+        break;
+      case 'gold':
+        lines.push({ op: 'gold', amount: step.amount });
+        break;
+      case 'rest':
+      case 'shrine':
+        lines.push({ op: step.kind });
+        break;
+      case 'shop':
+        lines.push({ op: 'shop', shopId: step.shopId });
+        break;
+      case 'battle':
+        lines.push({ op: 'battle', foes: step.foes, background: step.background });
         break;
     }
   };

@@ -234,6 +234,13 @@ const LOOKS: Readonly<Record<string, Look>> = {
     trousers: ['plum0', 'plum1'],
     pieces: ['cap', 'beard'],
   },
+  tilda: {
+    hair: ['fire0', 'fire2', 'fire3'],
+    clothes: ['sky0', 'stone1', 'stone2'],
+    trim: 'stone4',
+    apron: ['stone3', 'stone4'],
+    pieces: ['bun', 'skirt', 'apron'],
+  },
   corin: {
     hair: ['bark1', 'bark2', 'bark3'],
     clothes: ['stone0', 'stone1', 'stone2'],

@@ -16,5 +16,6 @@ export const CHARACTERS: readonly Character[] = [
   { name: 'Pip', sprite: 'pip', about: 'A child who wants to be a knight.' },
   { name: 'Hesper', sprite: 'hesper', about: 'Keeps the Copper Kettle inn.' },
   { name: 'Joss', sprite: 'joss', about: 'A travelling pedlar with a cart and an opinion on everything.' },
+  { name: 'Tilda', sprite: 'tilda', about: 'Runs the watermill across the river. Always a little white with flour.' },
   { name: 'Corin', sprite: 'corin', about: 'Guards the south gate, mostly from boredom.' },
 ];

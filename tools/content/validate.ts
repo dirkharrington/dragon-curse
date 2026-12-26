@@ -2,25 +2,43 @@ import { CHARACTERS } from '../../src/content/characters';
 import { PROPS } from '../../src/content/props';
 import type { GameContent } from '../../src/content/types';
 import type { Instruction } from '../../src/core/script/instructions';
-import type { Condition, Flags } from '../../src/core/state/conditions';
-import { lookup } from '../../src/core/state/state';
+import type { Condition } from '../../src/core/state/conditions';
+import { lookup } from '../../src/core/state/lookup';
 import { DIRECTIONS, stepFrom, type Point } from '../../src/core/world/direction';
 import { isOpenGround } from '../../src/core/world/explore';
 import { isInside, terrainAt, type Position, type WorldMap } from '../../src/core/world/map';
+import { findRuleProblems } from './validateRules';
 
 /** Extra facts the checks need about the art. */
 export interface ArtFacts {
   readonly characterSprites: ReadonlySet<string>;
+  readonly enemyPictures: ReadonlySet<string>;
+  readonly backgrounds: ReadonlySet<string>;
   readonly glyphs: ReadonlySet<string>;
 }
 
 const at = ({ x, y }: Point): string => `${x}, ${y}`;
 
-/** Every square that can be walked to from the given ones. People do not block. */
+/** Whether a square is open at some point of the story: a hatch may be opened later. */
+function isEverOpen(content: GameContent, map: WorldMap, point: Point): boolean {
+  const flags = new Set(
+    map.props.flatMap(({ prop, x, y, when }) => {
+      const { width, height } = lookup(content.props, prop, 'prop');
+      const isHere = point.x >= x && point.y >= y && point.x < x + width && point.y < y + height;
+      return isHere ? when.map(({ flag }) => flag) : [];
+    }),
+  );
+  const moments = [...flags].reduce<Record<string, true>[]>(
+    (all, flag) => [...all, ...all.map((set) => ({ ...set, [flag]: true as const }))],
+    [{}],
+  );
+  return moments.some((set) => isOpenGround(content, map, set, point));
+}
+
+/** Every square that can be walked to from the given ones, sooner or later. People do not block. */
 function reachableFrom(
   content: GameContent,
   map: WorldMap,
-  flags: Flags,
   starts: readonly Point[],
 ): ReadonlySet<string> {
   const seen = new Set(starts.map(at));
@@ -28,7 +46,7 @@ function reachableFrom(
   for (let here = queue.pop(); here !== undefined; here = queue.pop()) {
     for (const direction of DIRECTIONS) {
       const next = stepFrom(here, direction);
-      if (!seen.has(at(next)) && isOpenGround(content, map, flags, next)) {
+      if (!seen.has(at(next)) && isEverOpen(content, map, next)) {
         seen.add(at(next));
         queue.push(next);
       }
@@ -112,7 +130,7 @@ export function findProblems(content: GameContent, art: ArtFacts): readonly stri
   checkScript('start', content.opening);
 
   const checkText = (where: string, text: string): void => {
-    const missing = [...new Set(text.replaceAll('{hero}', ''))].filter(
+    const missing = [...new Set(text.replaceAll(/\{(hero|name)\}/g, ''))].filter(
       (letter) => letter !== ' ' && !art.glyphs.has(letter),
     );
     if (missing.length > 0) {
@@ -171,7 +189,7 @@ export function findProblems(content: GameContent, art: ArtFacts): readonly stri
       }
     }
 
-    const reach = reachableFrom(content, map, {}, arrivals.get(map.id) ?? []);
+    const reach = reachableFrom(content, map, arrivals.get(map.id) ?? []);
     const besideReach = (point: Point): boolean =>
       DIRECTIONS.some((direction) => reach.has(at(stepFrom(point, direction))));
     const overCounter = (point: Point): boolean =>
@@ -182,7 +200,8 @@ export function findProblems(content: GameContent, art: ArtFacts): readonly stri
             const prop = lookup(props, placed.prop, 'prop');
             return (
               prop.counter &&
-              counter.y === placed.y &&
+              counter.y >= placed.y &&
+              counter.y < placed.y + prop.height &&
               counter.x >= placed.x &&
               counter.x < placed.x + prop.width
             );
@@ -220,6 +239,8 @@ export function findProblems(content: GameContent, art: ArtFacts): readonly stri
       }
     }
   }
+
+  problems.push(...findRuleProblems(content, art, checkText));
 
   for (const flag of setFlags) {
     if (!askedFlags.has(flag)) {

@@ -52,3 +52,19 @@ export function cameraScroll(
     y: scrollAxis(hero.y, map.height, VIEW.height),
   };
 }
+
+/**
+ * Where the middles of several pictures go when they stand next to each other.
+ * They move closer together, and overlap if they must, to fit into the room.
+ */
+export function spreadOut(widths: readonly number[], room: number, gap: number): readonly number[] {
+  const total = widths.reduce((sum, width) => sum + width, 0);
+  const gaps = widths.length - 1;
+  const between = gaps === 0 ? 0 : Math.min(gap, (room - total) / gaps);
+  let left = (VIEW.width - total - between * gaps) / 2;
+  return widths.map((width) => {
+    const middle = left + width / 2;
+    left += width + between;
+    return Math.round(middle);
+  });
+}

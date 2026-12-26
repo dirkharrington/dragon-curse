@@ -7,11 +7,13 @@ import { DialogueModel } from '../../../src/game/presenters/dialogue';
 import {
   FieldModel,
   messageOf,
+  REST_MS,
   STEP_MS,
   type FieldInput,
   type FieldSignal,
 } from '../../../src/game/presenters/field';
-import { makeContent, makeState } from '../../helpers/world';
+import { Session } from '../../../src/game/presenters/session';
+import { FIELD, makeContent, makeState, map } from '../../helpers/world';
 
 const IDLE: FieldInput = { direction: null, pressed: null, confirm: false, cancel: false };
 const OK: FieldInput = { ...IDLE, confirm: true };
@@ -27,15 +29,11 @@ const start = (
   events: readonly GameEvent[] = [],
   content: GameContent = makeContent(),
 ) => {
-  const model = new FieldModel(
-    content,
-    { state: makeState(content, changes), events },
-    'rowan',
-    new DialogueModel({}, 100),
-  );
+  const session = new Session(content, makeState(content, changes));
+  const model = new FieldModel(session, events, new DialogueModel({}, 100));
   const run = (ms: number, input: FieldInput = IDLE): readonly FieldSignal[] =>
-    model.update(ms, input, Infinity);
-  return { model, run };
+    model.update(ms, input, { lettersPerSecond: Infinity, encounterRate: 1 });
+  return { model, run, session };
 };
 
 const run16 = (changes: Partial<GameState>, input: FieldInput): readonly FieldSignal[] =>
@@ -196,8 +194,9 @@ describe('talking', () => {
 
   it('shows the rest of a text at the first press', () => {
     const { model } = start(at(2, 1, 'down'), [{ type: 'said', speaker: null, text: 'A long text.' }]);
-    model.update(16, IDLE, 20);
-    model.update(16, OK, 20);
+    const pace = { lettersPerSecond: 20, encounterRate: 1 };
+    model.update(16, IDLE, pace);
+    model.update(16, OK, pace);
     expect(model.dialogue.lines).toEqual(['A long text.']);
     expect(model.dialogue.isOpen).toBe(true);
   });
@@ -247,6 +246,91 @@ describe('finding things', () => {
     expect(model.isFree).toBe(true);
     // The child is gone now.
     expect(model.actors.map(({ id }) => id)).toEqual(['smith']);
+  });
+});
+
+describe('going somewhere else', () => {
+  const scripted = (script: string, changes: Partial<GameState> = {}) => {
+    const base = makeContent();
+    const field = map(FIELD.replace('on: touch, script: leave', `on: touch, script: ${script}`));
+    const content = makeContent({ maps: { ...base.maps, field } });
+    const game = start({ ...at(2, 3, 'down'), ...changes }, [], content);
+    game.run(16, go('right'));
+    return { ...game, signals: game.run(STEP_MS) };
+  };
+  const types = (signals: readonly FieldSignal[]): string[] => signals.map(({ type }) => type);
+
+  it('waits while a shop is open, and then reads on', () => {
+    const { model, run, signals } = scripted('trade');
+    expect(types(signals)).toEqual(['shopOpened']);
+    expect(run(1000, OK)).toEqual([]);
+    model.comeBack();
+    run(16);
+    expect(model.dialogue.pageText).toBe('Come again.');
+    run(16, OK);
+    expect(types(run(16))).toEqual(['saveDue']);
+    expect(types(run(16))).toEqual([]);
+  });
+
+  it('waits while a battle is fought, and shows what is left of it', () => {
+    const { model, run, session, signals } = scripted('duel');
+    expect(signals).toMatchObject([{ type: 'battleOpened', start: { type: 'battleStarted' } }]);
+    expect(run(1000, OK)).toEqual([]);
+    while (session.state.battle !== null) {
+      session.do({ type: 'fight', orders: [{ type: 'skill', skillId: 'attack', target: 0 }] });
+    }
+    model.comeBack([{ type: 'said', speaker: null, text: 'Phew.' }]);
+    run(16);
+    expect(model.dialogue.pageText).toBe('Phew.');
+    run(16, OK);
+    expect(model.dialogue.pageText).toBe('You won.');
+  });
+
+  it('comes back to another map after a defeat', () => {
+    const shrine = { mapId: 'shed', x: 1, y: 1, facing: 'down' } as const;
+    const { model, run, session } = scripted('duel', { shrine });
+    session.do({ type: 'fight', orders: [{ type: 'guard' }] });
+    const state = { ...session.state, party: session.state.party.map((hero) => ({ ...hero, hp: 1 })) };
+    const doomed = new Session(session.content, state);
+    const field = new FieldModel(doomed, [], new DialogueModel({}, 100));
+    let events: readonly GameEvent[] = [];
+    while (doomed.state.battle !== null) {
+      events = doomed.do({ type: 'fight', orders: [{ type: 'guard' }] });
+    }
+    field.comeBack(events.slice(events.findIndex(({ type }) => type === 'battleEnded') + 1));
+    expect(field.map.id).toBe('shed');
+    expect(field.isTravelling).toBe(false);
+    expect(run(16)).toEqual([]);
+    expect(model.map.id).toBe('field');
+  });
+
+  it('sleeps for a while and wakes up rested', () => {
+    const { model, run, signals } = scripted('bed', { gold: 7 });
+    expect(signals).toEqual([{ type: 'sound', soundId: 'coin' }, { type: 'rested' }]);
+    expect(run(REST_MS - 1, OK)).toEqual([]);
+    expect(model.isFree).toBe(false);
+    run(2);
+    expect(types(run(16))).toEqual(['saveDue']);
+    expect(model.state.gold).toBe(2);
+  });
+
+  it('says how much gold was found, and when the bitterroot wears off', () => {
+    const { model } = scripted('purse');
+    expect(model.dialogue.pageText).toBe('You get 30 gold.');
+    const wild = map(FIELD.replace('name: Field', 'name: Field\nzones: { grass: wilds }'));
+    const content = makeContent({ maps: { ...makeContent().maps, field: wild } });
+    const smelly = start({ ...at(2, 1, 'down'), repellent: 1 }, [], content);
+    smelly.run(16, go('down'));
+    smelly.run(STEP_MS);
+    expect(smelly.model.dialogue.pageText).toBe('The smell of bitterroot has worn off.');
+  });
+
+  it('is worth a save', () => {
+    const { model, run } = start(at(0, 2, 'down'));
+    run(16, go('down'));
+    run(STEP_MS);
+    model.arrive();
+    expect(types(run(16))).toEqual(['saveDue']);
   });
 });
 

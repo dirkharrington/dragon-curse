@@ -45,6 +45,8 @@
     "test:browser": "vitest run --project browser",
     "test:e2e": "playwright test --trace off",
     "content:check": "tsx tools/check-content.ts",
+    "playthrough": "tsx tools/check-playthrough.ts",
+    "balance": "tsx tools/check-balance.ts",
     "docs:build": "tsx tools/build-docs.ts",
     "docs:check": "tsx tools/build-docs.ts --check",
     "check": "npm run lint && npm run types && npm run content:check && npm run docs:check && npm test && npm run build"

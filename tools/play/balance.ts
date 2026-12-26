@@ -1,0 +1,84 @@
+import { startBattle } from '../../src/core/battle/fight';
+import type { Formation } from '../../src/core/battle/battle';
+import { perform } from '../../src/core/engine';
+import type { Bag } from '../../src/core/items/bag';
+import { newHero, powerOf, rested, xpForLevel, type GearSlot, type Outfit } from '../../src/core/party/hero';
+import type { Outcome } from '../../src/core/state/events';
+import { createRng } from '../../src/core/rng/rng';
+import { newGame, type Content, type GameState } from '../../src/core/state/state';
+import { ordersFor } from './tactics';
+
+/** Who fights, and how well prepared. */
+export interface Trial {
+  readonly level: number;
+  /** What everyone wears. Empty places stay empty. */
+  readonly gear: Partial<Record<GearSlot, string>>;
+  readonly bag: Bag;
+}
+
+/** How a number of fights went. */
+export interface Outlook {
+  /** The share that was won, from 0 to 1. */
+  readonly won: number;
+  /** The share of all health that was lost in the fights that were won. */
+  readonly hurt: number;
+  /** How many rounds a fight took on average. */
+  readonly rounds: number;
+}
+
+/** Fights that go on for longer than this are going nowhere. */
+const MOST_ROUNDS = 200;
+
+const partyFor = (content: Content, { level, gear, bag }: Trial): GameState => {
+  const piece = (slot: GearSlot): Outfit[GearSlot] => {
+    const itemId = gear[slot];
+    return itemId === undefined ? null : { itemId };
+  };
+  const outfit = {
+    weapon: piece('weapon'),
+    armour: piece('armour'),
+    shield: piece('shield'),
+    charm: piece('charm'),
+  };
+  const fresh = newGame(content, 0);
+  return {
+    ...fresh,
+    bag,
+    party: content.startingParty.map((id) =>
+      rested(content, { ...newHero(content, id), xp: xpForLevel(level), gear: outfit }),
+    ),
+  };
+};
+
+/** What is left of everyone's health after a victory, before new levels add to it. */
+const healthAfter = ({ state, events }: Outcome): number => {
+  const left = state.party.reduce((sum, { hp }) => sum + hp, 0);
+  return events.reduce(
+    (sum, event) => (event.type === 'levelGained' ? sum - event.gain.stats.hp : sum),
+    left,
+  );
+};
+
+/** Fights the same battle many times over. The same number of fights always goes the same way. */
+export function outlook(content: Content, trial: Trial, formation: Formation, fights: number): Outlook {
+  const ready = partyFor(content, trial);
+  const most = ready.party.reduce((sum, hero) => sum + powerOf(content, hero).maxHp, 0);
+  let [won, hurt, rounds] = [0, 0, 0];
+  for (let seed = 1; seed <= fights; seed += 1) {
+    let { state } = startBattle(content, { ...ready, rng: createRng(seed) }, formation);
+    while (state.battle !== null) {
+      if (state.battle.round > MOST_ROUNDS) {
+        throw new Error(`Nobody wins against ${formation.foes.join(', ')}`);
+      }
+      rounds += 1;
+      const orders = ordersFor(content, state);
+      const next = perform(content, state, { type: 'fight', orders });
+      if (next.events.some(({ type }) => type === 'battleWon')) {
+        won += 1;
+        hurt += 1 - healthAfter(next) / most;
+      }
+      state = next.state;
+    }
+  }
+  return { won: won / fights, hurt: won === 0 ? 0 : hurt / won, rounds: rounds / fights };
+}

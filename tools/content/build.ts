@@ -1,11 +1,16 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { ENEMIES } from '../../src/content/enemies';
+import { HEROES, STARTING_PARTY } from '../../src/content/heroes';
 import { ITEMS } from '../../src/content/items';
 import { PROPS } from '../../src/content/props';
+import { SHOPS } from '../../src/content/shops';
+import { SKILLS } from '../../src/content/skills';
 import { START } from '../../src/content/start';
 import { TERRAINS } from '../../src/content/terrains';
 import type { GameContent } from '../../src/content/types';
+import { ZONES } from '../../src/content/zones';
 import { parseMap, type Legend } from './maps';
 import { parseScripts } from './scripts';
 import { parseSongs } from './songs';
@@ -59,9 +64,15 @@ export function buildContent(dir: string = CONTENT_DIR): GameContent {
   const read = (name: string): string => readFileSync(join(dir, 'music', name), 'utf8');
   return {
     ...START,
+    startingParty: STARTING_PARTY,
     terrains: indexById(TERRAINS, 'terrains'),
     props: indexById(PROPS, 'props'),
     items: indexById(ITEMS, 'items'),
+    heroes: indexById(HEROES, 'heroes'),
+    skills: indexById(SKILLS, 'skills'),
+    enemies: indexById(ENEMIES, 'enemies'),
+    zones: indexById(ZONES, 'zones'),
+    shops: indexById(SHOPS, 'shops'),
     maps: indexById(maps, 'maps'),
     scripts: mergeTables(scripts, 'scripts'),
     songs: parseSongs('songs.yaml', read('songs.yaml')),

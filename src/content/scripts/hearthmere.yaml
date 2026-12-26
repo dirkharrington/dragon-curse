@@ -1,7 +1,8 @@
 # Everything that can be said or found in Hearthmere.
 #
 # A step is a line of narration, "Speaker: words", or a keyword:
-# ask, if, set, clear, give, warp, sound, wait, face.
+# ask, if, set, clear, give, warp, sound, wait, face,
+# gold, pay, rest, shrine, shop, battle.
 #
 # "give" with "once" sets that flag only if the item fitted into the bag.
 
@@ -27,10 +28,35 @@ brannoc:
               - Brannoc: "Take it. That wasn't really a question."
       - sound: item
       - { give: kings-blade, once: has-blade }
-      - Brannoc: "Take the south road. And talk to folk on your way out. You may be gone a few days."
+      - Brannoc: "It still wants its scabbard. I left that in Tilda's cellar, at the mill. Cool air is good for leather."
+      - Brannoc: "Over the bridge to the east, and tell her I haven't forgotten the hinges."
+      - Brannoc: "And here. You'll want more than a hammer on the road, and I don't give credit. Not even to you."
+      - sound: coin
+      - gold: 60
     else:
-      - Brannoc: "Still here? The king won't come and fetch it himself."
-      - Brannoc: "Go on. A smith who never leaves his forge only learns one fire."
+      - if: '!has-scabbard'
+        then:
+          - Brannoc: "The scabbard's at the mill. East, over the bridge. Mind Tilda's temper, and her cellar steps."
+        else:
+          - if: '!told-brannoc'
+            then:
+              - Brannoc: "You found it. Is that... are those TOOTH marks?"
+              - Brannoc: "And a brand that glows, on a rat. I've made every iron in this valley, lad. I never made that one."
+              - Brannoc: "Tell someone at the castle. Someone who reads. Take the south road, and don't dawdle."
+              - set: told-brannoc
+            else:
+              - Brannoc: "Still here? The king won't come and fetch it himself."
+              - Brannoc: "Go on. A smith who never leaves his forge only learns one fire."
+      - ask: "Anything from the rack before you go?"
+        by: Brannoc
+        options:
+          - label: Show me
+            then:
+              - shop: smithy-rack
+              - Brannoc: "Look after it, and it'll look after you."
+          - label: No, thanks
+            then:
+              - Brannoc: "Suit yourself. Keep your guard up when something draws breath. It's never to sing."
 
 smithy-chest:
   - sound: chest
@@ -77,8 +103,13 @@ blue-door:
 south-gate:
   - if: has-blade
     then:
-      - Corin: "Off to the castle, then? Mind the hill road."
-      - The road south to Aldercrest opens in the next chapter of the game.
+      - if: has-scabbard
+        then:
+          - Corin: "Off to the castle, then? Mind the hill road."
+          - The road south to Aldercrest opens in the next chapter of the game.
+        else:
+          - Corin: "With a bare blade in a bit of oilcloth? You'll have someone's eye out."
+          - Corin: "Get it a scabbard first. Brannoc keeps his at the mill, doesn't he?"
     else:
       - Corin: "Hold up, {hero}. Brannoc's been shouting for you since sunrise."
       - Corin: "I'm not letting you out until he stops. We've all got ears."
@@ -115,7 +146,20 @@ joss:
   - if: has-blade
     then:
       - Joss: "Carrying something long and wrapped, are we? I didn't see a thing."
-      - Joss: "If you pass a shrine on the road, stop at it. The hills have teeth these days."
+      - ask: "Finest goods between here and the well. Want a look?"
+        by: Joss
+        options:
+          - label: Show me
+            then:
+              - shop: joss-cart
+              - Joss: "Pleasure. If you pass a shrine, stop at it. Everything has teeth these days."
+          - label: Any advice?
+            then:
+              - Joss: "Drink a potion before you need it, not after. After is my least favourite kind of customer."
+              - Joss: "And bitterroot. Smells like regret. Nothing wild will come near you for a hundred steps."
+          - label: Not now
+            then:
+              - Joss: "I'll be here. The bridge is still on fire, after all."
     else:
       - Joss: "Finest goods between here and the sea! Well. Between here and the well."
       - Joss: "Come back when I've unpacked. The roads were bad. Wolves, and a burned bridge."
@@ -134,6 +178,23 @@ hesper:
   - if: has-blade
     then:
       - Hesper: "The castle? Then eat something first. Nobody ever saved the day on an empty stomach."
+      - ask: "Broth and a bed, six gold. You look as if you could use both."
+        by: Hesper
+        options:
+          - label: Stay (6 gold)
+            then:
+              - pay: 6
+                then:
+                  - Hesper: "Up the stairs, second door. Mind the cat."
+                  - sound: rest
+                  - rest: everyone
+                  - shrine: here
+                  - Hesper: "Good morning! You talk in your sleep, you know. Mostly about hinges."
+                else:
+                  - Hesper: "Six, love. I'd let you off, but then I'd have to let everyone off."
+          - label: Not now
+            then:
+              - Hesper: "The kettle's always on."
     else:
       - Hesper: "Brannoc was in at first light. Didn't touch his broth. He's proud of you, you know."
       - Hesper: "He'd sooner swallow the anvil than say so."
@@ -155,9 +216,20 @@ maud:
       - set: met-maud
     else:
       - Elder Maud: "Listen more than you speak on the road, {hero}. Even to things with teeth."
+      - if: beat-gnawbrand
+        then:
+          - Elder Maud: "A letter, burned into its side? Then somebody wrote on it."
+          - Elder Maud: "To write on a living thing, child, you must first take away what was written there."
 
 maud-books:
   - Recipes, weather diaries and a pressed flower from fifty summers ago.
+
+shrine:
+  - A small stone figure, worn smooth by hands. The air around it is warm.
+  - sound: shrine
+  - rest: everyone
+  - shrine: here
+  - Your wounds close. If you fall in battle, you will wake up here.
 
 maud-books-right:
   - '"On Dragons. They are not beasts. A beast has no name to steal."'

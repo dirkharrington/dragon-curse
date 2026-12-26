@@ -1,0 +1,77 @@
+import { userEvent } from 'vitest/browser';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { TRANSFER_WORDS } from '../../src/game/presenters/transfer';
+import { TransferBox } from '../../src/platform/transfer';
+
+let parent: HTMLElement;
+
+beforeEach(() => {
+  parent = document.createElement('div');
+  document.body.append(parent);
+});
+afterEach(() => {
+  parent.remove();
+});
+
+const box = (): HTMLDialogElement => parent.querySelector('dialog') as HTMLDialogElement;
+const field = (): HTMLTextAreaElement => parent.querySelector('textarea') as HTMLTextAreaElement;
+const textOf = (selector: string): string | undefined => parent.querySelector(selector)?.textContent;
+const button = (index: number): HTMLButtonElement =>
+  parent.querySelectorAll('button')[index] as HTMLButtonElement;
+const help = (): string | undefined => textOf('p');
+
+describe('TransferBox', () => {
+  it('shows a text and copies it', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const transfer = new TransferBox(parent, TRANSFER_WORDS, () => ({ writeText }));
+    const closed = transfer.show('my save');
+    expect(box().open).toBe(true);
+    expect(textOf('h2')).toBe(TRANSFER_WORDS.showTitle);
+    expect([field().value, field().readOnly]).toEqual(['my save', true]);
+    button(0).click();
+    await vi.waitFor(() => {
+      expect(help()).toBe(TRANSFER_WORDS.copied);
+    });
+    expect(writeText).toHaveBeenCalledWith('my save');
+    button(1).click();
+    await closed;
+    expect(box().open).toBe(false);
+  });
+
+  it.each([
+    ['is missing', () => undefined],
+    ['refuses', () => ({ writeText: () => Promise.reject(new Error('NotAllowedError')) })],
+  ])('says so when the clipboard %s', async (_what, clipboard) => {
+    const transfer = new TransferBox(parent, TRANSFER_WORDS, clipboard);
+    const closed = transfer.show('my save');
+    button(0).click();
+    await vi.waitFor(() => {
+      expect(help()).toBe(TRANSFER_WORDS.notCopied);
+    });
+    button(1).click();
+    await closed;
+  });
+
+  it('takes a text, and keeps the keys to itself', async () => {
+    const heard = vi.fn();
+    window.addEventListener('keydown', heard);
+    const transfer = new TransferBox(parent, TRANSFER_WORDS, () => undefined);
+    const answer = transfer.ask();
+    expect(document.activeElement).toBe(field());
+    await userEvent.keyboard('was');
+    expect(field().value).toBe('was');
+    expect(heard).not.toHaveBeenCalled();
+    window.removeEventListener('keydown', heard);
+    button(0).click();
+    expect(await answer).toBe('was');
+  });
+
+  it('gives nothing when it is closed', async () => {
+    const transfer = new TransferBox(parent, TRANSFER_WORDS, () => undefined);
+    const answer = transfer.ask();
+    expect(field().value).toBe('');
+    await userEvent.keyboard('{Escape}');
+    expect(await answer).toBeNull();
+  });
+});

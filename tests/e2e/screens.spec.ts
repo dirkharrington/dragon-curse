@@ -1,49 +1,146 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
+import type { GameState } from '../../src/core/state/state';
 import { Player } from './player';
 
+/** The name of a place is shown for this long. */
+const BANNER_MS = 2800;
+
+const picture = async (page: Page, name: string): Promise<void> => {
+  await page.waitForTimeout(100);
+  await expect(page).toHaveScreenshot(`${name}.png`);
+};
+
+const piece = (itemId: string): { itemId: string } => ({ itemId });
+
+/** Somebody who has been around for a while. */
+const SEASONED: Partial<GameState> = {
+  position: { mapId: 'smithy', x: 5, y: 5, facing: 'down' },
+  flags: { 'has-blade': true, 'cellar-open': true },
+  party: [
+    {
+      id: 'rowan',
+      xp: 210,
+      hp: 31,
+      mp: 9,
+      gear: { weapon: piece('boar-spear'), armour: piece('leather-apron'), shield: null, charm: null },
+    },
+  ],
+  bag: { 'minor-potion': 4, potion: 1, antidote: 2, 'kings-blade': 1, 'lost-ember': 1 },
+  armoury: [piece('pot-lid'), piece('smiths-hammer'), piece('iron-sword')],
+  gold: 230,
+};
+
 test.describe('the screens look as approved', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime('2026-01-05T09:30:00Z');
+  });
+
   test('title and settings', async ({ page }) => {
     await Player.open(page);
     await page.waitForTimeout(300);
-    await expect(page).toHaveScreenshot('title.png');
-    await page.keyboard.press('ArrowDown', { delay: 40 });
+    await picture(page, 'title');
+    await page.keyboard.press('ArrowUp', { delay: 40 });
     await page.keyboard.press('Enter', { delay: 40 });
-    await expect(page.locator('#spoken')).toHaveText('Text speed: Normal. Left and right change a setting');
-    await expect(page).toHaveScreenshot('settings.png');
+    await expect(page.locator('#spoken')).toContainText('Text speed: Normal');
+    await picture(page, 'settings');
   });
 
-  test('field, pause menu and dialogue', async ({ page }) => {
+  test('field and dialogue', async ({ page }) => {
     const player = await Player.begin(page);
-    await player.walkTo(5, 5);
-    // The name of the place leaves again.
-    await page.waitForTimeout(2800);
-    await expect(page).toHaveScreenshot('smithy.png');
-    await player.press('Escape');
-    await expect(player.spoken).toHaveText('Continue');
-    await expect(page).toHaveScreenshot('pause.png');
-    await player.press('Escape');
-    await player.walkTo(6, 8);
-    await player.walkTo(21, 16);
-    await page.waitForTimeout(2800);
-    await expect(page).toHaveScreenshot('village.png');
-    await player.walkTo(20, 16);
-    await player.press('ArrowUp');
-    await player.press('Enter');
+    await player.walkTo('smithy', ({ x, y }) => x === 5 && y === 5);
+    await page.waitForTimeout(BANNER_MS);
+    await picture(page, 'smithy');
+    await player.walkTo('hearthmere', ({ x, y }) => x === 21 && y === 16);
+    await page.waitForTimeout(BANNER_MS);
+    await picture(page, 'village');
+    await player.walkTo('hearthmere', ({ x, y }) => x === 20 && y === 16);
+    await player.press('ArrowUp', 'Enter');
     await expect(player.spoken).toContainText('The water is black');
-    await expect(page).toHaveScreenshot('dialogue.png');
+    await picture(page, 'dialogue');
+  });
+
+  test('the pages of the menu', async ({ page }) => {
+    const player = await Player.resume(page, SEASONED);
+    await player.press('Escape');
+    await expect(player.spoken).toContainText('Items');
+    await picture(page, 'menu');
+    await player.press('Enter');
+    await expect(player.spoken).toContainText('Minor Potion');
+    await picture(page, 'items');
+    await player.press('Escape', 'ArrowDown', 'Enter', 'Enter', 'ArrowDown');
+    await expect(player.spoken).toContainText('Iron Sword');
+    await picture(page, 'equipment');
+    await player.press('Escape', 'Escape', 'ArrowDown', 'Enter');
+    await expect(player.spoken).toContainText('Hammer Blow');
+    await picture(page, 'skills');
+    await player.press('Escape', 'ArrowDown', 'Enter', 'Enter');
+    await expect(player.spoken).toContainText('Saved.');
+    await picture(page, 'save');
+  });
+
+  test('a shop', async ({ page }) => {
+    const player = await Player.resume(page, {
+      ...SEASONED,
+      position: { mapId: 'smithy', x: 5, y: 4, facing: 'left' },
+      flags: { 'has-blade': true },
+    });
+    await player.press('Enter');
+    await expect(player.spoken).toContainText('Brannoc');
+    await player.press('Enter');
+    await expect(player.spoken).toContainText('Show me');
+    await player.press('Enter');
+    await expect(player.spoken).toContainText('Hearthmere Smithy');
+    await player.press('ArrowDown', 'ArrowDown');
+    await expect(player.spoken).toContainText('Padded Coat');
+    await picture(page, 'shop');
+  });
+
+  test('a battle', async ({ page }) => {
+    const player = await Player.resume(page, {
+      ...SEASONED,
+      position: { mapId: 'old-barrow', x: 6, y: 15, facing: 'down' },
+      untilBattle: 1,
+    });
+    await player.press('ArrowRight');
+    await expect(player.spoken).toHaveText(/\. Attack$/);
+    await picture(page, 'battle');
+    await player.press('ArrowDown', 'Enter');
+    await expect(player.spoken).toContainText('Hammer Blow');
+    await picture(page, 'battle-skills');
+  });
+
+  test('the boss', async ({ page }) => {
+    const player = await Player.resume(page, {
+      ...SEASONED,
+      position: { mapId: 'barrow-nest', x: 8, y: 9, facing: 'up' },
+    });
+    await page.waitForTimeout(BANNER_MS);
+    await picture(page, 'nest');
+    await player.press('ArrowUp');
+    await page.waitForTimeout(200);
+    await player.press('ArrowUp');
+    for (const words of ['A heap of straw', 'The heap breathes', 'It is a rat']) {
+      await expect(player.spoken).toContainText(words);
+      await page.waitForTimeout(40);
+      await player.press('Enter');
+    }
+    await expect(player.spoken).toHaveText(/\. Attack$/);
+    await picture(page, 'boss');
   });
 });
 
 test('settings are kept for the next visit', async ({ page }) => {
   await Player.open(page);
-  await page.keyboard.press('ArrowDown', { delay: 40 });
+  const spoken = page.locator('#spoken');
+  await page.keyboard.press('ArrowUp', { delay: 40 });
   await page.keyboard.press('Enter', { delay: 40 });
+  await expect(spoken).toContainText('Text speed: Normal');
   await page.keyboard.press('ArrowRight', { delay: 40 });
-  await expect(page.locator('#spoken')).toHaveText('Text speed: Fast');
+  await expect(spoken).toContainText('Text speed: Fast');
   await page.reload();
-  await expect(page.locator('#spoken')).toHaveText('New Game');
-  await page.keyboard.press('ArrowDown', { delay: 40 });
+  await expect(spoken).toHaveText('New Game');
+  await page.keyboard.press('ArrowUp', { delay: 40 });
   await page.keyboard.press('Enter', { delay: 40 });
-  await expect(page.locator('#spoken')).toContainText('Text speed: Fast');
+  await expect(spoken).toContainText('Text speed: Fast');
 });

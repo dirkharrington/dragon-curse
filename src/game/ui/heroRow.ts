@@ -1,0 +1,75 @@
+import Phaser from 'phaser';
+
+import type { HeroCard } from '../presenters/party';
+import { Gauge } from './gauge';
+import { Label } from './label';
+import type { Pointing } from './menuList';
+import { THEME } from './theme';
+
+/** Where the parts of a hero go: on one line in a battle, on two in the menu. */
+const LAYOUTS = {
+  wide: { hp: [66, 0], mp: [136, 0], ailments: [260, 0], level: null },
+  tall: { hp: [THEME.space.cursor, 12], mp: [88, 12], ailments: null, level: 164 },
+} as const;
+const HP_WIDTH = 60;
+const MP_WIDTH = 50;
+const GAUGE_DROP = 10;
+
+/** One hero at a glance: name, health, magic, and what is wrong. */
+export class HeroRow extends Phaser.GameObjects.Container {
+  readonly #name: Label;
+  readonly #hp: Label;
+  readonly #mp: Label;
+  readonly #hpGauge: Gauge;
+  readonly #mpGauge: Gauge;
+  readonly #end: Label;
+  readonly #cursor: Phaser.GameObjects.Image;
+
+  constructor(
+    scene: Phaser.Scene,
+    x: number,
+    y: number,
+    private readonly layout: keyof typeof LAYOUTS,
+  ) {
+    super(scene, x, y);
+    const { hp, mp, ailments, level } = LAYOUTS[layout];
+    this.#cursor = new Phaser.GameObjects.Image(scene, 0, -1, 'sprites', 'ui/cursor').setOrigin(0, 0);
+    this.#name = new Label(scene, THEME.space.cursor, 0, '');
+    this.#hp = new Label(scene, hp[0], hp[1], '');
+    this.#mp = new Label(scene, mp[0], mp[1], '');
+    this.#hpGauge = new Gauge(scene, hp[0], hp[1] + GAUGE_DROP, HP_WIDTH, 'hp');
+    this.#mpGauge = new Gauge(scene, mp[0], mp[1] + GAUGE_DROP, MP_WIDTH, 'mp');
+    this.#end = new Label(scene, ailments?.[0] ?? level ?? 0, 0, '', 'quiet').setOrigin(1, 0);
+    this.add([this.#cursor, this.#name, this.#hp, this.#mp, this.#hpGauge, this.#mpGauge, this.#end]);
+  }
+
+  /** Shows a hero. The marked one is the one the cursor is on, or whose turn it is. */
+  show(card: HeroCard, mark: 'cursor' | 'active' | null): this {
+    const { name, level, hp, maxHp, mp, maxMp, ailments } = card;
+    this.#cursor.setVisible(mark === 'cursor');
+    this.#name.setText(name).setTone(hp === 0 ? 'quiet' : mark === null ? 'normal' : 'accent');
+    this.#hp.setText(`HP ${hp}/${maxHp}`).setTone(hp === 0 ? 'worse' : 'normal');
+    this.#mp.setText(`MP ${mp}/${maxMp}`);
+    this.#hpGauge.show(hp / maxHp);
+    this.#mpGauge.show(maxMp === 0 ? 0 : mp / maxMp);
+    if (this.layout === 'tall') {
+      this.#end.setText(`Level ${level}`);
+    } else {
+      this.#end.setText(hp === 0 ? 'Fallen' : ailments.join(' ')).setTone('worse');
+    }
+    return this;
+  }
+
+  /** Lets a mouse or a finger pick this hero. */
+  listen(index: number, width: number, height: number, pointing: Pointing): this {
+    const zone = new Phaser.GameObjects.Zone(this.scene, width / 2, height / 2 - 2, width, height);
+    zone.setInteractive({ useHandCursor: true });
+    zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => {
+      pointing.onPoint(index);
+    });
+    zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+      pointing.onTap(index);
+    });
+    return this.add(zone);
+  }
+}

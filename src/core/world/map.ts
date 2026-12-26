@@ -72,6 +72,8 @@ export interface WorldMap {
   readonly actors: readonly Actor[];
   readonly exits: readonly Exit[];
   readonly spots: readonly Spot[];
+  /** Where wild creatures live: the area for each terrain that has any. */
+  readonly zones: Readonly<Record<string, string>>;
 }
 
 /** Whether a square lies on the map. */

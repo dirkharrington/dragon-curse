@@ -2,9 +2,11 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { atlasJson, packAtlas } from './atlas';
+import { buildBackdrops } from './backdrops';
 import { buildBosses } from './bosses';
 import type { Canvas } from './canvas';
 import { buildCharacters } from './characters';
+import { buildEnemies } from './enemies';
 import { buildFont, fontWidths, GLYPHS } from './font';
 import { fromPng, toPng } from './png';
 import { buildProps } from './props';
@@ -22,7 +24,8 @@ export function drawSprites(): Record<string, Canvas> {
   return Object.fromEntries([
     ...named('prop', buildProps()),
     ...named('character', buildCharacters()),
-    ...named('boss', buildBosses()),
+    ...named('enemy', { ...buildEnemies(), ...buildBosses() }),
+    ...named('backdrop', buildBackdrops()),
     ...Object.entries(buildUi()),
     ['ui/logo', carve(LOGO_TEXT, GLYPHS, 2)],
   ]);
@@ -51,7 +54,7 @@ export function applyOverrides(
 /** Makes every image file of the game, by file name. */
 export function buildArt(overrides: string): ReadonlyMap<string, Buffer | string> {
   const tiles = buildTiles();
-  const sprites = packAtlas(applyOverrides(drawSprites(), overrides), 512);
+  const sprites = packAtlas(applyOverrides(drawSprites(), overrides), 1024);
   const font = buildFont(GLYPHS, 'font');
   return new Map<string, Buffer | string>([
     ['tiles.png', toPng(tiles.canvas)],

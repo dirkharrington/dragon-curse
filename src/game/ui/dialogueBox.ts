@@ -5,7 +5,7 @@ import type { MenuModel } from '../presenters/menu';
 import { measure, type FontWidths } from '../presenters/text';
 import { VIEW } from '../presenters/view';
 import { Label } from './label';
-import { MenuList, menuSize } from './menuList';
+import { MenuList, menuSize, type Pointing } from './menuList';
 import { THEME } from './theme';
 import { Window } from './window';
 
@@ -35,7 +35,8 @@ export class DialogueBox extends Phaser.GameObjects.Container {
   constructor(
     scene: Phaser.Scene,
     private readonly widths: FontWidths,
-    private readonly handlers: { readonly onPoint: () => void; readonly onTap: () => void },
+    /** Makes the answers react to a mouse or a finger. */
+    private readonly pointingAt: (menu: MenuModel) => Pointing,
   ) {
     super(scene, 0, 0);
     const box = new Window(scene, screen, TOP, { width: WIDTH, height: HEIGHT });
@@ -96,7 +97,7 @@ export class DialogueBox extends Phaser.GameObjects.Container {
       this.y === 0 ? TOP - gap - size.height : TOP + HEIGHT + gap,
       size,
     );
-    const list = new MenuList(this.scene, window, model, this.handlers);
+    const list = new MenuList(this.scene, window, model, this.pointingAt(model));
     this.add(window);
     return { model, window, list };
   }

@@ -2,10 +2,24 @@
 
 # Items
 
-Everything the party can carry.
+Everything the party can carry. Shops pay half the price.
 
-| Name | Description | Limit | Id |
-| --- | --- | --- | --- |
-| Minor Potion | A bitter red draught. Restores 40 HP. | 9 | `minor-potion` |
-| King's Blade | A ceremonial sword for the king, wrapped in oilcloth. | 1 | `kings-blade` |
-| Lost Ember | A warm red stone that never cools. Someone must collect these. | 20 | `lost-ember` |
+| Name | Kind | Description | Bonus or limit | Price | Id |
+| --- | --- | --- | --- | --- | --- |
+| Minor Potion | Potion | A bitter red draught. Restores 40 HP. | Up to 9 | 10 | `minor-potion` |
+| Potion | Potion | Twice as bitter, so it must be good. Restores 100 HP. | Up to 9 | 40 | `potion` |
+| Mana Tonic | Potion | Blue, cold and slightly loud. Restores 40 MP. | Up to 9 | 120 | `mana-tonic` |
+| Antidote | Potion | Chalk and mint. Cures poison. | Up to 9 | 8 | `antidote` |
+| Salve | Potion | Smells of pine. Cures burns, poison, sleep, silence and stun. | Up to 9 | 30 | `salve` |
+| Bitterroot | Potion | Smells so bad that wild creatures stay away for 100 steps. | Up to 9 | 20 | `bitterroot` |
+| Smith's Hammer | Gear | Made for horseshoes. It does not know the difference. | weapon: attack +5 | 20 | `smiths-hammer` |
+| Boar Spear | Gear | Keeps the boar at the other end. | weapon: attack +9 | 60 | `boar-spear` |
+| Iron Sword | Gear | Plain, straight and honest. You sharpened it yourself. | weapon: attack +14 | 140 | `iron-sword` |
+| Leather Apron | Gear | Has stopped a thousand sparks and one angry goat. | armour: defence +3 | 10 | `leather-apron` |
+| Padded Coat | Gear | Wool, linen and more wool. Warm in summer, sadly. | armour: defence +8 | 70 | `padded-coat` |
+| Pot Lid | Gear | A lid from a very large pot. Rings when it is hit. | shield: defence +3 | 16 | `pot-lid` |
+| Oak Shield | Gear | Oak planks with an iron rim. Heavier than it looks. | shield: defence +7 | 60 | `oak-shield` |
+| Lucky Horseshoe | Gear | The horse was very fast. Some of that is left. | charm: agility +6 | 90 | `lucky-horseshoe` |
+| King's Blade | Key item | A ceremonial sword for the king, wrapped in oilcloth. | Up to 1 | - | `kings-blade` |
+| King's Scabbard | Key item | Black leather and silver. There are tooth marks on it now. | Up to 1 | - | `kings-scabbard` |
+| Lost Ember | Key item | A warm red stone that never cools. Someone must collect these. | Up to 20 | - | `lost-ember` |

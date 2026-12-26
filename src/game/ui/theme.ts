@@ -9,11 +9,21 @@ const tint = (colour: Colour): number => Number.parseInt(PALETTE[colour].slice(1
  * sizes and distances from here and never write their own.
  */
 export const THEME = {
-  font: { key: 'font', size: 9, lineHeight: 12 },
+  /** `large` is for numbers that have to be seen at a glance. */
+  font: { key: 'font', size: 9, large: 18, lineHeight: 12 },
   text: {
     normal: tint('stone4'),
     quiet: tint('stone2'),
     accent: tint('fire4'),
+    better: tint('leaf4'),
+    worse: tint('fire3'),
+  },
+  gauge: {
+    height: 2,
+    back: tint('ink'),
+    /** Health, from plenty to hardly any. */
+    hp: [tint('leaf3'), tint('fire4'), tint('fire2')],
+    mp: tint('sky2'),
   },
   window: {
     fill: tint('dusk'),
@@ -32,8 +42,39 @@ export const THEME = {
     cursor: 12,
   },
   /** The least a menu window measures across, so that it does not look cramped. */
-  menuWidth: { title: 92, pause: 110, settings: 176 },
-  title: { logoY: 27, logoDrop: 60, menuX: 150, menuY: 176 },
+  menuWidth: { title: 92, battle: 86, question: 200 },
+  /** Where everything goes on a page of the menu. */
+  page: {
+    bar: { x: 8, y: 8, width: 368, height: 23 },
+    list: { x: 8, y: 35, width: 182, height: 116 },
+    side: { x: 194, y: 35, width: 182, height: 116 },
+    detail: { x: 8, y: 155, width: 368, height: 53 },
+    /** Between the title and the tabs, and from tab to tab. */
+    tabGap: 12,
+    /** From one hero to the next, with two lines for each. */
+    heroHeight: 25,
+  },
+  battle: {
+    message: { x: 8, y: 8, width: 368 },
+    /** The lower edge of the windows at the bottom. */
+    bottom: 208,
+    /** Where the feet of the enemies are. Tall ones stand further in front, below the message. */
+    floor: 135,
+    ceiling: 48,
+    /** The room for all enemies next to each other, and the gap between them. */
+    room: 364,
+    gap: 12,
+    /** `number` is where numbers about a hero float, near the health. */
+    party: { x: 98, width: 278, heroHeight: 16, number: 104 },
+    /** How many lines of skills and items fit above the party. */
+    lines: 5,
+    /** How far an enemy leaps when it attacks, and shakes when it is hit. */
+    leap: 7,
+    shake: 4,
+    /** How far a number floats up. */
+    rise: 14,
+  },
+  title: { logoY: 27, logoDrop: 60, menuX: 150, menuY: 170 },
   /** What lies in front of what. Things on the map use their lower edge instead. */
   depth: {
     ground: -20_000,
@@ -43,10 +84,21 @@ export const THEME = {
     person: 0.5,
     prompt: 20_000,
     hud: 30_000,
+    float: 40_000,
   },
-  alpha: { shadow: 0.45 },
+  /** How dark shadows are, and what lies behind a page or behind a question on it. */
+  alpha: { shadow: 0.45, veil: 0.92, dim: 0.6 },
   /** In milliseconds. */
-  time: { fade: 180, banner: 2200, bannerSlide: 220, logoDrop: 700, water: 420, bob: 220 },
+  time: {
+    fade: 180,
+    banner: 2200,
+    bannerSlide: 220,
+    logoDrop: 700,
+    water: 420,
+    bob: 220,
+    look: 90,
+    float: 650,
+  },
 } as const;
 
 /** How wide a line in the dialogue box may be. Leaves room for the arrow in the corner. */

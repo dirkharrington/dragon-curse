@@ -1,4 +1,3 @@
-import type { MenuItem } from './menu';
 
 /** How quickly text appears. */
 export const TEXT_SPEEDS = ['slow', 'normal', 'fast', 'instant'] as const;
@@ -6,15 +5,38 @@ export const TEXT_SPEEDS = ['slow', 'normal', 'fast', 'instant'] as const;
 /** One of the text speeds. */
 export type TextSpeed = (typeof TEXT_SPEEDS)[number];
 
+/** How often wild creatures turn up. */
+export const ENCOUNTERS = ['fewer', 'normal', 'more'] as const;
+
+/** One of the encounter settings. */
+export type Encounters = (typeof ENCOUNTERS)[number];
+
+/** Whether the screen may shake and flash. */
+export const EFFECTS = ['full', 'gentle'] as const;
+
+/** One of the effect settings. */
+export type Effects = (typeof EFFECTS)[number];
+
 /** What the player can adjust. Volumes go from 0 to 10. */
 export interface Settings {
   readonly textSpeed: TextSpeed;
+  readonly encounters: Encounters;
+  readonly effects: Effects;
   readonly music: number;
   readonly sound: number;
 }
 
 /** The settings before anyone has changed them. */
-export const DEFAULT_SETTINGS: Settings = { textSpeed: 'normal', music: 6, sound: 7 };
+export const DEFAULT_SETTINGS: Settings = {
+  textSpeed: 'normal',
+  encounters: 'normal',
+  effects: 'full',
+  music: 6,
+  sound: 7,
+};
+
+/** The settings with a few words to choose from, in order. */
+const CHOICES = { textSpeed: TEXT_SPEEDS, encounters: ENCOUNTERS, effects: EFFECTS } as const;
 
 const MAX_VOLUME = 10;
 
@@ -29,6 +51,31 @@ const LETTERS_PER_SECOND: Readonly<Record<TextSpeed, number>> = {
 export function lettersPerSecond(speed: TextSpeed): number {
   return LETTERS_PER_SECOND[speed];
 }
+
+const BEAT_MS: Readonly<Record<TextSpeed, number>> = {
+  slow: 1300,
+  normal: 850,
+  fast: 550,
+  instant: 260,
+};
+
+/** How long an ordinary moment of a battle lasts at a text speed. */
+export function beatMs(speed: TextSpeed): number {
+  return BEAT_MS[speed];
+}
+
+const STEP_COUNTS: Readonly<Record<Encounters, number>> = { fewer: 0.5, normal: 1, more: 1.5 };
+
+/** How much a step counts towards the next battle. */
+export function encounterRate(encounters: Encounters): number {
+  return STEP_COUNTS[encounters];
+}
+
+const choice = <Choice extends string>(
+  choices: readonly Choice[],
+  value: unknown,
+  fallback: Choice,
+): Choice => choices.find((one) => one === value) ?? fallback;
 
 const volume = (value: unknown, fallback: number): number =>
   typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= MAX_VOLUME
@@ -47,7 +94,9 @@ export function parseSettings(text: string | null): Settings {
     Record<keyof Settings, unknown>
   >;
   return {
-    textSpeed: TEXT_SPEEDS.find((speed) => speed === found.textSpeed) ?? DEFAULT_SETTINGS.textSpeed,
+    textSpeed: choice(TEXT_SPEEDS, found.textSpeed, DEFAULT_SETTINGS.textSpeed),
+    encounters: choice(ENCOUNTERS, found.encounters, DEFAULT_SETTINGS.encounters),
+    effects: choice(EFFECTS, found.effects, DEFAULT_SETTINGS.effects),
     music: volume(found.music, DEFAULT_SETTINGS.music),
     sound: volume(found.sound, DEFAULT_SETTINGS.sound),
   };
@@ -60,10 +109,10 @@ const clamp = (value: number, max: number): number => Math.max(0, Math.min(max, 
 
 /** The settings after moving one of them a step up or down. The same object if nothing changes. */
 export function adjust(settings: Settings, name: SettingName, by: 1 | -1): Settings {
-  if (name === 'textSpeed') {
-    const next = clamp(TEXT_SPEEDS.indexOf(settings.textSpeed) + by, TEXT_SPEEDS.length - 1);
-    const textSpeed = TEXT_SPEEDS[next] as TextSpeed;
-    return textSpeed === settings.textSpeed ? settings : { ...settings, textSpeed };
+  if (name !== 'music' && name !== 'sound') {
+    const choices: readonly string[] = CHOICES[name];
+    const chosen = choices[clamp(choices.indexOf(settings[name]) + by, choices.length - 1)];
+    return chosen === settings[name] ? settings : { ...settings, [name]: chosen };
   }
   const level = clamp(settings[name] + by, MAX_VOLUME);
   return level === settings[name] ? settings : { ...settings, [name]: level };
@@ -75,24 +124,5 @@ export function cycle(settings: Settings, name: SettingName): Settings {
   if (next !== settings) {
     return next;
   }
-  return { ...settings, [name]: name === 'textSpeed' ? TEXT_SPEEDS[0] : 0 };
-}
-
-/** Whether a line of the settings menu is a setting. */
-export function isSettingName(id: string): id is SettingName {
-  return Object.hasOwn(DEFAULT_SETTINGS, id);
-}
-
-const capitalised = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
-
-const volumeLabel = (value: number): string => (value === 0 ? 'Off' : String(value));
-
-/** The lines of the settings menu. */
-export function settingsMenu(settings: Settings): readonly MenuItem[] {
-  return [
-    { id: 'textSpeed', label: 'Text speed', value: capitalised(settings.textSpeed) },
-    { id: 'music', label: 'Music', value: volumeLabel(settings.music) },
-    { id: 'sound', label: 'Sounds', value: volumeLabel(settings.sound) },
-    { id: 'back', label: 'Back' },
-  ];
+  return { ...settings, [name]: name === 'music' || name === 'sound' ? 0 : CHOICES[name][0] };
 }

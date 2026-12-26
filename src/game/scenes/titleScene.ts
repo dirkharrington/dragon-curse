@@ -1,28 +1,32 @@
-import { beginGame } from '../../core/engine';
-import { HERO_NAME, HERO_SPRITE } from '../../content/characters';
-import { DialogueModel } from '../presenters/dialogue';
-import { FieldModel } from '../presenters/field';
+import Phaser from 'phaser';
+
+import { MenuModel, type MenuItem } from '../presenters/menu';
 import { VIEW } from '../presenters/view';
 import type { Services } from '../services';
-import { DIALOGUE_LINE_WIDTH, THEME } from '../ui/theme';
+import { MenuList, menuSize } from '../ui/menuList';
+import { THEME } from '../ui/theme';
+import { Window } from '../ui/window';
 import { SCENES } from './keys';
-import { MenuScene } from './menuScene';
 
 /** The first screen: the logo over the castle, and the main menu. */
-export class TitleScene extends MenuScene {
+export class TitleScene extends Phaser.Scene {
   #isLeaving = false;
+  #model!: MenuModel;
+  #list!: MenuList;
+  #said = '';
 
-  constructor(services: Services) {
-    super(SCENES.title, services);
+  constructor(private readonly services: Services) {
+    super(SCENES.title);
   }
 
   create(): void {
     this.#isLeaving = false;
-    this.services.field = null;
+    this.#said = '';
+    this.services.game = null;
     this.services.playMusic('title');
 
     this.add.image(0, 0, 'title').setOrigin(0, 0);
-    const { logoY, logoDrop, menuX, menuY } = THEME.title;
+    const { logoY, logoDrop } = THEME.title;
     const logo = this.add.image(VIEW.width / 2, logoY, 'sprites', 'ui/logo');
     if (!this.services.isCalm) {
       this.tweens.add({
@@ -32,44 +36,71 @@ export class TitleScene extends MenuScene {
         ease: 'Bounce.easeOut',
       });
     }
-
-    this.showMenu(
-      [
-        { id: 'new', label: 'New Game' },
-        { id: 'settings', label: 'Settings' },
-      ],
-      { x: menuX, y: menuY, minWidth: THEME.menuWidth.title },
-    );
+    this.#showMenu();
     this.cameras.main.fadeIn(THEME.time.fade);
   }
 
   override update(): void {
-    if (!this.#isLeaving) {
-      super.update();
+    if (this.#isLeaving) {
+      return;
+    }
+    const { cursor } = this.services.actions;
+    if ((cursor === 'up' || cursor === 'down') && this.#model.move(cursor === 'up' ? -1 : 1)) {
+      this.services.playSound('cursor');
+    }
+    if (this.services.actions.isFresh('confirm')) {
+      this.#choose(this.#model.selected.id);
+    }
+    this.#list.refresh();
+    const { label } = this.#model.selected;
+    if (label !== this.#said) {
+      this.services.announce(label);
+      this.#said = label;
     }
   }
 
-  protected choose(id: string): void {
-    if (id === 'settings') {
-      this.openOver(SCENES.settings);
+  #showMenu(): void {
+    const { slots, art, actions } = this.services;
+    const continuing: readonly MenuItem[] =
+      slots.newest === null ? [] : [{ id: 'continue', label: 'Continue' }];
+    this.#model = new MenuModel([
+      ...continuing,
+      { id: 'new', label: 'New Game' },
+      { id: 'load', label: 'Load' },
+      { id: 'settings', label: 'Settings' },
+    ]);
+    const { menuX, menuY } = THEME.title;
+    const size = menuSize(this.#model.items, art.widths, THEME.menuWidth.title);
+    const window = new Window(
+      this,
+      Math.round(menuX - size.width / 2),
+      Math.round(menuY - size.height / 2),
+      size,
+    );
+    this.#list = new MenuList(this, window, this.#model, this.services.pointingAt(this.#model));
+    actions.stopRepeating();
+  }
+
+  #choose(id: string): void {
+    this.services.playSound('confirm');
+    if (id === 'load' || id === 'settings') {
+      this.events.once(Phaser.Scenes.Events.RESUME, () => {
+        this.#said = '';
+      });
+      this.scene.pause();
+      this.scene.launch(SCENES.page, { page: id, from: SCENES.title });
       return;
     }
-    this.services.playSound('confirm');
+    const { newest } = this.services.slots;
+    if (id === 'continue' && newest !== null) {
+      this.services.startFrom(newest);
+    } else {
+      this.services.startNew();
+    }
     this.#isLeaving = true;
-    const { content, art, makeSeed } = this.services;
-    this.services.field = new FieldModel(
-      content,
-      beginGame(content, makeSeed(), HERO_NAME),
-      HERO_SPRITE,
-      new DialogueModel(art.widths, DIALOGUE_LINE_WIDTH),
-    );
     this.cameras.main.fadeOut(THEME.time.fade * 2);
     this.time.delayedCall(THEME.time.fade * 2, () => {
       this.scene.start(SCENES.field);
     });
-  }
-
-  protected leave(): void {
-    // There is nowhere to go back to.
   }
 }

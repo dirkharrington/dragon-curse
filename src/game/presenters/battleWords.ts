@@ -1,0 +1,306 @@
+import type { GameContent } from '../../content/types';
+import type { Who } from '../../core/battle/battle';
+import type { Skill, Status } from '../../core/battle/effects';
+import type { Stats } from '../../core/party/hero';
+import type { GameEvent } from '../../core/state/events';
+import { lookup } from '../../core/state/lookup';
+import { messageOf } from './field';
+
+/** Something to see on one of the fighters. */
+export interface Look {
+  readonly who: Who;
+  readonly kind:
+    | 'act'
+    | 'warn'
+    | 'guard'
+    | 'hurt'
+    | 'critical'
+    | 'heal'
+    | 'magic'
+    | 'curse'
+    | 'cure'
+    | 'nothing'
+    | 'fall'
+    | 'rise';
+  /** The number that floats up. */
+  readonly amount?: number;
+}
+
+/** One moment of a battle as it is told. */
+export interface Beat {
+  readonly lines: readonly string[];
+  /** Whether the lines replace what was said before, or go below it. */
+  readonly isNew: boolean;
+  readonly soundId: string | null;
+  readonly look: Look | null;
+  /** How long it stays, compared with an ordinary moment. `press` waits for the player. */
+  readonly time: number | 'press';
+}
+
+const FELL_ILL: Readonly<Record<Status, string>> = {
+  poison: 'is poisoned!',
+  burn: 'is burning!',
+  sleep: 'falls asleep!',
+  silence: 'cannot make a sound any more!',
+  stun: 'is stunned!',
+};
+
+const GOT_WELL: Readonly<Record<Status, string>> = {
+  poison: 'is no longer poisoned.',
+  burn: 'is no longer burning.',
+  sleep: 'wakes up.',
+  silence: 'can speak again.',
+  stun: 'can move again.',
+};
+
+const LOST_TURN: Partial<Readonly<Record<Status, string>>> = {
+  sleep: 'is fast asleep.',
+  stun: 'is stunned and cannot move.',
+};
+
+const COST: Partial<Readonly<Record<Status, string>>> = {
+  poison: 'The poison',
+  burn: 'The fire',
+};
+
+const STATS: Readonly<Record<keyof Stats, string>> = {
+  hp: 'HP',
+  mp: 'MP',
+  strength: 'strength',
+  toughness: 'toughness',
+  agility: 'agility',
+  wisdom: 'wisdom',
+};
+
+const QUIET: Beat = { lines: [], isNew: false, soundId: null, look: null, time: 0 };
+
+const joined = (names: readonly string[]): string =>
+  names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1) as string}`;
+
+const appearing = (content: GameContent, foes: readonly string[], names: readonly string[]): string => {
+  if (foes.some((id) => lookup(content.enemies, id, 'enemy').isBoss)) {
+    return `${joined(names)} blocks the way!`;
+  }
+  const [name = ''] = names;
+  return names.length === 1
+    ? `${/^[AEIOU]/.test(name) ? 'An' : 'A'} ${name} appears!`
+    : `${joined(names)} appear!`;
+};
+
+const soundOf = ({ effects }: Skill): string | null => {
+  if (effects.some(({ type }) => type === 'windUp')) {
+    return 'warning';
+  }
+  return effects.some((effect) => effect.type === 'blast' && effect.element === 'fire')
+    ? 'flame'
+    : null;
+};
+
+/**
+ * Tells an event of a battle in words, sounds and pictures.
+ *
+ * @param nameOf Finds the name of a fighter.
+ */
+export function beatOf(
+  content: GameContent,
+  event: GameEvent,
+  nameOf: (who: Who) => string,
+): Beat {
+  const at = (who: Who, kind: Look['kind'], amount?: number): Look =>
+    amount === undefined ? { who, kind } : { who, kind, amount };
+  switch (event.type) {
+    case 'battleStarted':
+      return {
+        ...QUIET,
+        lines: [appearing(content, event.formation.foes, event.names)],
+        isNew: true,
+        time: 1.5,
+      };
+    case 'skillUsed': {
+      const skill = lookup(content.skills, event.skillId, 'skill');
+      const isWarning = skill.effects.some(({ type }) => type === 'windUp');
+      return {
+        lines: [skill.says.replaceAll('{name}', nameOf(event.who))],
+        isNew: true,
+        soundId: soundOf(skill),
+        look: at(event.who, isWarning ? 'warn' : 'act'),
+        time: isWarning ? 2.2 : 0.9,
+      };
+    }
+    case 'itemUsed': {
+      const { name } = lookup(content.items, event.itemId, 'item');
+      return {
+        ...QUIET,
+        lines: [`${nameOf(event.who)} uses: ${name}.`],
+        isNew: true,
+        look: at(event.who, 'act'),
+        time: 0.9,
+      };
+    }
+    case 'guarded':
+      return {
+        lines: [`${nameOf(event.who)} stands guard.`],
+        isNew: true,
+        soundId: 'guard',
+        look: at(event.who, 'guard'),
+        time: 0.8,
+      };
+    case 'turnLost':
+      return {
+        ...QUIET,
+        lines: [`${nameOf(event.who)} ${LOST_TURN[event.status] ?? 'cannot move.'}`],
+        isNew: true,
+        soundId: 'no-effect',
+        time: 1,
+      };
+    case 'orderFailed':
+      return {
+        ...QUIET,
+        lines: [
+          event.why === 'silence'
+            ? `${nameOf(event.who)} cannot make a sound.`
+            : `${nameOf(event.who)} reaches into the bag, but there is none left.`,
+        ],
+        isNew: true,
+        soundId: 'no-effect',
+        time: 1,
+      };
+    case 'hurt': {
+      const name = nameOf(event.who);
+      if (event.by !== null) {
+        return {
+          lines: [`${COST[event.by] ?? 'It'} costs ${name} ${event.amount} HP.`],
+          isNew: true,
+          soundId: 'hurt',
+          look: at(event.who, 'hurt', event.amount),
+          time: 1,
+        };
+      }
+      const remark = event.isCritical
+        ? 'A critical hit! '
+        : event.match === 'weak'
+          ? 'That hurts a lot! '
+          : event.match === 'strong'
+            ? 'That barely hurts. '
+            : '';
+      return {
+        lines: [`${remark}${name} takes ${event.amount} damage.`],
+        isNew: false,
+        soundId: event.isCritical ? 'critical' : event.who.side === 'foes' ? 'hit' : 'hurt',
+        look: at(event.who, event.isCritical ? 'critical' : 'hurt', event.amount),
+        time: 1,
+      };
+    }
+    case 'healed':
+      return {
+        lines: [`${nameOf(event.who)} recovers ${event.amount} HP.`],
+        isNew: false,
+        soundId: 'heal',
+        look: at(event.who, 'heal', event.amount),
+        time: 1,
+      };
+    case 'magicRestored':
+      return {
+        lines: [`${nameOf(event.who)} recovers ${event.amount} MP.`],
+        isNew: false,
+        soundId: 'heal',
+        look: at(event.who, 'magic', event.amount),
+        time: 1,
+      };
+    case 'revived':
+      return {
+        lines: [`${nameOf(event.who)} gets up again!`],
+        isNew: false,
+        soundId: 'heal',
+        look: at(event.who, 'rise'),
+        time: 1,
+      };
+    case 'afflicted':
+      return {
+        lines: [`${nameOf(event.who)} ${FELL_ILL[event.status]}`],
+        isNew: false,
+        soundId: 'curse',
+        look: at(event.who, 'curse'),
+        time: 1,
+      };
+    case 'cured':
+      return {
+        lines: [`${nameOf(event.who)} ${GOT_WELL[event.status]}`],
+        isNew: false,
+        soundId: null,
+        look: at(event.who, 'cure'),
+        time: 0.8,
+      };
+    case 'unaffected':
+      return {
+        lines: [`Nothing happens to ${nameOf(event.who)}.`],
+        isNew: false,
+        soundId: 'no-effect',
+        look: at(event.who, 'nothing'),
+        time: 1,
+      };
+    case 'fell':
+      return {
+        lines: [`${nameOf(event.who)} ${event.who.side === 'foes' ? 'is beaten!' : 'falls!'}`],
+        isNew: false,
+        soundId: event.who.side === 'foes' ? 'foe-falls' : 'hero-falls',
+        look: at(event.who, 'fall'),
+        time: 1,
+      };
+    case 'fleeFailed':
+      return { ...QUIET, lines: ['There is no way past!'], isNew: true, soundId: 'no-effect', time: 1 };
+    case 'battleWon':
+      return {
+        ...QUIET,
+        lines: ['Victory!', `${event.xp} experience and ${event.gold} gold.`],
+        isNew: true,
+        soundId: 'victory',
+        time: 'press',
+      };
+    case 'levelGained': {
+      const { gain } = event;
+      const gains = (Object.keys(STATS) as (keyof Stats)[])
+        .filter((stat) => gain.stats[stat] > 0)
+        .map((stat) => `${STATS[stat]} +${gain.stats[stat]}`);
+      return {
+        ...QUIET,
+        lines: [
+          `${nameOf({ side: 'party', index: event.index })} reaches level ${gain.level}!`,
+          `${gains.join(', ')}.`,
+          ...gain.skillIds.map((id) => `New skill: ${lookup(content.skills, id, 'skill').name}!`),
+        ],
+        isNew: true,
+        soundId: 'level-up',
+        time: 'press',
+      };
+    }
+    case 'battleLost':
+      return {
+        ...QUIET,
+        lines: [
+          'Everything goes dark...',
+          event.gold > 0
+            ? `Someone carries you back to where you last rested. ${event.gold} gold is missing.`
+            : 'Someone carries you back to where you last rested.',
+        ],
+        isNew: true,
+        soundId: 'defeat',
+        time: 'press',
+      };
+    case 'battleEnded':
+      return event.result === 'fled'
+        ? { ...QUIET, lines: ['You get away!'], isNew: true, soundId: 'flee', time: 1 }
+        : QUIET;
+    case 'itemGained':
+    case 'bagFull':
+      return {
+        ...QUIET,
+        lines: [(messageOf(event, content.items) as { text: string }).text],
+        isNew: true,
+        soundId: 'item',
+        time: 'press',
+      };
+    default:
+      return QUIET;
+  }
+}

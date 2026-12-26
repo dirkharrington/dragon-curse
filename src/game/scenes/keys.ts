@@ -4,6 +4,6 @@ export const SCENES = {
   title: 'title',
   field: 'field',
   hud: 'hud',
-  pause: 'pause',
-  settings: 'settings',
+  battle: 'battle',
+  page: 'page',
 } as const;

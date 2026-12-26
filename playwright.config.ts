@@ -13,7 +13,7 @@ export default defineConfig({
   fullyParallel: true,
   workers: 3,
   reporter: 'list',
-  use: { baseURL: `http://localhost:${PORT}`, trace: 'off', contextOptions: { reducedMotion: 'reduce' } },
+  use: { baseURL: `http://localhost:${PORT}`, trace: 'off', timezoneId: 'UTC', contextOptions: { reducedMotion: 'reduce' } },
   webServer: {
     command: `npx vite preview --port ${PORT} --strictPort`,
     port: PORT,

@@ -12,4 +12,5 @@ Everyone who can speak.
 | Pip | A child who wants to be a knight. | `pip` |
 | Hesper | Keeps the Copper Kettle inn. | `hesper` |
 | Joss | A travelling pedlar with a cart and an opinion on everything. | `joss` |
+| Tilda | Runs the watermill across the river. Always a little white with flour. | `tilda` |
 | Corin | Guards the south gate, mostly from boredom. | `corin` |

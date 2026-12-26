@@ -1,0 +1,429 @@
+import { gainItem } from '../items/gain';
+import { countOf, takeFromBag, type Bag } from '../items/bag';
+import { gainXp, powerOf, rested, skillsOf, type Hero, type Power } from '../party/hero';
+import { Dice } from '../rng/rng';
+import { lookup } from '../state/lookup';
+import type { GameEvent, Outcome } from '../state/events';
+import { MOST_GOLD, type Content, type GameState } from '../state/state';
+import { Arena, type Fighter } from './arena';
+import type { Battle, BattleResult, Enemy, Foe, Formation, Order, Who } from './battle';
+import { ATTACK, STATUS_RULES, STATUSES, type Skill, type Target } from './effects';
+
+/** The share of the gold that a defeat costs. */
+export const DEFEAT_COST = 0.25;
+
+const ESCAPE = { base: 0.5, perAgility: 0.02, perTry: 0.25, least: 0.25 } as const;
+
+/** The names of the foes, with a letter for each when there are several of a kind. */
+export function foeNames(content: Content, foes: readonly string[]): readonly string[] {
+  return foes.map((id, index) => {
+    const { name } = lookup(content.enemies, id, 'enemy');
+    const isAlone = foes.filter((other) => other === id).length === 1;
+    const place = foes.slice(0, index).filter((other) => other === id).length;
+    return isAlone ? name : `${name} ${String.fromCharCode(65 + place)}`;
+  });
+}
+
+/** Begins a battle. It then waits for orders. */
+export function startBattle(content: Content, state: GameState, formation: Formation): Outcome {
+  const names = foeNames(content, formation.foes);
+  const battle: Battle = {
+    formation,
+    round: 1,
+    foes: formation.foes.map((enemyId, index) => ({
+      enemyId,
+      name: names[index] as string,
+      hp: lookup(content.enemies, enemyId, 'enemy').hp,
+      conditions: {},
+      prepared: null,
+    })),
+    conditions: state.party.map(() => ({})),
+    escapes: 0,
+  };
+  return { state: { ...state, battle }, events: [{ type: 'battleStarted', formation, names }] };
+}
+
+const powerOfEnemy = ({ hp, attack, defence, agility, wisdom }: Enemy): Power => ({
+  maxHp: hp,
+  maxMp: 0,
+  attack,
+  defence,
+  agility,
+  wisdom,
+});
+
+/** Puts everyone in their places, as they were at the end of the last round. */
+export function enterArena(content: Content, state: GameState, battle: Battle | null): Arena {
+  const party = state.party.map(
+    (hero, index): Fighter => ({
+      who: { side: 'party', index },
+      power: powerOf(content, hero),
+      elements: {},
+      immune: [],
+      hp: hero.hp,
+      mp: hero.mp,
+      conditions: { ...battle?.conditions[index] },
+      prepared: null,
+      isGuarding: false,
+    }),
+  );
+  const foes = (battle?.foes ?? []).map((foe, index): Fighter => {
+    const enemy = lookup(content.enemies, foe.enemyId, 'enemy');
+    return {
+      who: { side: 'foes', index },
+      power: powerOfEnemy(enemy),
+      elements: enemy.elements,
+      immune: enemy.immune,
+      hp: foe.hp,
+      mp: 0,
+      conditions: { ...foe.conditions },
+      prepared: foe.prepared,
+      isGuarding: false,
+    };
+  });
+  return new Arena(new Dice(state.rng), party, foes);
+}
+
+/** The heroes with the health and magic they left the arena with. */
+export function leaveArena(party: readonly Hero[], arena: Arena): readonly Hero[] {
+  return party.map((hero, index) => {
+    const { hp, mp } = arena.party[index] as Fighter;
+    return { ...hero, hp, mp };
+  });
+}
+
+/** Whether a hero may be given an order, apart from surprises during the round. */
+export function isPossible(
+  content: Content,
+  state: GameState,
+  battle: Battle,
+  heroIndex: number,
+  order: Order,
+): boolean {
+  const hero = state.party[heroIndex];
+  if (hero === undefined) {
+    return false;
+  }
+  const isTarget = (target: Target, index: number): boolean =>
+    target === 'one-foe'
+      ? battle.foes[index] !== undefined
+      : target !== 'one-ally' || state.party[index] !== undefined;
+  switch (order.type) {
+    case 'guard':
+      return true;
+    case 'skill': {
+      if (order.skillId !== ATTACK && !skillsOf(content, hero).includes(order.skillId)) {
+        return false;
+      }
+      const skill = lookup(content.skills, order.skillId, 'skill');
+      return skill.cost <= hero.mp && isTarget(skill.target, order.target);
+    }
+    case 'item': {
+      const item = countOf(state.bag, order.itemId) > 0 ? content.items[order.itemId] : undefined;
+      return item?.kind === 'potion' && isTarget(item.target, order.target);
+    }
+  }
+}
+
+/** Plays one round of a battle. */
+class Round {
+  bag: Bag;
+  readonly #arena: Arena;
+
+  constructor(
+    private readonly content: Content,
+    state: GameState,
+    private readonly battle: Battle,
+  ) {
+    this.bag = state.bag;
+    this.#arena = enterArena(content, state, battle);
+  }
+
+  /** Lets everyone act in turn. Without orders, only the foes do. */
+  play(orders: readonly Order[] | null): Arena {
+    const arena = this.#arena;
+    for (const hero of orders === null ? [] : arena.living('party')) {
+      const isAwake = STATUSES.every(
+        (status) => hero.conditions[status] === undefined || !STATUS_RULES[status].skipsTurn,
+      );
+      if (orders?.[hero.who.index]?.type === 'guard' && isAwake) {
+        hero.isGuarding = true;
+        arena.events.push({ type: 'guarded', who: hero.who });
+      }
+    }
+
+    const queue = [...(orders === null ? [] : arena.living('party')), ...arena.living('foes')]
+      .map((fighter) => ({
+        fighter,
+        speed: fighter.power.agility * (0.75 + arena.dice.fraction('battle') * 0.5),
+      }))
+      .sort((a, b) => b.speed - a.speed);
+
+    for (const { fighter } of queue) {
+      if (fighter.hp === 0 || arena.isOver || this.#losesTurn(fighter)) {
+        continue;
+      }
+      if (fighter.who.side === 'foes') {
+        this.#moveFoe(fighter);
+      } else {
+        this.#carryOut(fighter, (orders as readonly Order[])[fighter.who.index] as Order);
+      }
+    }
+    arena.endRound();
+    return arena;
+  }
+
+  #losesTurn(fighter: Fighter): boolean {
+    for (const status of STATUSES) {
+      const left = fighter.conditions[status];
+      if (left !== undefined && STATUS_RULES[status].skipsTurn) {
+        this.#arena.events.push({ type: 'turnLost', who: fighter.who, status });
+        this.#arena.wearOff(fighter, status, left);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  #isMute({ conditions }: Fighter): boolean {
+    return STATUSES.some((status) => conditions[status] !== undefined && STATUS_RULES[status].mutes);
+  }
+
+  #carryOut(hero: Fighter, order: Order): void {
+    const { events } = this.#arena;
+    const { who } = hero;
+    if (order.type === 'skill') {
+      const skill = lookup(this.content.skills, order.skillId, 'skill');
+      if (skill.cost > 0 && this.#isMute(hero)) {
+        events.push({ type: 'orderFailed', who, why: 'silence' });
+        return;
+      }
+      this.#useSkill(hero, skill, this.#aim(hero, skill.target, order.target));
+    }
+    if (order.type === 'item') {
+      const item = lookup(this.content.items, order.itemId, 'item');
+      const bag = takeFromBag(this.bag, order.itemId, 1);
+      if (bag === null || item.kind !== 'potion') {
+        events.push({ type: 'orderFailed', who, why: 'item' });
+        return;
+      }
+      events.push({ type: 'itemUsed', who, itemId: item.id });
+      if (this.#arena.use(hero, item.effects, this.#aim(hero, item.target, order.target))) {
+        this.bag = bag;
+      }
+    }
+  }
+
+  #useSkill(user: Fighter, skill: Skill, targets: readonly Fighter[]): void {
+    const { events } = this.#arena;
+    events.push({ type: 'skillUsed', who: user.who, skillId: skill.id });
+    if (skill.cost > 0 && user.who.side === 'party') {
+      user.mp -= skill.cost;
+      events.push({ type: 'magicSpent', who: user.who, mp: user.mp });
+    }
+    this.#arena.use(user, skill.effects, targets);
+  }
+
+  #moveFoe(foe: Fighter): void {
+    const { dice } = this.#arena;
+    const enemy = this.#enemyOf(foe.who);
+    const { round } = this.battle;
+    const skillNamed = (id: string): Skill => lookup(this.content.skills, id, 'skill');
+    let skill: Skill;
+    if (foe.prepared !== null) {
+      skill = skillNamed(foe.prepared);
+      foe.prepared = null;
+    } else {
+      const share = foe.hp / foe.power.maxHp;
+      const open = enemy.moves.filter(
+        ({ skillId, below }) =>
+          share <= (below ?? 1) && !(this.#isMute(foe) && skillNamed(skillId).cost > 0),
+      );
+      const due = open.find(({ every }) => every !== undefined && round % every === 0);
+      const usual = open.filter(({ every }) => every === undefined);
+      skill = skillNamed(
+        due?.skillId ?? (usual.length === 0 ? ATTACK : dice.weighted('battle', usual).skillId),
+      );
+    }
+    this.#useSkill(foe, skill, this.#aim(foe, skill.target, null));
+  }
+
+  #enemyOf({ index }: Who): Enemy {
+    return lookup(this.content.enemies, (this.battle.foes[index] as Foe).enemyId, 'enemy');
+  }
+
+  /** Who a skill lands on. Foes, and heroes whose target is gone, find another one. */
+  #aim(user: Fighter, target: Target, chosen: number | null): readonly Fighter[] {
+    const arena = this.#arena;
+    const allies = user.who.side;
+    const foes = allies === 'party' ? 'foes' : 'party';
+    switch (target) {
+      case 'self':
+        return [user];
+      case 'all-allies':
+        return arena.living(allies);
+      case 'all-foes':
+        return arena.living(foes);
+      case 'one-ally': {
+        const weakest = [...arena.living(allies)].sort(
+          (a, b) => a.hp / a.power.maxHp - b.hp / b.power.maxHp,
+        )[0] as Fighter;
+        return [chosen === null ? weakest : (arena[allies][chosen] as Fighter)];
+      }
+      case 'one-foe': {
+        const standing = arena.living(foes);
+        const wanted = standing.find(({ who }) => who.index === chosen);
+        return [
+          wanted ??
+            (chosen === null ? arena.dice.pick('battle', standing) : (standing[0] as Fighter)),
+        ];
+      }
+    }
+  }
+}
+
+/** The state after a round, if the battle goes on. */
+const nextRound = (state: GameState, battle: Battle, arena: Arena, bag: Bag, escapes: number): GameState => ({
+  ...state,
+  rng: arena.dice.state,
+  bag,
+  party: leaveArena(state.party, arena),
+  battle: {
+    ...battle,
+    round: battle.round + 1,
+    escapes,
+    conditions: arena.party.map(({ conditions }) => conditions),
+    foes: battle.foes.map((foe, index) => {
+      const { hp, conditions, prepared } = arena.foes[index] as Fighter;
+      return { ...foe, hp, conditions, prepared };
+    }),
+  },
+});
+
+const ended = (result: BattleResult): GameEvent => ({ type: 'battleEnded', result });
+
+const win = (content: Content, state: GameState, battle: Battle): Outcome => {
+  const enemies = battle.foes.map(({ enemyId }) => lookup(content.enemies, enemyId, 'enemy'));
+  const xp = enemies.reduce((sum, enemy) => sum + enemy.xp, 0);
+  const gold = enemies.reduce((sum, enemy) => sum + enemy.gold, 0);
+  const events: GameEvent[] = [{ type: 'battleWon', xp, gold }];
+
+  const party = state.party.map((hero, index) => {
+    // Whoever has fallen gets up again, just about.
+    const grown = gainXp(content, { ...hero, hp: Math.max(1, hero.hp) }, xp);
+    for (const gain of grown.gains) {
+      events.push({ type: 'levelGained', index, gain });
+    }
+    return grown.hero;
+  });
+
+  const dice = new Dice(state.rng);
+  let after: GameState = {
+    ...state,
+    party,
+    gold: Math.min(MOST_GOLD, state.gold + gold),
+    battle: null,
+  };
+  for (const { drop } of enemies) {
+    if (drop !== null && dice.chance('loot', drop.chance)) {
+      const gained = gainItem(content, after, drop.itemId, 1);
+      after = gained ?? after;
+      events.push(
+        gained === null
+          ? { type: 'bagFull', itemId: drop.itemId }
+          : { type: 'itemGained', itemId: drop.itemId, count: 1 },
+      );
+    }
+  }
+  return { state: { ...after, rng: dice.state }, events: [...events, ended('won')] };
+};
+
+const lose = (content: Content, state: GameState): Outcome => {
+  const lost = Math.floor(state.gold * DEFEAT_COST);
+  const events: GameEvent[] = [
+    { type: 'battleLost', gold: lost },
+    ended('lost'),
+    { type: 'mapChanged', to: state.shrine },
+  ];
+  if (state.script !== null) {
+    events.push({ type: 'scriptEnded', scriptId: state.script.scriptId });
+  }
+  return {
+    state: {
+      ...state,
+      party: state.party.map((hero) => rested(content, hero)),
+      gold: state.gold - lost,
+      position: state.shrine,
+      battle: null,
+      script: null,
+    },
+    events,
+  };
+};
+
+const playRound = (
+  content: Content,
+  state: GameState,
+  battle: Battle,
+  orders: readonly Order[] | null,
+): Outcome => {
+  const round = new Round(content, state, battle);
+  const arena = round.play(orders);
+  const after = nextRound(
+    state,
+    battle,
+    arena,
+    round.bag,
+    battle.escapes + (orders === null ? 1 : 0),
+  );
+  if (!arena.isOver) {
+    return { state: after, events: arena.events };
+  }
+  const end =
+    arena.living('foes').length === 0 ? win(content, after, battle) : lose(content, after);
+  return { state: end.state, events: [...arena.events, ...end.events] };
+};
+
+/**
+ * Plays a round with one order for each hero. Orders for heroes who have fallen
+ * are ignored. If any other order is impossible, nothing happens at all.
+ */
+export function fight(content: Content, state: GameState, orders: readonly Order[]): Outcome {
+  const { battle, party } = state;
+  const isAllowed =
+    battle !== null &&
+    orders.length === party.length &&
+    party.every(
+      ({ hp }, index) =>
+        hp === 0 || isPossible(content, state, battle, index, orders[index] as Order),
+    );
+  return isAllowed ? playRound(content, state, battle, orders) : { state, events: [] };
+}
+
+/** Tries to run away. If that fails, the foes get a round to themselves. */
+export function flee(content: Content, state: GameState): Outcome {
+  const { battle } = state;
+  if (battle?.formation.canFlee !== true) {
+    return { state, events: [] };
+  }
+  const arena = enterArena(content, state, battle);
+  const speed = (side: Who['side']): number => {
+    const living = arena.living(side);
+    return living.reduce((sum, { power }) => sum + power.agility, 0) / living.length;
+  };
+  const chance = Math.max(
+    ESCAPE.least,
+    ESCAPE.base +
+      (speed('party') - speed('foes')) * ESCAPE.perAgility +
+      battle.escapes * ESCAPE.perTry,
+  );
+  const didEscape = arena.dice.chance('battle', chance);
+  const rolled = { ...state, rng: arena.dice.state };
+  if (didEscape) {
+    // Whoever has fallen is carried along.
+    const party = state.party.map((hero) => ({ ...hero, hp: Math.max(1, hero.hp) }));
+    return { state: { ...rolled, party, battle: null }, events: [ended('fled')] };
+  }
+  const round = playRound(content, rolled, battle, null);
+  return { state: round.state, events: [{ type: 'fleeFailed' }, ...round.events] };
+}

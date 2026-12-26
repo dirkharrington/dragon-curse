@@ -1,0 +1,60 @@
+id: mill-cellar
+name: Mill Cellars
+music: cellar
+ground: |2
+  BBBBBBBBBBBBBBBBBBBBBBBB
+  BBBBBBBBBBBBBBBBBBBBBBBB
+  B-------BBBB-----------B
+  B-------BBBB-----------B
+  B-------BBBB-----------B
+  B-------BBBB-----------B
+  B----------------------B
+  B----------------------B
+  BBBB--BBBBBBBB--BBBBBBBB
+  BBBB--BBBBBBBB--BBBBBBBB
+  B---------BBBB--BB---BBB
+  B---------BBBB--BBB-BBBB
+  B---------BBB----------B
+  B---------BBB----------B
+  B----------------------B
+  B----------------------B
+  B---------BBB----------B
+  BBBBBBBBBBBBBBBBBBBBBBBB
+props: |2
+  ........................
+  ........................
+  .oo..FF........oo..x....
+  .o....F........o...x.o..
+  ......................x.
+  ......................o.
+  ........................
+  .F......................
+  ........................
+  ........................
+  .F.x..oo................
+  ........o...............
+  ..................o.....
+  .FF.....................
+  .F......................
+  ........................
+  ..xx....................
+  ........................
+zones:
+  flagstone: mill-cellar
+place:
+  - { prop: ladder, at: [3, 2] }
+  - { prop: hole, at: [21, 15] }
+  - { prop: cracked-bricks, at: [19, 11], when: '!cellar-wall' }
+  - { prop: chest, at: [21, 2], when: '!cellar-chest-coins' }
+  - { prop: chest-open, at: [21, 2], when: cellar-chest-coins }
+  - { prop: chest, at: [4, 10], when: '!cellar-chest-lid' }
+  - { prop: chest-open, at: [4, 10], when: cellar-chest-lid }
+exits:
+  - { at: [3, 2], to: [mill, 11, 6, down] }
+  - { at: [21, 15], to: [old-barrow, 3, 3, down] }
+spots:
+  - { id: cellar-chest-coins, at: [21, 2], on: search, script: cellar-chest-coins, when: '!cellar-chest-coins' }
+  - { id: cellar-chest-lid, at: [4, 10], on: search, script: cellar-chest-lid, when: '!cellar-chest-lid' }
+  - { id: cellar-wall, at: [19, 11], on: search, script: cellar-wall, when: '!cellar-wall' }
+  - { id: ember-cold-room, at: [19, 10], on: search, script: ember-cold-room, when: '!ember-cold-room' }
+  - { id: cellar-digging, at: [20, 15], on: touch, script: cellar-digging, when: '!seen-digging' }

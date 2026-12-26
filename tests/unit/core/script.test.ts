@@ -4,6 +4,7 @@ import { perform } from '../../../src/core/engine';
 import { chooseOption, continueScript, startScript } from '../../../src/core/script/run';
 import { compileSteps } from '../../../src/core/script/steps';
 import type { GameEvent } from '../../../src/core/state/events';
+import { MOST_GOLD } from '../../../src/core/state/state';
 import { parseScripts } from '../../../tools/content/scripts';
 import { makeContent, makeState } from '../../helpers/world';
 
@@ -154,5 +155,40 @@ describe('compileSteps', () => {
       { op: 'jump', target: 5 },
       { op: 'say', speaker: null, text: 'end' },
     ]);
+  });
+});
+
+describe('scripts that change the party', () => {
+  it('open a shop and go on when it is left', () => {
+    const open = startScript(content, state, 'trade');
+    expect(open.events.at(-1)).toEqual({ type: 'shopOpened', shopId: 'stall' });
+    expect(said(continueScript(content, open.state).events)).toEqual(['Come again.']);
+  });
+
+  it('go on after a battle that was won', () => {
+    const duel = startScript(content, state, 'duel');
+    expect(duel.events.at(-1)).toEqual({
+      type: 'battleStarted',
+      formation: { foes: ['Rat'], background: 'cellar', canFlee: false },
+      names: ['Rat'],
+    });
+    expect(continueScript(content, duel.state)).toEqual({ state: duel.state, events: [] });
+    expect(said(continueScript(content, { ...duel.state, battle: null }).events)).toEqual(['You won.']);
+  });
+
+  it('sell a night of rest to those who can pay', () => {
+    const tired = { ...state, gold: 7, party: state.party.map((hero) => ({ ...hero, hp: 1 })) };
+    const { state: after, events } = startScript(content, tired, 'bed');
+    expect(after.gold).toBe(2);
+    expect(after.party).toEqual(state.party);
+    expect(after.shrine).toEqual(tired.position);
+    expect(events.slice(1).map(({ type }) => type)).toEqual(['goldPaid', 'rested', 'scriptEnded']);
+    expect(said(startScript(content, { ...tired, gold: 4 }, 'bed').events)).toEqual(['Too poor.']);
+  });
+
+  it('give gold', () => {
+    const { state: after, events } = startScript(content, { ...state, gold: MOST_GOLD - 10 }, 'purse');
+    expect(after.gold).toBe(MOST_GOLD);
+    expect(events.at(-1)).toEqual({ type: 'goldGained', amount: 30 });
   });
 });

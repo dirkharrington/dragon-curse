@@ -1,17 +1,34 @@
+import type { Battle, Enemy, Zone } from '../battle/battle';
+import type { Skill } from '../battle/effects';
 import type { Bag, Item } from '../items/bag';
+import { newHero, type GearPiece, type Hero, type HeroPlan } from '../party/hero';
 import { createRng, type RngState } from '../rng/rng';
 import type { Script, ScriptRun } from '../script/instructions';
+import type { Shop } from '../shop/shop';
 import type { Position, Prop, Terrain, WorldMap } from '../world/map';
 import type { Flags } from './conditions';
 
 /** Everything that changes while playing. Plain data, so that it can be saved. */
 export interface GameState {
-  readonly heroName: string;
+  readonly chapter: number;
   readonly rng: RngState;
   readonly position: Position;
+  /** Where the party wakes up after a defeat. */
+  readonly shrine: Position;
   readonly flags: Flags;
+  /** Up to four heroes. The first one leads. */
+  readonly party: readonly Hero[];
   readonly bag: Bag;
+  /** Gear that nobody wears. */
+  readonly armoury: readonly GearPiece[];
+  readonly gold: number;
   readonly steps: number;
+  /** Steps until wild creatures attack, or null when that is still to be rolled. */
+  readonly untilBattle: number | null;
+  /** Steps for which wild creatures keep away. */
+  readonly repellent: number;
+  /** The battle that is being fought, if any. Everything else waits until it ends. */
+  readonly battle: Battle | null;
   /** The script that is running, if any. Walking waits until it ends. */
   readonly script: ScriptRun | null;
 }
@@ -21,31 +38,49 @@ export interface Content {
   readonly start: Position;
   /** The script that opens a new game. */
   readonly opening: string;
+  /** The heroes who are there from the start. */
+  readonly startingParty: readonly string[];
   readonly terrains: Readonly<Record<string, Terrain>>;
   readonly props: Readonly<Record<string, Prop>>;
   readonly items: Readonly<Record<string, Item>>;
+  readonly heroes: Readonly<Record<string, HeroPlan>>;
+  readonly skills: Readonly<Record<string, Skill>>;
+  readonly enemies: Readonly<Record<string, Enemy>>;
+  readonly zones: Readonly<Record<string, Zone>>;
+  readonly shops: Readonly<Record<string, Shop>>;
   readonly maps: Readonly<Record<string, WorldMap>>;
   readonly scripts: Readonly<Record<string, Script>>;
 }
 
-/** Looks up an entry that has to exist, and says which one is missing if not. */
-export function lookup<T>(table: Readonly<Record<string, T>>, id: string, what: string): T {
-  const found = Object.hasOwn(table, id) ? table[id] : undefined;
-  if (found === undefined) {
-    throw new Error(`There is no ${what} called "${id}"`);
-  }
-  return found;
+/** The most gold the party can carry. */
+export const MOST_GOLD = 999_999;
+
+/** The hero who walks in front. */
+export function leaderOf({ party }: GameState): Hero {
+  return party[0] as Hero;
+}
+
+/** Whether nothing is going on, so that the party may walk, use things or save. */
+export function isFree({ battle, script }: GameState): boolean {
+  return battle === null && script === null;
 }
 
 /** The state at the start of a new game. */
-export function newGame(content: Content, seed: number, heroName: string): GameState {
+export function newGame(content: Content, seed: number): GameState {
   return {
-    heroName,
+    chapter: 1,
     rng: createRng(seed),
     position: content.start,
+    shrine: content.start,
     flags: {},
+    party: content.startingParty.map((id) => newHero(content, id)),
     bag: {},
+    armoury: [],
+    gold: 0,
     steps: 0,
+    untilBattle: null,
+    repellent: 0,
+    battle: null,
     script: null,
   };
 }

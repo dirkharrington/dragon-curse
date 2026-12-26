@@ -1,0 +1,76 @@
+import { adjust, cycle, type SettingName, type Settings } from '../settings';
+import { Page, sound, type PageRow, type PageSignal } from './page';
+
+/** Where the settings are kept. */
+export interface SettingsHolder {
+  readonly settings: Settings;
+  changeSettings(settings: Settings): void;
+}
+
+const capitalised = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
+
+const volumeLabel = (value: number): string => (value === 0 ? 'Off' : String(value));
+
+const HOW = 'Left and right change it.';
+
+/** Everything the player can adjust. */
+export class SettingsPage extends Page {
+  protected readonly title = 'Settings';
+
+  constructor(private readonly holder: SettingsHolder) {
+    super();
+  }
+
+  protected rows(): readonly PageRow[] {
+    const { textSpeed, encounters, effects, music, sound: sounds } = this.holder.settings;
+    return [
+      {
+        id: 'textSpeed',
+        label: 'Text speed',
+        value: capitalised(textSpeed),
+        detail: `How quickly people speak and battles go by. ${HOW}`,
+      },
+      {
+        id: 'encounters',
+        label: 'Battles',
+        value: capitalised(encounters),
+        detail: `How often wild creatures turn up. ${HOW}`,
+      },
+      {
+        id: 'effects',
+        label: 'Effects',
+        value: capitalised(effects),
+        detail: `Gentle keeps the screen from shaking and flashing. ${HOW}`,
+      },
+      { id: 'music', label: 'Music', value: volumeLabel(music), detail: `How loud the music is. ${HOW}` },
+      {
+        id: 'sound',
+        label: 'Sounds',
+        value: volumeLabel(sounds),
+        detail: `How loud everything else is. ${HOW}`,
+      },
+      { id: 'back', label: 'Back', detail: 'Settings are kept as soon as you change them.' },
+    ];
+  }
+
+  protected side(): null {
+    return null;
+  }
+
+  protected pick({ id }: PageRow): readonly PageSignal[] {
+    return id === 'back' ? this.back() : this.#change(cycle(this.holder.settings, id as SettingName));
+  }
+
+  protected override nudge({ id }: PageRow, by: 1 | -1): readonly PageSignal[] {
+    return id === 'back' ? [] : this.#change(adjust(this.holder.settings, id as SettingName, by));
+  }
+
+  #change(settings: Settings): readonly PageSignal[] {
+    // At the end of the range there is nothing left to change.
+    if (settings === this.holder.settings) {
+      return [];
+    }
+    this.holder.changeSettings(settings);
+    return [sound('cursor')];
+  }
+}

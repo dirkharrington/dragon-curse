@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+
+import { balancePage } from '../../../tools/docs/balance';
+import { outlook, type Outlook } from '../../../tools/play/balance';
+import { complaints, weigh, type Balance } from '../../../tools/play/trials';
+import { buildContent } from '../../../tools/content/build';
+import { makeContent } from '../../helpers/world';
+
+const small = makeContent();
+const ready = { level: 3, gear: { weapon: 'sword' }, bag: {} };
+const against = (...foes: string[]) => ({ foes, background: 'cellar', canFlee: true });
+
+describe('outlook', () => {
+  it('counts victories, wounds and rounds', () => {
+    const easy = outlook(small, ready, against('Rat'), 20);
+    expect(easy.won).toBe(1);
+    expect(easy.hurt).toBeGreaterThan(0);
+    expect(easy.hurt).toBeLessThan(0.5);
+    expect(easy.rounds).toBeGreaterThanOrEqual(1);
+    expect(outlook(small, ready, against('Rat'), 20)).toEqual(easy);
+  });
+
+  it('does not take new levels for health', () => {
+    const rat = { ...small.enemies['Rat'], xp: 5000 } as NonNullable<(typeof small.enemies)['Rat']>;
+    const rich = { ...small, enemies: { ...small.enemies, Rat: rat } };
+    expect(outlook(rich, ready, against('Rat'), 20).hurt).toBe(
+      outlook(small, ready, against('Rat'), 20).hurt,
+    );
+  });
+
+  it('can be hopeless, or endless', () => {
+    const hopeless = outlook(small, { level: 1, gear: {}, bag: {} }, against('Boss', 'Boss', 'Boss'), 5);
+    expect(hopeless).toMatchObject({ won: 0, hurt: 0 });
+    const lazy = { ...small.enemies['Boss'], hp: 1e6, attack: 0, moves: [{ skillId: 'nap', weight: 1 }] };
+    const endless = {
+      ...small,
+      skills: { ...small.skills, nap: { ...small.skills['attack'], id: 'nap', effects: [] } },
+      enemies: { ...small.enemies, Boss: lazy },
+    } as typeof small;
+    expect(() => outlook(endless, ready, against('Boss'), 1)).toThrow('Nobody wins');
+  });
+});
+
+describe('the report', () => {
+  const content = buildContent();
+
+  it('needs a battle for every boss', () => {
+    expect(() => weigh({ ...content, scripts: {} }, { boss: 1, wild: 1 })).toThrow('No script leads');
+  });
+
+  it('becomes a page', () => {
+    const page = balancePage(content, weigh(content, { boss: 5, wild: 5 }));
+    expect(page).toContain('| Gnawbrand | 6 | Iron Sword, Padded Coat, Oak Shield, 5 × Minor Potion |');
+    expect(page).toContain('| mill-cellar | 2 | Cellar Rat, Cellar Rat |');
+  });
+
+  it('complains about everything that is out of balance', () => {
+    const seen = (won: number, hurt = 0): Outlook => ({ won, hurt, rounds: 5 });
+    const boss = { id: 'ogre', ready, asPlanned: seen(0.7), withoutGear: seen(0.2), stronger: seen(1) };
+    const wild = { id: 'wood', ready, foes: ['wolf', 'wolf'], outlook: seen(1, 0.2) };
+    const good: Balance = { bosses: [boss], wild: [wild] };
+    expect(complaints(good)).toEqual([]);
+    expect(
+      complaints({
+        bosses: [
+          { ...boss, asPlanned: seen(0.95) },
+          { ...boss, asPlanned: seen(0.3), stronger: seen(0.8) },
+        ],
+        wild: [{ ...wild, outlook: seen(0.5, 0.9) }],
+      }),
+    ).toEqual([
+      'ogre: won 95%, not 60% to 85%',
+      'ogre: won 30%, not 60% to 85%',
+      'ogre: gear makes too little difference (20% without it)',
+      'ogre: a strong party still wins only 80%',
+      'wood, wolf + wolf: won only 50%',
+      'wood, wolf + wolf: a victory costs 90% of all health',
+    ]);
+  });
+});

@@ -3,7 +3,9 @@ import { join } from 'node:path';
 
 import { buildContent } from './content/build';
 import { findBrokenLinks } from './docs/links';
+import { balancePage } from './docs/balance';
 import { buildReference } from './docs/reference';
+import { FIGHTS, weigh } from './play/trials';
 
 const root = join(import.meta.dirname, '..');
 const folder = join(root, 'docs/reference');
@@ -11,7 +13,10 @@ const isCheck = process.argv.includes('--check');
 const problems: string[] = [];
 
 mkdirSync(folder, { recursive: true });
-for (const [name, text] of buildReference(buildContent())) {
+const content = buildContent();
+const generated = new Map(buildReference(content));
+generated.set('balance.md', balancePage(content, weigh(content, FIGHTS)));
+for (const [name, text] of generated) {
   const path = join(folder, name);
   if (!isCheck) {
     writeFileSync(path, text);
