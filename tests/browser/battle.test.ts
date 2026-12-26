@@ -128,6 +128,14 @@ describe('a battle', () => {
     expect(battle()?.round).not.toBe(1);
   });
 
+  it('says only the line that is pointed at', async () => {
+    await meet({ bag: {} });
+    await toOrders();
+    expect(play.spoken.at(-1)).toMatch(/^Rowan, /);
+    await play.click(50, 167);
+    expect(play.spoken.at(-1)).toBe('Items. Nothing in the bag would help here.');
+  });
+
   it('has an arrow that goes back, for those who only have a mouse', async () => {
     await meet();
     await toOrders();

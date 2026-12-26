@@ -116,6 +116,16 @@ describe('the items', () => {
   });
 });
 
+describe('the heroes', () => {
+  it('have names that fit in front of their health', () => {
+    const room = THEME.battle.party.name - THEME.space.gap;
+    const widths = fontWidths(GLYPHS);
+    for (const { name } of Object.values(content.heroes)) {
+      expect(measure(name, widths), name).toBeLessThanOrEqual(room);
+    }
+  });
+});
+
 describe('the enemies', () => {
   const groups = [
     ...Object.values(content.zones).flatMap(({ groups }) => groups.map(({ foes }) => foes)),
@@ -126,11 +136,18 @@ describe('the enemies', () => {
 
   it('never cause more at once than there is room for next to a hero', () => {
     const widths = fontWidths(GLYPHS);
+    // A warning causes nothing itself, but the blow that follows may.
+    const wordsFor = (skillId: string): readonly string[] =>
+      (content.skills[skillId]?.effects ?? []).flatMap((effect) => {
+        if (effect.type === 'windUp') {
+          return wordsFor(effect.next);
+        }
+        return effect.type === 'afflict' ? [STATUS_WORDS[effect.status]] : [];
+      });
     for (const foes of groups) {
       const statuses = foes
         .flatMap((id) => content.enemies[id]?.moves ?? [])
-        .flatMap(({ skillId }) => content.skills[skillId]?.effects ?? [])
-        .flatMap((effect) => (effect.type === 'afflict' ? [STATUS_WORDS[effect.status]] : []));
+        .flatMap(({ skillId }) => wordsFor(skillId));
       const all = [...new Set(statuses)].join(' ');
       expect(measure(all, widths), `${foes.join()}: ${all}`).toBeLessThanOrEqual(
         THEME.battle.party.ailments,

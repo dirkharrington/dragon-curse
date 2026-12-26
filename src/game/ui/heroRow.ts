@@ -14,7 +14,7 @@ const { space, battle } = THEME;
 /** The right end of the line in a battle. What is wrong with a hero stands there. */
 const END = battle.party.width - space.window * 2;
 const MP_X = END - battle.party.ailments - space.gap - MP_WIDTH;
-const HP_X = MP_X - space.gap - HP_WIDTH;
+const HP_X = space.cursor + battle.party.name;
 
 /** Where the parts of a hero go: on one line in a battle, on two in the menu. */
 const LAYOUTS = {

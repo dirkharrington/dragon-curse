@@ -418,8 +418,45 @@ const sentences = (...parts: readonly string[]): string =>
     .map((part, index, all) => (index < all.length - 1 && !/[.!?]$/.test(part) ? `${part}.` : part))
     .join(' ');
 
+/**
+ * What stands at the side about the line the cursor is on, in words. That is
+ * all of it when the line is what it is about, and otherwise what would change.
+ */
+const factsOf = ({ side, list }: PageView): string => {
+  if (side?.kind !== 'facts' || list === null) {
+    return '';
+  }
+  const { label, value } = list.selected;
+  return side.facts
+    .filter((fact) => (side.title === label ? fact.label !== value : fact.next !== undefined))
+    .map(factWords)
+    .join(', ');
+};
+
+/**
+ * What stands at the side no matter where the cursor is, in words. It is null
+ * while something else is in front of it, or while it shows what would change.
+ */
+const sideOf = ({ side, list, question, stepper }: PageView): string | null => {
+  if (question !== null || stepper !== null) {
+    return null;
+  }
+  if (side === null) {
+    return '';
+  }
+  if (side.kind === 'party') {
+    return side.cursor === null ? side.heroes.map((hero) => cardWords(hero, true)).join('. ') : null;
+  }
+  const { title, facts } = side;
+  if (facts.some(({ next }) => next !== undefined)) {
+    return null;
+  }
+  return title === list?.selected.label ? '' : [title, ...facts.map(factWords)].join(', ');
+};
+
 /** What the cursor of a page is on, in words. */
-const focusOf = ({ list, empty, side, detail, question, stepper }: PageView): string => {
+const focusOf = (view: PageView): string => {
+  const { list, empty, side, detail, question, stepper } = view;
   if (question !== null) {
     return question.answers.selected.label;
   }
@@ -433,28 +470,8 @@ const focusOf = ({ list, empty, side, detail, question, stepper }: PageView): st
     return sentences(empty, detail);
   }
   const { label, value } = list.selected;
-  return sentences(value === undefined ? label : `${label}: ${value}`, detail);
+  return sentences(value === undefined ? label : `${label}: ${value}`, detail, factsOf(view));
 };
-
-/** What stands at the side of a page, in words, and what tells it apart from what stood there before. */
-const sideOf = ({ side, list }: PageView): { readonly key: string; readonly text: string } => {
-  if (side === null) {
-    return { key: '', text: '' };
-  }
-  if (side.kind === 'party') {
-    const text = side.heroes.map((hero) => cardWords(hero, true)).join('. ');
-    return { key: text, text };
-  }
-  const { title, facts } = side;
-  const text = [...(title === list?.selected.label ? [] : [title]), ...facts.map(factWords)].join(', ');
-  // What a change would do belongs to the line, even when two lines do the same.
-  const isComparison = facts.some(({ next }) => next !== undefined);
-  return { key: [title, text, isComparison ? list?.index : ''].join(), text };
-};
-
-/** Whether something in front of the page has to be answered first. */
-const isCovered = ({ question, stepper, side }: PageView): boolean =>
-  question !== null || stepper !== null || (side?.kind === 'party' && side.cursor !== null);
 
 /** Puts pages into words, for people who cannot see them. */
 export class PageNarrator {
@@ -470,20 +487,20 @@ export class PageNarrator {
     const tab = view.tabs[view.tab] ?? '';
     const question = view.question?.text ?? '';
     const focus = focusOf(view);
-    const side = isCovered(view) ? { key: this.#side, text: '' } : sideOf(view);
+    const side = sideOf(view) ?? this.#side;
     const isElsewhere = title !== this.#title || tab !== this.#tab || question !== this.#question;
     const news = [
       title === this.#title ? '' : title,
       tab === this.#tab ? '' : tab,
       question === this.#question ? '' : question,
       focus === this.#focus && !isElsewhere ? '' : focus,
-      side.key === this.#side ? '' : side.text,
+      side === this.#side ? '' : side,
     ];
     this.#title = title;
     this.#tab = tab;
     this.#question = question;
     this.#focus = focus;
-    this.#side = side.key;
+    this.#side = side;
     return sentences(...news) || null;
   }
 }

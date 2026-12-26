@@ -180,13 +180,20 @@ export class BattleScene extends Phaser.Scene {
 
   /** Lets a mouse or a finger use a menu, but only while nothing is open in front of it. */
   #pointingAtMenu(menu: MenuModel): Pointing {
-    const { onPoint, onTap } = this.services.pointingAt(menu);
-    const ifOpen = (react: (index: number) => void) => (index: number) => {
-      if (this.#model.menu === menu) {
-        react(index);
-      }
+    const isOpen = (): boolean => this.#model.menu === menu;
+    return {
+      onPoint: (index) => {
+        if (isOpen() && this.#model.point('row', index)) {
+          this.services.playSound('cursor');
+        }
+      },
+      onTap: (index) => {
+        if (isOpen()) {
+          this.#model.point('row', index);
+          this.services.tap();
+        }
+      },
     };
-    return { onPoint: ifOpen(onPoint), onTap: ifOpen(onTap) };
   }
 
   // Keeping up with the model

@@ -179,7 +179,12 @@ describe('a shop', () => {
     // A finger is not as exact as a mouse.
     await play.click(171, 106);
     await play.hears('Buy Boar Spear: 1');
-    await play.click(190, 128);
+    // There is a way out besides the arrow, which lies in the dark behind.
+    await play.click(162, 128);
+    await play.hears('Boar Spear: 60');
+    expect(now()).toMatchObject({ gold: 230 });
+    await play.press('confirm');
+    await play.click(222, 128);
     await play.hears('Bought!');
     expect(now()).toMatchObject({ gold: 170 });
     expect(now().armoury).toHaveLength(3);

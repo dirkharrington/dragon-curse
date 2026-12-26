@@ -67,10 +67,10 @@ export const THEME = {
     room: 364,
     gap: 12,
     /**
-     * `number` is where numbers about a hero float, near the health, and
-     * `ailments` is the room for the words about what is wrong.
+     * `number` is where numbers about a hero float, near the health. `name` and
+     * `ailments` are the room for the name and for the words about what is wrong.
      */
-    party: { x: 98, width: 278, heroHeight: 16, number: 90, ailments: 90 },
+    party: { x: 98, width: 278, heroHeight: 16, number: 90, name: 40, ailments: 86 },
     /** How many lines of skills and items fit above the party. */
     lines: 5,
     /** How far an enemy leaps when it attacks, and shakes when it is hit. */

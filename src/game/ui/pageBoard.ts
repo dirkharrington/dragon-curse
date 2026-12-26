@@ -24,6 +24,8 @@ const BAR_TEXT_Y = 7;
 /** Between a value, the arrow behind it and what it becomes. */
 const TREND_GAP = 4;
 const ARROW_REACH = 12;
+/** From the middle of a dialog to the middle of each of two answers next to each other. */
+const ANSWER_REACH = 32;
 
 /** What the board does with a mouse or a finger. */
 export interface BoardHandlers {
@@ -204,13 +206,15 @@ export class PageBoard extends Phaser.GameObjects.Container {
     };
     const arrow = (by: 1 | -1): Phaser.GameObjects.GameObject[] => {
       const x = middle + by * (number.width / 2 + ARROW_REACH);
-      const y = countY + lineHeight / 2 - 1;
+      const image = new Phaser.GameObjects.Image(this.scene, 0, countY + 1, 'sprites', 'ui/back');
       return [
-        new Phaser.GameObjects.Image(this.scene, x, y, 'sprites', 'ui/back').setFlipX(by > 0),
+        image.setOrigin(0, 0).setX(Math.round(x - image.width / 2)).setFlipX(by > 0),
         this.#button(x - ARROW_REACH, ARROW_REACH * 2, countY, tap(by > 0 ? 'more' : 'less')),
       ];
     };
-    const accept = new Label(this.scene, middle, countY + lineHeight * 2 + gap, 'OK', 'accent');
+    const answerY = countY + lineHeight * 2 + gap;
+    const cancel = new Label(this.scene, middle - ANSWER_REACH, answerY, 'Cancel').setOrigin(0.5, 0);
+    const accept = new Label(this.scene, middle + ANSWER_REACH, answerY, 'OK', 'accent').setOrigin(0.5, 0);
     window.add([
       new Label(this.scene, padding, padding, label),
       new Label(this.scene, width - padding, padding, `Up to ${most}`, 'quiet').setOrigin(1, 0),
@@ -218,7 +222,9 @@ export class PageBoard extends Phaser.GameObjects.Container {
       ...arrow(-1),
       ...arrow(1),
       new Label(this.scene, middle, countY + lineHeight, total, 'quiet').setOrigin(0.5, 0),
-      accept.setOrigin(0.5, 0),
+      cancel,
+      this.#listen(cancel, tap('back')),
+      accept,
       this.#listen(accept, tap('accept')),
     ]);
   }

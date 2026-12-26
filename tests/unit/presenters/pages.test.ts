@@ -460,6 +460,16 @@ describe('saves', () => {
     expect(reading?.isOk === true ? reading.save.seconds : 0).toBe(3780);
   });
 
+  it('are read out without saying anything twice', () => {
+    const { saving } = setUp();
+    const narrator = new PageNarrator();
+    expect(narrator.tell(saving.view)).toBe('Save. Slot 1: Empty. Save the game here.');
+    press(saving, 'confirm');
+    expect(narrator.tell(saving.view)).toBe(
+      'Slot 1: Level 1. Saved. Chapter 1, Level 1, Place Field, Time played 1:02, Saved day 5',
+    );
+  });
+
   it('warn when the browser keeps nothing', () => {
     const { saving, slots } = setUp(false);
     press(saving, 'confirm');
@@ -654,11 +664,11 @@ describe('PageNarrator', () => {
     press(page, 'down');
     expect(narrator.tell(page.view)).toBe('Armour: Empty. Nothing here.');
     press(page, 'up', 'confirm');
-    expect(narrator.tell(page.view)).toContain('Attack 20 to 26');
-    // A second one of the same kind changes the same.
+    // The other stats stay as they are, and were read out already.
+    expect(narrator.tell(page.view)).toBe('Weapon. sword. Attack 20 to 26');
     press(page, 'down', 'down');
-    narrator.tell(page.view);
-    press(page, 'up');
-    expect(narrator.tell(page.view)).toContain('Attack 20 to 26');
+    expect(narrator.tell(page.view)).toBe('Take it off. Go without. Attack 20 to 16');
+    press(page, 'cancel');
+    expect(narrator.tell(page.view)).toBe('Rowan. Weapon: hammer');
   });
 });
