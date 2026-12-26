@@ -1,6 +1,7 @@
 node_modules/
 dist/
 coverage/
+.stryker-tmp/
 public/assets/
 test-results/
 playwright-report/

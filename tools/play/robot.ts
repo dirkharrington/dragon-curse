@@ -1,5 +1,6 @@
 import { beginGame, perform } from '../../src/core/engine';
 import { levelAt } from '../../src/core/party/hero';
+import type { Instruction } from '../../src/core/script/instructions';
 import { openShop } from '../../src/core/shop/shop';
 import type { Command, GameEvent } from '../../src/core/state/events';
 import { lookup } from '../../src/core/state/lookup';
@@ -10,7 +11,7 @@ import type { GameContent } from '../../src/content/types';
 import { beatOf } from '../../src/game/presenters/battleWords';
 import { beatMs } from '../../src/game/presenters/settings';
 import { careFor, dressing, needsRest, ordersFor, shopping } from './tactics';
-import { errandFor, findWay, type Errand } from './way';
+import { errandFor, findWay, nearestErrand, type Errand } from './way';
 
 /** What happened on the way through the game. */
 export interface Diary {
@@ -35,7 +36,7 @@ const PATIENCE = 60_000;
 export class Robot {
   readonly diary: Diary = { steps: 0, battles: 0, defeats: 0, rests: 0, seconds: 0 };
   #state: GameState;
-  /** Whether it is on its way to a bed, and must not look for another one. */
+  /** Whether it is on its way to a bed or a shop, and must not look for another one. */
   #isRetreating = false;
 
   constructor(
@@ -130,6 +131,7 @@ export class Robot {
     this.#do({ type: 'move', direction });
     this.#settle();
     if (this.diary.defeats > defeats) {
+      this.#restock();
       return 'beaten';
     }
     return this.diary.battles > battles && this.#recover() ? 'resting' : 'here';
@@ -144,21 +146,33 @@ export class Robot {
     if (this.#isRetreating || !needsRest(this.content, this.#state)) {
       return false;
     }
-    this.#isRetreating = true;
-    this.#go(() => this.#nearestRest());
-    this.#isRetreating = false;
+    this.#retreatTo(({ op }) => op === 'rest');
     return true;
   }
 
-  #nearestRest(): Errand {
-    const hasRest = (scriptId: string): boolean =>
-      lookup(this.content.scripts, scriptId, 'script').some(({ op }) => op === 'rest');
-    const beds = Object.values(this.content.maps)
+  /** Goes to the nearest shop that has something the robot wants and can pay for. */
+  #restock(): void {
+    if (!this.#isRetreating) {
+      this.#retreatTo(
+        (line) =>
+          line.op === 'shop' &&
+          shopping(this.content, this.#state, lookup(this.content.shops, line.shopId, 'shop')) !== null,
+      );
+    }
+  }
+
+  /** Goes to the nearest person or thing whose script has a certain line, if there is any. */
+  #retreatTo(isWanted: (line: Instruction) => boolean): void {
+    const ids = Object.values(this.content.maps)
       .flatMap(({ actors, spots }) => [...actors, ...spots])
-      .filter(({ script }) => hasRest(script))
-      .map(({ id }) => errandFor(this.content, this.#state, id));
-    const [nearest] = beds.sort((a, b) => a.way.length - b.way.length);
-    return nearest as Errand;
+      .filter(({ script }) => lookup(this.content.scripts, script, 'script').some(isWanted))
+      .map(({ id }) => id);
+    const nearest = (): Errand | null => nearestErrand(this.content, this.#state, ids);
+    if (nearest() !== null) {
+      this.#isRetreating = true;
+      this.#go(() => nearest() as Errand);
+      this.#isRetreating = false;
+    }
   }
 
   /** Walks to and fro. */

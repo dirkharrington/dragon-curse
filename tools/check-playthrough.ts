@@ -2,7 +2,7 @@ import { buildContent } from './content/build';
 import { Robot } from './play/robot';
 import { follow, ROUTES } from './play/routes';
 
-const SEEDS = [1, 2, 3];
+const SEEDS = Array.from({ length: 12 }, (_none, index) => index + 1);
 const content = buildContent();
 
 for (const route of ROUTES) {

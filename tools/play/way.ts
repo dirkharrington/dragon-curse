@@ -69,8 +69,8 @@ export function findWay(
   return null;
 }
 
-/** The way to a person, to something that can be searched, or onto a square that starts something. */
-export function errandFor(content: Content, state: GameState, id: string): Errand {
+/** The way to somebody or something, or null if it is not there or cannot be reached. */
+function seekErrand(content: Content, state: GameState, id: string): Errand | null {
   const targets = Object.values(content.maps).flatMap((map) => [
     ...map.spots.filter((spot) => spot.id === id && meets(state.flags, spot.when)),
     ...visibleActors(map, state.flags).filter((actor) => actor.id === id),
@@ -94,8 +94,22 @@ export function errandFor(content: Content, state: GameState, id: string): Erran
     return facing !== null;
   };
   const way = findWay(content, state, canUseFrom);
-  if (way === null) {
+  return way === null ? null : { way, facing };
+}
+
+/** The way to a person, to something that can be searched, or onto a square that starts something. */
+export function errandFor(content: Content, state: GameState, id: string): Errand {
+  const errand = seekErrand(content, state, id);
+  if (errand === null) {
     throw new Error(`There is no way to "${id}" from ${keyOf(state.position)}`);
   }
-  return { way, facing };
+  return errand;
+}
+
+/** The shortest of several errands, or null if none of them is possible. */
+export function nearestErrand(content: Content, state: GameState, ids: readonly string[]): Errand | null {
+  return ids
+    .map((id) => seekErrand(content, state, id))
+    .filter((errand): errand is Errand => errand !== null)
+    .reduce<Errand | null>((a, b) => (a === null || b.way.length < a.way.length ? b : a), null);
 }

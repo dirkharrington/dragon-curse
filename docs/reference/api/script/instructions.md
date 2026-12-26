@@ -1,0 +1,320 @@
+# script/instructions
+
+## Interfaces
+
+### AskOption
+
+One answer the player can pick, and the line it leads to.
+
+#### Properties
+
+| Property | Modifier | Type |
+| ------ | ------ | ------ |
+| <a id="property-label"></a> `label` | `readonly` | `string` |
+| <a id="property-target"></a> `target` | `readonly` | `number` |
+
+***
+
+### ScriptRun
+
+Where a running script has got to.
+
+#### Properties
+
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-line"></a> `line` | `readonly` | `number` | The line that is waiting for the player. |
+| <a id="property-scriptid"></a> `scriptId` | `readonly` | `string` | - |
+
+## Type Aliases
+
+### Instruction
+
+```ts
+type Instruction = 
+  | {
+  op: "say";
+  speaker: string | null;
+  text: string;
+}
+  | {
+  op: "ask";
+  options: readonly AskOption[];
+  speaker: string | null;
+  text: string;
+}
+  | {
+  op: "jump";
+  target: number;
+}
+  | {
+  op: "unless";
+  target: number;
+  when: readonly Condition[];
+}
+  | {
+  flag: string;
+  isSet: boolean;
+  op: "set";
+}
+  | {
+  count: number;
+  itemId: string;
+  once: string | null;
+  op: "give";
+}
+  | {
+  op: "warp";
+  to: Position;
+}
+  | {
+  op: "sound";
+  soundId: string;
+}
+  | {
+  ms: number;
+  op: "wait";
+}
+  | {
+  actorId: string;
+  direction: Direction;
+  op: "face";
+}
+  | {
+  amount: number;
+  op: "gold";
+}
+  | {
+  amount: number;
+  op: "pay";
+  target: number;
+}
+  | {
+  op: "rest";
+}
+  | {
+  op: "shrine";
+}
+  | {
+  op: "shop";
+  shopId: string;
+}
+  | {
+  background: string;
+  foes: readonly string[];
+  op: "battle";
+};
+```
+
+One line of a compiled script. Scripts are written as nested steps and
+flattened into these, so a running script is only a name and a line number
+and can be saved at any point.
+
+#### Union Members
+
+##### Type Literal
+
+```ts
+{
+  op: "say";
+  speaker: string | null;
+  text: string;
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  op: "ask";
+  options: readonly AskOption[];
+  speaker: string | null;
+  text: string;
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  op: "jump";
+  target: number;
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  op: "unless";
+  target: number;
+  when: readonly Condition[];
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  flag: string;
+  isSet: boolean;
+  op: "set";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  count: number;
+  itemId: string;
+  once: string | null;
+  op: "give";
+}
+```
+
+| Name | Type | Description |
+| ------ | ------ | ------ |
+| `count` | `number` | - |
+| `itemId` | `string` | - |
+| `once` | `string` \| `null` | Set together with the gift, so that a chest only opens if it could be emptied. |
+| `op` | `"give"` | - |
+
+***
+
+##### Type Literal
+
+```ts
+{
+  op: "warp";
+  to: Position;
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  op: "sound";
+  soundId: string;
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  ms: number;
+  op: "wait";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  actorId: string;
+  direction: Direction;
+  op: "face";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  amount: number;
+  op: "gold";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  amount: number;
+  op: "pay";
+  target: number;
+}
+```
+
+Takes the gold, or goes to the target when there is not enough.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  op: "rest";
+}
+```
+
+Gives everyone their health and magic back.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  op: "shrine";
+}
+```
+
+Makes this the place where the party wakes up after a defeat.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  op: "shop";
+  shopId: string;
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  background: string;
+  foes: readonly string[];
+  op: "battle";
+}
+```
+
+A battle that has to be won for the script to go on.
+
+***
+
+### Script
+
+```ts
+type Script = readonly Instruction[];
+```
+
+A script that can be run.

@@ -13,7 +13,7 @@ const layer = (files, banned) => ({
 });
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'public', 'node_modules', 'test-results', 'playwright-report'] },
+  { ignores: ['dist', 'coverage', '.stryker-tmp', 'public', 'node_modules', 'test-results', 'playwright-report'] },
   ...tseslint.configs.strictTypeChecked,
   {
     languageOptions: {

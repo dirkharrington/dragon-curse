@@ -120,6 +120,12 @@ describe('an old save', () => {
 });
 
 describe('the checksum', () => {
+  it('never changes, because old saves carry it', () => {
+    // Changing how it is made would turn every save there is into a damaged one.
+    expect(checksum('Dawnbrand')).toBe('764d0c38681fd716');
+    expect(checksum('{"gold":60}')).toBe('98c6447cdd457ac6');
+  });
+
   it('changes with every letter and is always as long', () => {
     const seen = new Set(['', 'a', 'b', 'ab', 'ba', 'aa', 'é'].map(checksum));
     expect(seen.size).toBe(7);

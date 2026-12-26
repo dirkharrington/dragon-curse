@@ -26,13 +26,23 @@ npm run test:e2e
 
 Everything needs 100% of lines, branches and functions, except scenes and UI, which need 90%. [Why](decisions/README.md#100-coverage-except-for-drawing). The report is in `coverage/index.html`.
 
+## Deliberate faults
+
+Coverage says that a line has run, not that a test would notice if it were wrong. So [Stryker](https://stryker-mutator.io) breaks the rules in `src/core` on purpose, one small fault at a time, and runs the tests that touch it:
+
+```bash
+npm run test:mutation
+```
+
+It fails if fewer than 85% of the faults are noticed. It takes about five minutes on four processors, so it is not part of `npm run check`, but GitHub runs it after every push. `coverage/mutation.html` shows every fault that got away. Many of those change nothing that could be seen, such as the words of an error that should never happen.
+
 ## The robot
 
-`tools/play` holds a player of middling skill that knows the rules but not the screens. It finds its own way across all maps, shops, fights, and rests when it is hurt.
+`tools/play` holds a player of middling skill that knows the rules but not the screens. It finds its own way across all maps, shops, fights, rests when it is hurt, and buys what it needs after a defeat.
 
 | Used by | For |
 |---|---|
-| `npm run playthrough` | Playing every route in `routes.ts` to its end. The route `secrets` must set every story flag there is |
+| `npm run playthrough` | Playing every route in `routes.ts` to its end, in twelve games with different luck. A game may take at most three defeats. The route `secrets` must set every story flag there is |
 | `npm run balance` | Fighting every boss 1,000 times and comparing the result with the targets in `trials.ts`. The [report](reference/balance.md) is written by `npm run docs:build` |
 | `tests/e2e/player.ts` | Playing in a real browser, with keys |
 

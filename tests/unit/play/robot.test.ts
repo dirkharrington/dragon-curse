@@ -19,10 +19,22 @@ zones:
 people:
   - { id: nurse, sprite: brannoc, at: [6, 0], script: bed }
   - { id: farmer, sprite: pip, at: [7, 2], script: bed }
+  - { id: trader, sprite: pip, at: [3, 0], script: trade }
 exits:
   - { at: [0, 0], to: [shed, 1, 1, up] }
 spots:
   - { id: rats-nest, at: [5, 2], on: touch, script: duel, when: '!won' }
+`;
+
+/** A place without a way in. */
+const ISLAND = `
+id: island
+name: Island
+music: calm
+ground: |2
+  ,,
+people:
+  - { id: hermit, sprite: pip, at: [0, 0], script: trade }
 `;
 
 const SCRIPTS = `
@@ -41,7 +53,8 @@ duel:
 
 const plain = makeContent();
 const world = makeContent({
-  maps: { ...plain.maps, field: map(MEADOW) },
+  items: { ...plain.items, sword: { ...plain.items['sword'], price: 12 } as never },
+  maps: { ...plain.maps, field: map(MEADOW), island: map(ISLAND) },
   scripts: parseScripts('test.yaml', SCRIPTS),
 });
 
@@ -72,6 +85,30 @@ describe('Robot', () => {
     robot.visit('rats-nest');
     expect(robot.state.flags).toMatchObject({ won: true });
     expect(robot.diary.defeats).toBeGreaterThan(defeats);
+  });
+
+  it('goes shopping after a defeat, before it tries again', () => {
+    const robot = new Robot(world, 1);
+    robot.train(3, 'field');
+    const { gold } = robot.state;
+    expect(robot.state.party[0]?.gear.weapon).toEqual({ itemId: 'hammer' });
+    robot.visit('rats-nest');
+    // It could have paid for the sword before, but nothing sent it to the trader.
+    expect(gold).toBeGreaterThan(20);
+    expect(robot.state.party[0]?.gear.weapon).toEqual({ itemId: 'sword' });
+  });
+
+  it('does not look for a shop that it cannot reach', () => {
+    const { field } = world.maps;
+    if (field === undefined) throw new Error('no field');
+    const lonely = {
+      ...world,
+      maps: { ...world.maps, field: { ...field, actors: field.actors.filter(({ id }) => id !== 'trader') } },
+    };
+    const robot = new Robot(lonely, 1);
+    robot.train(3, 'field');
+    robot.visit('rats-nest');
+    expect(robot.state.party[0]?.gear.weapon).toEqual({ itemId: 'hammer' });
   });
 
   it('gives up when it gets nowhere', () => {

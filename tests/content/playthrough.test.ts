@@ -7,8 +7,13 @@ import { complaints, weigh } from '../../tools/play/trials';
 
 const content = buildContent();
 
-const play = (id: string): Robot => {
-  const robot = new Robot(content, 1);
+/** The games that are played on every route, each with its own luck. */
+const GAMES = Array.from({ length: 12 }, (_none, index) => index + 1);
+/** Somebody who takes the time to prepare should hardly ever lose. */
+const MOST_DEFEATS = 3;
+
+const play = (id: string, seed: number): Robot => {
+  const robot = new Robot(content, seed);
   const route = ROUTES.find((one) => one.id === id);
   if (route === undefined) {
     throw new Error(`There is no route "${id}"`);
@@ -32,17 +37,17 @@ const flagsOfTheGame = (): readonly string[] => {
 };
 
 describe('the whole game', () => {
-  it('can be played to the end of the story', () => {
-    const { state, diary } = play('story');
+  it.each(GAMES)('can be played to the end of the story, game %i', (seed) => {
+    const { state, diary } = play('story', seed);
     expect(state.flags).toMatchObject({ 'beat-gnawbrand': true, 'told-brannoc': true });
     expect(state.position.mapId).toBe('hearthmere');
-    // Somebody who takes the time to prepare should hardly ever lose.
-    expect(diary.defeats).toBeLessThan(4);
+    expect(diary.defeats).toBeLessThanOrEqual(MOST_DEFEATS);
   });
 
-  it('gives up every one of its secrets', () => {
-    const { state } = play('secrets');
+  it.each(GAMES)('gives up every one of its secrets, game %i', (seed) => {
+    const { state, diary } = play('secrets', seed);
     expect(Object.keys(state.flags).sort()).toEqual(flagsOfTheGame());
+    expect(diary.defeats).toBeLessThanOrEqual(MOST_DEFEATS);
   });
 
   it('is neither too hard nor too easy', () => {

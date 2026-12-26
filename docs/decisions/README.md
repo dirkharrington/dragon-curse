@@ -32,6 +32,12 @@ Each entry says what was decided, why, and what it costs.
 **Why:** Drawing code can run without looking right, so a full score there would promise too much. Screenshots and tests that play the game check it better.
 **Cost:** Code that can never run has to be removed, or written so that it cannot exist.
 
+## The rules are broken on purpose
+
+**Decided:** After every push, Stryker puts about 2,000 small faults into `core`, one at a time, and at least 85% of them have to make a test fail.
+**Why:** With 100% coverage, a line can still be run by a test that checks nothing about it.
+**Cost:** Five minutes of computing for each push, and two more packages. Both depend on a library with a known weakness against hostile patterns, which only matters for programs that read patterns from strangers. The game itself contains none of it.
+
 ## A robot decides whether a fight is fair
 
 **Decided:** Every boss has a target, such as being won 60% to 85% of the time with the right gear. Tests fight it 1,000 times and fail if it misses.

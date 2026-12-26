@@ -1,5 +1,8 @@
-import { existsSync, globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+
+import { Application } from 'typedoc';
 
 import { buildContent } from './content/build';
 import { findBrokenLinks } from './docs/links';
@@ -12,16 +15,44 @@ const folder = join(root, 'docs/reference');
 const isCheck = process.argv.includes('--check');
 const problems: string[] = [];
 
+/** The pages about the functions and types of `src/core`, written from their comments. */
+const apiPages = async (): Promise<readonly (readonly [name: string, text: string])[]> => {
+  const app = await Application.bootstrapWithPlugins({ options: join(root, 'typedoc.json') });
+  const project = await app.convert();
+  if (project === undefined || app.logger.hasErrors() || app.logger.hasWarnings()) {
+    throw new Error('The comments in src/core could not be read');
+  }
+  const out = mkdtempSync(join(tmpdir(), 'dragon-curse-api-'));
+  await app.outputs.writeOutput({ name: 'markdown', path: out }, project);
+  if (app.logger.hasErrors()) {
+    throw new Error('The pages about src/core could not be written');
+  }
+  const pages = globSync('**/*.md', { cwd: out })
+    .sort()
+    .map((name) => [`api/${name}`, readFileSync(join(out, name), 'utf8')] as const);
+  rmSync(out, { recursive: true });
+  return pages;
+};
+
 mkdirSync(folder, { recursive: true });
 const content = buildContent();
-const generated = new Map(buildReference(content));
+const generated = new Map([...buildReference(content), ...(await apiPages())]);
 generated.set('balance.md', balancePage(content, weigh(content, FIGHTS)));
 for (const [name, text] of generated) {
   const path = join(folder, name);
   if (!isCheck) {
+    mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, text);
   } else if (!existsSync(path) || readFileSync(path, 'utf8') !== text) {
     problems.push(`docs/reference/${name} is out of date. Run "npm run docs:build".`);
+  }
+}
+
+for (const name of globSync('**/*.md', { cwd: folder }).filter((one) => !generated.has(one))) {
+  if (isCheck) {
+    problems.push(`docs/reference/${name} is about something that is gone. Run "npm run docs:build".`);
+  } else {
+    rmSync(join(folder, name));
   }
 }
 

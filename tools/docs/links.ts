@@ -2,6 +2,7 @@ import { dirname, join, normalize } from 'node:path';
 
 const LINK = /\[[^\]]*\]\(([^)\s]+)\)/g;
 const HEADING = /^#{1,6}\s+(.+)$/gm;
+const NAMED = /<a id="([^"]+)">/g;
 const CODE = /```[^]*?```|`[^`\n]*`/g;
 
 /** The name GitHub gives to a heading, so that it can be linked to. */
@@ -31,8 +32,12 @@ export function findBrokenLinks(
       if (!pages.has(goal) && !exists(goal)) {
         broken.push(`${path}: ${target} does not exist`);
       } else if (anchor !== undefined) {
-        const headings = [...(pages.get(goal) ?? '').matchAll(HEADING)].map(([, title]) => anchorOf(title as string));
-        if (!headings.includes(anchor)) {
+        const goalText = pages.get(goal) ?? '';
+        const anchors = [
+          ...[...goalText.matchAll(HEADING)].map(([, title]) => anchorOf(title as string)),
+          ...[...goalText.matchAll(NAMED)].map(([, name]) => name),
+        ];
+        if (!anchors.includes(anchor)) {
           broken.push(`${path}: ${target} has no such heading`);
         }
       }

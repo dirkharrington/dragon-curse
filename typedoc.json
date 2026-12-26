@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/typedoc-plugin-markdown/schema.json",
+  "plugin": ["typedoc-plugin-markdown"],
+  "name": "The rules",
+  "logLevel": "Warn",
+  "entryPoints": ["src/core"],
+  "entryPointStrategy": "expand",
+  "tsconfig": "tsconfig.core.json",
+  "out": "docs/reference/api",
+  "router": "module",
+  "readme": "none",
+  "disableSources": true,
+  "githubPages": false,
+  "hideBreadcrumbs": true,
+  "hidePageHeader": true,
+  "excludePrivate": true,
+  "useCodeBlocks": true,
+  "expandObjects": false,
+  "parametersFormat": "table",
+  "interfacePropertiesFormat": "table",
+  "typeDeclarationFormat": "table"
+}

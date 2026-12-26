@@ -38,6 +38,11 @@ describe('findBrokenLinks', () => {
     expect(findBrokenLinks(pages, (path) => path === 'docs/pic.png')).toEqual([]);
   });
 
+  it('knows places that were named by hand', () => {
+    const named = new Map([['a.md', '[x](#property-id) [y](#gone)\n| <a id="property-id"></a> `id` |']]);
+    expect(findBrokenLinks(named, () => false)).toEqual(['a.md: #gone has no such heading']);
+  });
+
   it('names links that lead nowhere', () => {
     const broken = new Map([
       ...pages,

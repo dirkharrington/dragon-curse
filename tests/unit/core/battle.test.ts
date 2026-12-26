@@ -130,6 +130,41 @@ describe('a blow', () => {
     expect(eventsOf(cool.events, 'hurt').find(({ who }) => who.side === 'foes')?.match).toBe('strong');
   });
 
+  it('does half as much again to the weak, and half to the strong', () => {
+    // Sparks do 10, and 5 more for wisdom 5, whatever the armour.
+    const party = [hero(content, 'rowan', 3)];
+    const sparks = (fire: 0.5 | 1.5 | undefined): number => {
+      const world = worldWith({ hp: 500, defence: 400, elements: fire === undefined ? {} : { fire } });
+      const amounts = Array.from({ length: 60 }, (_none, seed) => {
+        const start = battleWith(world, ['Rat'], { party, rng: { battle: seed, loot: 0, encounter: 0 } });
+        const [hit] = eventsOf(fight(world, start, [cast('sparks')]).events, 'hurt').filter(
+          ({ who }) => who.side === 'foes',
+        );
+        expect(hit?.isCritical).toBe(false);
+        return hit?.amount ?? 0;
+      });
+      return amounts.reduce((sum, amount) => sum + amount, 0) / amounts.length;
+    };
+    expect(sparks(undefined)).toBeCloseTo(15, 0);
+    expect(sparks(1.5)).toBeCloseTo(22.5, 0);
+    expect(sparks(0.5)).toBeCloseTo(7.5, 0);
+  });
+
+  it('lands on the foe it was meant for', () => {
+    const { events } = fight(content, battleWith(content, ['Boss', 'Boss']), [cast('attack', 1)]);
+    expect(eventsOf(events, 'hurt').find(({ who }) => who.side === 'foes')?.who.index).toBe(1);
+  });
+
+  it('is never critical when a foe strikes', () => {
+    const world = worldWith({ hp: 500, attack: 40 });
+    const party = [hero(world, 'rowan', 20, { hp: 135 })];
+    for (let seed = 0; seed < 200; seed += 1) {
+      const start = battleWith(world, ['Rat'], { party, rng: { battle: seed, loot: 0, encounter: 0 } });
+      const taken = eventsOf(fight(world, start, [GUARD_UP]).events, 'hurt');
+      expect(taken.map(({ isCritical }) => isCritical)).toEqual([false]);
+    }
+  });
+
   it('goes to the next foe when the chosen one has fallen', () => {
     const start = battleWith(content, ['Rat', 'Rat']);
     const battle = inBattle(start);
@@ -152,6 +187,28 @@ describe('the order of a round', () => {
     }
     // Agility 10 against 5, each give or take a quarter: never too close to call.
     expect(first).toBe(200);
+  });
+
+  it('lets a quicker foe go before the party', () => {
+    const quick = worldWith({ agility: 30, hp: 99 });
+    for (let seed = 0; seed < 50; seed += 1) {
+      const start = battleWith(quick, ['Rat'], { rng: { battle: seed, loot: 0, encounter: 0 } });
+      const used = eventsOf(fight(quick, start, [ATTACK_FIRST]).events, 'skillUsed');
+      expect(used.map(({ who }) => who.side)).toEqual(['foes', 'party']);
+    }
+  });
+
+  it('takes no turn from the others when somebody falls', () => {
+    // The first rat dies to the quick hero. The second one still bites.
+    const world = worldWith({ hp: 1 });
+    const { events, state } = fight(world, battleWith(world, ['Rat', 'Rat', 'Rat']), [ATTACK_FIRST]);
+    expect(eventsOf(events, 'fell')).toEqual([{ type: 'fell', who: { side: 'foes', index: 0 } }]);
+    expect(eventsOf(events, 'skillUsed').map(({ who }) => `${who.side} ${who.index}`).sort()).toEqual([
+      'foes 1',
+      'foes 2',
+      'party 0',
+    ]);
+    expect(inBattle(state).foes.map(({ hp }) => hp)).toEqual([0, 1, 1]);
   });
 
   it('gives no turn to those who have fallen', () => {
@@ -177,6 +234,12 @@ describe('skills', () => {
     expect(eventsOf(events, 'magicSpent')).toEqual([
       { type: 'magicSpent', who: { side: 'party', index: 0 }, mp: 7 },
     ]);
+  });
+
+  it('can take the last of it, and cost nothing when they are free', () => {
+    const start = battleWith(content, ['Boss'], { party: [hero(content, 'rowan', 1, { mp: 3 })] });
+    expect(fight(content, start, [cast('smash')]).state.party[0]?.mp).toBe(0);
+    expect(eventsOf(fight(content, start, [ATTACK_FIRST]).events, 'magicSpent')).toEqual([]);
   });
 
   it('hit all foes', () => {
@@ -227,6 +290,13 @@ describe('a skill without effects', () => {
 
 describe('items', () => {
   const thirsty = { party: [hero(content, 'rowan', 1, { hp: 10, mp: 2 })] };
+
+  it('say what was used', () => {
+    const start = battleWith(content, ['Rat'], { ...thirsty, bag: { 'minor-potion': 1 } });
+    expect(eventsOf(fight(content, start, [drink('minor-potion')]).events, 'itemUsed')).toEqual([
+      { type: 'itemUsed', who: { side: 'party', index: 0 }, itemId: 'minor-potion' },
+    ]);
+  });
 
   it('heal and are used up', () => {
     const start = battleWith(content, ['Rat'], { ...thirsty, bag: { 'minor-potion': 1 } });
@@ -542,6 +612,30 @@ describe('running away', () => {
     expect(flee(content, boss)).toEqual({ state: boss, events: [] });
     const peace = makeState(content);
     expect(flee(content, peace)).toEqual({ state: peace, events: [] });
+  });
+
+  it('is easier for the quick, and a coin toss between equals', () => {
+    const shareOf = (agility: number, escapes = 0): number => {
+      const world = worldWith({ agility });
+      const start = battleWith(world, ['Rat', 'Rat']);
+      let away = 0;
+      for (let seed = 0; seed < 1000; seed += 1) {
+        const rng = { battle: seed * 7919, loot: 0, encounter: 0 };
+        const battle = { ...inBattle(start), escapes };
+        away += flee(world, { ...start, rng, battle }).state.battle === null ? 1 : 0;
+      }
+      return away / 1000;
+    };
+    // Agility 10 on our side. Every point of difference is worth 2%, and every try 25%.
+    expect(shareOf(10)).toBeCloseTo(0.5, 1);
+    expect(shareOf(0)).toBeCloseTo(0.7, 1);
+    expect(shareOf(20)).toBeCloseTo(0.3, 1);
+    expect(shareOf(20, 1)).toBeCloseTo(0.55, 1);
+  });
+
+  it('is not counted when the party stays and fights', () => {
+    const { state } = fight(content, battleWith(content, ['Boss']), [GUARD_UP]);
+    expect(inBattle(state).escapes).toBe(0);
   });
 
   it('has a chance even against the quickest', () => {

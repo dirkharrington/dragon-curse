@@ -40,6 +40,7 @@ The [player guide](docs/player-guide.md) explains battles, gear and saving, with
 | `npm run lint`, `npm run types` | Style, layer rules and types |
 | `npm test` | All tests with coverage |
 | `npm run test:e2e` | Plays the built game in Chromium. Needs `npm run build` first |
+| `npm run test:mutation` | Breaks the rules on purpose, over 2,000 times, and counts how often a test notices. Takes about five minutes |
 | `npm run content:check` | Looks for broken references and dead ends in the story and the maps |
 | `npm run playthrough` | Lets a robot play the game to the end, on every route |
 | `npm run balance` | Fights every battle many times over, and complains if one is too hard or too easy |
@@ -53,6 +54,8 @@ The [player guide](docs/player-guide.md) explains battles, gear and saving, with
 | The palette, sizes and replacing pictures | [Art and audio](docs/art-and-audio.md) |
 | Running and writing tests | [Testing](docs/testing.md) |
 | What a save looks like, and how old ones stay readable | [Save format](docs/save-format.md) |
+| What the functions in `src/core` do | [The rules](docs/reference/api/README.md) |
+| The story to its end, the walkthrough and all secrets (spoilers) | [Story bible](docs/story-bible.md), [secrets and walkthrough](docs/secrets-and-walkthrough.md) |
 | Every item, skill, enemy and map (spoilers) | [Items](docs/reference/items.md), [skills](docs/reference/skills.md), [enemies](docs/reference/enemies.md), [maps](docs/reference/maps.md), [balance](docs/reference/balance.md) |
 
 Names, places, pictures and music are original. Every picture is drawn by code in [`tools/art`](tools/art), and all music is played by a small synthesiser.

@@ -1,0 +1,274 @@
+# battle/effects
+
+## Interfaces
+
+### Skill
+
+Something a fighter can do. The plain attack is one of them.
+
+#### Properties
+
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-cost"></a> `cost` | `readonly` | `number` | What it costs in magic. |
+| <a id="property-description"></a> `description` | `readonly` | `string` | - |
+| <a id="property-effects"></a> `effects` | `readonly` | readonly [`Effect`](#effect)[] | - |
+| <a id="property-id"></a> `id` | `readonly` | `string` | - |
+| <a id="property-name"></a> `name` | `readonly` | `string` | - |
+| <a id="property-says"></a> `says` | `readonly` | `string` | What the screen says, with `{name}` for whoever uses it. |
+| <a id="property-target"></a> `target` | `readonly` | [`Target`](#target) | - |
+
+***
+
+### StatusRule
+
+How a status behaves.
+
+#### Properties
+
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-endswhenhit"></a> `endsWhenHit` | `readonly` | `boolean` | Whether a blow ends it. |
+| <a id="property-hurts"></a> `hurts` | `readonly` | `number` | The share of all health it costs at the end of every round. |
+| <a id="property-mutes"></a> `mutes` | `readonly` | `boolean` | Whether it stops skills that cost magic. |
+| <a id="property-rounds"></a> `rounds` | `readonly` | readonly \[`number`, `number`\] | The fewest and the most rounds it lasts. |
+| <a id="property-skipsturn"></a> `skipsTurn` | `readonly` | `boolean` | Whether it costs the turn. |
+
+## Type Aliases
+
+### Effect
+
+```ts
+type Effect = 
+  | {
+  element: Element | null;
+  power: number;
+  type: "strike";
+}
+  | {
+  amount: number;
+  element: Element | null;
+  perWisdom: number;
+  type: "blast";
+}
+  | {
+  amount: number;
+  perWisdom: number;
+  type: "heal";
+}
+  | {
+  amount: number;
+  type: "restore";
+}
+  | {
+  chance: number;
+  status: Status;
+  type: "afflict";
+}
+  | {
+  statuses: readonly Status[];
+  type: "cure";
+}
+  | {
+  share: number;
+  type: "revive";
+}
+  | {
+  next: string;
+  type: "windUp";
+}
+  | {
+  steps: number;
+  type: "repel";
+};
+```
+
+One thing that a skill or an item does to its target.
+
+#### Union Members
+
+##### Type Literal
+
+```ts
+{
+  element: Element | null;
+  power: number;
+  type: "strike";
+}
+```
+
+A blow with the weapon. Defence softens it.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  amount: number;
+  element: Element | null;
+  perWisdom: number;
+  type: "blast";
+}
+```
+
+Harm that armour does not stop, such as fire.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  amount: number;
+  perWisdom: number;
+  type: "heal";
+}
+```
+
+Gives back health: a fixed amount, and more for each point of wisdom.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  amount: number;
+  type: "restore";
+}
+```
+
+Gives back magic.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  chance: number;
+  status: Status;
+  type: "afflict";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  statuses: readonly Status[];
+  type: "cure";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  share: number;
+  type: "revive";
+}
+```
+
+Brings back someone who has fallen, with a share of all health.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  next: string;
+  type: "windUp";
+}
+```
+
+Prepares another skill for the next round, as a warning.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  steps: number;
+  type: "repel";
+}
+```
+
+Keeps wild creatures away for a number of steps. Only works outside battles.
+
+***
+
+### Element
+
+```ts
+type Element = typeof ELEMENTS[number];
+```
+
+One of the elements.
+
+***
+
+### Status
+
+```ts
+type Status = typeof STATUSES[number];
+```
+
+One of the statuses.
+
+***
+
+### Target
+
+```ts
+type Target = "one-foe" | "all-foes" | "one-ally" | "all-allies" | "self";
+```
+
+Who a skill or an item is meant for, seen from whoever uses it.
+
+## Variables
+
+### ATTACK
+
+```ts
+const ATTACK: "attack" = 'attack';
+```
+
+The skill behind the plain Attack command.
+
+***
+
+### ELEMENTS
+
+```ts
+const ELEMENTS: readonly ["fire", "frost", "storm"];
+```
+
+What a blow can be made of, apart from plain steel.
+
+***
+
+### STATUS\_RULES
+
+```ts
+const STATUS_RULES: Readonly<Record<Status, StatusRule>>;
+```
+
+The rules for every status.
+
+***
+
+### STATUSES
+
+```ts
+const STATUSES: readonly ["poison", "burn", "sleep", "silence", "stun"];
+```
+
+What can be wrong with a fighter for a few rounds.

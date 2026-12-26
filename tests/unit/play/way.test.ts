@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { errandFor, findWay } from '../../../tools/play/way';
+import { errandFor, findWay, nearestErrand } from '../../../tools/play/way';
 import { makeContent, makeState } from '../../helpers/world';
 
 const content = makeContent();
@@ -16,6 +16,16 @@ describe('findWay', () => {
   it('leads through doors', () => {
     const way = findWay(content, state, ({ mapId, x, y }) => mapId === 'shed' && x === 1 && y === 1);
     expect(way).toEqual(['down', 'down', 'left', 'left']);
+  });
+});
+
+describe('nearestErrand', () => {
+  it('picks what is closest, and leaves out what cannot be reached', () => {
+    expect(nearestErrand(content, state, ['child', 'stump', 'nobody'])).toEqual({
+      way: ['down'],
+      facing: 'right',
+    });
+    expect(nearestErrand(content, state, ['nobody'])).toBeNull();
   });
 });
 

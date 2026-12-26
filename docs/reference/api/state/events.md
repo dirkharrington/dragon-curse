@@ -1,0 +1,593 @@
+# state/events
+
+## Interfaces
+
+### Outcome
+
+A new state, with everything that happened on the way to it.
+
+#### Properties
+
+| Property | Modifier | Type |
+| ------ | ------ | ------ |
+| <a id="property-events"></a> `events` | `readonly` | readonly [`GameEvent`](#gameevent)[] |
+| <a id="property-state"></a> `state` | `readonly` | [`GameState`](state.md#gamestate) |
+
+## Type Aliases
+
+### Command
+
+```ts
+type Command = 
+  | {
+  direction: Direction;
+  encounterRate?: number;
+  type: "move";
+}
+  | {
+  type: "interact";
+}
+  | {
+  type: "continue";
+}
+  | {
+  option: number;
+  type: "choose";
+}
+  | {
+  orders: readonly Order[];
+  type: "fight";
+}
+  | {
+  type: "flee";
+}
+  | {
+  itemId: string;
+  target: number;
+  type: "useItem";
+}
+  | {
+  skillId: string;
+  target: number;
+  type: "useSkill";
+  user: number;
+}
+  | {
+  hero: number;
+  piece: number | null;
+  slot: GearSlot;
+  type: "equip";
+}
+  | {
+  count: number;
+  itemId: string;
+  type: "buy";
+}
+  | {
+  count: number;
+  itemId: string;
+  type: "sell";
+}
+  | {
+  piece: number;
+  type: "sellGear";
+};
+```
+
+Something the player asks for.
+
+#### Union Members
+
+##### Type Literal
+
+```ts
+{
+  direction: Direction;
+  encounterRate?: number;
+  type: "move";
+}
+```
+
+| Name | Type | Description |
+| ------ | ------ | ------ |
+| `direction` | [`Direction`](../world/direction.md#direction) | - |
+| `encounterRate?` | `number` | How much the step counts towards the next battle. Less means fewer battles. |
+| `type` | `"move"` | - |
+
+***
+
+##### Type Literal
+
+```ts
+{
+  type: "interact";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  type: "continue";
+}
+```
+
+Goes on after a line of text, a found item, a pause, a battle or a visit to a shop.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  option: number;
+  type: "choose";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  orders: readonly Order[];
+  type: "fight";
+}
+```
+
+Plays a round of a battle, with one order for each hero.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  type: "flee";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  itemId: string;
+  target: number;
+  type: "useItem";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  skillId: string;
+  target: number;
+  type: "useSkill";
+  user: number;
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  hero: number;
+  piece: number | null;
+  slot: GearSlot;
+  type: "equip";
+}
+```
+
+Wears a piece from the armoury, or nothing.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  count: number;
+  itemId: string;
+  type: "buy";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  count: number;
+  itemId: string;
+  type: "sell";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  piece: number;
+  type: "sellGear";
+}
+```
+
+***
+
+### GameEvent
+
+```ts
+type GameEvent = 
+  | {
+  direction: Direction;
+  from: Point;
+  to: Point;
+  type: "moved";
+}
+  | {
+  direction: Direction;
+  type: "blocked";
+}
+  | {
+  to: Position;
+  type: "mapChanged";
+}
+  | {
+  actorId: string;
+  direction: Direction;
+  type: "actorTurned";
+}
+  | {
+  scriptId: string;
+  type: "scriptStarted";
+}
+  | {
+  speaker: string | null;
+  text: string;
+  type: "said";
+}
+  | {
+  options: readonly string[];
+  speaker: string | null;
+  text: string;
+  type: "asked";
+}
+  | {
+  flag: string;
+  isSet: boolean;
+  type: "flagChanged";
+}
+  | {
+  count: number;
+  itemId: string;
+  type: "itemGained";
+}
+  | {
+  itemId: string;
+  type: "bagFull";
+}
+  | {
+  amount: number;
+  type: "goldGained";
+}
+  | {
+  amount: number;
+  type: "goldPaid";
+}
+  | {
+  type: "rested";
+}
+  | {
+  shopId: string;
+  type: "shopOpened";
+}
+  | {
+  count: number;
+  itemId: string;
+  type: "bought";
+}
+  | {
+  count: number;
+  itemId: string;
+  type: "sold";
+}
+  | {
+  index: number;
+  itemId: string | null;
+  slot: GearSlot;
+  type: "equipped";
+}
+  | {
+  type: "hadNoEffect";
+}
+  | {
+  type: "repellentFaded";
+}
+  | {
+  soundId: string;
+  type: "soundPlayed";
+}
+  | {
+  ms: number;
+  type: "waited";
+}
+  | {
+  scriptId: string;
+  type: "scriptEnded";
+}
+  | BattleEvent;
+```
+
+Something that happened, for the screen to show and the speakers to play.
+
+#### Union Members
+
+##### Type Literal
+
+```ts
+{
+  direction: Direction;
+  from: Point;
+  to: Point;
+  type: "moved";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  direction: Direction;
+  type: "blocked";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  to: Position;
+  type: "mapChanged";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  actorId: string;
+  direction: Direction;
+  type: "actorTurned";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  scriptId: string;
+  type: "scriptStarted";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  speaker: string | null;
+  text: string;
+  type: "said";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  options: readonly string[];
+  speaker: string | null;
+  text: string;
+  type: "asked";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  flag: string;
+  isSet: boolean;
+  type: "flagChanged";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  count: number;
+  itemId: string;
+  type: "itemGained";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  itemId: string;
+  type: "bagFull";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  amount: number;
+  type: "goldGained";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  amount: number;
+  type: "goldPaid";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  type: "rested";
+}
+```
+
+Everyone has all their health and magic back.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  shopId: string;
+  type: "shopOpened";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  count: number;
+  itemId: string;
+  type: "bought";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  count: number;
+  itemId: string;
+  type: "sold";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  index: number;
+  itemId: string | null;
+  slot: GearSlot;
+  type: "equipped";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  type: "hadNoEffect";
+}
+```
+
+An item or a skill would have changed nothing, so it was not used.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  type: "repellentFaded";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  soundId: string;
+  type: "soundPlayed";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  ms: number;
+  type: "waited";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  scriptId: string;
+  type: "scriptEnded";
+}
+```
+
+***
+
+[`BattleEvent`](../battle/battle.md#battleevent)
