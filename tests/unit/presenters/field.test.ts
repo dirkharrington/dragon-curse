@@ -13,8 +13,9 @@ import {
 } from '../../../src/game/presenters/field';
 import { makeContent, makeState } from '../../helpers/world';
 
-const IDLE: FieldInput = { direction: null, pressed: null, confirm: false };
+const IDLE: FieldInput = { direction: null, pressed: null, confirm: false, cancel: false };
 const OK: FieldInput = { ...IDLE, confirm: true };
+const BACK: FieldInput = { ...IDLE, cancel: true };
 const go = (direction: NonNullable<FieldInput['direction']>): FieldInput => ({
   ...IDLE,
   direction,
@@ -36,6 +37,9 @@ const start = (
     model.update(ms, input, Infinity);
   return { model, run };
 };
+
+const run16 = (changes: Partial<GameState>, input: FieldInput): readonly FieldSignal[] =>
+  start(changes).run(16, input);
 
 const at = (x: number, y: number, facing: 'up' | 'down' | 'left' | 'right') => ({
   position: { mapId: 'field', x, y, facing },
@@ -89,6 +93,80 @@ describe('walking', () => {
   });
 });
 
+describe('buttons', () => {
+  const opensMenu = (signals: readonly FieldSignal[]): boolean =>
+    signals.some(({ type }) => type === 'menuOpened');
+
+  it('open the menu when the hero stands still', () => {
+    expect(run16(at(2, 1, 'down'), BACK)).toEqual([{ type: 'menuOpened' }]);
+  });
+
+  it('pressed during a step open the menu after it, even while a direction is held', () => {
+    const { model, run } = start(at(2, 0, 'down'));
+    run(16, go('down'));
+    expect(opensMenu(run(16, { ...go('down'), cancel: true }))).toBe(false);
+    expect(opensMenu(run(STEP_MS, go('down')))).toBe(true);
+    expect(model.isFree).toBe(true);
+    expect(opensMenu(run(16, go('down')))).toBe(false);
+    expect(model.isFree).toBe(false);
+  });
+
+  it('pressed during a step talk after it', () => {
+    const { model, run } = start(at(2, 0, 'right'));
+    run(16, go('right'));
+    run(16, { ...go('right'), confirm: true });
+    run(STEP_MS, go('right'));
+    expect(model.dialogue.isOpen).toBe(true);
+  });
+
+  it('are forgotten when the step leads somewhere else', () => {
+    const { model, run } = start(at(0, 2, 'down'));
+    run(16, go('down'));
+    run(16, BACK);
+    run(STEP_MS);
+    model.arrive();
+    expect(opensMenu(run(16))).toBe(false);
+  });
+
+  it('for going back read on, but leave a question open', () => {
+    const { model, run } = start(at(2, 1, 'down'), [
+      { type: 'said', speaker: null, text: 'Hi.' },
+      { type: 'asked', speaker: null, text: 'Well?', options: ['Yes', 'No'] },
+    ]);
+    run(16);
+    run(16);
+    run(16, BACK);
+    expect(model.dialogue.pageText).toBe('Well?');
+    run(16);
+    run(16, BACK);
+    expect(model.dialogue.menu?.selected.label).toBe('Yes');
+  });
+});
+
+describe('the screen', () => {
+  it('follows the middle of the hero', () => {
+    // The whole field fits on the screen, so it stands in the middle.
+    expect(start(at(2, 1, 'down')).model.scroll).toEqual({ x: -144, y: -76 });
+  });
+
+  it('names the place once it can be seen and nobody is about to speak', () => {
+    const talking = start({ ...at(2, 1, 'down'), script: { scriptId: 'opening', line: 0 } }, [
+      { type: 'said', speaker: null, text: 'Hi.' },
+    ]);
+    expect(talking.model.place).toBeNull();
+    talking.run(16);
+    expect(talking.model.place?.id).toBe('field');
+
+    const leaving = start(at(0, 2, 'down'));
+    leaving.run(16, go('down'));
+    expect(leaving.model.place?.id).toBe('field');
+    leaving.run(STEP_MS);
+    expect(leaving.model.place).toBeNull();
+    leaving.model.arrive();
+    expect(leaving.model.place?.id).toBe('shed');
+  });
+});
+
 describe('talking', () => {
   it('plays the opening', () => {
     const { model, run } = start(at(2, 1, 'down'), [{ type: 'said', speaker: 'Pip', text: 'Hi.' }]);
@@ -130,6 +208,10 @@ describe('talking', () => {
     run(16);
     run(16, go('up'));
     expect(model.dialogue.menu?.index).toBe(1);
+  });
+
+  it('shows who can be spoken to across a counter', () => {
+    expect(start(at(4, 2, 'up')).model.listener?.id).toBe('smith');
   });
 
   it('has nobody to talk to in an empty field', () => {

@@ -13,17 +13,23 @@
   </head>
   <body>
     <main id="stage">
-      <div id="game" role="application" aria-label="Dragon Curse. Move with the arrow keys, confirm with Enter, go back with Escape."></div>
+      <div
+        id="game"
+        role="application"
+        tabindex="0"
+        aria-label="Dragon Curse. Move with the arrow keys and confirm with Enter. Escape opens the menu and goes back."
+      ></div>
+      <!-- Keyboards reach the game itself, so they can skip these. -->
       <div id="pad">
         <div class="arrows">
-          <button type="button" data-action="up" aria-label="Up"></button>
-          <button type="button" data-action="left" aria-label="Left"></button>
-          <button type="button" data-action="right" aria-label="Right"></button>
-          <button type="button" data-action="down" aria-label="Down"></button>
+          <button type="button" tabindex="-1" data-action="up" aria-label="Up"></button>
+          <button type="button" tabindex="-1" data-action="left" aria-label="Left"></button>
+          <button type="button" tabindex="-1" data-action="right" aria-label="Right"></button>
+          <button type="button" tabindex="-1" data-action="down" aria-label="Down"></button>
         </div>
         <div class="buttons">
-          <button type="button" data-action="cancel">Menu</button>
-          <button type="button" data-action="confirm">OK</button>
+          <button type="button" tabindex="-1" data-action="cancel" aria-label="Menu, or back">Menu</button>
+          <button type="button" tabindex="-1" data-action="confirm">OK</button>
         </div>
       </div>
       <p id="spoken" aria-live="polite"></p>

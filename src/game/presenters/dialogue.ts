@@ -94,7 +94,9 @@ export class DialogueModel {
       return false;
     }
     const before = Math.floor(this.#shown);
-    this.#shown = Math.min(this.#length, this.#shown + (ms / 1000) * lettersPerSecond);
+    // Without the check, no time at all would be multiplied by an endless speed.
+    const letters = Number.isFinite(lettersPerSecond) ? (ms / 1000) * lettersPerSecond : Infinity;
+    this.#shown = Math.min(this.#length, this.#shown + letters);
     this.#offerAnswers();
     return Math.floor(this.#shown) > before;
   }

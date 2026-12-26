@@ -23,6 +23,8 @@ const KEYS: Readonly<Record<Direction, string>> = {
 const content = buildContent();
 const WIDTHS = fontWidths(GLYPHS);
 
+const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 const same = (a: Point, b: Point): boolean => a.x === b.x && a.y === b.y;
 
 /** The way to a square, not counting the exits next to the road. */
@@ -160,17 +162,20 @@ export class Player {
   }
 
   async #read({ speaker, text, options }: Message, answer: number): Promise<void> {
+    // The name of a new place comes first when somebody speaks at once.
+    const place = escape(currentMap(content, this.#state).name);
+    const says = (words: string): RegExp => new RegExp(`^(${place}\\. )?${escape(words)}$`);
     const pages = paginate(wrap(text, WIDTHS, DIALOGUE_LINE_WIDTH), LINES_PER_PAGE);
     for (const [index, page] of pages.entries()) {
       const words = (speaker === null ? '' : `${speaker}: `) + page.join(' ');
       if (options !== undefined && index === pages.length - 1) {
-        await expect(this.spoken).toHaveText(`${words}: ${options[0] as string}`);
+        await expect(this.spoken).toHaveText(says(`${words}: ${options[0] as string}`));
         for (let step = 0; step < answer; step += 1) {
           await this.press('ArrowDown');
+          await expect(this.spoken).toHaveText(options[step + 1] as string);
         }
-        await expect(this.spoken).toHaveText(`${words}: ${options[answer] as string}`);
       } else {
-        await expect(this.spoken).toHaveText(words);
+        await expect(this.spoken).toHaveText(says(words));
         // The letters appear one frame after the page.
         await this.page.waitForTimeout(40);
       }

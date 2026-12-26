@@ -1,6 +1,5 @@
 import { adjust, cycle, isSettingName, settingsMenu, type Settings } from '../presenters/settings';
 import type { Services } from '../services';
-import { Label } from '../ui/label';
 import { THEME } from '../ui/theme';
 import { SCENES } from './keys';
 import { MenuScene } from './menuScene';
@@ -18,11 +17,10 @@ export class SettingsScene extends MenuScene {
   }
 
   create(): void {
-    const window = this.showMenu(settingsMenu(this.services.settings), { minWidth: 176 });
-    const { width, height } = window;
-    window.resize({ width, height: height + THEME.font.lineHeight + THEME.space.gap });
-    const hint = new Label(this, width / 2, height, 'Left and right change a setting', 'quiet');
-    window.add(hint.setX(Math.round((width - hint.width) / 2)));
+    this.showMenu(settingsMenu(this.services.settings), {
+      minWidth: THEME.menuWidth.settings,
+      hint: 'Left and right change a setting',
+    });
   }
 
   protected choose(id: string): void {
@@ -46,6 +44,10 @@ export class SettingsScene extends MenuScene {
   }
 
   #change(settings: Settings): void {
+    // At the end of the range there is nothing left to change.
+    if (settings === this.services.settings) {
+      return;
+    }
     this.services.changeSettings(settings);
     this.services.playSound('cursor');
     this.list.refresh(settingsMenu(settings));

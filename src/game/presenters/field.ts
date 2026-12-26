@@ -1,12 +1,12 @@
 import { perform } from '../../core/engine';
 import type { Command, GameEvent, Outcome } from '../../core/state/events';
 import { lookup, type GameState } from '../../core/state/state';
-import { stepFrom, type Direction, type Point } from '../../core/world/direction';
-import { visibleActors } from '../../core/world/explore';
+import type { Direction, Point } from '../../core/world/direction';
+import { personInFront, visibleActors } from '../../core/world/explore';
 import type { WorldMap } from '../../core/world/map';
 import type { GameContent } from '../../content/types';
 import type { DialogueModel, Message } from './dialogue';
-import { TILE_SIZE } from './view';
+import { cameraScroll, TILE_SIZE } from './view';
 
 /** How long one step takes. */
 export const STEP_MS = 160;
@@ -18,6 +18,8 @@ export interface FieldInput {
   /** The direction pressed just now, for menus. */
   readonly pressed: Direction | null;
   readonly confirm: boolean;
+  /** The button for going back, which opens the menu while walking. */
+  readonly cancel: boolean;
 }
 
 /** Something the screen or the speakers have to do. */
@@ -26,7 +28,9 @@ export type FieldSignal =
   /** The map has to be drawn again. Call `arrive` when it is visible. */
   | { readonly type: 'mapChanged' }
   /** Props may have appeared or gone, such as an opened chest. */
-  | { readonly type: 'propsChanged' };
+  | { readonly type: 'propsChanged' }
+  /** The player wants to see the menu. */
+  | { readonly type: 'menuOpened' };
 
 /** A character as it should be drawn. `x` and `y` are in pixels. */
 export interface Figure extends Point {
@@ -84,6 +88,8 @@ export class FieldModel {
   #travelling = false;
   #turned: Readonly<Record<string, Direction>> = {};
   #bumped: Direction | null = null;
+  /** A button pressed during a step, which counts when the step is over. */
+  #wish: 'talk' | 'menu' | null = null;
 
   constructor(
     private readonly content: GameContent,
@@ -156,10 +162,23 @@ export class FieldModel {
     if (!this.isFree) {
       return null;
     }
-    const front = stepFrom(this.#state.position, this.#state.position.facing);
-    return (
-      this.actors.find(({ x, y }) => x === front.x * TILE_SIZE && y === front.y * TILE_SIZE) ?? null
+    const person = personInFront(this.content, this.#state);
+    return this.actors.find(({ id }) => id === person?.id) ?? null;
+  }
+
+  /** The upper left corner of what the camera sees, in pixels. */
+  get scroll(): Point {
+    const { map, hero } = this;
+    return cameraScroll(
+      { x: hero.x + TILE_SIZE / 2, y: hero.y + TILE_SIZE / 2 },
+      { width: map.width * TILE_SIZE, height: map.height * TILE_SIZE },
     );
+  }
+
+  /** The map whose name can be shown: null while it is dark, or someone is about to speak. */
+  get place(): WorldMap | null {
+    const isAboutToSpeak = this.#state.script !== null && !this.dialogue.isOpen;
+    return this.#travelling || isAboutToSpeak ? null : this.map;
   }
 
   /** Tells the model that the new map is on the screen. */
@@ -174,6 +193,9 @@ export class FieldModel {
       return signals;
     }
 
+    if (this.#step !== null && (input.confirm || input.cancel)) {
+      this.#wish = input.cancel ? 'menu' : 'talk';
+    }
     const spare = this.#walk(ms);
     this.#play(signals);
 
@@ -187,6 +209,9 @@ export class FieldModel {
       this.#talk(ms, input, lettersPerSecond, signals);
     } else if (this.isFree) {
       this.#act(input, spare, signals);
+    }
+    if (this.#step === null) {
+      this.#wish = null;
     }
     return signals;
   }
@@ -206,7 +231,11 @@ export class FieldModel {
   }
 
   #act(input: FieldInput, spare: number, signals: FieldSignal[]): void {
-    if (input.confirm) {
+    if (input.cancel || this.#wish === 'menu') {
+      signals.push({ type: 'menuOpened' });
+      return;
+    }
+    if (input.confirm || this.#wish === 'talk') {
       this.#do({ type: 'interact' });
     } else if (input.direction !== null) {
       this.#do({ type: 'move', direction: input.direction });
@@ -234,9 +263,11 @@ export class FieldModel {
     if (step !== 0 && this.dialogue.menu?.move(step) === true) {
       signals.push({ type: 'sound', soundId: 'cursor' });
     }
-    if (!input.confirm) {
+    // Going back reads on as well, but a question has to be answered.
+    if (!input.confirm && !(input.cancel && this.dialogue.menu === null)) {
       return;
     }
+    // Turning a page has no sound of its own, because the letters that follow do.
     const outcome = this.dialogue.confirm();
     if (outcome.type === 'finished') {
       this.#do({ type: 'continue' });

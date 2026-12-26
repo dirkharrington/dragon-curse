@@ -9,6 +9,9 @@ export default defineConfig({
   expect: { toHaveScreenshot: { stylePath: './tests/e2e/pictures.css' } },
   forbidOnly: process.env['CI'] !== undefined,
   retries: 0,
+  // More at once would slow the game down, and the robot walks in real time.
+  fullyParallel: true,
+  workers: 3,
   reporter: 'list',
   use: { baseURL: `http://localhost:${PORT}`, trace: 'off', contextOptions: { reducedMotion: 'reduce' } },
   webServer: {

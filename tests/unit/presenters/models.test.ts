@@ -140,6 +140,16 @@ describe('DialogueModel', () => {
     expect(model.isOpen).toBe(false);
   });
 
+  it('shows text at once even when no time has passed', () => {
+    const model = new DialogueModel(WIDTHS, 100);
+    model.show({ speaker: null, text: 'abc' });
+    model.update(0, 10);
+    expect(model.lines).toEqual(['']);
+    model.update(0, Infinity);
+    expect(model.lines).toEqual(['abc']);
+    expect(model.isPageComplete).toBe(true);
+  });
+
   it('offers the answers only after the last page', () => {
     const model = make();
     model.show({ speaker: null, text: 'aaaaa bbbbb ccccc ddddd', options: ['Yes', 'No'] });

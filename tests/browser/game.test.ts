@@ -147,6 +147,18 @@ describe('the title screen', () => {
     expect(kept.get('settings')).toContain('"textSpeed":"normal"');
   });
 
+  it('makes a sound only when a setting really changes', async () => {
+    await open(true);
+    await press('down');
+    await press('confirm');
+    await hears('Left and right change a setting');
+    const play = vi.spyOn(services, 'playSound');
+    await press('right');
+    expect(play).not.toHaveBeenCalled();
+    await press('left');
+    expect(play).toHaveBeenCalledExactlyOnceWith('cursor');
+  });
+
   it('can be used with a mouse', async () => {
     await open(true);
     await click(140, 182);
@@ -202,6 +214,19 @@ describe('the field', () => {
     }, WAIT);
     expect(services.field?.map.id).toBe('hearthmere');
     await frames(40);
+  });
+
+  it('opens the menu in the middle of a walk', async () => {
+    await open(true);
+    await begin();
+    await readOn();
+    actions.press('walk', 'left');
+    await vi.waitFor(() => {
+      expect(services.field?.isFree).toBe(false);
+    }, WAIT);
+    await press('cancel');
+    await hears('Continue');
+    actions.release('walk', 'left');
   });
 
   it('takes a click for a key, except when there is a question', async () => {

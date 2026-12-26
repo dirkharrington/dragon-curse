@@ -4,14 +4,15 @@ import { visibleProps } from '../../core/world/explore';
 import type { FieldModel, FieldSignal, Figure } from '../presenters/field';
 import { lettersPerSecond } from '../presenters/settings';
 import { planGround, type AnimatedTile } from '../presenters/tiles';
-import { cameraScroll, TILE_SIZE } from '../presenters/view';
+import { TILE_SIZE } from '../presenters/view';
 import type { Services } from '../services';
 import { THEME } from '../ui/theme';
 import { SCENES } from './keys';
 
-const WATER_MS = 420;
 /** Characters stand a little above the lower edge of their square. */
 const FOOT_LIFT = 2;
+/** The speech bubble floats just above the head. */
+const PROMPT_LIFT = 10;
 
 interface Body {
   readonly sprite: Phaser.GameObjects.Image;
@@ -59,18 +60,13 @@ export class FieldScene extends Phaser.Scene {
 
   override update(time: number, delta: number): void {
     const { actions, settings } = this.services;
-    if (actions.isFresh('cancel') && this.#model.isFree) {
-      this.services.playSound('confirm');
-      this.scene.pause();
-      this.scene.launch(SCENES.pause);
-      return;
-    }
     const signals = this.#model.update(
       delta,
       {
         direction: actions.direction,
         pressed: actions.cursor,
         confirm: actions.isFresh('confirm'),
+        cancel: actions.isFresh('cancel'),
       },
       lettersPerSecond(settings.textSpeed),
     );
@@ -91,6 +87,11 @@ export class FieldScene extends Phaser.Scene {
         break;
       case 'propsChanged':
         this.#drawProps();
+        break;
+      case 'menuOpened':
+        this.services.playSound('confirm');
+        this.scene.pause();
+        this.scene.launch(SCENES.pause);
         break;
       case 'mapChanged': {
         const camera = this.cameras.main;
@@ -146,7 +147,7 @@ export class FieldScene extends Phaser.Scene {
   }
 
   #moveWater(time: number): void {
-    const moment = Math.floor(time / WATER_MS);
+    const moment = Math.floor(time / THEME.time.water);
     for (const { x, y, tiles } of this.#animated) {
       const tile = this.#layer?.getTileAt(x, y);
       if (tile !== undefined && tile !== null) {
@@ -156,7 +157,7 @@ export class FieldScene extends Phaser.Scene {
   }
 
   #syncBodies(time: number): void {
-    const { hero, actors, listener, map } = this.#model;
+    const { hero, actors, listener, scroll } = this.#model;
     const present = new Set<string>();
     for (const figure of [...actors, hero]) {
       present.add(figure.id);
@@ -172,14 +173,10 @@ export class FieldScene extends Phaser.Scene {
 
     this.#prompt.setVisible(listener !== null);
     if (listener !== null) {
-      const bob = Math.round(Math.sin(time / 220));
-      this.#prompt.setPosition(listener.x + TILE_SIZE / 2, listener.y - 10 + bob);
+      const bob = Math.round(Math.sin(time / THEME.time.bob));
+      this.#prompt.setPosition(listener.x + TILE_SIZE / 2, listener.y - PROMPT_LIFT + bob);
     }
 
-    const scroll = cameraScroll(
-      { x: hero.x + TILE_SIZE / 2, y: hero.y + TILE_SIZE / 2 },
-      { width: map.width * TILE_SIZE, height: map.height * TILE_SIZE },
-    );
     this.cameras.main.setScroll(scroll.x, scroll.y);
   }
 
@@ -190,14 +187,13 @@ export class FieldScene extends Phaser.Scene {
     body.sprite
       .setFrame(`character/${figure.sprite}/${figure.facing}/${figure.frame}`)
       .setPosition(x, y - FOOT_LIFT)
-      // In a doorway, the person stands in front of the house.
-      .setDepth(y + 0.5);
-    body.shadow.setPosition(x, y - FOOT_LIFT).setDepth(y + 0.4);
+      .setDepth(y + THEME.depth.person);
+    body.shadow.setPosition(x, y - FOOT_LIFT).setDepth(y + THEME.depth.shadow);
   }
 
   #addBody(id: string): Body {
     const body = {
-      shadow: this.add.image(0, 0, 'sprites', 'ui/shadow').setAlpha(0.45),
+      shadow: this.add.image(0, 0, 'sprites', 'ui/shadow').setAlpha(THEME.alpha.shadow),
       sprite: this.add.image(0, 0, 'sprites', 'ui/shadow').setOrigin(0.5, 1),
     };
     this.#bodies.set(id, body);

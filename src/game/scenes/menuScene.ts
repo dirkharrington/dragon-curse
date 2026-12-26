@@ -3,14 +3,18 @@ import Phaser from 'phaser';
 import { MenuModel, type MenuItem } from '../presenters/menu';
 import { VIEW } from '../presenters/view';
 import type { Services } from '../services';
+import { Label } from '../ui/label';
 import { MenuList, menuSize } from '../ui/menuList';
+import { THEME } from '../ui/theme';
 import { Window } from '../ui/window';
 
-/** Where the middle of a menu goes, and how wide it is at least. */
+/** Where the middle of a menu goes, how wide it is at least, and what helps to use it. */
 export interface MenuPlace {
   readonly x: number;
   readonly y: number;
   readonly minWidth: number;
+  /** A line of help below the menu. */
+  readonly hint: string;
 }
 
 /** What screens with a single menu have in common: the window, the cursor and the keys. */
@@ -19,6 +23,7 @@ export abstract class MenuScene extends Phaser.Scene {
   protected list!: MenuList;
   #window!: Window;
   #said = '';
+  #hint = '';
 
   constructor(
     key: string,
@@ -39,7 +44,7 @@ export abstract class MenuScene extends Phaser.Scene {
   }
 
   /** Opens the menu. Its window hides while another menu lies over this one. */
-  protected showMenu(items: readonly MenuItem[], place: Partial<MenuPlace> = {}): Window {
+  protected showMenu(items: readonly MenuItem[], place: Partial<MenuPlace> = {}): void {
     const size = menuSize(items, this.services.art.widths, place.minWidth);
     const window = new Window(
       this,
@@ -58,7 +63,13 @@ export abstract class MenuScene extends Phaser.Scene {
     });
     this.#window = window;
     this.#said = '';
-    return window;
+    this.#hint = place.hint ?? '';
+    if (this.#hint !== '') {
+      const { width, height } = size;
+      window.resize({ width, height: height + THEME.font.lineHeight + THEME.space.gap });
+      const label = new Label(this, 0, height, this.#hint, 'quiet');
+      window.add(label.setX(Math.round((width - label.width) / 2)));
+    }
   }
 
   /** Opens another menu over this one. */
@@ -96,8 +107,9 @@ export abstract class MenuScene extends Phaser.Scene {
     const { label, value } = this.list.shown[this.model.index] as MenuItem;
     const text = value === undefined ? label : `${label}: ${value}`;
     if (text !== this.#said) {
+      // The help is said once, when the menu opens.
+      this.services.announce(this.#said === '' && this.#hint !== '' ? `${text}. ${this.#hint}` : text);
       this.#said = text;
-      this.services.announce(text);
     }
   }
 }

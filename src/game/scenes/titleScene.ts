@@ -8,8 +8,6 @@ import { DIALOGUE_LINE_WIDTH, THEME } from '../ui/theme';
 import { SCENES } from './keys';
 import { MenuScene } from './menuScene';
 
-const LOGO_Y = 27;
-
 /** The first screen: the logo over the castle, and the main menu. */
 export class TitleScene extends MenuScene {
   #isLeaving = false;
@@ -24,9 +22,15 @@ export class TitleScene extends MenuScene {
     this.services.playMusic('title');
 
     this.add.image(0, 0, 'title').setOrigin(0, 0);
-    const logo = this.add.image(VIEW.width / 2, LOGO_Y, 'sprites', 'ui/logo');
+    const { logoY, logoDrop, menuX, menuY } = THEME.title;
+    const logo = this.add.image(VIEW.width / 2, logoY, 'sprites', 'ui/logo');
     if (!this.services.isCalm) {
-      this.tweens.add({ targets: logo, y: { from: LOGO_Y - 60, to: LOGO_Y }, duration: 700, ease: 'Bounce.easeOut' });
+      this.tweens.add({
+        targets: logo,
+        y: { from: logoY - logoDrop, to: logoY },
+        duration: THEME.time.logoDrop,
+        ease: 'Bounce.easeOut',
+      });
     }
 
     this.showMenu(
@@ -34,7 +38,7 @@ export class TitleScene extends MenuScene {
         { id: 'new', label: 'New Game' },
         { id: 'settings', label: 'Settings' },
       ],
-      { x: 150, y: 176, minWidth: 92 },
+      { x: menuX, y: menuY, minWidth: THEME.menuWidth.title },
     );
     this.cameras.main.fadeIn(THEME.time.fade);
   }

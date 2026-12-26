@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 
-import { cameraScroll, isBoxOnTop, TILE_SIZE, VIEW } from '../presenters/view';
-import type { DialogueModel } from '../presenters/dialogue';
+import { Narrator } from '../presenters/narrator';
+import { isBoxOnTop, VIEW } from '../presenters/view';
 import type { Services } from '../services';
 import { DialogueBox } from '../ui/dialogueBox';
 import { Label } from '../ui/label';
@@ -9,6 +9,8 @@ import { THEME } from '../ui/theme';
 import { Window } from '../ui/window';
 import { SCENES } from './keys';
 
+/** From the edges of the banner to the name in it. */
+const BANNER_SPACE = { x: THEME.space.window + 4, y: 7 } as const;
 const BANNER_HEIGHT = THEME.font.lineHeight + 10;
 
 /** What lies over the map: the dialogue box and the name of the place. */
@@ -16,7 +18,7 @@ export class HudScene extends Phaser.Scene {
   #box!: DialogueBox;
   #banner: Window | null = null;
   #place: string | null = null;
-  #said = '';
+  #narrator = new Narrator();
   #isOnTop = false;
 
   constructor(private readonly services: Services) {
@@ -26,7 +28,7 @@ export class HudScene extends Phaser.Scene {
   create(): void {
     this.#banner = null;
     this.#place = null;
-    this.#said = '';
+    this.#narrator = new Narrator();
     this.#box = new DialogueBox(this, this.services.art.widths, {
       onPoint: () => {
         this.services.playSound('cursor');
@@ -42,34 +44,28 @@ export class HudScene extends Phaser.Scene {
     if (field === null) {
       return;
     }
-    const { dialogue, hero, map } = field;
+    const { dialogue, hero, scroll, place } = field;
     if (!dialogue.isOpen) {
       // The box stays where it is until the conversation is over.
-      const size = { width: map.width * TILE_SIZE, height: map.height * TILE_SIZE };
-      this.#isOnTop = isBoxOnTop(hero.y - cameraScroll(hero, size).y);
+      this.#isOnTop = isBoxOnTop(hero.y - scroll.y);
     }
-    if (!field.isTravelling && field.map.id !== this.#place) {
-      this.#place = field.map.id;
-      this.#announce(field.map.name);
+    const isNewPlace = place !== null && place.id !== this.#place;
+    if (isNewPlace) {
+      this.#place = place.id;
+      this.#showName(place.name);
     }
     this.#box.sync(dialogue, this.services.clock(time), this.#isOnTop);
-    this.#speak(dialogue);
-  }
-
-  #speak({ speaker, pageText, menu }: DialogueModel): void {
-    const text = [speaker, pageText, menu?.selected.label].filter(Boolean).join(': ');
-    if (text !== this.#said) {
-      this.#said = text;
-      this.services.announce(text);
+    const words = this.#narrator.tell(isNewPlace ? place.name : null, dialogue);
+    if (words !== null) {
+      this.services.announce(words);
     }
   }
 
   /** Slides the name of a place in from the top, and out again. */
-  #announce(name: string): void {
-    this.services.announce(name);
+  #showName(name: string): void {
     this.#banner?.destroy();
-    const label = new Label(this, 0, 7, name);
-    const width = Math.ceil(label.width) + THEME.space.window * 2 + 8;
+    const label = new Label(this, 0, BANNER_SPACE.y, name);
+    const width = Math.ceil(label.width) + BANNER_SPACE.x * 2;
     const banner = new Window(this, Math.round((VIEW.width - width) / 2), -BANNER_HEIGHT, {
       width,
       height: BANNER_HEIGHT,

@@ -1,4 +1,5 @@
 import type { Services } from '../services';
+import { THEME } from '../ui/theme';
 import { SCENES } from './keys';
 import { MenuScene } from './menuScene';
 
@@ -15,7 +16,7 @@ export class PauseScene extends MenuScene {
         { id: 'settings', label: 'Settings' },
         { id: 'title', label: 'Back to title' },
       ],
-      { minWidth: 110 },
+      { minWidth: THEME.menuWidth.pause },
     );
   }
 
@@ -25,7 +26,7 @@ export class PauseScene extends MenuScene {
         this.openOver(SCENES.settings);
         break;
       case 'title':
-        this.services.playSound('confirm');
+        this.services.playSound('cancel');
         this.scene.stop(SCENES.hud);
         this.scene.stop(SCENES.field);
         this.scene.start(SCENES.title);

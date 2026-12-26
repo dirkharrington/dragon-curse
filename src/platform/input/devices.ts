@@ -41,25 +41,29 @@ export function connectKeyboard(target: Window, actions: ActionState): () => voi
   };
 }
 
+const PAD_SLOTS = 4;
+const UNPLUGGED: PadLike = { buttons: [], axes: [] };
+
 /** Reads the gamepads. Call once every frame, since browsers send no events for them. */
 export function pollGamepads(pads: readonly (PadLike | null)[], actions: ActionState): void {
-  pads.forEach((pad, index) => {
-    if (pad === null) {
-      return;
-    }
-    const held = padActions(pad);
+  for (let slot = 0; slot < PAD_SLOTS; slot += 1) {
+    // A gamepad that has gone lets go of everything it held.
+    const held = padActions(pads[slot] ?? UNPLUGGED);
     for (const action of ACTIONS) {
       if (held.has(action)) {
-        actions.press(`pad${index}`, action);
+        actions.press(`pad${slot}`, action);
       } else {
-        actions.release(`pad${index}`, action);
+        actions.release(`pad${slot}`, action);
       }
     }
-  });
+  }
 }
 
-const isAction = (name: string | undefined): name is Action =>
-  ACTIONS.some((action) => action === name);
+/** What the button at or around an element does, if anything. */
+const actionOf = (element: Element | null): Action | undefined => {
+  const button = element?.closest<HTMLElement>('[data-action]');
+  return ACTIONS.find((action) => action === button?.dataset['action']);
+};
 
 /**
  * Connects the buttons for touch screens: every element with `data-action`. A
@@ -79,8 +83,8 @@ export function connectTouchPad(pad: HTMLElement, actions: ActionState): () => v
   };
   const feel = (event: PointerEvent): void => {
     const under = pad.ownerDocument.elementFromPoint(event.clientX, event.clientY);
-    const name = under?.closest<HTMLElement>('[data-action]')?.dataset['action'];
-    if (!isAction(name) || holding.get(event.pointerId) === name) {
+    const name = actionOf(under);
+    if (name === undefined || holding.get(event.pointerId) === name) {
       return;
     }
     letGo(event);
@@ -108,6 +112,18 @@ export function connectTouchPad(pad: HTMLElement, actions: ActionState): () => v
   for (const name of ['pointerup', 'pointercancel'] as const) {
     pad.ownerDocument.addEventListener(name, letGo, options);
   }
+  pad.addEventListener(
+    'click',
+    (event) => {
+      // Screen readers click without touching. After a touch, the count is 1 or more.
+      const action = actionOf(event.target as Element);
+      if (event.detail === 0 && action !== undefined) {
+        actions.press('click', action);
+        actions.release('click', action);
+      }
+    },
+    options,
+  );
   pad.addEventListener(
     'contextmenu',
     (event) => {

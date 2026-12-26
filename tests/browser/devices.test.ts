@@ -66,6 +66,22 @@ describe('gamepads', () => {
   });
 });
 
+describe('a gamepad that is unplugged', () => {
+  const held = { buttons: [], axes: [-1, 0] };
+
+  it.each([
+    ['leaves a gap', [null]],
+    ['disappears from the list', []],
+  ])('lets go of everything when it %s', (_how, pads) => {
+    const actions = new ActionState();
+    pollGamepads([held], actions);
+    actions.endFrame(16);
+    expect(actions.direction).toBe('left');
+    pollGamepads(pads, actions);
+    expect(actions.direction).toBeNull();
+  });
+});
+
 describe('the touch buttons', () => {
   let pad: HTMLElement;
   let actions: ActionState;
@@ -134,6 +150,22 @@ describe('the touch buttons', () => {
   it('ignore buttons without a known action', () => {
     touch('pointerdown', 'nonsense');
     touch('pointerup', 'nonsense');
+    expect(actions.isFresh('confirm')).toBe(false);
+  });
+
+  it('work for screen readers, which click without touching', () => {
+    pad.querySelector<HTMLElement>('[data-action="confirm"]')?.click();
+    expect(actions.isFresh('confirm')).toBe(true);
+    actions.endFrame(16);
+    pad.querySelector<HTMLElement>('[data-action="confirm"]')?.click();
+    expect(actions.isFresh('confirm')).toBe(true);
+  });
+
+  it('do not count a touch twice when the browser adds a click', () => {
+    const button = pad.querySelector('[data-action="confirm"]');
+    button?.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    pad.querySelector<HTMLElement>('[data-action="nonsense"]')?.click();
+    pad.click();
     expect(actions.isFresh('confirm')).toBe(false);
   });
 

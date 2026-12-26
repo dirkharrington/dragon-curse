@@ -9,7 +9,7 @@ test.describe('the screens look as approved', () => {
     await expect(page).toHaveScreenshot('title.png');
     await page.keyboard.press('ArrowDown', { delay: 40 });
     await page.keyboard.press('Enter', { delay: 40 });
-    await expect(page.locator('#spoken')).toHaveText('Text speed: Normal');
+    await expect(page.locator('#spoken')).toHaveText('Text speed: Normal. Left and right change a setting');
     await expect(page).toHaveScreenshot('settings.png');
   });
 
@@ -45,5 +45,5 @@ test('settings are kept for the next visit', async ({ page }) => {
   await expect(page.locator('#spoken')).toHaveText('New Game');
   await page.keyboard.press('ArrowDown', { delay: 40 });
   await page.keyboard.press('Enter', { delay: 40 });
-  await expect(page.locator('#spoken')).toHaveText('Text speed: Fast');
+  await expect(page.locator('#spoken')).toContainText('Text speed: Fast');
 });

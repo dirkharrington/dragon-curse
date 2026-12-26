@@ -31,9 +31,22 @@ export const THEME = {
     /** The column in front of a menu line where the cursor goes. */
     cursor: 12,
   },
-  /** What lies in front of what. Things on the map use their own place instead. */
-  depth: { ground: -20_000, flat: -10_000, prompt: 20_000, hud: 30_000 },
-  time: { fade: 180, banner: 2200, bannerSlide: 220 },
+  /** The least a menu window measures across, so that it does not look cramped. */
+  menuWidth: { title: 92, pause: 110, settings: 176 },
+  title: { logoY: 27, logoDrop: 60, menuX: 150, menuY: 176 },
+  /** What lies in front of what. Things on the map use their lower edge instead. */
+  depth: {
+    ground: -20_000,
+    flat: -10_000,
+    /** Added to the lower edge: in a doorway, people stand in front of the house. */
+    shadow: 0.4,
+    person: 0.5,
+    prompt: 20_000,
+    hud: 30_000,
+  },
+  alpha: { shadow: 0.45 },
+  /** In milliseconds. */
+  time: { fade: 180, banner: 2200, bannerSlide: 220, logoDrop: 700, water: 420, bob: 220 },
 } as const;
 
 /** How wide a line in the dialogue box may be. Leaves room for the arrow in the corner. */

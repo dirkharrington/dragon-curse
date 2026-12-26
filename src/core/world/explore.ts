@@ -98,7 +98,8 @@ export function move(content: Content, state: GameState, direction: Direction): 
 }
 
 /** The person in front of the party, also when a counter stands between them. */
-function actorInFront(content: Content, map: WorldMap, state: GameState): Actor | undefined {
+export function personInFront(content: Content, state: GameState): Actor | undefined {
+  const map = currentMap(content, state);
   const { flags, position } = state;
   const front = stepFrom(position, position.facing);
   const actors = visibleActors(map, flags);
@@ -119,7 +120,7 @@ export function interact(content: Content, state: GameState): Outcome {
   const map = currentMap(content, state);
   const { flags, position } = state;
 
-  const actor = actorInFront(content, map, state);
+  const actor = personInFront(content, state);
   if (actor !== undefined) {
     const outcome = startScript(content, state, actor.script);
     return {

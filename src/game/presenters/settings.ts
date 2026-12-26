@@ -58,19 +58,21 @@ export type SettingName = keyof Settings;
 
 const clamp = (value: number, max: number): number => Math.max(0, Math.min(max, value));
 
-/** The settings after moving one of them a step up or down. */
+/** The settings after moving one of them a step up or down. The same object if nothing changes. */
 export function adjust(settings: Settings, name: SettingName, by: 1 | -1): Settings {
   if (name === 'textSpeed') {
     const next = clamp(TEXT_SPEEDS.indexOf(settings.textSpeed) + by, TEXT_SPEEDS.length - 1);
-    return { ...settings, textSpeed: TEXT_SPEEDS[next] as TextSpeed };
+    const textSpeed = TEXT_SPEEDS[next] as TextSpeed;
+    return textSpeed === settings.textSpeed ? settings : { ...settings, textSpeed };
   }
-  return { ...settings, [name]: clamp(settings[name] + by, MAX_VOLUME) };
+  const level = clamp(settings[name] + by, MAX_VOLUME);
+  return level === settings[name] ? settings : { ...settings, [name]: level };
 }
 
 /** The settings after pressing the button on one of them: up a step, and round again. */
 export function cycle(settings: Settings, name: SettingName): Settings {
   const next = adjust(settings, name, 1);
-  if (next[name] !== settings[name]) {
+  if (next !== settings) {
     return next;
   }
   return { ...settings, [name]: name === 'textSpeed' ? TEXT_SPEEDS[0] : 0 };
