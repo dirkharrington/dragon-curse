@@ -119,10 +119,13 @@ describe('items', () => {
       ['sword', 'Weapon'],
       ['vest', 'Armour'],
     ]);
+    expect(sounds(press(page, 'confirm'))).toEqual(['bump']);
     expect(page.view.detail).toContain('under Equipment');
-    expect(sounds(press(page, 'confirm'))).toEqual(['no-effect']);
     press(page, 'right');
     expect(rows(page.view)).toEqual([['Relic', '1']]);
+    expect(page.view.detail).toBe('');
+    expect(sounds(press(page, 'confirm'))).toEqual(['bump']);
+    expect(page.view.detail).toContain('cannot be used from the bag');
     press(page, 'right');
     expect(page.view.tab).toBe(0);
   });
@@ -150,6 +153,12 @@ describe('items', () => {
     expect(sounds(press(page, 'confirm'))).toEqual(['no-effect']);
     expect(page.view.detail).toBe('That would do nothing right now.');
     expect(sounds(press(page, 'down'))).toEqual(['cursor']);
+    // What happened to one hero is not said of the next.
+    expect(page.view.detail).toBe('Red.');
+    press(page, 'up', 'confirm');
+    expect(page.view.detail).toBe('That would do nothing right now.');
+    page.point('hero', 1);
+    expect(page.view.detail).toBe('Red.');
     expect(page.view.side).toMatchObject({ cursor: 1 });
     expect(page.point('hero', 0)).toBe(true);
     expect(page.point('hero', 0)).toBe(false);
@@ -239,9 +248,9 @@ describe('equipment', () => {
     expect(page.view.tabs).toEqual(['Rowan', 'Wren']);
     expect(rows(page.view)).toEqual([
       ['Weapon', 'hammer'],
-      ['Armour', '-'],
-      ['Shield', '-'],
-      ['Charm', '-'],
+      ['Armour', 'Empty'],
+      ['Shield', 'Empty'],
+      ['Charm', 'Empty'],
     ]);
     expect(facts(page.view).slice(0, 2)).toEqual([`XP to next level ${xpForLevel(2)}`, 'Attack 20']);
 
@@ -255,6 +264,7 @@ describe('equipment', () => {
     expect(facts(page.view)[1]).toBe('Attack 20 26 up');
     expect(press(page, 'right')).toEqual([]);
     press(page, 'down');
+    expect(page.view.detail).toBe('Go without.');
     expect(facts(page.view)[1]).toBe('Attack 20 16 down');
     expect(sounds(press(page, 'up', 'confirm'))).toEqual(['equip']);
     expect(session.state.party[0]?.gear.weapon).toEqual({ itemId: 'sword' });
@@ -266,12 +276,19 @@ describe('equipment', () => {
   it('goes back one step at a time, to the line it came from', () => {
     const page = new EquipmentPage(sessionWith({ party: two(), armoury: [] }));
     press(page, 'right', 'down', 'down', 'confirm');
-    expect(page.view.empty).toBe('No other shield.');
+    expect(page.view.empty).toBe('There is no shield to put on.');
     expect(facts(page.view)[1]).toBe('Attack 12');
     expect(press(page, 'cancel')).toEqual([{ type: 'sound', soundId: 'cancel' }]);
     expect(page.view.tab).toBe(1);
     expect(page.view.list?.selected.label).toBe('Shield');
     expect(press(page, 'cancel')).toContainEqual({ type: 'closed' });
+  });
+
+  it('says when there is nothing to change to', () => {
+    const page = new EquipmentPage(sessionWith({ armoury: [] }));
+    press(page, 'confirm');
+    expect(rows(page.view)).toEqual([['Take it off', undefined]]);
+    expect(page.view.detail).toBe('There is no other weapon. Go without?');
   });
 
   it('knows that nobody grows for ever', () => {
@@ -309,10 +326,10 @@ describe('the shop', () => {
     expect(sounds(page.tap('more'))).toEqual(['cursor']);
     expect(sounds(page.tap('accept'))).toEqual(['coin']);
     expect(session.state).toMatchObject({ gold: 80, bag: { 'minor-potion': 2 } });
-    expect(page.view.detail).toBe('Sold!');
-    press(page, 'down', 'up');
-    expect(page.view.detail).toBe('You cannot carry any more.');
+    expect(page.view.detail).toBe('Bought!');
+    // A dull sound is never left without a reason.
     expect(sounds(press(page, 'confirm'))).toEqual(['bump']);
+    expect(page.view.detail).toBe('Red. You cannot carry any more.');
     expect(page.tap('less')).toEqual([]);
   });
 
@@ -331,7 +348,7 @@ describe('the shop', () => {
     expect(page.view.detail).toContain('Equipment');
     expect(session.state).toMatchObject({ gold: 0, armoury: [{ itemId: 'sword' }, { itemId: 'sword' }] });
     expect(press(page, 'up', 'down')).not.toEqual([]);
-    expect(page.view.detail).toBe('You cannot afford that.');
+    expect(page.view.detail).toContain('You cannot afford that.');
   });
 
   it('says when a piece is no better, or worse, or for somebody else', () => {
@@ -354,7 +371,7 @@ describe('the shop', () => {
     press(page, 'down');
     expect(facts(page.view).slice(1)).toEqual(['Rowan: Attack 26', 'Wren: Attack 24 22 down']);
     press(page, 'down');
-    expect(facts(page.view)[1]).toBe('Rowan: Most HP 40 50 up');
+    expect(facts(page.view)[1]).toBe('Rowan: Max HP 40 50 up');
   });
 
   it('names the stat that a piece is there for', () => {
@@ -382,7 +399,7 @@ describe('the shop', () => {
       ['vest', '25'],
     ]);
     press(page, 'confirm', 'up', 'confirm');
-    expect(page.view.detail).toBe('A pleasure doing business.');
+    expect(page.view.detail).toBe('Sold!');
     expect(session.state.gold).toBe(10);
     press(page, 'confirm');
     expect(page.view.stepper).toMatchObject({ most: 1 });
@@ -476,7 +493,7 @@ describe('saves', () => {
   });
 
   it('are loaded from a slot, unless something is wrong with it', () => {
-    const { kept, loading, slots, session } = setUp();
+    const { kept, loading, saving, slots, session } = setUp();
     slots.write('autosave', session.toSave(9));
     const good = kept.get('autosave') as string;
     kept.set('save-2', good.replace('Field', 'x').slice(3));
@@ -488,6 +505,11 @@ describe('saves', () => {
       ['Autosave', 'Level 1'],
       ['Import', undefined],
     ]);
+    // Someone about to save over it should know why.
+    press(saving, 'down');
+    expect(saving.view.detail).toMatch(/damaged .*Save the game here\.$/);
+    press(saving, 'down');
+    expect(saving.view.detail).toContain('newer version');
     expect(loading.view.detail).toBe('There is nothing in this slot.');
     press(loading, 'down');
     expect(loading.view.detail).toContain('damaged');
@@ -590,7 +612,9 @@ describe('PageNarrator', () => {
     const narrator = new PageNarrator();
     const session = sessionWith({ party: two({ hp: 5 }), bag: { 'minor-potion': 2 } });
     const page = new ItemsPage(session);
-    expect(narrator.tell(page.view)).toBe('Items. Potions. Minor Potion: 2. Red.');
+    expect(narrator.tell(page.view)).toBe(
+      'Items. Potions. Minor Potion: 2. Red. Rowan, level 1, 5 of 40 HP, 10 of 10 MP. Wren, level 1, 30 of 30 HP, 0 of 0 MP',
+    );
     expect(narrator.tell(page.view)).toBeNull();
     press(page, 'confirm');
     expect(narrator.tell(page.view)).toBe('Rowan, 5 of 40 HP, 10 of 10 MP. Red.');
@@ -602,10 +626,14 @@ describe('PageNarrator', () => {
     const narrator = new PageNarrator();
     const menu = new MainMenuPage(sessionWith());
     expect(narrator.tell(menu.view)).toBe(
-      'Menu. Field   0 gold. Items. Use potions, and look at what is in the bag.',
+      'Menu. Field   0 gold. Items. Use potions, and look at what is in the bag. Rowan, level 1, 40 of 40 HP, 10 of 10 MP',
     );
-    press(menu, 'up', 'confirm');
+    press(menu, 'down');
+    expect(narrator.tell(menu.view)).toBe('Equipment. Change weapons, armour, shields and charms.');
+    press(menu, 'down', 'down', 'down', 'down', 'confirm');
     expect(narrator.tell(menu.view)).toContain('Stop playing? Play on');
+    press(menu, 'down');
+    expect(narrator.tell(menu.view)).toBe('Stop');
 
     const session = sessionWith({ gold: 60, script: { scriptId: 'trade', line: 0 } });
     const shop = new ShopPage(session);
@@ -615,6 +643,22 @@ describe('PageNarrator', () => {
     );
     press(shop, 'confirm');
     expect(narrator.tell(shop.view)).toBe('Buy sword: 1. 50 gold');
-    expect(narrator.tell(new EquipmentPage(session).view)).toContain('Rowan. Weapon: hammer.');
+  });
+
+  it('reads out what a hero can do once, and what each change would do', () => {
+    const narrator = new PageNarrator();
+    const page = new EquipmentPage(sessionWith({ armoury: [{ itemId: 'sword' }, { itemId: 'sword' }] }));
+    expect(narrator.tell(page.view)).toMatch(
+      /^Equipment\. Rowan\. Weapon: hammer\. .*Level 1, XP to next level \d+, Attack 20, /,
+    );
+    press(page, 'down');
+    expect(narrator.tell(page.view)).toBe('Armour: Empty. Nothing here.');
+    press(page, 'up', 'confirm');
+    expect(narrator.tell(page.view)).toContain('Attack 20 to 26');
+    // A second one of the same kind changes the same.
+    press(page, 'down', 'down');
+    narrator.tell(page.view);
+    press(page, 'up');
+    expect(narrator.tell(page.view)).toContain('Attack 20 to 26');
   });
 });

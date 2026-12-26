@@ -238,7 +238,7 @@ export class Player {
       await this.press('Enter');
       this.do(wish);
       await expect(this.spoken).toContainText(`${this.#state.gold} gold`);
-      await expect(this.spoken).toContainText('Sold!');
+      await expect(this.spoken).toContainText('Bought!');
       wish = shopping(content, this.#state, shop);
     }
     await this.press('Escape');

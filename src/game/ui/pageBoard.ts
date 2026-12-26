@@ -60,21 +60,19 @@ export class PageBoard extends Phaser.GameObjects.Container {
     return window;
   }
 
-  /** Makes a label react to a mouse or a finger, with some room around the letters. */
-  #listen(label: Label, onTap: () => void, onPoint?: () => void): Phaser.GameObjects.Zone {
-    const zone = new Phaser.GameObjects.Zone(
-      this.scene,
-      label.x + label.width * (0.5 - label.originX),
-      label.y + lineHeight / 2 - 1,
-      label.width + THEME.space.cursor,
-      lineHeight + 6,
-    );
-    zone.setInteractive({ useHandCursor: true });
-    zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onTap);
-    if (onPoint !== undefined) {
-      zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, onPoint);
-    }
-    return zone;
+  /** A place that reacts to a mouse or a finger, as high as a line with some room around it. */
+  #button(left: number, width: number, textY: number, onTap: () => void): Phaser.GameObjects.Zone {
+    const y = textY + lineHeight / 2 - 1;
+    const zone = new Phaser.GameObjects.Zone(this.scene, left + width / 2, y, width, lineHeight + 6);
+    return zone
+      .setInteractive({ useHandCursor: true })
+      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onTap);
+  }
+
+  /** Makes a label react to a mouse or a finger. */
+  #listen(label: Label, onTap: () => void): Phaser.GameObjects.Zone {
+    const left = label.x - label.width * label.originX - THEME.space.cursor / 2;
+    return this.#button(left, label.width + THEME.space.cursor, label.y, onTap);
   }
 
   #pointingAt(part: PagePart): Pointing {
@@ -95,7 +93,8 @@ export class PageBoard extends Phaser.GameObjects.Container {
     bar.add([
       back.setOrigin(0, 0),
       name,
-      this.#listen(name, () => {
+      // From the edge of the bar, so that the arrow belongs to it.
+      this.#button(0, name.x + name.width + THEME.space.cursor / 2, BAR_TEXT_Y, () => {
         this.handlers.onTap('back', 0);
       }),
     ]);
@@ -203,25 +202,21 @@ export class PageBoard extends Phaser.GameObjects.Container {
     const tap = (part: PageButton) => () => {
       this.handlers.onTap(part, 0);
     };
-    const arrow = (by: 1 | -1): Phaser.GameObjects.Image => {
-      const image = new Phaser.GameObjects.Image(
-        this.scene,
-        middle + by * (number.width / 2 + ARROW_REACH),
-        countY + lineHeight / 2 - 1,
-        'sprites',
-        'ui/back',
-      );
-      image.setFlipX(by > 0).setInteractive({ useHandCursor: true });
-      image.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, tap(by > 0 ? 'more' : 'less'));
-      return image;
+    const arrow = (by: 1 | -1): Phaser.GameObjects.GameObject[] => {
+      const x = middle + by * (number.width / 2 + ARROW_REACH);
+      const y = countY + lineHeight / 2 - 1;
+      return [
+        new Phaser.GameObjects.Image(this.scene, x, y, 'sprites', 'ui/back').setFlipX(by > 0),
+        this.#button(x - ARROW_REACH, ARROW_REACH * 2, countY, tap(by > 0 ? 'more' : 'less')),
+      ];
     };
     const accept = new Label(this.scene, middle, countY + lineHeight * 2 + gap, 'OK', 'accent');
     window.add([
       new Label(this.scene, padding, padding, label),
       new Label(this.scene, width - padding, padding, `Up to ${most}`, 'quiet').setOrigin(1, 0),
       number,
-      arrow(-1),
-      arrow(1),
+      ...arrow(-1),
+      ...arrow(1),
       new Label(this.scene, middle, countY + lineHeight, total, 'quiet').setOrigin(0.5, 0),
       accept.setOrigin(0.5, 0),
       this.#listen(accept, tap('accept')),

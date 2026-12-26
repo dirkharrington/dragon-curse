@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CHARACTERS } from '../../src/content/characters';
 import { TERRAINS } from '../../src/content/terrains';
+import { STATUS_WORDS } from '../../src/game/presenters/party';
 import { ItemsPage } from '../../src/game/presenters/pages/items';
 import type { Page } from '../../src/game/presenters/pages/page';
 import { SkillsPage } from '../../src/game/presenters/pages/skills';
@@ -105,15 +106,40 @@ describe('the words of the game', () => {
   });
 });
 
+describe('the items', () => {
+  it('that work on the road, not on a hero, do not ask for a hero', () => {
+    const forTheRoad = Object.values(content.items).filter(
+      (item) => item.kind === 'potion' && item.effects.every(({ type }) => type === 'repel'),
+    );
+    expect(forTheRoad.map(({ id }) => id)).toEqual(['bitterroot']);
+    expect(forTheRoad).toEqual([expect.objectContaining({ target: 'all-allies' })]);
+  });
+});
+
 describe('the enemies', () => {
+  const groups = [
+    ...Object.values(content.zones).flatMap(({ groups }) => groups.map(({ foes }) => foes)),
+    ...Object.values(content.scripts).flatMap((script) =>
+      script.flatMap((line) => (line.op === 'battle' ? [line.foes] : [])),
+    ),
+  ];
+
+  it('never cause more at once than there is room for next to a hero', () => {
+    const widths = fontWidths(GLYPHS);
+    for (const foes of groups) {
+      const statuses = foes
+        .flatMap((id) => content.enemies[id]?.moves ?? [])
+        .flatMap(({ skillId }) => content.skills[skillId]?.effects ?? [])
+        .flatMap((effect) => (effect.type === 'afflict' ? [STATUS_WORDS[effect.status]] : []));
+      const all = [...new Set(statuses)].join(' ');
+      expect(measure(all, widths), `${foes.join()}: ${all}`).toBeLessThanOrEqual(
+        THEME.battle.party.ailments,
+      );
+    }
+  });
+
   it('stand next to each other on the screen, all of them', () => {
     const { room, gap } = THEME.battle;
-    const groups = [
-      ...Object.values(content.zones).flatMap(({ groups }) => groups.map(({ foes }) => foes)),
-      ...Object.values(content.scripts).flatMap((script) =>
-        script.flatMap((line) => (line.op === 'battle' ? [line.foes] : [])),
-      ),
-    ];
     for (const foes of groups) {
       const width = foes.reduce((sum, id) => sum + (sprites[`enemy/${id}`]?.width ?? Infinity), 0);
       expect(width + gap * (foes.length - 1), foes.join()).toBeLessThanOrEqual(room);

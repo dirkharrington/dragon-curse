@@ -70,7 +70,8 @@ abstract class SlotsPage extends Page {
       return { id: slot, label, value: 'Empty', detail };
     }
     if (!reading.isOk) {
-      return { id: slot, label, value: reading.why === 'newer' ? 'Too new' : 'Damaged', detail };
+      const value = reading.why === 'newer' ? 'Too new' : 'Damaged';
+      return { id: slot, label, value, detail: `${WHY[reading.why]} ${detail}` };
     }
     const { level } = summarise(this.content, reading.save);
     return { id: slot, label, value: `Level ${level}`, detail };

@@ -48,7 +48,7 @@ export class EquipmentPage extends Page {
   }
 
   protected override empty(): string {
-    return `No other ${this.#slot as GearSlot}.`;
+    return `There is no ${this.#slot as GearSlot} to put on.`;
   }
 
   protected rows(): readonly PageRow[] {
@@ -126,7 +126,7 @@ export class EquipmentPage extends Page {
       return {
         id: slot,
         label: SLOT_WORDS[slot],
-        value: worn?.name ?? '-',
+        value: worn?.name ?? 'Empty',
         detail: worn?.description ?? 'Nothing here.',
       };
     });
@@ -141,8 +141,10 @@ export class EquipmentPage extends Page {
         ? [{ id: String(index), label: gear.name, detail: gear.description }]
         : [];
     });
-    return hero.gear[slot] === null
-      ? choices
-      : [...choices, { id: NOTHING, label: 'Take it off', detail: 'Go without.' }];
+    if (hero.gear[slot] === null) {
+      return choices;
+    }
+    const detail = choices.length === 0 ? `There is no other ${slot}. Go without?` : 'Go without.';
+    return [...choices, { id: NOTHING, label: 'Take it off', detail }];
   }
 }

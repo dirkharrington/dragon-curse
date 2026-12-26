@@ -1,0 +1,50 @@
+import Phaser from 'phaser';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import type { FoeView } from '../../src/game/presenters/battle';
+import type { HeroCard } from '../../src/game/presenters/party';
+import { SCENES } from '../../src/game/scenes/keys';
+import { FoeFigure } from '../../src/game/ui/foeFigure';
+import { HeroRow } from '../../src/game/ui/heroRow';
+import { Play } from './play';
+
+let play: Play;
+let scene: Phaser.Scene;
+
+beforeEach(async () => {
+  play = await Play.open();
+  scene = play.phaser.scene.getScene(SCENES.title);
+});
+
+afterEach(async () => {
+  await play.close();
+});
+
+/** Every word that can be seen in a part of the screen. */
+const wordsIn = ({ list }: Phaser.GameObjects.Container): readonly string[] =>
+  list.flatMap((part) =>
+    part instanceof Phaser.GameObjects.BitmapText && part.visible && part.text !== '' ? [part.text] : [],
+  );
+
+const CARD: HeroCard = { name: 'Rowan', level: 3, hp: 12, maxHp: 40, mp: 2, maxMp: 9, ailments: [] };
+const FOE: FoeView = { name: 'Rat', enemyId: 'cellar-rat', isStanding: true, isPreparing: false, ailments: [] };
+
+describe('what is wrong with someone', () => {
+  it('is written next to a hero in words, not only shown in a colour', () => {
+    const row = new HeroRow(scene, 0, 0, 'wide');
+    expect(wordsIn(row.show(CARD, null))).toEqual(['Rowan', 'HP 12/40', 'MP 2/9']);
+    expect(wordsIn(row.show({ ...CARD, ailments: ['Poisoned', 'Asleep'] }, null))).toContain(
+      'Poisoned Asleep',
+    );
+    expect(wordsIn(row.show({ ...CARD, hp: 0 }, null))).toContain('Fallen');
+  });
+
+  it('is written below an enemy', () => {
+    const pointing = { onPoint: () => undefined, onTap: () => undefined };
+    const rat = new FoeFigure(scene, 100, 0, 'cellar-rat', pointing);
+    rat.sync(FOE, false);
+    expect(wordsIn(rat)).toEqual([]);
+    rat.sync({ ...FOE, ailments: ['Stunned'] }, false);
+    expect(wordsIn(rat)).toEqual(['Stunned']);
+  });
+});

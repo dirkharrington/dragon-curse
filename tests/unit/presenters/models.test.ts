@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { DialogueModel } from '../../../src/game/presenters/dialogue';
-import { firstShown, MenuModel } from '../../../src/game/presenters/menu';
+import { MenuModel } from '../../../src/game/presenters/menu';
 import {
   adjust,
   beatMs,
@@ -61,9 +61,28 @@ describe('MenuModel', () => {
     expect(new MenuModel(items, 7).selected.id).toBe('b');
   });
 
-  it('keeps the cursor in sight when not all lines fit', () => {
-    expect([0, 1, 2, 3, 4, 5].map((index) => firstShown(index, 6, 4))).toEqual([0, 0, 0, 1, 2, 2]);
-    expect(firstShown(1, 2, 4)).toBe(0);
+  it('keeps the cursor in sight when not all lines fit, and moves no more than it has to', () => {
+    const lines = (count: number) =>
+      Array.from({ length: count }, (_line, index) => ({ id: `${index}`, label: `${index}` }));
+    const model = new MenuModel(lines(6));
+    const goTo = (index: number): number => {
+      model.select(index);
+      return model.follow(4);
+    };
+    // Whatever is in sight can be pointed at without the list moving away.
+    expect([0, 3, 4, 5, 2, 1, 0].map(goTo)).toEqual([0, 0, 1, 2, 2, 1, 0]);
+    expect(new MenuModel(lines(2), 1).follow(4)).toBe(0);
+  });
+
+  it('stays where it was when the lines change', () => {
+    const lines = (...ids: string[]) => ids.map((id) => ({ id, label: id }));
+    const model = new MenuModel(lines('a', 'b', 'c', 'd', 'e'), 4);
+    expect(model.follow(3)).toBe(2);
+    model.select(3);
+    const next = model.with(lines('a', 'b', 'c', 'x', 'e'));
+    expect(next.selected.id).toBe('x');
+    expect(next.follow(3)).toBe(2);
+    expect(next.with(lines('a', 'b')).follow(3)).toBe(0);
   });
 
   it('needs at least one line', () => {

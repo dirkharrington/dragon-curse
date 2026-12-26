@@ -50,6 +50,7 @@ const POTIONS: readonly Potion[] = [
     id: 'bitterroot',
     name: 'Bitterroot',
     description: 'Smells so bad that wild creatures stay away for 100 steps.',
+    target: 'all-allies',
     price: 20,
     effects: [{ type: 'repel', steps: 100 }],
   },

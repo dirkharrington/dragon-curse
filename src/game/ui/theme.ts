@@ -41,6 +41,8 @@ export const THEME = {
     /** The column in front of a menu line where the cursor goes. */
     cursor: 12,
   },
+  /** The arrow that says there is more to read: how far from the corner, and the room it takes from a line. */
+  more: { right: 10, bottom: 9, room: 8 },
   /** The least a menu window measures across, so that it does not look cramped. */
   menuWidth: { title: 92, battle: 86, question: 200 },
   /** Where everything goes on a page of the menu. */
@@ -64,8 +66,11 @@ export const THEME = {
     /** The room for all enemies next to each other, and the gap between them. */
     room: 364,
     gap: 12,
-    /** `number` is where numbers about a hero float, near the health. */
-    party: { x: 98, width: 278, heroHeight: 16, number: 104 },
+    /**
+     * `number` is where numbers about a hero float, near the health, and
+     * `ailments` is the room for the words about what is wrong.
+     */
+    party: { x: 98, width: 278, heroHeight: 16, number: 90, ailments: 90 },
     /** How many lines of skills and items fit above the party. */
     lines: 5,
     /** How far an enemy leaps when it attacks, and shakes when it is hit. */
@@ -96,10 +101,15 @@ export const THEME = {
     logoDrop: 700,
     water: 420,
     bob: 220,
+    /** Half of the time that something which blinks takes for a round. */
+    blink: 400,
     look: 90,
     float: 650,
   },
 } as const;
 
+/** Whether something that blinks can be seen at a moment. */
+export const isLit = (now: number): boolean => now % (THEME.time.blink * 2) < THEME.time.blink;
+
 /** How wide a line in the dialogue box may be. Leaves room for the arrow in the corner. */
-export const DIALOGUE_LINE_WIDTH = VIEW.width - (THEME.space.screen + THEME.space.window) * 2 - 8;
+export const DIALOGUE_LINE_WIDTH = VIEW.width - (THEME.space.screen + THEME.space.window) * 2 - THEME.more.room;

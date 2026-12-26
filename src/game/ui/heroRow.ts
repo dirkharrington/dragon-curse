@@ -6,14 +6,21 @@ import { Label } from './label';
 import type { Pointing } from './menuList';
 import { THEME } from './theme';
 
-/** Where the parts of a hero go: on one line in a battle, on two in the menu. */
-const LAYOUTS = {
-  wide: { hp: [66, 0], mp: [136, 0], ailments: [260, 0], level: null },
-  tall: { hp: [THEME.space.cursor, 12], mp: [88, 12], ailments: null, level: 164 },
-} as const;
 const HP_WIDTH = 60;
 const MP_WIDTH = 50;
 const GAUGE_DROP = 10;
+
+const { space, battle } = THEME;
+/** The right end of the line in a battle. What is wrong with a hero stands there. */
+const END = battle.party.width - space.window * 2;
+const MP_X = END - battle.party.ailments - space.gap - MP_WIDTH;
+const HP_X = MP_X - space.gap - HP_WIDTH;
+
+/** Where the parts of a hero go: on one line in a battle, on two in the menu. */
+const LAYOUTS = {
+  wide: { hp: [HP_X, 0], mp: [MP_X, 0], ailments: [END, 0], level: null },
+  tall: { hp: [space.cursor, 12], mp: [88, 12], ailments: null, level: 164 },
+} as const;
 
 /** One hero at a glance: name, health, magic, and what is wrong. */
 export class HeroRow extends Phaser.GameObjects.Container {

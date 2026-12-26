@@ -56,6 +56,39 @@ describe('the menu', () => {
     await play.hears('Menu');
   });
 
+  it('goes back when the arrow is tapped, wherever a long list has scrolled to', async () => {
+    const pieces = ['pot-lid', 'boar-spear', 'iron-sword', 'padded-coat', 'oak-shield'];
+    await openMenu({ armoury: [...pieces, ...pieces].map((itemId) => ({ itemId })) });
+    await play.press('confirm', 'right', 'up');
+    await play.hears('Oak Shield');
+    // The lines that have scrolled away must not lie in front of the title.
+    await play.click(42, 20);
+    await play.hears('Menu');
+    await play.press('confirm');
+    await play.hears('Items');
+    await play.click(20, 20);
+    await play.hears('Menu');
+  });
+
+  it('shows the rest of a long list with a mouse', async () => {
+    const pieces = ['pot-lid', 'boar-spear', 'iron-sword', 'padded-coat', 'oak-shield'];
+    await openMenu({ armoury: [...pieces, ...pieces].map((itemId) => ({ itemId })) });
+    await play.press('confirm', 'right');
+    await play.hears('Boar Spear');
+    // A click on what is in sight never moves the list away.
+    await play.click(80, 132);
+    await play.hears('Pot Lid');
+    await play.click(80, 118);
+    await play.hears('Padded Coat');
+    // The arrows at its ends do.
+    await play.click(100, 146);
+    await play.hears('Oak Shield');
+    await play.click(80, 48);
+    await play.hears('Iron Sword');
+    await play.click(100, 38);
+    await play.hears('Boar Spear');
+  });
+
   it('changes the gear', async () => {
     await openMenu();
     await play.press('down', 'confirm');
@@ -143,10 +176,11 @@ describe('a shop', () => {
     // The arrows and the button of the stepper can be clicked.
     await play.click(204, 101);
     await play.hears('Buy Boar Spear: 2');
-    await play.click(176, 101);
+    // A finger is not as exact as a mouse.
+    await play.click(171, 106);
     await play.hears('Buy Boar Spear: 1');
     await play.click(190, 128);
-    await play.hears('Sold!');
+    await play.hears('Bought!');
     expect(now()).toMatchObject({ gold: 170 });
     expect(now().armoury).toHaveLength(3);
 

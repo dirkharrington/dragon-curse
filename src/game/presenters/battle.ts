@@ -76,6 +76,9 @@ const untold = ({ name, hp }: { readonly name: string; readonly hp: number }): T
   ailments: new Set(),
 });
 
+/** What can be said of an enemy with a mark above its head. */
+const PREPARING = 'getting ready for something terrible';
+
 const words = ({ ailments }: Told): readonly string[] =>
   [...ailments].map((status) => STATUS_WORDS[status]);
 
@@ -90,6 +93,8 @@ export class BattleModel {
   #cards: HeroCard[];
   #queue: GameEvent[];
   #lines: readonly string[] = [];
+  /** What the latest event added to the lines. */
+  #news: readonly string[] = [];
   /** How long the current moment still lasts. `press` waits for the player. */
   #left: number | 'press' = 0;
   #isEnding = false;
@@ -98,6 +103,8 @@ export class BattleModel {
   #hero = 0;
   #menus: OpenMenu[] = [];
   #picking: OpenPicking | null = null;
+  /** Whether the player has been told how the hero is who waits for an order. */
+  #isIntroduced = false;
 
   constructor(
     private readonly session: Session,
@@ -116,7 +123,11 @@ export class BattleModel {
   get lines(): readonly string[] {
     if (this.#picking !== null) {
       const { side, index } = this.picking as Picking;
-      return [side === 'foes' ? this.#pickedName : `For ${this.#cards[index]?.name as string}?`];
+      if (side === 'party') {
+        return [`For ${this.#cards[index]?.name as string}?`];
+      }
+      const { name, isPreparing } = this.#foes[index] as Told;
+      return [`Aim at ${name}?`, ...(isPreparing ? [`It is ${PREPARING}.`] : [])];
     }
     const menu = this.#menus.at(-1);
     if (menu === undefined) {
@@ -135,6 +146,11 @@ export class BattleModel {
   get menus(): readonly MenuModel[] {
     const models = this.#menus.map(({ model }) => model);
     return this.#picking === null ? models : models.slice(0, 1);
+  }
+
+  /** Whether there is a choice that can be taken back. */
+  get canGoBack(): boolean {
+    return this.#picking !== null || this.#menus.length > 1 || (this.#menus.length > 0 && this.#before >= 0);
   }
 
   /** Who the cursor for targets is on. */
@@ -171,26 +187,30 @@ export class BattleModel {
     }));
   }
 
-  /** The screen in words, for people who cannot see it. */
+  /** What is new on the screen in words, for people who cannot see it. */
   get words(): string {
     if (this.#picking !== null) {
       return this.#pickedName;
     }
     const menu = this.#menus.at(-1);
     if (menu === undefined) {
-      return this.#lines.join(' ');
+      return this.#news.join(' ');
     }
     const { label, value, reason, detail } = menu.model.selected;
     const line = value === undefined ? label : `${label}: ${value}`;
-    return menu.kind === 'root'
-      ? `${cardWords(this.#cards[this.#hero] as HeroCard)}. ${line}${reason === undefined ? '' : `. ${reason}`}`
-      : `${line}. ${reason ?? detail}`;
+    if (menu.kind !== 'root') {
+      return `${line}. ${reason ?? detail}`;
+    }
+    const card = this.#isIntroduced ? [] : [cardWords(this.#cards[this.#hero] as HeroCard)];
+    return [...card, line, ...(reason === undefined ? [] : [reason])].join('. ');
   }
 
   /** Puts the cursor on an enemy, a hero or a line of the menu. Tells whether it moved. */
   point(part: 'foe' | 'hero' | 'row', index: number): boolean {
     if (part === 'row') {
-      return this.menu?.select(index) ?? false;
+      const hasMoved = this.menu?.select(index) ?? false;
+      this.#isIntroduced ||= hasMoved;
+      return hasMoved;
     }
     const picking = this.#picking;
     const at = picking?.side === (part === 'foe' ? 'foes' : 'party') ? picking.choices.indexOf(index) : -1;
@@ -243,7 +263,7 @@ export class BattleModel {
       return cardWords(this.#cards[index] as HeroCard);
     }
     const foe = this.#foes[index] as Told;
-    return [foe.name, ...words(foe)].join(', ');
+    return [foe.name, ...words(foe), ...(foe.isPreparing ? [PREPARING] : [])].join(', ');
   }
 
   // Telling
@@ -278,6 +298,7 @@ export class BattleModel {
       // Who did it stays in the first line, and what came of it goes below.
       this.#lines = [...this.#lines.slice(0, 1), ...beat.lines];
     }
+    this.#news = beat.lines.length > 0 ? beat.lines : this.#news;
     if (event.type === 'battleWon' || event.type === 'battleLost') {
       signals.push({ type: 'decided' });
     }
@@ -375,6 +396,7 @@ export class BattleModel {
       return;
     }
     this.#hero = next;
+    this.#isIntroduced = false;
     this.#menus = [{ kind: 'root', model: new MenuModel(this.#rootItems()) }];
   }
 
@@ -419,9 +441,9 @@ export class BattleModel {
         value: `${cost} MP`,
         detail: description,
         reason: isSilenced
-          ? 'Silenced: skills do not work.'
+          ? `${description} Silenced: skills do not work.`
           : cost > hero.mp
-            ? 'Not enough MP.'
+            ? `${description} Not enough MP.`
             : undefined,
       }));
   }
@@ -449,12 +471,14 @@ export class BattleModel {
   #useMenu({ cursor, confirm, cancel }: BattleInput, signals: BattleSignal[]): void {
     const { kind, model } = this.#menus.at(-1) as OpenMenu;
     if ((cursor === 'up' || cursor === 'down') && model.move(cursor === 'up' ? -1 : 1)) {
+      this.#isIntroduced = true;
       signals.push({ type: 'sound', soundId: 'cursor' });
     }
     if (confirm) {
       const { id, reason } = model.selected;
       signals.push({ type: 'sound', soundId: reason === undefined ? 'confirm' : 'bump' });
       if (reason === undefined) {
+        this.#isIntroduced = true;
         this.#choose(kind, id);
       }
     } else if (cancel && this.#goBack(kind)) {
@@ -520,13 +544,18 @@ export class BattleModel {
     this.#next(this.#hero + 1);
   }
 
+  /** The latest hero before this one who could give an order, or -1. */
+  get #before(): number {
+    return this.#orders.findLastIndex((order, index) => index < this.#hero && order !== null);
+  }
+
   /** One step back: to the menu before, or to the hero before. Tells whether there was one. */
   #goBack(kind: MenuKind): boolean {
     if (kind !== 'root') {
       this.#menus.pop();
       return true;
     }
-    const before = this.#orders.findLastIndex((order, index) => index < this.#hero && order !== null);
+    const before = this.#before;
     if (before < 0) {
       return false;
     }

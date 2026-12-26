@@ -12,6 +12,8 @@ export default defineConfig({
   // More at once would slow the game down, and the robot walks in real time.
   fullyParallel: true,
   workers: 3,
+  // Walking through every house takes a while, and longer on a slow machine.
+  timeout: 90_000,
   reporter: 'list',
   use: { baseURL: `http://localhost:${PORT}`, trace: 'off', timezoneId: 'UTC', contextOptions: { reducedMotion: 'reduce' } },
   webServer: {

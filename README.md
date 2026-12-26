@@ -28,6 +28,8 @@ Then open the address it prints.
 | Talk, search, confirm | Enter, Space, Z or E | Bottom button | OK, or tap the picture |
 | Menu, back | Escape, Backspace or X | Right button or Start | Menu |
 
+With a mouse, click what you want. The arrow in the upper left corner goes back.
+
 The [player guide](docs/player-guide.md) explains battles, gear and saving, without spoilers.
 
 ## Work on it

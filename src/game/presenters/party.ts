@@ -31,8 +31,8 @@ export const STAT_WORDS: Readonly<Record<keyof Power, string>> = {
   defence: 'Defence',
   agility: 'Agility',
   wisdom: 'Wisdom',
-  maxHp: 'Most HP',
-  maxMp: 'Most MP',
+  maxHp: 'Max HP',
+  maxMp: 'Max MP',
 };
 
 /** The card of one hero. */
@@ -54,7 +54,14 @@ export function partyCards(content: GameContent, { party }: GameState): readonly
   return party.map((hero) => cardOf(content, hero));
 }
 
-/** The card in words, for people who cannot see it. */
-export function cardWords({ name, hp, maxHp, mp, maxMp, ailments }: HeroCard): string {
-  return [name, `${hp} of ${maxHp} HP`, `${mp} of ${maxMp} MP`, ...ailments].join(', ');
+/** The card in words, for people who cannot see it. The level is left out unless it is asked for. */
+export function cardWords(card: HeroCard, hasLevel = false): string {
+  const { name, level, hp, maxHp, mp, maxMp, ailments } = card;
+  return [
+    name,
+    ...(hasLevel ? [`level ${level}`] : []),
+    `${hp} of ${maxHp} HP`,
+    `${mp} of ${maxMp} MP`,
+    ...ailments,
+  ].join(', ');
 }

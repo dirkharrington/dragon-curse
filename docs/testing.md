@@ -69,4 +69,6 @@ Tests of rules use the tiny map in `tests/helpers/world.ts`, not the real villag
 
 ## Mistakes to avoid
 
+Do not run `npm run build` while the browser tests are running. It writes the pictures anew that the tests are reading, and every one of them fails.
+
 `fc.assert` returns a promise. Without `await`, a failing property would go unnoticed. Lint catches it.

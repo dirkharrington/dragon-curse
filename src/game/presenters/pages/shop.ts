@@ -68,7 +68,7 @@ export class ShopPage extends Page {
       this.askCount(`Buy ${item.name}`, count, item.price as number, (chosen) => {
         this.session.do({ type: 'buy', itemId: id, count: chosen });
         this.say(
-          item.kind === 'gear' ? 'Sold! You can put it on under Equipment in the menu.' : 'Sold!',
+          item.kind === 'gear' ? 'Bought! You can put it on under Equipment in the menu.' : 'Bought!',
         );
         return [sound('coin')];
       });
@@ -81,7 +81,7 @@ export class ShopPage extends Page {
           ? { type: 'sellGear', piece: Number(id.slice(PIECE.length)) }
           : { type: 'sell', itemId: id, count },
       );
-      this.say('A pleasure doing business.');
+      this.say('Sold!');
       return [sound('coin')];
     };
     this.askCount(`Sell ${item.name}`, id.startsWith(PIECE) ? 1 : countOf(state.bag, id), price, sell);
@@ -106,7 +106,9 @@ export class ShopPage extends Page {
         detail: description,
         ...(count > 0
           ? {}
-          : { reason: limit === 'gold' ? 'You cannot afford that.' : 'You cannot carry any more.' }),
+          : {
+              reason: `${description} ${limit === 'gold' ? 'You cannot afford that.' : 'You cannot carry any more.'}`,
+            }),
       };
     });
   }

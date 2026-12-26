@@ -77,6 +77,9 @@ test.describe('the screens look as approved', () => {
     await player.press('Escape', 'ArrowDown', 'Enter', 'Enter');
     await expect(player.spoken).toContainText('Saved.');
     await picture(page, 'save');
+    await player.press('Enter');
+    await expect(player.spoken).toContainText('Replace what is in Slot 1?');
+    await picture(page, 'question');
   });
 
   test('a shop', async ({ page }) => {
@@ -94,6 +97,9 @@ test.describe('the screens look as approved', () => {
     await player.press('ArrowDown', 'ArrowDown');
     await expect(player.spoken).toContainText('Padded Coat');
     await picture(page, 'shop');
+    await player.press('ArrowUp', 'ArrowUp', 'Enter', 'ArrowUp');
+    await expect(player.spoken).toContainText('Buy Boar Spear: 2');
+    await picture(page, 'shop-count');
   });
 
   test('a battle', async ({ page }) => {
@@ -108,6 +114,9 @@ test.describe('the screens look as approved', () => {
     await player.press('ArrowDown', 'Enter');
     await expect(player.spoken).toContainText('Hammer Blow');
     await picture(page, 'battle-skills');
+    await player.press('Escape', 'ArrowUp', 'Enter');
+    await expect(player.spoken).not.toHaveText('Attack');
+    await picture(page, 'battle-target');
   });
 
   test('the boss', async ({ page }) => {

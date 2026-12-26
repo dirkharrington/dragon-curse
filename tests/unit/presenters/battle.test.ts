@@ -9,6 +9,7 @@ import {
   type BattleInput,
   type BattleSignal,
 } from '../../../src/game/presenters/battle';
+import { beatOf } from '../../../src/game/presenters/battleWords';
 import { Session } from '../../../src/game/presenters/session';
 import type { Direction } from '../../../src/core/world/direction';
 import { hero } from '../../helpers/battle';
@@ -117,6 +118,23 @@ describe('the menu', () => {
     expect(model.menu?.selected.id).toBe('skills');
   });
 
+  it('says how the hero is once, and then only where the cursor is', () => {
+    const { model, listen, go } = start();
+    listen();
+    expect(model.words).toBe('Rowan, 40 of 40 HP, 10 of 10 MP. Attack');
+    go('down');
+    expect(model.words).toBe('Skills');
+    go('ok', 'back');
+    expect(model.words).toBe('Skills');
+    go('up');
+    expect(model.words).toBe('Attack');
+    model.point('row', 3);
+    expect(model.words).toBe('Defend');
+    go('ok');
+    listen();
+    expect(model.words).toMatch(/^Rowan, .* HP, .* MP\. Attack$/);
+  });
+
   it('says why something cannot be done', () => {
     const { model, listen, go } = start({
       canFlee: false,
@@ -135,22 +153,42 @@ describe('the menu', () => {
   });
 
   it('shows skills with their cost, and greys out what is too expensive', () => {
-    const content = makeContent();
-    const { model, listen, go } = start({ party: [hero(content, 'rowan', 2, { mp: 3 })] });
+    const { skills } = makeContent();
+    const sparks = { ...(skills['sparks'] as GameContent['skills'][string]), description: 'Costly.' };
+    const content = makeContent({ skills: { ...skills, sparks } });
+    const { model, listen, go } = start({ content, party: [hero(content, 'rowan', 2, { mp: 3 })] });
     listen();
     go('down', 'ok');
     expect(model.menus).toHaveLength(2);
     expect(model.menu?.items.map(({ label, value, reason }) => [label, value, reason])).toEqual([
       ['smash', '3 MP', undefined],
       ['mend', '2 MP', undefined],
-      ['sparks', '4 MP', 'Not enough MP.'],
+      ['sparks', '4 MP', 'Costly. Not enough MP.'],
     ]);
     expect(model.words).toBe('smash: 3 MP. ');
     go('up');
-    expect(model.words).toBe('sparks: 4 MP. Not enough MP.');
+    expect(model.words).toBe('sparks: 4 MP. Costly. Not enough MP.');
     expect(sounds(go('ok', 'back'))).toEqual(['bump', 'cancel']);
     expect(model.menus).toHaveLength(1);
     expect(go('back')).toEqual([]);
+  });
+
+  it('knows whether there is a way back', () => {
+    const { model, listen, go } = start({ party: [0, 1].map(() => hero(makeContent(), 'rowan')) });
+    expect(model.canGoBack).toBe(false);
+    listen();
+    expect(model.canGoBack).toBe(false);
+    go('down', 'ok');
+    expect(model.canGoBack).toBe(true);
+    go('back', 'up', 'ok');
+    expect(model.canGoBack).toBe(true);
+    // Back to the hero before.
+    go('ok');
+    expect(model.activeHero).toBe(1);
+    expect(model.canGoBack).toBe(true);
+    go('back');
+    expect(model.activeHero).toBe(0);
+    expect(model.canGoBack).toBe(false);
   });
 
   it('can be used with a mouse', () => {
@@ -179,7 +217,7 @@ describe('orders', () => {
     expect(sounds(go('ok'))).toEqual(['confirm']);
     expect(model.menu).toBeNull();
     expect(model.menus).toHaveLength(1);
-    expect(model.lines).toEqual(['Rat A']);
+    expect(model.lines).toEqual(['Aim at Rat A?']);
     expect(model.words).toBe('Rat A');
     expect(sounds(go('right', 'right', 'right', 'up'))).toEqual(['cursor', 'cursor', 'cursor', 'cursor']);
     expect(model.picking).toEqual({ side: 'foes', index: 2 });
@@ -291,7 +329,7 @@ describe('orders', () => {
     game.listen();
     expect(game.model.heroes[0]?.ailments).toEqual(['Silenced']);
     game.go('down', 'ok');
-    expect(game.model.lines).toEqual(['Silenced: skills do not work.']);
+    expect(game.model.lines).toEqual([' Silenced: skills do not work.']);
   });
 });
 
@@ -307,8 +345,11 @@ describe('the story of a round', () => {
     expect(model.heroes[0]?.hp).toBe(40);
     expect(model.lines).toEqual(['Rowan acts!']);
     expect(signals).toContainEqual({ type: 'look', look: { who: { side: 'party', index: 0 }, kind: 'act' } });
+    expect(model.words).toBe('Rowan acts!');
     run(BEAT);
     expect(model.lines[1]).toMatch(/Rat takes \d+ damage\./);
+    // What has been read out already is not said again.
+    expect(model.words).toBe(model.lines[1]);
     listen();
     expect(model.heroes[0]?.hp).toBe(session.state.party[0]?.hp);
   });
@@ -338,7 +379,11 @@ describe('the story of a round', () => {
     go('down', 'down', 'down', 'ok');
     listen();
     expect(model.foes[0]?.isPreparing).toBe(true);
-    go('down', 'down', 'down', 'ok');
+    // The mark above its head is not the only thing that says so.
+    go('ok');
+    expect(model.lines).toEqual(['Aim at Rat?', 'It is getting ready for something terrible.']);
+    expect(model.words).toBe('Rat, getting ready for something terrible');
+    go('back', 'down', 'down', 'down', 'ok');
     listen();
     expect(model.foes[0]?.isPreparing).toBe(false);
   });
@@ -372,7 +417,7 @@ describe('the end', () => {
     });
     listen();
     go('ok', 'ok');
-    expect(listen().at(-1)).toMatch(/Victory! \/ 999 experience and \d gold\./);
+    expect(listen().at(-1)).toMatch(/Victory! \/ 999 XP and \d gold\./);
     expect(model.foes[0]?.isStanding).toBe(false);
     expect(model.isWaiting).toBe(true);
     expect(run(BEAT * 100)).toEqual([]);
@@ -380,6 +425,8 @@ describe('the end', () => {
     expect(signals).toContainEqual({ type: 'decided' });
     go('ok');
     expect(model.lines[0]).toBe('Rowan reaches level 2!');
+    // The same words as on the page for equipment.
+    expect(model.lines[1]).toMatch(/^Max HP \+\d+, .*Attack \+\d+, Defence \+\d+/);
     expect(model.heroes[0]?.level).toBeGreaterThan(1);
     while (model.isWaiting) {
       go('ok');
@@ -388,6 +435,16 @@ describe('the end', () => {
     expect(signals.at(-1)).toEqual({ type: 'over', events: [] });
     // It is over only once.
     expect(go('ok')).toEqual([]);
+  });
+
+  it('does not sound like a gift when the bag is full', () => {
+    const beat = (type: 'itemGained' | 'bagFull') =>
+      beatOf(makeContent(), { type, itemId: 'minor-potion', count: 1 }, () => '');
+    expect(beat('itemGained').soundId).toBe('item');
+    expect(beat('bagFull')).toMatchObject({
+      soundId: 'no-effect',
+      lines: ['You cannot carry another Minor Potion.'],
+    });
   });
 
   it('of a defeat says what was lost', () => {

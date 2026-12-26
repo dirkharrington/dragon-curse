@@ -178,10 +178,10 @@ export class Services {
     this.outside.speakers.playMusic(songId === null ? null : (this.content.songs[songId] ?? null));
   }
 
-  /** Presses the main button for one frame, for taps and clicks. */
-  tap(): void {
-    this.actions.press('tap', 'confirm');
-    this.actions.release('tap', 'confirm');
+  /** Presses a button for one frame, for taps and clicks. */
+  tap(action: 'confirm' | 'cancel' = 'confirm'): void {
+    this.actions.press('tap', action);
+    this.actions.release('tap', action);
   }
 
   /** Lets a mouse or a finger use a menu. */

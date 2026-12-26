@@ -118,13 +118,33 @@ describe('a battle', () => {
     await play.press('up', 'confirm');
     const [foe] = battle()?.foes ?? [];
     await play.hears(foe?.name ?? 'nobody');
-    // Clicking somewhere else picks nobody.
+    // Clicking somewhere else picks nobody, and so does the menu that waits behind.
     await play.click(20, 100);
+    await play.click(50, 181);
     expect(battle()?.round).toBe(1);
     // Pointing at an enemy and clicking it does.
     const count = battle()?.foes.length ?? 0;
     await play.click(count === 1 ? 192 : 155, 115);
     expect(battle()?.round).not.toBe(1);
+  });
+
+  it('has an arrow that goes back, for those who only have a mouse', async () => {
+    await meet();
+    await toOrders();
+    // There is nothing to go back to yet.
+    await play.click(20, 24);
+    await play.click(50, 153);
+    await play.hears('Hammer Blow');
+    // The first menu cannot be used while the second is open.
+    await play.click(50, 181);
+    expect(battle()?.round).toBe(1);
+    await play.click(20, 24);
+    await play.hears('Skills');
+    await play.click(50, 139);
+    await play.until(() => (play.spoken.at(-1) ?? '').startsWith(battle()?.foes[0]?.name ?? '?'));
+    await play.click(20, 24);
+    await play.hears('Attack');
+    expect(battle()?.round).toBe(1);
   });
 
   it('against a boss gives a warning before the worst attack', async () => {

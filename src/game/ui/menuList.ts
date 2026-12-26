@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 
-import { firstShown, type MenuItem, type MenuModel } from '../presenters/menu';
+import type { MenuItem, MenuModel } from '../presenters/menu';
 import { measure, type FontWidths } from '../presenters/text';
 import type { Size } from '../presenters/view';
 import { Label } from './label';
@@ -8,6 +8,8 @@ import { THEME } from './theme';
 
 const ROW_HEIGHT = THEME.font.lineHeight + 2;
 const VALUE_GAP = 16;
+/** How much of the window's edge can be tapped to see more of a list. */
+const EDGE = 12;
 
 /** What a list does with a mouse or a finger. */
 export interface Pointing {
@@ -42,15 +44,22 @@ interface Row {
   readonly zone: Phaser.GameObjects.Zone;
 }
 
+/** What shows that a list goes on, and leads there when it is tapped. */
+interface End {
+  readonly arrow: Phaser.GameObjects.Image;
+  readonly zone: Phaser.GameObjects.Zone;
+}
+
 /**
  * The lines of a menu with a cursor. Lines can also be pointed at and tapped.
- * When they do not all fit into the window, the list follows the cursor.
+ * When they do not all fit into the window, the list follows the cursor, and a
+ * tap on either end shows more of it.
  */
 export class MenuList extends Phaser.GameObjects.Container {
   readonly #model: MenuModel;
   readonly #fits: number;
   readonly #cursor: Phaser.GameObjects.Image;
-  readonly #arrows: readonly [up: Phaser.GameObjects.Image, down: Phaser.GameObjects.Image];
+  readonly #ends: readonly [up: End, down: End];
   readonly #rows: readonly Row[];
 
   constructor(
@@ -81,10 +90,25 @@ export class MenuList extends Phaser.GameObjects.Container {
       return { label, value, zone };
     });
     this.#cursor = new Phaser.GameObjects.Image(scene, 0, 0, 'sprites', 'ui/cursor').setOrigin(0, 0);
-    const arrow = (y: number): Phaser.GameObjects.Image =>
-      new Phaser.GameObjects.Image(scene, width, y, 'sprites', 'ui/more').setOrigin(1, 0.5);
-    this.#arrows = [arrow(-4).setFlipY(true), arrow(this.#fits * ROW_HEIGHT - 3)];
-    this.add([this.#cursor, ...this.#arrows]);
+    const end = (arrowY: number, zoneY: number, lineBeyond: () => number): End => {
+      const arrow = new Phaser.GameObjects.Image(scene, width, arrowY, 'sprites', 'ui/more');
+      const zone = new Phaser.GameObjects.Zone(scene, width / 2, zoneY, width, EDGE);
+      zone.setInteractive({ useHandCursor: true });
+      zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+        pointing.onPoint(lineBeyond());
+      });
+      return { arrow: arrow.setOrigin(1, 0.5), zone };
+    };
+    const bottom = this.#fits * ROW_HEIGHT - 3;
+    // One line stays in sight, so that nobody loses their place.
+    const page = this.#fits - 1;
+    const up = end(-4, -3 - EDGE / 2, () => Math.max(0, model.follow(this.#fits) - page));
+    const down = end(bottom, bottom + EDGE / 2, () =>
+      Math.min(model.items.length - 1, model.follow(this.#fits) + page * 2),
+    );
+    up.arrow.setFlipY(true);
+    this.#ends = [up, down];
+    this.add([this.#cursor, up.arrow, up.zone, down.arrow, down.zone]);
     window.add(this);
     this.refresh();
   }
@@ -92,7 +116,7 @@ export class MenuList extends Phaser.GameObjects.Container {
   /** Shows where the cursor is. It hides while something else has to be picked first. */
   refresh(isActive = true): this {
     const { items, index: at } = this.#model;
-    const first = firstShown(at, items.length, this.#fits);
+    const first = this.#model.follow(this.#fits);
     this.#cursor.setPosition(0, (at - first) * ROW_HEIGHT - 1).setVisible(isActive);
     this.#rows.forEach(({ label, value, zone }, index) => {
       const y = (index - first) * ROW_HEIGHT;
@@ -101,10 +125,13 @@ export class MenuList extends Phaser.GameObjects.Container {
       const isSelected = index === at && !isBlocked;
       label.setY(y).setVisible(isShown).setTone(isBlocked ? 'quiet' : isSelected ? 'accent' : 'normal');
       value.setY(y).setVisible(isShown).setTone(isSelected ? 'accent' : 'quiet');
-      zone.setY(y + 4).setActive(isShown);
+      // What cannot be seen cannot be tapped either.
+      zone.setY(y + 4).setVisible(isShown);
     });
-    this.#arrows[0].setVisible(first > 0);
-    this.#arrows[1].setVisible(first + this.#fits < items.length);
+    [first > 0, first + this.#fits < items.length].forEach((goesOn, index) => {
+      this.#ends[index]?.arrow.setVisible(goesOn);
+      this.#ends[index]?.zone.setVisible(goesOn);
+    });
     return this;
   }
 }

@@ -31,8 +31,11 @@ export class ItemsPage extends UsingPage {
   protected pick({ id }: PageRow): readonly PageSignal[] {
     const item = lookup(this.session.content.items, id, 'item');
     if (item.kind !== 'potion') {
-      // There is nothing to do with it but look.
-      return [sound('no-effect')];
+      // There is nothing to do with it but look. Gear says where it goes already.
+      if (item.kind === 'key') {
+        this.say(`${item.description} It cannot be used from the bag.`);
+      }
+      return [sound('bump')];
     }
     return this.use(
       item.target,

@@ -13,14 +13,13 @@ import { FoeFigure } from '../ui/foeFigure';
 import { HeroRow } from '../ui/heroRow';
 import { Label, type TextTone } from '../ui/label';
 import { MenuList, menuSize, type Pointing } from '../ui/menuList';
-import { THEME } from '../ui/theme';
+import { isLit, THEME } from '../ui/theme';
 import { Window } from '../ui/window';
 import { SCENES } from './keys';
 
-const { battle: LAYOUT, space: SPACE, font: FONT, time: TIME } = THEME;
+const { battle: LAYOUT, space: SPACE, font: FONT, time: TIME, more: MORE } = THEME;
 const PADDING = SPACE.window;
 const LINES = 2;
-const BLINK_MS = 400;
 
 const TONES: Partial<Readonly<Record<Look['kind'], TextTone>>> = {
   critical: 'accent',
@@ -43,6 +42,8 @@ export class BattleScene extends Phaser.Scene {
   #party!: Window;
   #message!: Window;
   #more!: Phaser.GameObjects.Image;
+  /** The arrow that takes back the last choice, for a mouse or a finger. */
+  #back!: Phaser.GameObjects.Container;
   #text: { readonly key: string; readonly labels: readonly Label[] } = { key: '', labels: [] };
   readonly #menus = new Map<MenuModel, OpenMenu>();
   #said = '';
@@ -124,8 +125,21 @@ export class BattleScene extends Phaser.Scene {
   #addMessage(): void {
     const { x, y, width } = LAYOUT.message;
     this.#message = new Window(this, x, y, { width, height: this.#messageHeight(LINES) });
-    this.#more = new Phaser.GameObjects.Image(this, width - 10, 0, 'sprites', 'ui/more');
-    this.#message.add(this.#more);
+    this.#more = new Phaser.GameObjects.Image(this, width - MORE.right, 0, 'sprites', 'ui/more');
+    this.#back = this.#makeBack();
+    this.#message.add([this.#more, this.#back]);
+  }
+
+  #makeBack(): Phaser.GameObjects.Container {
+    const arrow = new Phaser.GameObjects.Image(this, PADDING, PADDING + 1, 'sprites', 'ui/back');
+    const width = PADDING * 2 + arrow.width;
+    const height = this.#messageHeight(LINES);
+    const zone = new Phaser.GameObjects.Zone(this, width / 2, height / 2, width, height);
+    zone.setInteractive({ useHandCursor: true });
+    zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+      this.services.tap('cancel');
+    });
+    return new Phaser.GameObjects.Container(this, 0, 0, [arrow.setOrigin(0, 0), zone]);
   }
 
   #messageHeight(lines: number): number {
@@ -164,6 +178,17 @@ export class BattleScene extends Phaser.Scene {
     };
   }
 
+  /** Lets a mouse or a finger use a menu, but only while nothing is open in front of it. */
+  #pointingAtMenu(menu: MenuModel): Pointing {
+    const { onPoint, onTap } = this.services.pointingAt(menu);
+    const ifOpen = (react: (index: number) => void) => (index: number) => {
+      if (this.#model.menu === menu) {
+        react(index);
+      }
+    };
+    return { onPoint: ifOpen(onPoint), onTap: ifOpen(onTap) };
+  }
+
   // Keeping up with the model
 
   #sync(now: number): void {
@@ -182,7 +207,7 @@ export class BattleScene extends Phaser.Scene {
       );
     });
     this.#syncMessage();
-    this.#more.setVisible(isWaiting && now % (BLINK_MS * 2) < BLINK_MS);
+    this.#more.setVisible(isWaiting && isLit(now));
     this.#syncMenus();
     const { words } = this.#model;
     if (words !== this.#said && words !== '') {
@@ -192,22 +217,25 @@ export class BattleScene extends Phaser.Scene {
   }
 
   #syncMessage(): void {
-    const { lines } = this.#model;
-    const key = lines.join('\n');
+    const { lines, canGoBack } = this.#model;
+    const key = [canGoBack, ...lines].join('\n');
     if (key === this.#text.key) {
       return;
     }
     this.#text.labels.forEach((label) => {
       label.destroy();
     });
+    this.#back.setVisible(canGoBack);
     const { width } = LAYOUT.message;
-    const wrapped = lines.flatMap((line) => wrap(line, this.services.art.widths, width - PADDING * 2 - 8));
+    const left = PADDING + (canGoBack ? SPACE.cursor : 0);
+    const room = width - left - PADDING - MORE.room;
+    const wrapped = lines.flatMap((line) => wrap(line, this.services.art.widths, room));
     const height = this.#messageHeight(Math.max(LINES, wrapped.length));
     const labels = wrapped.map(
-      (line, index) => new Label(this, PADDING, PADDING + index * FONT.lineHeight, line),
+      (line, index) => new Label(this, left, PADDING + index * FONT.lineHeight, line),
     );
     this.#message.resize({ width, height }).add([...labels]);
-    this.#more.setY(height - 9);
+    this.#more.setY(height - MORE.bottom);
     this.#text = { key, labels };
   }
 
@@ -231,7 +259,7 @@ export class BattleScene extends Phaser.Scene {
     const window = isFirst
       ? new Window(this, SPACE.screen, LAYOUT.bottom - size.height, size)
       : new Window(this, LAYOUT.party.x, this.#party.y - SPACE.gap - size.height, size);
-    const open = { window, list: new MenuList(this, window, model, this.services.pointingAt(model)) };
+    const open = { window, list: new MenuList(this, window, model, this.#pointingAtMenu(model)) };
     this.#menus.set(model, open);
     return open;
   }
@@ -265,7 +293,7 @@ export class BattleScene extends Phaser.Scene {
       this.cameras.main.shake(TIME.look * 2, LAYOUT.shake / VIEW.width);
     }
     if (kind === 'critical' && !isGentle) {
-      this.cameras.main.flash(TIME.look, 255, 255, 255);
+      this.cameras.main.flash(TIME.look);
     }
     if (amount !== undefined) {
       const at =

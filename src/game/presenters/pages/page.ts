@@ -204,7 +204,7 @@ export abstract class Page {
       case 'hero': {
         const picker = this.#picker as Picker;
         const hasMoved = picker.index !== index;
-        picker.index = index;
+        this.#moveTo(picker, index);
         return hasMoved;
       }
       case 'tab':
@@ -252,7 +252,15 @@ export abstract class Page {
     return this.#picker === null ? part === 'row' || part === 'tab' : part === 'hero';
   }
 
-  /** Says something at the bottom of the page until the cursor moves. */
+  /** What was said about one hero does not hold for the next. */
+  #moveTo(picker: Picker, index: number): void {
+    if (picker.index !== index) {
+      picker.index = index;
+      this.#note = null;
+    }
+  }
+
+  /** Says something at the bottom of the page until the cursor moves or a button is pressed. */
   protected say(text: string): void {
     this.#note = text;
   }
@@ -303,7 +311,7 @@ export abstract class Page {
     if (rows.length === 0) {
       this.#list = null;
     } else if (this.#list === null || !isSame(this.#list.items, rows)) {
-      this.#list = new MenuModel(rows, this.#list?.index ?? this.#start);
+      this.#list = this.#list?.with(rows) ?? new MenuModel(rows, this.#start);
     }
     return this.#list;
   }
@@ -317,12 +325,9 @@ export abstract class Page {
         if (menu === null) {
           return [];
         }
-        const { reason } = menu.selected;
-        if (reason !== undefined) {
-          return [sound('bump')];
-        }
+        // Whatever was said before gives way to the reason, if there is one.
         this.#note = null;
-        return this.pick(menu.selected);
+        return menu.selected.reason === undefined ? this.pick(menu.selected) : [sound('bump')];
       }
       case 'up':
       case 'down':
@@ -395,7 +400,7 @@ export abstract class Page {
     if (index === picker.index) {
       return [];
     }
-    picker.index = index;
+    this.#moveTo(picker, index);
     return [sound('cursor')];
   }
 }
@@ -416,7 +421,7 @@ const sentences = (...parts: readonly string[]): string =>
 /** What the cursor of a page is on, in words. */
 const focusOf = ({ list, empty, side, detail, question, stepper }: PageView): string => {
   if (question !== null) {
-    return `${question.text} ${question.answers.selected.label}`;
+    return question.answers.selected.label;
   }
   if (stepper !== null) {
     return sentences(`${stepper.label}: ${stepper.count}`, stepper.total);
@@ -428,30 +433,57 @@ const focusOf = ({ list, empty, side, detail, question, stepper }: PageView): st
     return sentences(empty, detail);
   }
   const { label, value } = list.selected;
-  const line = value === undefined ? label : `${label}: ${value}`;
-  const facts = side?.kind === 'facts' ? side.facts.map(factWords).join(', ') : '';
-  return sentences(line, detail, facts);
+  return sentences(value === undefined ? label : `${label}: ${value}`, detail);
 };
+
+/** What stands at the side of a page, in words, and what tells it apart from what stood there before. */
+const sideOf = ({ side, list }: PageView): { readonly key: string; readonly text: string } => {
+  if (side === null) {
+    return { key: '', text: '' };
+  }
+  if (side.kind === 'party') {
+    const text = side.heroes.map((hero) => cardWords(hero, true)).join('. ');
+    return { key: text, text };
+  }
+  const { title, facts } = side;
+  const text = [...(title === list?.selected.label ? [] : [title]), ...facts.map(factWords)].join(', ');
+  // What a change would do belongs to the line, even when two lines do the same.
+  const isComparison = facts.some(({ next }) => next !== undefined);
+  return { key: [title, text, isComparison ? list?.index : ''].join(), text };
+};
+
+/** Whether something in front of the page has to be answered first. */
+const isCovered = ({ question, stepper, side }: PageView): boolean =>
+  question !== null || stepper !== null || (side?.kind === 'party' && side.cursor !== null);
 
 /** Puts pages into words, for people who cannot see them. */
 export class PageNarrator {
   #title = '';
   #tab = '';
+  #question = '';
   #focus = '';
+  #side = '';
 
   /** What to say now, or null when nothing is new. */
   tell(view: PageView): string | null {
     const title = view.corner === '' ? view.title : `${view.title}. ${view.corner}`;
     const tab = view.tabs[view.tab] ?? '';
+    const question = view.question?.text ?? '';
     const focus = focusOf(view);
+    const side = isCovered(view) ? { key: this.#side, text: '' } : sideOf(view);
+    const isElsewhere = title !== this.#title || tab !== this.#tab || question !== this.#question;
     const news = [
       title === this.#title ? '' : title,
       tab === this.#tab ? '' : tab,
-      focus === this.#focus && title === this.#title && tab === this.#tab ? '' : focus,
+      question === this.#question ? '' : question,
+      focus === this.#focus && !isElsewhere ? '' : focus,
+      side.key === this.#side ? '' : side.text,
     ];
     this.#title = title;
     this.#tab = tab;
+    this.#question = question;
     this.#focus = focus;
+    this.#side = side.key;
     return sentences(...news) || null;
   }
 }

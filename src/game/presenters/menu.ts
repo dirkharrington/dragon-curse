@@ -11,6 +11,8 @@ export interface MenuItem {
 /** A list with a cursor that wraps around at both ends. */
 export class MenuModel<Item extends MenuItem = MenuItem> {
   #index: number;
+  /** The first line in sight, for when only some of them fit. */
+  #first = 0;
 
   /**
    * Makes a list.
@@ -57,14 +59,26 @@ export class MenuModel<Item extends MenuItem = MenuItem> {
     this.#index = index;
     return true;
   }
+
+  /**
+   * The first line to show when only some fit. The list moves just as far as it
+   * has to, so that what is in sight can be pointed at without running away.
+   */
+  follow(fits: number): number {
+    const last = Math.max(0, this.list.length - fits);
+    this.#first = Math.min(Math.max(this.#first, this.#index - fits + 1), this.#index, last);
+    return this.#first;
+  }
+
+  /** The same list with other lines. The cursor and what is in sight stay where they were. */
+  with(items: readonly Item[]): MenuModel<Item> {
+    const next = new MenuModel(items, this.#index);
+    next.#first = this.#first;
+    return next;
+  }
 }
 
 /** A place in a list that goes on at the other end. */
 export function wrapAround(index: number, count: number): number {
   return ((index % count) + count) % count;
-}
-
-/** The first line to show when only some fit, so that the cursor stays in sight. */
-export function firstShown(index: number, count: number, fits: number): number {
-  return Math.max(0, Math.min(count - fits, index - Math.floor(fits / 2)));
 }

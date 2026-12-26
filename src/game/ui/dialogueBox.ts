@@ -6,7 +6,7 @@ import { measure, type FontWidths } from '../presenters/text';
 import { VIEW } from '../presenters/view';
 import { Label } from './label';
 import { MenuList, menuSize, type Pointing } from './menuList';
-import { THEME } from './theme';
+import { isLit, THEME } from './theme';
 import { Window } from './window';
 
 const { screen, window: padding, gap } = THEME.space;
@@ -16,7 +16,6 @@ const TOP = VIEW.height - screen - HEIGHT;
 const NAME_HEIGHT = THEME.font.lineHeight + 7;
 /** How far everything moves to have the box at the top of the screen. */
 const TO_TOP = screen + NAME_HEIGHT - 3 - TOP;
-const BLINK_MS = 400;
 
 interface Answers {
   readonly model: MenuModel;
@@ -44,7 +43,8 @@ export class DialogueBox extends Phaser.GameObjects.Container {
       { length: LINES_PER_PAGE },
       (_line, index) => new Label(scene, padding, padding + index * THEME.font.lineHeight, ''),
     );
-    this.#more = new Phaser.GameObjects.Image(scene, WIDTH - 10, HEIGHT - 9, 'sprites', 'ui/more');
+    const { right, bottom } = THEME.more;
+    this.#more = new Phaser.GameObjects.Image(scene, WIDTH - right, HEIGHT - bottom, 'sprites', 'ui/more');
     box.add([...this.#lines, this.#more]);
 
     this.#nameWindow = new Window(scene, screen + 6, TOP - NAME_HEIGHT + 3, { width: 60, height: NAME_HEIGHT });
@@ -67,7 +67,7 @@ export class DialogueBox extends Phaser.GameObjects.Container {
     this.#lines.forEach((label, index) => {
       label.setText(shown[index] ?? '');
     });
-    this.#more.setVisible(model.isPageComplete && model.menu === null && now % (BLINK_MS * 2) < BLINK_MS);
+    this.#more.setVisible(model.isPageComplete && model.menu === null && isLit(now));
 
     const speaker = model.speaker ?? '';
     this.#nameWindow.setVisible(speaker !== '');

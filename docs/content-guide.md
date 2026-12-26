@@ -136,6 +136,8 @@ To sell something, add it to the `stock` of a shop in `src/content/shops.ts`.
 
 New moves go into `src/content/skills.ts`. A move that hurts a lot needs a warning: give it a `windUp` that names the real blow as `next`. The content check insists on one for every boss.
 
+A battle has room for two words about what is wrong with a hero, such as "Poisoned Asleep". A test fails when the enemies of one group can cause more than that.
+
 A boss also needs a trial in `tools/play/trials.ts`, with the level and gear a player should have by then.
 
 ## Skills for heroes

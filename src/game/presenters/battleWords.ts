@@ -1,10 +1,11 @@
 import type { GameContent } from '../../content/types';
 import type { Who } from '../../core/battle/battle';
 import type { Skill, Status } from '../../core/battle/effects';
-import type { Stats } from '../../core/party/hero';
+import type { Power, Stats } from '../../core/party/hero';
 import type { GameEvent } from '../../core/state/events';
 import { lookup } from '../../core/state/lookup';
 import { messageOf } from './field';
+import { STAT_WORDS } from './party';
 
 /** Something to see on one of the fighters. */
 export interface Look {
@@ -63,11 +64,12 @@ const COST: Partial<Readonly<Record<Status, string>>> = {
   burn: 'The fire',
 };
 
-const STATS: Readonly<Record<keyof Stats, string>> = {
-  hp: 'HP',
-  mp: 'MP',
-  strength: 'strength',
-  toughness: 'toughness',
+/** What each stat of a hero adds to. The screens only ever name that. */
+const ADDS_TO: Readonly<Record<keyof Stats, keyof Power>> = {
+  hp: 'maxHp',
+  mp: 'maxMp',
+  strength: 'attack',
+  toughness: 'defence',
   agility: 'agility',
   wisdom: 'wisdom',
 };
@@ -252,16 +254,16 @@ export function beatOf(
     case 'battleWon':
       return {
         ...QUIET,
-        lines: ['Victory!', `${event.xp} experience and ${event.gold} gold.`],
+        lines: ['Victory!', `${event.xp} XP and ${event.gold} gold.`],
         isNew: true,
         soundId: 'victory',
         time: 'press',
       };
     case 'levelGained': {
       const { gain } = event;
-      const gains = (Object.keys(STATS) as (keyof Stats)[])
+      const gains = (Object.keys(ADDS_TO) as (keyof Stats)[])
         .filter((stat) => gain.stats[stat] > 0)
-        .map((stat) => `${STATS[stat]} +${gain.stats[stat]}`);
+        .map((stat) => `${STAT_WORDS[ADDS_TO[stat]]} +${gain.stats[stat]}`);
       return {
         ...QUIET,
         lines: [
@@ -297,7 +299,7 @@ export function beatOf(
         ...QUIET,
         lines: [(messageOf(event, content.items) as { text: string }).text],
         isNew: true,
-        soundId: 'item',
+        soundId: event.type === 'bagFull' ? 'no-effect' : 'item',
         time: 'press',
       };
     default:
