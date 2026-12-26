@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { newPiece } from '../../src/core/party/hero';
 import type { GameState } from '../../src/core/state/state';
+import { THEME } from '../../src/game/ui/theme';
 import { flags, ready } from './party';
 import { Player } from './player';
 
@@ -293,23 +294,6 @@ test.describe('the screens look as approved', () => {
     await picture(page, 'ship');
   });
 
-  test('a battle that changes with the light', async ({ page }) => {
-    const player = await Player.resume(page, {
-      ...TRIO,
-      position: { mapId: 'lamp-room', x: 11, y: 13, facing: 'up' },
-    });
-    const robot = player.plan;
-    player.plan = async (state) => {
-      const round = state.battle?.round ?? 0;
-      if (round === 1 || round === 4) {
-        await expect(player.spoken).toHaveText(/Rowan, .*\. Attack$/, { timeout: 20_000 });
-        await picture(page, round === 1 ? 'battle-light' : 'battle-dark');
-      }
-      return round < 4 ? state.party.map(() => ({ type: 'guard' })) : robot(state);
-    };
-    await player.visit('keeper-near-3');
-  });
-
   test('the boss', async ({ page }) => {
     const player = await Player.resume(page, {
       ...SEASONED,
@@ -328,6 +312,32 @@ test.describe('the screens look as approved', () => {
     await expect(player.spoken).toHaveText(/\. Attack$/);
     await picture(page, 'boss');
   });
+});
+
+// Needs a clock that goes on: one picture fades into the other.
+test('a battle that changes with the light', async ({ page }) => {
+  const player = await Player.resume(page, {
+    ...TRIO,
+    position: { mapId: 'lamp-room', x: 11, y: 13, facing: 'up' },
+  });
+  // Nobody has to see the end of this. When both pictures are taken, no more orders are given.
+  const both = new Promise<void>((resolve) => {
+    player.plan = async (state) => {
+      const round = state.battle?.round ?? 0;
+      if (round === 1 || round === 5) {
+        await expect(player.spoken).toHaveText(/Rowan, .*\. Attack$/, { timeout: 20_000 });
+        // The numbers of the last blows float away.
+        await page.waitForTimeout(THEME.time.float);
+        await picture(page, round === 1 ? 'battle-light' : 'battle-dark');
+      }
+      if (round === 5) {
+        resolve();
+        return new Promise(() => undefined);
+      }
+      return state.party.map(() => ({ type: 'guard' }));
+    };
+  });
+  await Promise.race([player.visit('keeper-near-3'), both]);
 });
 
 test('settings are kept for the next visit', async ({ page }) => {

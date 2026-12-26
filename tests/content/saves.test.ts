@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { GEAR_SLOTS, newPiece, type GearPiece } from '../../src/core/party/hero';
 import { readSave, summarise, type Save } from '../../src/core/save/save';
+import type { GameState } from '../../src/core/state/state';
 import { buildContent } from '../../tools/content/build';
 import { Robot } from '../../tools/play/robot';
 import { errandFor } from '../../tools/play/way';
@@ -31,7 +32,7 @@ const belongings = ({ state }: Save): unknown => ({
 });
 
 describe('saves from earlier versions', () => {
-  it.each(['milestone-2', 'milestone-3', 'chapter-2'])('are kept for %s', (part) => {
+  it.each(['milestone-2', 'milestone-3', 'chapter-2', 'chapter-3'])('are kept for %s', (part) => {
     expect(kept).toContain(`${part}-story.json`);
     expect(kept).toContain(`${part}-secrets.json`);
   });
@@ -49,17 +50,28 @@ describe('saves from earlier versions', () => {
     expect(errandFor(content, reading.save.state, 'brannoc').facing).not.toBeNull();
   });
 
-  it.each(['story', 'secrets'])('from the end of chapter 1 go on into the forest, %s', (route) => {
-    const text = readFileSync(join(folder, `milestone-3-${route}.json`), 'utf8');
-    const reading = readSave(content, text);
+  /** Goes on from the end of a chapter, as somebody would who comes back after an update. */
+  const goOn = (name: string, ids: readonly string[]): GameState => {
+    const reading = readSave(content, readFileSync(join(folder, `${name}.json`), 'utf8'));
     if (!reading.isOk) {
       throw new Error(reading.why);
     }
     const robot = new Robot(content, reading.save.state);
-    for (const id of ['wood-loop', 'wren', 'sorrel']) {
+    for (const id of ids) {
       robot.visit(id);
     }
-    expect(robot.state.party.map(({ id }) => id)).toEqual(['rowan', 'wren']);
-    expect(robot.state.flags).toMatchObject({ 'heard-of-oak': true });
+    return robot.state;
+  };
+
+  it.each(['story', 'secrets'])('from the end of chapter 1 go on into the forest, %s', (route) => {
+    const { party, flags } = goOn(`milestone-3-${route}`, ['wood-loop', 'wren', 'sorrel']);
+    expect(party.map(({ id }) => id)).toEqual(['rowan', 'wren']);
+    expect(flags).toMatchObject({ 'heard-of-oak': true });
+  });
+
+  it.each(['story', 'secrets'])('from the end of chapter 2 go on to the coast, %s', (route) => {
+    const { party, chapter } = goOn(`chapter-2-${route}`, ['osric']);
+    expect(party.map(({ id }) => id)).toEqual(['rowan', 'wren', 'osric']);
+    expect(chapter).toBe(3);
   });
 });

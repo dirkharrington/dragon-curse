@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import type { Hero } from '../../src/core/party/hero';
-import { findWay } from '../../tools/play/way';
+import { terrainAt, type WorldMap } from '../../src/core/world/map';
+import { findWay, type Place } from '../../tools/play/way';
 import { flags, ready } from './party';
 import { content, Player } from './player';
 
@@ -64,7 +65,7 @@ test('the lamp opens one way through the tower and shuts another', async ({ page
   expect(canGoUp()).toBe(true);
 
   // The lamp still burns after the page has been closed.
-  await comeBack(page, player, 'The Lighthouse');
+  await comeBack(page, player, 'Foot of the Lighthouse');
   await player.walkTo('lighthouse-rooms');
   await player.visit('chain-rooms-west');
   expect(player.state.flags).not.toHaveProperty('lamp-lit');
@@ -106,7 +107,9 @@ test('the ship sails, is still at sea after a break, and lands', async ({ page }
   await player.walkTo('grey-sound', ({ x, y }) => x === 21 && y === 12);
   await comeBack(page, player, 'The Grey Sound');
   // Land stops a ship, and a landing stage does not.
-  expect(findWay(content, player.state, ({ mapId, y }) => mapId === 'grey-sound' && y < 5)).toBeNull();
+  const sound = content.maps['grey-sound'] as WorldMap;
+  const isLand = (at: Place): boolean => at.mapId === sound.id && terrainAt(sound, at) !== 'sea';
+  expect(findWay(content, player.state, isLand)).toBeNull();
   await player.walkTo('gull-skerry');
   await player.visit('ember-nest');
   expect(player.state.bag['lost-ember']).toBe(1);

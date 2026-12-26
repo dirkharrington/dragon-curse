@@ -176,7 +176,7 @@ const drownedKeeper = (): Canvas => {
   const middle = 70;
   const canvas = new Canvas(width, height);
   // The lantern in his hand gives a cold light.
-  canvas.paint((x, y) => (dither(x, y) > 0.36 + Math.hypot(x - 16, y - 50) / 38 ? 'sky2' : null));
+  canvas.paint((x, y) => (dither(x, y) > 0.3 + Math.hypot(x - 17, y - 64) / 24 ? 'sky2' : null));
   const kelp: readonly Part[] = [[50, 54, 96], [58, 58, 108], [66, 60, 112], [74, 60, 108], [82, 57, 98], [88, 53, 88]].map(([x, top, foot], index) => ({
     ramp: KELP,
     balls: limb([x as number, top as number, 26, 4], [(x as number) + Math.sin(index) * 4, ((top as number) + (foot as number)) / 2, 27, 3], [(x as number) + Math.cos(index * 2) * 5, foot as number, 26, 1.4]),
@@ -216,9 +216,10 @@ const drownedKeeper = (): Canvas => {
 const tallowGhost = (): Canvas => {
   const [width, height] = [132, 120] as const;
   const canvas = new Canvas(width, height);
-  const flames: readonly (readonly [x: number, y: number, r: number])[] = [[12, 30, 5], [30, 10, 5], [66, 6, 7], [102, 9, 5], [121, 32, 5], [8, 70, 4], [125, 72, 4]];
+  const flames: readonly (readonly [x: number, y: number, r: number])[] = [[12, 30, 5], [30, 10, 5], [66, 10, 6], [102, 9, 5], [121, 32, 5], [8, 70, 4], [125, 72, 4]];
   canvas.paint((x, y) => {
-    const near = flames.reduce((most, [fx, fy, r]) => Math.max(most, 1 - Math.hypot(x - fx, y - fy) / (r * 3.6)), 0);
+    // No light reaches the edge of the picture, where it would be cut off.
+    const near = flames.reduce((most, [fx, fy, r]) => Math.max(most, 1 - Math.hypot(x - fx, y - fy) / Math.min(r * 3, fx, fy, width - fx)), 0);
     return dither(x, y) < near * 0.8 ? 'sky2' : null;
   });
   const drips: Ball[] = [];
