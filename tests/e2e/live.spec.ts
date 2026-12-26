@@ -12,6 +12,8 @@ test.skip(LIVE === undefined, 'needs LIVE_SITE');
 
 test('the game that is online is this one, and goes on without a connection', async ({ page, context }) => {
   test.setTimeout(300_000);
+  // Without this, an empty address would quietly test the copy on this computer.
+  expect(LIVE).toMatch(/^https?:\/\/.+\/$/);
   const address = `${LIVE as string}?seed=7`;
   // It can take a while until every machine that serves the site has the new version.
   await expect(async () => {
