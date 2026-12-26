@@ -131,20 +131,20 @@ place:
   - { prop: dragon-ribs-warm, at: [25, 15], when: '!ember-bones' }
   - { prop: dragon-ribs, at: [25, 15], when: ember-bones }
   - { prop: camel-lying, at: [19, 46], when: '!camel-found' }
-  - { prop: storm-wall, at: [31, 50], when: '!wind-called' }
-  - { prop: storm-wall-two, at: [32, 50], when: '!wind-called' }
-  - { prop: storm-wall, at: [33, 50], when: '!wind-called' }
-  - { prop: storm-wall-two, at: [34, 50], when: '!wind-called' }
-  - { prop: storm-wall, at: [35, 50], when: '!wind-called' }
-  - { prop: storm-wall-two, at: [36, 50], when: '!wind-called' }
-  - { prop: storm-wall, at: [37, 50], when: '!wind-called' }
-  - { prop: storm-wall-two, at: [31, 51], when: '!wind-called' }
-  - { prop: storm-wall, at: [32, 51], when: '!wind-called' }
-  - { prop: storm-wall-two, at: [33, 51], when: '!wind-called' }
-  - { prop: storm-wall, at: [34, 51], when: '!wind-called' }
-  - { prop: storm-wall-two, at: [35, 51], when: '!wind-called' }
-  - { prop: storm-wall, at: [36, 51], when: '!wind-called' }
-  - { prop: storm-wall-two, at: [37, 51], when: '!wind-called' }
+  - { prop: storm-wall, at: [31, 49], when: '!wind-called' }
+  - { prop: storm-wall-two, at: [32, 49], when: '!wind-called' }
+  - { prop: storm-wall, at: [33, 49], when: '!wind-called' }
+  - { prop: storm-wall-two, at: [34, 49], when: '!wind-called' }
+  - { prop: storm-wall, at: [35, 49], when: '!wind-called' }
+  - { prop: storm-wall-two, at: [36, 49], when: '!wind-called' }
+  - { prop: storm-wall, at: [37, 49], when: '!wind-called' }
+  - { prop: storm-wall-two, at: [31, 50], when: '!wind-called' }
+  - { prop: storm-wall, at: [32, 50], when: '!wind-called' }
+  - { prop: storm-wall-two, at: [33, 50], when: '!wind-called' }
+  - { prop: storm-wall, at: [34, 50], when: '!wind-called' }
+  - { prop: storm-wall-two, at: [35, 50], when: '!wind-called' }
+  - { prop: storm-wall, at: [36, 50], when: '!wind-called' }
+  - { prop: storm-wall-two, at: [37, 50], when: '!wind-called' }
   - { prop: mirage-palm, at: [52, 9] }
   - { prop: mirage-palm, at: [54, 8] }
   - { prop: mirage-palm, at: [56, 9] }
@@ -207,27 +207,27 @@ spots:
   - { id: ribs-5, at: [30, 16], on: search, script: warm-ribs }
   - { id: camel-lost, at: [19, 46], on: search, script: camel-lost, when: '!camel-found' }
   - { id: camel-lost-2, at: [20, 46], on: search, script: camel-lost, when: '!camel-found' }
-  - { id: storm-0, at: [31, 49], on: touch, script: storm, when: [heard-of-wind, stone-one, stone-two, stone-three, '!wind-called'] }
-  - { id: saw-storm-0, at: [31, 48], on: touch, script: saw-storm, when: ['!saw-storm', '!wind-called'] }
-  - { id: storm-wall-0, at: [31, 50], on: search, script: storm-wall, when: '!wind-called' }
-  - { id: storm-1, at: [32, 49], on: touch, script: storm, when: [heard-of-wind, stone-one, stone-two, stone-three, '!wind-called'] }
-  - { id: saw-storm-1, at: [32, 48], on: touch, script: saw-storm, when: ['!saw-storm', '!wind-called'] }
-  - { id: storm-wall-1, at: [32, 50], on: search, script: storm-wall, when: '!wind-called' }
-  - { id: storm-2, at: [33, 49], on: touch, script: storm, when: [heard-of-wind, stone-one, stone-two, stone-three, '!wind-called'] }
-  - { id: saw-storm-2, at: [33, 48], on: touch, script: saw-storm, when: ['!saw-storm', '!wind-called'] }
-  - { id: storm-wall-2, at: [33, 50], on: search, script: storm-wall, when: '!wind-called' }
-  - { id: storm-3, at: [34, 49], on: touch, script: storm, when: [heard-of-wind, stone-one, stone-two, stone-three, '!wind-called'] }
-  - { id: saw-storm-3, at: [34, 48], on: touch, script: saw-storm, when: ['!saw-storm', '!wind-called'] }
-  - { id: storm-wall-3, at: [34, 50], on: search, script: storm-wall, when: '!wind-called' }
-  - { id: storm-4, at: [35, 49], on: touch, script: storm, when: [heard-of-wind, stone-one, stone-two, stone-three, '!wind-called'] }
-  - { id: saw-storm-4, at: [35, 48], on: touch, script: saw-storm, when: ['!saw-storm', '!wind-called'] }
-  - { id: storm-wall-4, at: [35, 50], on: search, script: storm-wall, when: '!wind-called' }
-  - { id: storm-5, at: [36, 49], on: touch, script: storm, when: [heard-of-wind, stone-one, stone-two, stone-three, '!wind-called'] }
-  - { id: saw-storm-5, at: [36, 48], on: touch, script: saw-storm, when: ['!saw-storm', '!wind-called'] }
-  - { id: storm-wall-5, at: [36, 50], on: search, script: storm-wall, when: '!wind-called' }
-  - { id: storm-6, at: [37, 49], on: touch, script: storm, when: [heard-of-wind, stone-one, stone-two, stone-three, '!wind-called'] }
-  - { id: saw-storm-6, at: [37, 48], on: touch, script: saw-storm, when: ['!saw-storm', '!wind-called'] }
-  - { id: storm-wall-6, at: [37, 50], on: search, script: storm-wall, when: '!wind-called' }
+  - { id: storm-0, at: [31, 47], on: touch, script: storm, when: [heard-of-wind, stone-one, stone-two, stone-three, '!wind-called'] }
+  - { id: saw-storm-0, at: [31, 46], on: touch, script: saw-storm, when: ['!saw-storm', '!wind-called'] }
+  - { id: storm-wall-0, at: [31, 49], on: search, script: storm-wall, when: '!wind-called' }
+  - { id: storm-1, at: [32, 47], on: touch, script: storm, when: [heard-of-wind, stone-one, stone-two, stone-three, '!wind-called'] }
+  - { id: saw-storm-1, at: [32, 46], on: touch, script: saw-storm, when: ['!saw-storm', '!wind-called'] }
+  - { id: storm-wall-1, at: [32, 49], on: search, script: storm-wall, when: '!wind-called' }
+  - { id: storm-2, at: [33, 47], on: touch, script: storm, when: [heard-of-wind, stone-one, stone-two, stone-three, '!wind-called'] }
+  - { id: saw-storm-2, at: [33, 46], on: touch, script: saw-storm, when: ['!saw-storm', '!wind-called'] }
+  - { id: storm-wall-2, at: [33, 49], on: search, script: storm-wall, when: '!wind-called' }
+  - { id: storm-3, at: [34, 47], on: touch, script: storm, when: [heard-of-wind, stone-one, stone-two, stone-three, '!wind-called'] }
+  - { id: saw-storm-3, at: [34, 46], on: touch, script: saw-storm, when: ['!saw-storm', '!wind-called'] }
+  - { id: storm-wall-3, at: [34, 49], on: search, script: storm-wall, when: '!wind-called' }
+  - { id: storm-4, at: [35, 47], on: touch, script: storm, when: [heard-of-wind, stone-one, stone-two, stone-three, '!wind-called'] }
+  - { id: saw-storm-4, at: [35, 46], on: touch, script: saw-storm, when: ['!saw-storm', '!wind-called'] }
+  - { id: storm-wall-4, at: [35, 49], on: search, script: storm-wall, when: '!wind-called' }
+  - { id: storm-5, at: [36, 47], on: touch, script: storm, when: [heard-of-wind, stone-one, stone-two, stone-three, '!wind-called'] }
+  - { id: saw-storm-5, at: [36, 46], on: touch, script: saw-storm, when: ['!saw-storm', '!wind-called'] }
+  - { id: storm-wall-5, at: [36, 49], on: search, script: storm-wall, when: '!wind-called' }
+  - { id: storm-6, at: [37, 47], on: touch, script: storm, when: [heard-of-wind, stone-one, stone-two, stone-three, '!wind-called'] }
+  - { id: saw-storm-6, at: [37, 46], on: touch, script: saw-storm, when: ['!saw-storm', '!wind-called'] }
+  - { id: storm-wall-6, at: [37, 49], on: search, script: storm-wall, when: '!wind-called' }
   - { id: first-sand-33, at: [33, 4], on: touch, script: first-sand, when: '!first-sand' }
   - { id: first-sand-34, at: [34, 4], on: touch, script: first-sand, when: '!first-sand' }
   - { id: first-sand-35, at: [35, 4], on: touch, script: first-sand, when: '!first-sand' }

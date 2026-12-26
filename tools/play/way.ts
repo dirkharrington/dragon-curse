@@ -370,6 +370,9 @@ interface Standing {
 const leadsTo = (one: Standing, other: Standing): boolean =>
   one.flags === other.flags && one.search.order[other.search.found[0] as number] !== 0;
 
+/** Whoever has tried this many ways to set all the switches may stop. The mirrors of Qasr need 36. */
+const MOST_STANDINGS = 120;
+
 /**
  * What to use first when there is no way to somewhere: the chain, the lever or the
  * ship after which there is one, over as many of them as it takes. Null if none helps.
@@ -404,7 +407,9 @@ export function switchTowards(
         return first;
       }
       // The loop goes on with whatever is added here.
-      open.push(next);
+      if (open.push(next) === MOST_STANDINGS) {
+        return null;
+      }
     }
   }
   return null;

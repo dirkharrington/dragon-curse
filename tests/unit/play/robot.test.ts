@@ -103,6 +103,17 @@ describe('Robot', () => {
     expect(robot.diary.defeats).toBeGreaterThan(defeats);
   });
 
+  it('tries again as well if it was a question that led to the battle', () => {
+    const { field } = world.maps;
+    const spots = field?.spots.map((spot) => ({ ...spot, on: 'search' }));
+    const den = { ...world, maps: { ...world.maps, field: { ...field, spots } as never } };
+    const robot = new Robot(den, 1);
+    robot.train(2, 'field');
+    robot.visit('rats-nest');
+    expect(robot.diary.defeats).toBeGreaterThan(0);
+    expect(robot.state.flags).toEqual({ won: true });
+  });
+
   it('goes shopping after a defeat, before it tries again', () => {
     const robot = new Robot(world, 1);
     robot.train(3, 'field');
@@ -269,6 +280,67 @@ trade:
     robot.visit('rats-nest');
     expect(robot.state).toMatchObject({ battle: null, flags: { won: true } });
     expect(robot.diary.defeats).toBe(0);
+  });
+
+  it('travels from the nearest shrine to another one', () => {
+    const lamp = `
+bed:
+  - ask: Go?
+    options:
+      - { label: Stay, then: [{ set: stayed }] }
+      - { label: Travel, then: [{ travel: open }] }
+`;
+    const to = { mapId: 'island', x: 1, y: 0, facing: 'left' as const };
+    const roads = {
+      ...world,
+      maps: { ...world.maps, field: { ...world.maps['field'], zones: {} } as never },
+      scripts: { ...world.scripts, ...parseScripts('lamp.yaml', lamp) },
+      travel: [{ id: 'island', name: 'Island', region: 'Sea', about: 'Small.', to, when: [] }],
+    };
+    const robot = new Robot(roads, 1);
+    follow(robot, { stops: [{ travel: 'island' }] });
+    expect(robot.state).toMatchObject({ position: to, shrine: to, script: null, flags: {} });
+    expect(() => {
+      robot.travel('island');
+    }).toThrow('no shrine');
+  });
+
+  it('goes to a far shop by shrine as well, once it knows how, and back to sleep', () => {
+    const roads = `
+bed:
+  - rest: everyone
+  - shrine: here
+  - ask: Go?
+    options:
+      - { label: Stay, then: [Good night.] }
+      - { label: Travel, then: [{ travel: open }] }
+`;
+    const { field, island } = world.maps;
+    const bed = { mapId: 'field', x: 6, y: 1, facing: 'up' as const };
+    const harbour = { mapId: 'island', x: 0, y: 1, facing: 'up' as const };
+    const place = { region: 'Here', about: 'Small.', when: [] };
+    const far = {
+      ...world,
+      maps: {
+        ...world.maps,
+        field: { ...field, actors: field?.actors.filter(({ id }) => id !== 'trader') } as never,
+        island: map(ISLAND.replace('  ,,\n', '  ,,\n  ,,\n') + '  - { id: monk, sprite: pip, at: [1, 0], script: bed }\n'),
+      },
+      scripts: { ...world.scripts, ...parseScripts('roads.yaml', roads) },
+      travel: [
+        { ...place, id: 'field', name: 'Meadow', to: bed },
+        { ...place, id: 'island', name: 'Island', to: harbour },
+      ],
+    };
+    expect(island).toBeDefined();
+    const robot = new Robot(far, 1);
+    robot.train(3, 'field');
+    follow(robot, { stops: [{ travel: 'island' }, { travel: 'field' }] });
+    expect(robot.state.party[0]?.gear.weapon).toEqual(newPiece('hammer'));
+    robot.visit('rats-nest');
+    expect(robot.diary.defeats).toBeGreaterThan(0);
+    expect(robot.state.party[0]?.gear.weapon).toEqual(newPiece('sword'));
+    expect(robot.state).toMatchObject({ flags: { won: true }, position: { mapId: 'field' } });
   });
 
   it('gives up when it gets nowhere', () => {

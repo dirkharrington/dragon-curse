@@ -358,9 +358,10 @@ export function replyTo(content: Content, state: GameState, isGuessing = false):
   if (battle === null || open === null) {
     return { type: 'fight', orders: ordersFor(content, state) };
   }
-  const asker = lookup(content.enemies, (battle.foes[open.foe] as Foe).enemyId, 'enemy');
-  const { answers, right } = asker.riddles?.list[open.index] as Riddle;
-  return { type: 'answer', option: isGuessing ? (right + battle.round) % answers.length : right };
+  const { enemyId, hp } = battle.foes[open.foe] as Foe;
+  const { answers, right } = lookup(content.enemies, enemyId, 'enemy').riddles?.list[open.index] as Riddle;
+  // The health that somebody has left is as good as a throw of the dice.
+  return { type: 'answer', option: isGuessing ? (right + hp) % answers.length : right };
 }
 
 const heals = ({ type }: Skill['effects'][number]): boolean => type === 'heal';

@@ -251,11 +251,11 @@ still-water:
 
 desert-chest-one:
   - sound: chest
-  - { give: strong-potion, count: 3, once: desert-chest-one }
+  - { give: strong-potion, count: 2, once: desert-chest-one }
 
 desert-chest-two:
   - sound: chest
-  - { give: frost-glass, count: 3, once: desert-chest-two }
+  - { give: storm-glass, count: 4, once: desert-chest-two }
 
 # Nine Palms --------------------------------------------------------------------------------------
 
@@ -410,7 +410,7 @@ tent-guests:
 
 oasis-chest:
   - sound: chest
-  - { give: mana-tonic, count: 4, once: oasis-chest }
+  - { give: heartwood, count: 2, once: oasis-chest }
 
 # The Sea of Glass --------------------------------------------------------------------------------
 
@@ -444,7 +444,7 @@ noon-stairs:
 
 glass-chest-one:
   - sound: chest
-  - { give: strong-potion, count: 3, once: glass-chest-one }
+  - { give: frost-glass, count: 4, once: glass-chest-one }
 
 glass-chest-two:
   - sound: chest

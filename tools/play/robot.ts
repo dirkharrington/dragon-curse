@@ -9,7 +9,8 @@ import { lookup } from '../../src/core/state/lookup';
 import { isFree, leaderOf, type GameState } from '../../src/core/state/state';
 import { DIRECTIONS, stepFrom, type Direction, type Point } from '../../src/core/world/direction';
 import { canEnter } from '../../src/core/world/explore';
-import { terrainAt } from '../../src/core/world/map';
+import { terrainAt, type Position } from '../../src/core/world/map';
+import { isTravelOpen, travelPlaces } from '../../src/core/world/travel';
 import type { GameContent } from '../../src/content/types';
 import { beatOf } from '../../src/game/presenters/battleWords';
 import { beatMs } from '../../src/game/presenters/settings';
@@ -48,6 +49,8 @@ type Answer = number | ((line: Instruction) => boolean);
 
 /** How long things take, in seconds. */
 const TIME = { step: 0.16, door: 0.5, page: 0.6, letter: 1 / 25, order: 2.5, press: 1.2 } as const;
+/** It goes by shrine if that saves more steps than this. */
+const SHORTCUT = 60;
 /** More of anything than this means that the robot is going round in circles. */
 const PATIENCE = 60_000;
 
@@ -63,6 +66,10 @@ export class Robot {
   #isRetreating = false;
   /** What it has been sent to buy, whether it wants that itself or not. */
   #list: Extract<Command, { type: 'buy' }> | null = null;
+  /** The shrine it has been sent to. */
+  #journey: Extract<Command, { type: 'travel' }> | null = null;
+  /** Whether it has been told once that shrines lead to each other. */
+  #knowsShrines = false;
 
   constructor(
     private readonly content: GameContent,
@@ -111,6 +118,17 @@ export class Robot {
     this.visit(at);
   }
 
+  /** Goes to the nearest shrine, and from there straight to another one. */
+  travel(placeId: string): void {
+    const isTravel = ({ op }: Instruction): boolean => op === 'travel';
+    this.#journey = { type: 'travel', placeId };
+    if (!this.#goTo(this.#whereverThereIs(isTravel), isTravel)) {
+      throw new Error(`There is no shrine from which to go to "${placeId}"`);
+    }
+    this.#journey = null;
+    this.#knowsShrines = true;
+  }
+
   /** Fights on a map until the hero in front has reached a level. */
   train(level: number, mapId: string): void {
     while (this.level < level) {
@@ -153,8 +171,13 @@ export class Robot {
           if (this.#state.position.facing !== next.facing) {
             this.#do({ type: 'move', direction: next.facing });
           }
+          const { defeats } = this.diary;
           this.#do({ type: 'interact' });
           this.#settle(errand === null ? 0 : answer);
+          if (this.diary.defeats > defeats) {
+            this.#restock();
+            continue;
+          }
         }
         if (errand !== null) {
           return true;
@@ -223,6 +246,7 @@ export class Robot {
     }
     const isBed = ({ x, y }: Point): boolean => x === shrine.x && y === shrine.y;
     if (this.#state.position.mapId !== shrine.mapId || !isBed(this.#state.position)) {
+      this.#takeShortcut((state) => this.#wayTo(state, shrine.mapId, isBed));
       this.#isRetreating = true;
       this.#go((state) => this.#wayTo(state, shrine.mapId, isBed, shrine.facing));
       this.#isRetreating = false;
@@ -241,16 +265,42 @@ export class Robot {
     return way && { way, facing };
   }
 
-  /** Goes to the nearest person or thing whose script has a certain line. Tells whether there was any. */
-  #retreatTo(isWanted: (line: Instruction) => boolean): boolean {
-    const ids = Object.values(this.content.maps)
+  /** Every person and every thing whose script has a certain line. */
+  #whereverThereIs(isWanted: (line: Instruction) => boolean): readonly string[] {
+    return Object.values(this.content.maps)
       .flatMap(({ actors, spots }) => [...actors, ...spots])
       .filter(({ script }) => lookup(this.content.scripts, script, 'script').some(isWanted))
       .map(({ id }) => id);
+  }
+
+  /** Goes to the nearest of several people or things, without looking for a bed on the way. */
+  #goTo(ids: readonly string[], isWanted: (line: Instruction) => boolean): boolean {
     this.#isRetreating = true;
     const isDone = ids.length > 0 && this.#go((state) => nearestErrand(this.content, state, ids), isWanted);
     this.#isRetreating = false;
     return isDone;
+  }
+
+  /** Goes to the nearest person or thing whose script has a certain line. Tells whether there was any. */
+  #retreatTo(isWanted: (line: Instruction) => boolean): boolean {
+    const ids = this.#whereverThereIs(isWanted);
+    this.#takeShortcut((state) => nearestErrand(this.content, state, ids));
+    return this.#goTo(ids, isWanted);
+  }
+
+  /** Goes to another shrine first, if it is much nearer from there to wherever it has to go. */
+  #takeShortcut(find: (state: GameState) => Errand | null): void {
+    if (!this.#knowsShrines) {
+      return;
+    }
+    const stepsFrom = (position: Position): number =>
+      find({ ...this.#state, position })?.way.length ?? Infinity;
+    const [best] = travelPlaces(this.content, this.#state)
+      .map(({ id, to }) => ({ id, steps: stepsFrom(to) }))
+      .sort((a, b) => a.steps - b.steps);
+    if (best !== undefined && best.steps + SHORTCUT < stepsFrom(this.#state.position)) {
+      this.travel(best.id);
+    }
   }
 
   /** The step from a place onto a square where something may attack, if there is one. */
@@ -287,6 +337,9 @@ export class Robot {
     if (shop !== null && errand !== null) {
       this.#list = null;
       return errand;
+    }
+    if (this.#journey !== null && isTravelOpen(this.content, this.#state)) {
+      return this.#journey;
     }
     const wish =
       shop !== null

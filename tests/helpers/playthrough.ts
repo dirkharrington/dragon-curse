@@ -48,9 +48,11 @@ const GOALS: Readonly<Record<string, (robot: Robot) => void>> = {
       'names-back': true,
       'light-burns': true,
       'miners-home': true,
+      'noon-struck': true,
+      'asked-north': true,
     });
     expect(state.party.map(({ id }) => id)).toEqual(['rowan', 'wren', 'osric', 'tamsin']);
-    expect(state.position.mapId).toBe('dunmarrow');
+    expect(state.position.mapId).toBe('saltwick');
     expect(state.chapter).toBe(4);
   },
   secrets: ({ state }) => {

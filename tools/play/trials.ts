@@ -44,6 +44,14 @@ const IN_THE_MINES = {
   tamsin: { weapon: 'copper-rod', armour: 'glassblowers-coat', shield: 'round-of-oak' },
 } as const;
 
+/** What everyone can wear after a visit to the carpet of Qadir, and from the chests of the temple. */
+const IN_THE_DESERT = {
+  rowan: { weapon: 'dawnbrand', armour: 'jackal-plate', shield: 'sand-buckler' },
+  wren: { weapon: 'sirocco-bow', armour: 'dune-cloak', shield: 'boiler-plate' },
+  osric: { weapon: 'hour-staff', armour: 'dune-cloak', shield: 'boiler-plate' },
+  tamsin: { weapon: 'sun-prism', armour: 'dune-cloak', shield: 'sand-buckler' },
+} as const;
+
 /** Every boss of the game so far. */
 export const BOSS_TRIALS: readonly BossTrial[] = [
   {
@@ -103,6 +111,14 @@ export const BOSS_TRIALS: readonly BossTrial[] = [
     without: [
       { what: 'upgrades', changes: { forged: 0 } },
       { what: 'blows that break plates', changes: { avoid: 'breaking' } },
+    ],
+  },
+  {
+    id: 'sphinx',
+    ready: { level: 32, party: IN_THE_DESERT, forged: 3, bag: { 'strong-potion': 6, 'waking-salts': 2 } },
+    without: [
+      { what: 'upgrades', changes: { forged: 0 } },
+      { what: 'the answers', changes: { isGuessing: true } },
     ],
   },
 ];
@@ -200,6 +216,10 @@ export const ZONE_TRIALS: readonly { readonly id: string; readonly ready: Trial 
       forged: 2,
       bag: {},
     },
+  })),
+  ...['long-sand', 'glass-sea', 'qasr-upper', 'qasr-lower'].map((id, part) => ({
+    id,
+    ready: { level: 29 + part, party: IN_THE_MINES, forged: 3, bag: {} },
   })),
 ];
 

@@ -159,4 +159,24 @@ ambush:
     expect(switchTowards(quay, start, () => false)).toBeNull();
     expect(switchTowards(content, state, () => false)).toBeNull();
   });
+
+  it('stops looking some time, however many levers there are', () => {
+    const names = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+    const levers = names.map((name) => `${name}: [{ if: ${name}, then: [{ clear: ${name} }], else: [{ set: ${name} }] }]`);
+    const spots = names.map((id, x) => ({ x: x % 6, y: 1, when: [], id, on: 'search', script: id }));
+    const maze = {
+      ...quay,
+      maps: { ...quay.maps, field: { ...quay.maps['field'], props: [], spots } as never },
+      scripts: { ...quay.scripts, ...parseScripts('maze.yaml', levers.join('\n')) },
+    };
+    let tries = 0;
+    const isOpen = (): boolean => {
+      tries += 1;
+      return false;
+    };
+    expect(switchTowards(maze, start, isOpen)).toBeNull();
+    expect(tries).toBeGreaterThan(36);
+    // Eight levers can stand in 256 ways.
+    expect(tries).toBeLessThan(200);
+  });
 });

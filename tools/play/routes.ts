@@ -8,6 +8,8 @@ export type Stop =
       /** Which answer to give there, if it is not the first. */
       readonly answer?: number;
     }
+  /** Goes to the nearest shrine, and from there to another one. */
+  | { readonly travel: string }
   /** Fights on a map until the hero in front has reached a level. */
   | { readonly train: number; readonly on: string }
   /** Buys something for somebody else, unless there is enough of it in the bag. */
@@ -69,6 +71,18 @@ export const ROUTES: readonly Route[] = [
       { train: 26, on: 'mine-deep' },
       { visit: 'idris', answer: 1 },
       ...visit('idris', 'mine-shrine', 'oske-beam', 'ironmaw', 'lift-up', 'coming-home-1', 'sand-gate'),
+      // The Sea of Glass
+      ...visit('first-sand-34', 'samira', 'qadir', 'oasis-shrine', 'stone-two', 'stone-one', 'stone-three'),
+      ...visit('storm-3', 'new-glass-1', 'qasr-shrine', 'qasr-down', 'deep-shrine'),
+      { train: 34, on: 'qasr-lower' },
+      { travel: 'oasis' },
+      ...visit('qadir', 'oasis-shrine'),
+      { visit: 'idris', answer: 1 },
+      ...visit('idris'),
+      { travel: 'qasr-lower' },
+      ...visit('sphinx-2', 'noon-anvil-1', 'noon-way-out'),
+      { travel: 'saltwick' },
+      ...visit('tarn-aboard'),
     ],
   },
   {
@@ -146,6 +160,27 @@ export const ROUTES: readonly Route[] = [
       ...visit('tull'),
       { visit: 'idris', answer: 1 },
       ...visit('idris', 'mine-shrine', 'ironmaw', 'ironmaw-rest-0', 'lift-up', 'coming-home-1', 'sand-gate'),
+      // The Sea of Glass
+      ...visit('first-sand-34', 'stone-one', 'mirage-1', 'tenth-palm', 'nobody', 'ribs-2'),
+      ...visit('lulu', 'samira', 'nour', 'qadir', 'oasis-chest', 'oasis-shrine', 'desert-chest-one', 'skull-1'),
+      ...visit('stone-two', 'desert-chest-two', 'baraka', 'camel-lost', 'stone-three', 'saw-storm-3'),
+      ...visit('nour', 'lulu', 'baraka', 'nour-well', 'good-well-1', 'storm-3'),
+      ...visit('new-glass-1', 'glass-chest-one', 'glass-ribs-0', 'glass-chest-two', 'glass-chest-three'),
+      ...visit('qasr-shrine', 'wall-name', 'wall-shadow', 'wall-fire', 'wall-wind', 'qasr-chest-one'),
+      ...visit('qasr-chest-two', 'qasr-chest-three', 'moon-table', 'recipe-mirage', 'qasr-down'),
+      ...visit('wall-promise', 'wall-silence', 'wall-glass', 'wall-hole', 'ember-sundial'),
+      ...visit('qasr-chest-four', 'qasr-chest-five', 'qasr-chest-six', 'qasr-chest-seven', 'deep-shrine'),
+      { train: 30, on: 'qasr-lower' },
+      { travel: 'oasis' },
+      ...visit('samira', 'qadir', 'oasis-shrine'),
+      { visit: 'idris', answer: 1 },
+      ...visit('idris'),
+      { travel: 'qasr-lower' },
+      ...visit('sphinx-2', 'sphinx-2', 'noon-anvil-1', 'smiths-shelf', 'noon-way-out'),
+      { travel: 'aldercrest' },
+      ...visit('fenn'),
+      { travel: 'saltwick' },
+      ...visit('tarn-aboard'),
     ],
   },
 ];
@@ -155,6 +190,8 @@ export function follow(robot: Robot, { stops }: { readonly stops: readonly Stop[
   for (const stop of stops) {
     if ('visit' in stop) {
       robot.visit(stop.visit, stop.answer);
+    } else if ('travel' in stop) {
+      robot.travel(stop.travel);
     } else if ('train' in stop) {
       robot.train(stop.train, stop.on);
     } else if ('buy' in stop) {

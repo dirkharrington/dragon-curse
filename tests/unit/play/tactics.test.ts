@@ -334,10 +334,11 @@ describe('replyTo', () => {
     enemies: { ...content.enemies, Boss: { ...(content.enemies['Boss'] as Enemy), riddles } },
   });
   const state = battleWith(curious, ['Boss']);
-  const asked = (index: number, round = 1): GameState => ({
-    ...state,
-    battle: { ...(state.battle as Battle), round, riddle: { foe: 0, index } },
-  });
+  const asked = (index: number, hp = 20, round = 1): GameState => {
+    const battle = state.battle as Battle;
+    const foes = [{ ...(battle.foes[0] as Battle['foes'][number]), hp }];
+    return { ...state, battle: { ...battle, foes, round, riddle: { foe: 0, index } } };
+  };
 
   it('gives orders, or the right answer', () => {
     expect(replyTo(curious, state)).toEqual({ type: 'fight', orders: ordersFor(curious, state) });
@@ -346,7 +347,8 @@ describe('replyTo', () => {
   });
 
   it('can guess, and is right as often as chance has it', () => {
-    const options = [0, 1, 2].map((round) => replyTo(curious, asked(0, round), true));
+    // Even if there are always as many rounds between two questions as there are answers.
+    const options = [20, 16, 12].map((hp, time) => replyTo(curious, asked(0, hp, 3 * (time + 1)), true));
     expect(new Set(options.map((reply) => reply.type === 'answer' && reply.option))).toEqual(new Set([0, 1, 2]));
   });
 });

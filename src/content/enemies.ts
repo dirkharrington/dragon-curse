@@ -772,7 +772,7 @@ export const ENEMIES: readonly Enemy[] = [
     defence: 44,
     agility: 46,
     elements: { storm: 1.5 },
-    xp: 150,
+    xp: 80,
     gold: 115,
     drop: { itemId: 'sharp-fang', chance: 1 / 4 },
     moves: [
@@ -791,7 +791,7 @@ export const ENEMIES: readonly Enemy[] = [
     agility: 30,
     elements: { frost: 1.5, storm: 0.5 },
     immune: ['poison', 'burn'],
-    xp: 185,
+    xp: 100,
     gold: 140,
     drop: { itemId: 'frost-glass', chance: 1 / 4 },
     moves: [
@@ -811,7 +811,7 @@ export const ENEMIES: readonly Enemy[] = [
     wisdom: 52,
     elements: { frost: 1.5, storm: 0.5 },
     immune: ['poison', 'burn', 'stun'],
-    xp: 145,
+    xp: 75,
     gold: 95,
     drop: { itemId: 'storm-glass', chance: 1 / 4 },
     moves: [
@@ -830,7 +830,7 @@ export const ENEMIES: readonly Enemy[] = [
     agility: 18,
     elements: { storm: 1.5, fire: 0.5 },
     immune: ['poison', 'sleep'],
-    xp: 190,
+    xp: 100,
     gold: 150,
     drop: { itemId: 'old-steel', chance: 1 / 3 },
     moves: [
@@ -849,7 +849,7 @@ export const ENEMIES: readonly Enemy[] = [
     agility: 42,
     elements: { frost: 1.5, fire: 0.5 },
     immune: ['poison', 'sleep', 'burn'],
-    xp: 235,
+    xp: 125,
     gold: 170,
     drop: { itemId: 'heartwood', chance: 1 / 4 },
     moves: [
@@ -868,7 +868,7 @@ export const ENEMIES: readonly Enemy[] = [
     agility: 26,
     elements: { fire: 1.5 },
     immune: ['poison', 'sleep'],
-    xp: 200,
+    xp: 105,
     gold: 150,
     drop: { itemId: 'salve', chance: 1 / 3 },
     moves: [
@@ -881,13 +881,14 @@ export const ENEMIES: readonly Enemy[] = [
     id: 'sphinx',
     name: 'Sphinx',
     about: 'She has asked every traveller something for two thousand years. Then somebody asked her.',
-    hp: 3600,
-    attack: 226,
+    hp: 3500,
+    attack: 400,
     defence: 58,
     agility: 36,
-    wisdom: 48,
+    wisdom: 106,
+    elements: { fire: 0.5, storm: 0.5 },
     immune: ['sleep', 'stun', 'silence', 'poison'],
-    xp: 2200,
+    xp: 1500,
     gold: 2400,
     moves: [
       { skillId: 'raise-a-paw', weight: 0, every: 4 },

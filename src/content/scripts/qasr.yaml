@@ -147,7 +147,7 @@ qasr-chest-one:
 
 qasr-chest-two:
   - sound: chest
-  - { give: strong-potion, count: 3, once: qasr-chest-two }
+  - { give: old-steel, count: 5, once: qasr-chest-two }
 
 qasr-chest-three:
   - sound: chest
@@ -207,7 +207,7 @@ qasr-chest-six:
 
 qasr-chest-seven:
   - sound: chest
-  - { give: strong-potion, count: 4, once: qasr-chest-seven }
+  - { give: strong-potion, count: 2, once: qasr-chest-seven }
 
 asking-place:
   - It's warmer here. Somewhere in front of you somebody very large is breathing, in and out, and isn't asleep.
