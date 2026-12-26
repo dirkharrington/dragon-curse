@@ -17,11 +17,19 @@ export interface House {
   readonly floors?: number;
 }
 
-type Sign = 'anvil' | 'kettle' | 'shield' | 'flask' | 'lion' | 'flame';
+type Sign = 'anvil' | 'kettle' | 'shield' | 'flask' | 'lion' | 'flame' | 'bed' | 'blank';
 
 /** The picture on the board next to a door. */
 const signOf = (canvas: Canvas, sign: Sign, x: number, y: number): void => {
   switch (sign) {
+    case 'blank':
+      // Whatever was painted here has run off the wood.
+      canvas.rect(x - 4, y + 5, 3, 1, 'bark2').rect(x + 1, y + 8, 4, 1, 'bark2').set(x + 3, y + 11, 'bark2');
+      break;
+    case 'bed':
+      canvas.rect(x - 5, y + 3, 1, 8, 'bark0').rect(x + 4, y + 6, 1, 5, 'bark0').rect(x - 5, y + 7, 10, 2, 'sky1');
+      canvas.rect(x - 4, y + 5, 3, 2, 'stone4').rect(x - 1, y + 6, 5, 1, 'sky2');
+      break;
     case 'anvil':
       canvas.rect(x - 5, y + 4, 10, 2, 'stone0').rect(x - 2, y + 6, 4, 3, 'stone0').rect(x - 4, y + 9, 8, 2, 'stone0');
       break;

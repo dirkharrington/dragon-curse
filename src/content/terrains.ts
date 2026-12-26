@@ -32,5 +32,13 @@ export const TERRAINS: readonly TerrainEntry[] = [
   { id: 'castle-panel', letter: 'K', kind: 'plain', walkable: false },
   { id: 'crypt-floor', letter: 'u', kind: 'plain', walkable: true },
   { id: 'crypt-wall', letter: 'U', kind: 'wall', walkable: false },
+  // Thornwood, and the oldest tree in it
+  { id: 'moss', letter: 'm', kind: 'plain', walkable: true },
+  { id: 'trail', letter: 't', kind: 'blob', walkable: true },
+  { id: 'brook', letter: 'b', kind: 'blob', walkable: false },
+  { id: 'thicket', letter: 'F', kind: 'wall', walkable: false },
+  { id: 'heartwood-floor', letter: 'r', kind: 'plain', walkable: true },
+  { id: 'heartwood-wall', letter: 'X', kind: 'wall', walkable: false },
+  { id: 'sap', letter: 's', kind: 'blob', walkable: false },
   { id: 'void', letter: ' ', kind: 'plain', walkable: false },
 ];

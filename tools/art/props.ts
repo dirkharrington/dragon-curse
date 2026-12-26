@@ -5,6 +5,7 @@ import { RAMPS, type Colour, type Ramp } from './palette';
 import { limb, sculpt, type Ball, type Part } from './sculpt';
 import { buildTownProps } from './townProps';
 import { buildValeProps } from './valeProps';
+import { buildWoodProps } from './woodProps';
 
 const wood = RAMPS.wood;
 const stone = RAMPS.stone;
@@ -735,5 +736,6 @@ export function buildProps(): Record<string, Canvas> {
     ...buildValeProps(),
     ...buildTownProps(),
     ...buildCastleProps(),
+    ...buildWoodProps(),
   };
 }

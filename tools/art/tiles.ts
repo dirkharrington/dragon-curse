@@ -1,12 +1,12 @@
 import type { Terrain } from '../../src/core/world/map';
 import { TERRAINS } from '../../src/content/terrains';
-import { BLOB_MASKS } from '../../src/core/world/autotile';
 import type { TileSheet, TileRun } from '../../src/game/presenters/tiles';
 import { Canvas, noise } from './canvas';
 import { CASTLE_TILES } from './castleTiles';
 import type { Colour } from './palette';
-import { blob, eachMask, grass, GRASS_VARIANTS, still, TILE, wallTop, type Drawing } from './tileKit';
+import { blob, eachMask, grass, GRASS_VARIANTS, still, TILE, wallTop, water, type Drawing } from './tileKit';
 import { VALE_TILES } from './valeTiles';
+import { WOOD_TILES } from './woodTiles';
 
 export { TILE };
 
@@ -76,29 +76,6 @@ const cobble = blob(
   (x, y) => COBBLE_KEY[(COBBLES[y] as string)[x] as string] as Colour,
   (depth) => (depth < 1 ? 'stone0' : null),
 );
-
-/** Three pictures of moving water for every shape of shore. */
-const water =
-  (frame: number) =>
-  (mask: number): Canvas =>
-    blob(
-      1.8,
-      (x, y, depth) => {
-        const shift = [0, 5, 10][frame] as number;
-        const wave = (x + shift + (y >> 2) * 7) % 16;
-        if (depth < 3.4) return 'sky2';
-        if (y % 4 === 1 && wave < 5) return 'sky2';
-        if (y % 8 === 5 && wave > 11 && wave < 14) return 'sky3';
-        return 'sky1';
-      },
-      (depth, y, around) => {
-        const underBank = (around & 1) === 0 && y < 8;
-        if (depth < 1) return 'bark1';
-        if (underBank && depth < 3.6) return depth < 2.4 ? 'bark2' : 'bark0';
-        const foam = depth - (underBank ? 3.6 : 1);
-        return foam < 0.9 + (frame === 1 ? 0.5 : 0) ? 'sky3' : null;
-      },
-    )(mask);
 
 const planks = (variant: number): Canvas =>
   new Canvas(TILE, TILE).paint((x, y) => {
@@ -173,7 +150,7 @@ const DRAWINGS: Readonly<Record<string, Drawing>> = {
   path: still(eachMask(path)),
   cobble: still(eachMask(cobble)),
   soil: still(eachMask(soil)),
-  water: { tiles: [0, 1, 2].flatMap((frame) => eachMask(water(frame))), perFrame: BLOB_MASKS.length },
+  water: water(),
   planks: still([0, 1, 2].map(planks)),
   flagstone: still([0, 1].map(flagstone)),
   bridge: still([bridge()]),
@@ -184,6 +161,7 @@ const DRAWINGS: Readonly<Record<string, Drawing>> = {
   earth: still([0, 1, 2, 3].map(earth)),
   ...VALE_TILES,
   ...CASTLE_TILES,
+  ...WOOD_TILES,
   void: still([new Canvas(TILE, TILE).rect(0, 0, TILE, TILE, 'ink')]),
 };
 

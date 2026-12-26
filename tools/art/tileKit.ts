@@ -111,3 +111,32 @@ export interface Drawing {
 
 /** Pictures that do not move. */
 export const still = (tiles: readonly Canvas[]): Drawing => ({ tiles, perFrame: tiles.length });
+
+/** One picture of water for every shape of shore, at one moment of its movement. */
+const waterAt = (frame: number, ground: () => Canvas, shade: Colour): ((mask: number) => Canvas) =>
+  blob(
+    1.8,
+    (x, y, depth) => {
+      const shift = [0, 5, 10][frame] as number;
+      const wave = (x + shift + (y >> 2) * 7) % 16;
+      if (depth < 3.4) return 'sky2';
+      if (y % 4 === 1 && wave < 5) return 'sky2';
+      if (y % 8 === 5 && wave > 11 && wave < 14) return 'sky3';
+      return 'sky1';
+    },
+    (depth, y, around) => {
+      const underBank = (around & 1) === 0 && y < 8;
+      if (depth < 1) return 'bark1';
+      if (underBank && depth < 3.6) return depth < 2.4 ? 'bark2' : 'bark0';
+      const foam = depth - (underBank ? 3.6 : 1);
+      return foam < 0.9 + (frame === 1 ? 0.5 : 0) ? 'sky3' : null;
+    },
+    ground,
+    shade,
+  );
+
+/** Moving water, on whatever ground its banks are made of. */
+export const water = (ground: () => Canvas = () => grass(4), shade: Colour = 'leaf1'): Drawing => ({
+  tiles: [0, 1, 2].flatMap((frame) => eachMask(waterAt(frame, ground, shade))),
+  perFrame: BLOB_MASKS.length,
+});
