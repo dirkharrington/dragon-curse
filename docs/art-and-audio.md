@@ -32,6 +32,7 @@ All pictures share the 32 colours in `src/content/palette.ts`. They come in fami
 | `enemies.ts`, `roadEnemies.ts`, `cryptEnemies.ts`, `bosses.ts` | Everything that fights. The picture has the id of the enemy |
 | `backdrops.ts`, `title.ts` | Pictures that fill the screen |
 | `ui.ts` | Cursors, frames and marks |
+| `icon.ts` | The dragon's head that stands for the game on a home screen |
 
 The font is drawn in `tools/art/glyphs.txt`, where `#` is ink. A letter the font lacks fails the content check.
 

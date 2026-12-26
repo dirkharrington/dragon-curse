@@ -59,6 +59,11 @@ describe('buildArt', () => {
       'font.xml',
       'font-widths.json',
       'title.png',
+      'icon-64.png',
+      'icon-180.png',
+      'icon-192.png',
+      'icon-512.png',
+      'icon-any-shape.png',
     ]);
     expect(buildArt('/nowhere')).toEqual(first);
     const title = fromPng(first.get('title.png') as Buffer);

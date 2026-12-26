@@ -10,7 +10,9 @@ A role-playing game for the browser, in the spirit of the 16-bit classics. Rowan
 
 ## Play it
 
-You need [Node.js](https://nodejs.org) 22.12 or newer.
+**[Play in the browser](https://dirkharrington.github.io/dragon-curse/).** After the first visit it also opens without a connection, and you can [put it on a home screen](docs/player-guide.md#without-a-connection).
+
+To run it from this repository instead, you need [Node.js](https://nodejs.org) 22.12 or newer.
 
 ```bash
 npm install
@@ -53,6 +55,7 @@ The [player guide](docs/player-guide.md) explains battles, gear and saving, with
 | Adding people, maps, dialogue and items | [Content guide](docs/content-guide.md) |
 | The palette, sizes and replacing pictures | [Art and audio](docs/art-and-audio.md) |
 | Running and writing tests | [Testing](docs/testing.md) |
+| Putting the game online, and how it works offline | [Hosting](docs/hosting.md) |
 | What a save looks like, and how old ones stay readable | [Save format](docs/save-format.md) |
 | What the functions in `src/core` do | [The rules](docs/reference/api/README.md) |
 | The story to its end, the walkthrough and all secrets (spoilers) | [Story bible](docs/story-bible.md), [secrets and walkthrough](docs/secrets-and-walkthrough.md) |

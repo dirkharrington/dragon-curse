@@ -55,7 +55,7 @@ export class Player {
   }
 
   /** Opens the page and waits for the title. */
-  static async open(page: Page): Promise<void> {
+  static async open(page: Page, address = '/?seed=7'): Promise<void> {
     // Remembers everything that is said, because some of it is gone in a moment.
     await page.addInitScript(() => {
       const heard: string[] = [];
@@ -65,7 +65,7 @@ export class Player {
         new MutationObserver(() => heard.push(spoken.textContent)).observe(spoken, { childList: true });
       });
     });
-    await page.goto('/?seed=7');
+    await page.goto(address);
     await expect(page.locator('#spoken')).toHaveText(/^(New Game|Continue)$/);
   }
 
@@ -82,9 +82,9 @@ export class Player {
   }
 
   /** Starts a new game from the title and reads the opening, with text that appears at once. */
-  static async begin(page: Page): Promise<Player> {
+  static async begin(page: Page, address?: string): Promise<Player> {
     await Player.store(page, 'settings', '{"textSpeed":"instant"}');
-    await Player.open(page);
+    await Player.open(page, address);
     await page.keyboard.press('Enter', { delay: 50 });
     const { state, events } = beginGame(content, 7);
     const player = new Player(page, state);

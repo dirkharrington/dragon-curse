@@ -2,13 +2,14 @@ import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 
 import { contentPlugin } from './tools/vite/contentPlugin.ts';
+import { offlinePlugin } from './tools/vite/offlinePlugin.ts';
 
 const ALL = { lines: 100, branches: 100, functions: 100, statements: 100 };
 
 export default defineConfig({
   // Relative paths, so that a build runs from any folder of any site.
   base: './',
-  plugins: [contentPlugin()],
+  plugins: [contentPlugin(), offlinePlugin()],
   build: { target: 'es2023', chunkSizeWarningLimit: 2000 },
   test: {
     projects: [
@@ -41,7 +42,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts', 'tools/**/*.ts'],
-      exclude: ['src/main.ts', '**/*.d.ts', 'tools/build-*.ts', 'tools/check-*.ts'],
+      exclude: ['src/main.ts', 'src/worker.ts', '**/*.d.ts', 'tools/build-*.ts', 'tools/check-*.ts'],
       reporter: ['text', 'html', 'json-summary'],
       thresholds: {
         'src/core/**': ALL,

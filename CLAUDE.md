@@ -14,6 +14,7 @@ A browser RPG in TypeScript and Phaser 4. Read [the architecture](docs/architect
 - **Saves live for ever.** If `GameState` changes shape, follow [the save format](docs/save-format.md#changing-the-format). Never touch the files in `tests/saves`.
 - **Fights are measured.** After changing enemies, skills, gear or prices, run `npm run balance` and `npm run playthrough`.
 - **`fc.assert` returns a promise.** Always await it, or the test checks nothing.
+- **Every push to `main` goes online.** The job `publish` puts the tested build on [GitHub Pages](docs/hosting.md). A new file in `public` is kept for offline play by itself. Never load anything from another site.
 
 ## Before you push
 

@@ -6,7 +6,7 @@
 | Property | `tests/property` | Rules hold for 1,000 rounds of random play each |
 | Content | `tests/content` | The real story and maps have no broken references or dead ends, every route can be finished, every fight is fair, and old saves still open |
 | Browser | `tests/browser` | Input, sound and every screen work in Chromium |
-| End to end | `tests/e2e` | A robot plays the built game with the keyboard, and screens look as approved |
+| End to end | `tests/e2e` | A robot plays the built game with the keyboard, screens look as approved, and the game goes on when its site is switched off |
 
 ```bash
 npm test
@@ -72,6 +72,10 @@ npx playwright test --update-snapshots
 ```
 
 The tests ask for less motion, so water, arrows and the logo stand still. The words on the touch buttons are left out, because they use the font of the device (`tests/e2e/pictures.css`).
+
+## Without a connection
+
+`offline.spec.ts` starts its own small web server, `site.ts`, which behaves like GitHub Pages. It then switches the server off, gives it a new version, or half of one, and looks at what the player gets. All other browser tests block the worker, so that they always see the files of the last build.
 
 ## Small worlds
 

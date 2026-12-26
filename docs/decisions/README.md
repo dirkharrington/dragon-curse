@@ -62,6 +62,12 @@ Each entry says what was decided, why, and what it costs.
 **Why:** The game will keep changing while people play it. Nobody should lose hours to an update, or see a crash because of half a file.
 **Cost:** Every change to the state needs a step that upgrades old saves. [How](../save-format.md#changing-the-format).
 
+## A version is kept whole or not at all
+
+**Decided:** The game on the device is one complete version, checked file by file. It answers first, even with a connection, and a new version shows at the next visit.
+**Why:** Pictures and the lists that describe them must fit together. While a site is being updated, a browser can get old and new files at once. It also makes the game open at once on a slow connection.
+**Cost:** After an update, the first visit still shows the old version. Every update downloads all files again, about 3 MB.
+
 ## TypeScript 6, not 7
 
 **Decided:** TypeScript stays at 6.0.

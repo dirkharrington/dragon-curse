@@ -5,6 +5,7 @@ import { TRANSFER_WORDS } from './game/presenters/transfer';
 import { Speakers } from './platform/audio/speakers';
 import { ActionState } from './platform/input/actions';
 import { connectKeyboard, connectTouchPad } from './platform/input/devices';
+import { playOffline } from './platform/offline';
 import { Store } from './platform/store';
 import { TransferBox } from './platform/transfer';
 import './style.css';
@@ -51,5 +52,9 @@ startGame({
   isCalm: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   onReady: () => {
     document.body.classList.add('is-ready');
+    // Inside another page, that page decides what is kept.
+    if (import.meta.env.PROD && window.parent === window) {
+      void playOffline(() => navigator.serviceWorker, 'offline.js');
+    }
   },
 });

@@ -2,6 +2,12 @@
 
 Milestones are listed newest first.
 
+## Between milestones: online and offline
+
+- The game can be played at a public address, on GitHub Pages. Every tested change goes there by itself.
+- After the first visit it opens without a connection.
+- It can be put on a home screen, with the head of Cindermaw as its picture.
+
 ## Milestone 3: chapter 1 complete
 
 - The story of chapter 1 to its end: the road to the capital, the dragon, the king's curse, and the broken sword that turns out to have a name.

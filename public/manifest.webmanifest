@@ -1,0 +1,17 @@
+{
+  "name": "Dragon Curse",
+  "short_name": "Dragon Curse",
+  "description": "A role-playing game in the spirit of the 16-bit classics. Save a king turned to stone.",
+  "lang": "en",
+  "categories": ["games"],
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#1a1423",
+  "theme_color": "#1a1423",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icon-any-shape.png", "sizes": "384x384", "type": "image/png", "purpose": "maskable" }
+  ]
+}

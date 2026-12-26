@@ -82,6 +82,22 @@ There are three slots, under Save in the menu. The game also saves by itself in 
 
 Saves stay in your browser, on this device. To move one, or to keep it safe, choose **Export** under Save and copy the text. **Import** under Load brings it back anywhere.
 
+## Without a connection
+
+Open the game once with a connection and leave it open for a moment. From then on it opens without one, in the same browser. The game does not say when it is ready. To be sure before a journey, switch the connection off and reload.
+
+You can also keep it like an app:
+
+| Device | How |
+|---|---|
+| Android | In the browser's menu, choose **Add to Home screen** or **Install** |
+| iPhone, iPad | In Safari, choose **Share**, then **Add to Home Screen** |
+| Computer | In Chrome or Edge, click the install sign in the address bar |
+
+- **New versions** are fetched while you play and show the next time you open the game.
+- **On iPhone and iPad** the game on the home screen has its own saves. Move the ones from Safari with Export and Import.
+- **Safari forgets** what a site has kept, saves included, if you do not visit it for a week. The game on the home screen is not affected. Clearing the browser's data removes saves in every browser, so export the ones you care about.
+
 ## Making it comfortable
 
 | Setting | What it changes |

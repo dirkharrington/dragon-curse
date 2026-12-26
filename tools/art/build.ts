@@ -8,6 +8,7 @@ import type { Canvas } from './canvas';
 import { buildCharacters } from './characters';
 import { buildEnemies } from './enemies';
 import { buildFont, fontWidths, GLYPHS } from './font';
+import { drawIcon } from './icon';
 import { fromPng, toPng } from './png';
 import { buildProps } from './props';
 import { buildTiles } from './tiles';
@@ -65,5 +66,11 @@ export function buildArt(overrides: string): ReadonlyMap<string, Buffer | string
     ['font.xml', font.xml],
     ['font-widths.json', JSON.stringify(fontWidths(GLYPHS))],
     ['title.png', toPng(titleScene())],
+    ['icon-64.png', toPng(drawIcon(64))],
+    ['icon-180.png', toPng(drawIcon(60), 3)],
+    ['icon-192.png', toPng(drawIcon(64), 3)],
+    ['icon-512.png', toPng(drawIcon(64), 8)],
+    // Android cuts any shape out of this one, so the head keeps away from the edge.
+    ['icon-any-shape.png', toPng(drawIcon(96), 4)],
   ]);
 }

@@ -15,7 +15,14 @@ export default defineConfig({
   // Walking through every house takes a while, and longer on a slow machine.
   timeout: 90_000,
   reporter: 'list',
-  use: { baseURL: `http://localhost:${PORT}`, trace: 'off', timezoneId: 'UTC', contextOptions: { reducedMotion: 'reduce' } },
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    trace: 'off',
+    timezoneId: 'UTC',
+    contextOptions: { reducedMotion: 'reduce' },
+    // Only offline.spec.ts keeps the game on the device. The others need not download it twice.
+    serviceWorkers: 'block',
+  },
   webServer: {
     command: `npx vite preview --port ${PORT} --strictPort`,
     port: PORT,
