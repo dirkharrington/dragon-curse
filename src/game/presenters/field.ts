@@ -68,6 +68,8 @@ export interface Figure extends Point {
   readonly facing: Direction;
   /** 0 standing, 1 and 2 with one leg in front. */
   readonly frame: 0 | 1 | 2;
+  /** Set for a ship, which has no shadow at its feet. */
+  readonly isAfloat?: true;
 }
 
 /** What the dialogue box shows for an event, or null when it shows nothing. */
@@ -238,6 +240,7 @@ export class FieldModel {
       y: (from.y + (to.y - from.y) * progress) * TILE_SIZE,
       facing: position.facing,
       frame: this.#step === null ? 0 : frameOf(steps, progress),
+      ...(this.map.travel === 'ship' ? { isAfloat: true } : {}),
     };
   }
 
@@ -326,14 +329,15 @@ export class FieldModel {
   }
 
   /**
-   * Goes on after a battle or another page. The map may be another one now, because a
+   * Goes on after a battle or another page. The party may be somewhere else now, because a
    * lost battle ends at the last shrine.
    *
    * @param events What is left to show.
    */
   comeBack(events: readonly GameEvent[] = []): void {
     this.#isAway = false;
-    if (this.#mapId !== this.state.position.mapId) {
+    const isElsewhere = events.some(({ type }) => type === 'mapChanged');
+    if (isElsewhere || this.#mapId !== this.state.position.mapId) {
       this.#mapId = this.state.position.mapId;
       this.#trail = [];
       this.#forgetScene();

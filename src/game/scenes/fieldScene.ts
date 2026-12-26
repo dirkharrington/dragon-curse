@@ -292,7 +292,10 @@ export class FieldScene extends Phaser.Scene {
       .setFrame(`character/${figure.sprite}/${figure.facing}/${figure.frame}`)
       .setPosition(x, y - FOOT_LIFT)
       .setDepth(y + depth);
-    body.shadow.setPosition(x, y - FOOT_LIFT).setDepth(y + THEME.depth.shadow);
+    body.shadow
+      .setPosition(x, y - FOOT_LIFT)
+      .setDepth(y + THEME.depth.shadow)
+      .setVisible(figure.isAfloat !== true);
   }
 
   #addBody(id: string): Body {

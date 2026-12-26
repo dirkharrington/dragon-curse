@@ -70,14 +70,14 @@ export const THEME = {
      * `number` is where numbers about a hero float, near the health. `name` and
      * `ailments` are the room for the name and for the words about what is wrong.
      */
-    party: { x: 98, width: 278, heroHeight: 16, number: 90, name: 40, ailments: 86 },
+    party: { x: 98, width: 278, heroHeight: 16, name: 40, ailments: 86 },
     /** How many lines of skills and items fit above the party. */
     lines: 5,
     /** How far an enemy leaps when it attacks, and shakes when it is hit. */
     leap: 7,
     shake: 4,
-    /** How far a number floats up. */
-    rise: 14,
+    /** How far a number floats up, from an enemy and from a hero, who must not be mistaken for the one above. */
+    rise: { foes: 14, party: 5 },
   },
   title: { logoY: 27, logoDrop: 60, menuX: 150, menuY: 170 },
   /** The two lines on the card between chapters. */

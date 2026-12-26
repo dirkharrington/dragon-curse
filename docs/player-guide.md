@@ -42,7 +42,7 @@ Some creatures cannot stand fire, frost or storm, and some hardly notice them. T
 | Sleep | You miss your turns until it passes or something hits you |
 | Silence | No skills that cost MP |
 | Stun | You miss one turn |
-| Weak | You deal a quarter less harm |
+| Weaker | You deal a quarter less harm |
 | Shielded | You take a quarter less harm. This one is good news |
 
 Every status ends with the battle.

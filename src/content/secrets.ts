@@ -94,7 +94,7 @@ export const SECRETS: readonly Secret[] = [
   {
     id: 'lost-heap',
     name: 'Where Lost Things Go',
-    place: 'Thornwood',
+    place: 'The Shifting Paths',
     about: 'Left shoes, a clock and a kite. Nobody has put them there. It is only where they go.',
     found: 'lost-heap',
     clues: [

@@ -149,28 +149,27 @@ export class ShopPage extends Page {
   /** Who could wear a piece, and what it would change. */
   #wearers(gear: Gear, piece: GearPiece): readonly Fact[] {
     const { content, state } = this.session;
-    return state.party.map((hero): Fact => {
+    return state.party.flatMap((hero): Fact[] => {
       const { name } = lookup(content.heroes, hero.id, 'hero');
       if (!canWear(hero, gear)) {
-        return { label: name, value: 'cannot use it' };
+        return [{ label: name, value: 'cannot use it' }];
       }
       const now = powerOf(content, hero);
       const then = powerWith(content, hero.id, hero.xp, {
         ...hero.gear,
         [gear.slot]: piece,
       });
-      const stat = mainStat(gear);
-      const [before, after] = [now[stat], then[stat]];
-      const fact = { label: `${name}: ${STAT_WORDS[stat]}`, value: String(before) };
-      return before === after
-        ? fact
-        : { ...fact, next: String(after), trend: after > before ? 'up' : 'down' };
+      return purposes(gear).map((stat): Fact => {
+        const [before, after] = [now[stat], then[stat]];
+        const fact = { label: `${name}: ${STAT_WORDS[stat]}`, value: String(before) };
+        return before === after
+          ? fact
+          : { ...fact, next: String(after), trend: after > before ? 'up' : 'down' };
+      });
     });
   }
 }
 
-/** The stat that a piece of gear is there for. */
-const mainStat = ({ bonus }: Gear): keyof Power =>
-  (Object.entries(bonus) as [keyof Power, number][]).reduce((best, entry) =>
-    entry[1] > best[1] ? entry : best,
-  )[0];
+/** The stats that a piece of gear is there for. What it costs is told on the page for equipment. */
+const purposes = ({ bonus }: Gear): readonly (keyof Power)[] =>
+  (Object.entries(bonus) as [keyof Power, number][]).flatMap(([stat, amount]) => (amount > 0 ? [stat] : []));

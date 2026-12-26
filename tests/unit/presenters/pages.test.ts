@@ -353,11 +353,12 @@ describe('the shop', () => {
     press(page, 'down');
     expect(facts(page.view).slice(1)).toEqual(['Rowan: Attack 26', 'Wren: Attack 24 22 down']);
     press(page, 'down');
-    expect(facts(page.view)[1]).toBe('Rowan: Max HP 40 50 up');
+    expect(facts(page.view).slice(1, 3)).toEqual(['Rowan: Defence 8 14 up', 'Rowan: Max HP 40 50 up']);
   });
 
-  it('names the stat that a piece is there for', () => {
-    const cloak = { ...content.items['vest'], bonus: { defence: 6, agility: 1 } } as Gear;
+  it('names every stat that a piece is there for', () => {
+    // That it makes slower wits is told on the page for equipment.
+    const cloak = { ...content.items['vest'], bonus: { defence: 6, agility: 1, wisdom: -1 } } as Gear;
     const session = new Session(
       makeContent({
         items: { ...content.items, vest: cloak },
@@ -365,7 +366,10 @@ describe('the shop', () => {
       }),
       makeState(content, { script: { scriptId: 'trade', line: 0 } }),
     );
-    expect(facts(new ShopPage(session).view)[1]).toMatch(/^Rowan: Defence \d+ \d+ up$/);
+    expect(facts(new ShopPage(session).view).slice(1)).toEqual([
+      expect.stringMatching(/^Rowan: Defence \d+ \d+ up$/),
+      expect.stringMatching(/^Rowan: Agility \d+ \d+ up$/),
+    ]);
   });
 
   it('buys what the party does not need', () => {

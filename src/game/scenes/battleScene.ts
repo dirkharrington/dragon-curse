@@ -329,13 +329,19 @@ export class BattleScene extends Phaser.Scene {
       this.cameras.main.flash(TIME.look);
     }
     if (amount !== undefined) {
-      const at =
-        who.side === 'foes'
-          ? (this.#foes[who.index] as FoeFigure).head
-          : { x: this.#party.x + LAYOUT.party.number, y: this.#party.y + who.index * LAYOUT.party.heroHeight - SPACE.gap };
       const tone = TONES[kind] ?? (who.side === 'foes' ? 'normal' : 'worse');
-      floatNumber(this, at, String(amount), tone, isCalm);
+      const rise = isCalm ? 0 : LAYOUT.rise[who.side];
+      floatNumber(this, this.#numberAt(who, rise), String(amount), tone, rise);
     }
+  }
+
+  /** Where a number starts to rise: at the head of an enemy, or below its place in the row of a hero. */
+  #numberAt({ side, index }: Look['who'], rise: number): { readonly x: number; readonly y: number } {
+    if (side === 'foes') {
+      return (this.#foes[index] as FoeFigure).head;
+    }
+    const { x, y } = (this.#rows[index] as HeroRow).numberAt;
+    return { x: this.#party.x + x, y: this.#party.y + y + rise };
   }
 
   #leave(events: readonly GameEvent[]): void {

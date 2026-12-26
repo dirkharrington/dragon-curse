@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 
-import type { HeroCard } from '../presenters/party';
+import { FALLEN, type HeroCard } from '../presenters/party';
 import { Gauge } from './gauge';
 import { Label } from './label';
 import type { Pointing } from './menuList';
@@ -9,6 +9,8 @@ import { THEME } from './theme';
 const HP_WIDTH = 60;
 const MP_WIDTH = 50;
 const GAUGE_DROP = 10;
+/** From the top of a line to the middle of the large number beside it. */
+const NUMBER_DROP = 8;
 
 const { space, battle } = THEME;
 /** The right end of the line in a battle. What is wrong with a hero stands there. */
@@ -53,6 +55,11 @@ export class HeroRow extends Phaser.GameObjects.Container {
     this.add([this.#shield, this.#cursor, this.#name, this.#hp, this.#mp, this.#hpGauge, this.#mpGauge, this.#end]);
   }
 
+  /** Where numbers about this hero come to rest in a battle, seen from the party's window: right of the magic. */
+  get numberAt(): { readonly x: number; readonly y: number } {
+    return { x: this.x + MP_X + MP_WIDTH + space.gap + space.window * 2, y: this.y + NUMBER_DROP };
+  }
+
   /** Shows a hero. The marked one is the one the cursor is on, or whose turn it is. */
   show(card: HeroCard, mark: 'cursor' | 'active' | null): this {
     const { name, level, hp, maxHp, mp, maxMp, ailments, isShielded } = card;
@@ -66,7 +73,7 @@ export class HeroRow extends Phaser.GameObjects.Container {
     if (this.layout === 'tall') {
       this.#end.setText(`Level ${level}`);
     } else {
-      this.#end.setText(hp === 0 ? 'Fallen' : ailments.join(' ')).setTone('worse');
+      this.#end.setText(hp === 0 ? FALLEN : ailments.join(' ')).setTone('worse');
     }
     return this;
   }

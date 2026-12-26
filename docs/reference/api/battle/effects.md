@@ -32,6 +32,7 @@ How a status behaves.
 | <a id="property-endswhenhit"></a> `endsWhenHit` | `readonly` | `boolean` | Whether a blow ends it. |
 | <a id="property-hurts"></a> `hurts` | `readonly` | `number` | The share of all health it costs at the end of every round. |
 | <a id="property-mutes"></a> `mutes` | `readonly` | `boolean` | Whether it stops skills that cost magic. |
+| <a id="property-renews"></a> `renews` | `readonly` | `boolean` | Whether it can be given again before it has ended, and then lasts as long as at first. |
 | <a id="property-rounds"></a> `rounds` | `readonly` | readonly \[`number`, `number`\] | The fewest and the most rounds it lasts. |
 | <a id="property-skipsturn"></a> `skipsTurn` | `readonly` | `boolean` | Whether it costs the turn. |
 | <a id="property-takes"></a> `takes` | `readonly` | `number` | The share of all harm that gets through to its bearer. |

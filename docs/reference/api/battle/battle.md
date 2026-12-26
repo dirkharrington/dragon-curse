@@ -176,7 +176,7 @@ type BattleEvent =
 }
   | {
   amount: number;
-  by: Status | null;
+  by: Status | "thorn" | null;
   hp: number;
   isCritical: boolean;
   match: "weak" | "strong" | null;
@@ -185,6 +185,7 @@ type BattleEvent =
 }
   | {
   amount: number;
+  by?: "tide";
   hp: number;
   type: "healed";
   who: Who;
@@ -364,7 +365,7 @@ Something in the same round made the order impossible.
 ```ts
 {
   amount: number;
-  by: Status | null;
+  by: Status | "thorn" | null;
   hp: number;
   isCritical: boolean;
   match: "weak" | "strong" | null;
@@ -376,7 +377,7 @@ Something in the same round made the order impossible.
 | Name | Type | Description |
 | ------ | ------ | ------ |
 | `amount` | `number` | - |
-| `by` | [`Status`](effects.md#status) \| `null` | The status that caused it, or null for a blow. |
+| `by` | [`Status`](effects.md#status) \| `"thorn"` \| `null` | The status or the thorny gear that caused it, or null for a blow. |
 | `hp` | `number` | - |
 | `isCritical` | `boolean` | - |
 | `match` | `"weak"` \| `"strong"` \| `null` | Whether an element did more or less than usual. |
@@ -390,11 +391,20 @@ Something in the same round made the order impossible.
 ```ts
 {
   amount: number;
+  by?: "tide";
   hp: number;
   type: "healed";
   who: Who;
 }
 ```
+
+| Name | Type | Description |
+| ------ | ------ | ------ |
+| `amount` | `number` | - |
+| `by?` | `"tide"` | Set when it came out of a blow, with the tide in the blade. |
+| `hp` | `number` | - |
+| `type` | `"healed"` | - |
+| `who` | [`Who`](#who) | - |
 
 ***
 

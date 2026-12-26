@@ -203,6 +203,12 @@ describe('strength and shelter', () => {
       [1, 'shielded'],
     ]);
     expect(inBattle(state).conditions).toEqual([{ shielded: 4 }, { shielded: 4 }]);
+    // It can be put up again before it ends. What is bad cannot be made to last longer.
+    const again = fight(content, suffering(start, { shielded: 2 }, {}), [GUARD_UP, cast('shelter')]);
+    expect(eventsOf(again.events, 'afflicted').map(({ who }) => who.index)).toEqual([0, 1]);
+    expect(inBattle(again.state).conditions).toEqual([{ shielded: 4 }, { shielded: 4 }]);
+    const weak = changed(start, { foes: inBattle(start).foes.map((foe) => ({ ...foe, conditions: { weakened: 3 } })) });
+    expect(eventsOf(fight(content, weak, [GUARD_UP, cast('thorns')]).events, 'afflicted')).toEqual([]);
     const last = fight(content, suffering(start, { shielded: 1 }, { weakened: 1 }), [GUARD_UP, GUARD_UP]);
     expect(eventsOf(last.events, 'cured').map(({ status }) => status)).toEqual(['shielded', 'weakened']);
   });
@@ -331,7 +337,8 @@ describe('hidden tempers', () => {
     const { events } = fight(content, battleWith(content, ['Rat'], { party: thorny }), [GUARD_UP]);
     const [blow] = hurts(events, 'party');
     const [answer] = hurts(events, 'foes');
-    expect(answer?.amount).toBe(Math.max(1, Math.round((blow?.amount ?? 0) / 4)));
+    expect(answer).toMatchObject({ amount: Math.max(1, Math.round((blow?.amount ?? 0) / 4)), by: 'thorn' });
+    expect(blow?.by).toBeNull();
     const breath = fight(content, battleWith(content, ['Icicle'], { party: thorny }), [GUARD_UP]);
     expect(hurts(breath.events, 'foes')).toEqual([]);
   });
@@ -357,7 +364,7 @@ describe('hidden tempers', () => {
     const { events } = fight(content, battleWith(content, ['Knight'], { party: tidal }), [cast('smash'), GUARD_UP]);
     const [blow] = hurts(events, 'foes');
     expect(eventsOf(events, 'healed')).toMatchObject([
-      { who: { side: 'party', index: 0 }, amount: Math.round((blow?.amount ?? 0) / 8) },
+      { who: { side: 'party', index: 0 }, amount: Math.round((blow?.amount ?? 0) / 8), by: 'tide' },
     ]);
     // A spell does not go through the blade.
     const spell = fight(content, battleWith(content, ['Knight'], { party: tidal }), [cast('spark'), GUARD_UP]);

@@ -14,7 +14,18 @@ Milestones are listed newest first.
 - Three side quests and seven secrets, so eight and twenty in all.
 - Four new songs.
 - Saves from chapter 2 go on to the coast.
-- Changed: a hero who deals less harm is now called "Weak", because "Weakened" did not always fit next to a second word.
+- Changed: a hero who deals less harm is now called "Weaker", because "Weakened" did not always fit next to a second word.
+
+Version 0.5.1 fixes what the review of the screens found:
+
+- Whoever sits behind a desk can be spoken to across it.
+- Numbers in a battle stand in the row of the hero they are about, and can be read on pale creatures too.
+- Companions no longer stay behind when a lost battle ends at a shrine on the same map.
+- The shop shows everything a piece is good for, so wisdom as well as attack for a staff.
+- People who listen to the game hear how the whole party is at the start of every round.
+- Shelter can be renewed before it ends. Shelter and Stand Fast say exactly what they do.
+- A battle says so when thorns or the tide in a blade were at work.
+- The quest "Three Empty Lines" always says who is still missing.
 
 ## Milestone 4, first half: chapter 2
 

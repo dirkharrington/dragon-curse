@@ -63,9 +63,11 @@ const LOST_TURN: Partial<Readonly<Record<Status, string>>> = {
   stun: 'is stunned and cannot move.',
 };
 
-const COST: Partial<Readonly<Record<Status, string>>> = {
-  poison: 'The poison',
-  burn: 'The fire',
+/** What costs health without a blow. */
+const COST: Partial<Readonly<Record<Status | 'thorn', string>>> = {
+  poison: 'The poison costs',
+  burn: 'The fire costs',
+  thorn: 'The thorns cost',
 };
 
 /** What each stat of a hero adds to. The screens only ever name that. */
@@ -79,6 +81,9 @@ const ADDS_TO: Readonly<Record<keyof Stats, keyof Power>> = {
 };
 
 const QUIET: Beat = { lines: [], isNew: false, soundId: null, look: null, time: 0 };
+
+/** A name in the middle of a sentence, where "The Drowned Keeper" begins with a small letter. */
+export const amid = (name: string): string => name.replace(/^The /, 'the ');
 
 const joined = (names: readonly string[]): string =>
   names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1) as string}`;
@@ -126,7 +131,11 @@ export function beatOf(
       const skill = lookup(content.skills, event.skillId, 'skill');
       const isWarning = skill.effects.some(({ type }) => type === 'windUp');
       return {
-        lines: [skill.says.replaceAll('{name}', nameOf(event.who))],
+        lines: [
+          skill.says.replaceAll('{name}', (_name, at: number) =>
+            at === 0 ? nameOf(event.who) : amid(nameOf(event.who)),
+          ),
+        ],
         isNew: true,
         soundId: soundOf(skill),
         look: at(event.who, isWarning ? 'warn' : 'act'),
@@ -175,8 +184,9 @@ export function beatOf(
       const name = nameOf(event.who);
       if (event.by !== null) {
         return {
-          lines: [`${COST[event.by] ?? 'It'} costs ${name} ${event.amount} HP.`],
-          isNew: true,
+          lines: [`${COST[event.by] ?? 'It costs'} ${amid(name)} ${event.amount} HP.`],
+          // Thorns answer a blow, so whose blow it was stays above.
+          isNew: event.by !== 'thorn',
           soundId: 'hurt',
           look: at(event.who, 'hurt', event.amount),
           time: 1,
@@ -199,7 +209,11 @@ export function beatOf(
     }
     case 'healed':
       return {
-        lines: [`${nameOf(event.who)} recovers ${event.amount} HP.`],
+        lines: [
+          event.by === 'tide'
+            ? `The tide brings ${amid(nameOf(event.who))} ${event.amount} HP.`
+            : `${nameOf(event.who)} recovers ${event.amount} HP.`,
+        ],
         isNew: false,
         soundId: 'heal',
         look: at(event.who, 'heal', event.amount),
@@ -239,7 +253,7 @@ export function beatOf(
       };
     case 'unaffected':
       return {
-        lines: [`Nothing happens to ${nameOf(event.who)}.`],
+        lines: [`Nothing happens to ${amid(nameOf(event.who))}.`],
         isNew: false,
         soundId: 'no-effect',
         look: at(event.who, 'nothing'),
@@ -255,7 +269,7 @@ export function beatOf(
       };
     case 'regrowthStopped':
       return {
-        lines: [`The burnt parts of ${nameOf(event.who)} do not grow back.`],
+        lines: [`The burnt parts of ${amid(nameOf(event.who))} do not grow back.`],
         isNew: true,
         soundId: null,
         look: at(event.who, 'nothing'),
@@ -285,7 +299,7 @@ export function beatOf(
       };
     case 'coverBroken':
       return {
-        lines: [`The shield breaks, and ${nameOf(event.who)} stumbles!`],
+        lines: [`The shield breaks, and ${amid(nameOf(event.who))} stumbles!`],
         isNew: false,
         soundId: 'break',
         look: at(event.who, 'critical'),

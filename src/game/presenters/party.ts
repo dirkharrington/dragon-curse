@@ -25,9 +25,12 @@ export const STATUS_WORDS: Readonly<Record<Status, string>> = {
   sleep: 'Asleep',
   silence: 'Silenced',
   stun: 'Stunned',
-  weakened: 'Weak',
+  weakened: 'Weaker',
   shielded: 'Shielded',
 };
+
+/** What stands next to a hero without health. */
+export const FALLEN = 'Fallen';
 
 /** What a stat is called on the screen. */
 export const STAT_WORDS: Readonly<Record<keyof Power, string>> = {
@@ -72,7 +75,7 @@ export function cardWords(card: HeroCard, hasLevel = false): string {
     ...(hasLevel ? [`level ${level}`] : []),
     `${hp} of ${maxHp} HP`,
     `${mp} of ${maxMp} MP`,
-    ...ailments,
+    ...(hp === 0 ? [FALLEN] : ailments),
     ...(isShielded ? [STATUS_WORDS.shielded] : []),
   ].join(', ');
 }

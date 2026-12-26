@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Enemy, Who } from '../../../src/core/battle/battle';
-import { STATUSES } from '../../../src/core/battle/effects';
+import { STATUSES, type Skill } from '../../../src/core/battle/effects';
 import type { GameEvent } from '../../../src/core/state/events';
 import { beatOf, type Beat } from '../../../src/game/presenters/battleWords';
 import { makeContent } from '../../helpers/world';
@@ -47,6 +47,29 @@ describe('beatOf', () => {
     expect(line(blow({ by: 'poison' }))).toBe('The poison costs Rat 12 HP.');
     expect(line(blow({ by: 'burn' }))).toBe('The fire costs Rat 12 HP.');
     expect(line(blow({ by: 'sleep' }))).toBe('It costs Rat 12 HP.');
+  });
+
+  it('says what thorns and the tide did, below the blow that woke them', () => {
+    expect(tell(blow({ by: 'thorn' }))).toMatchObject({ lines: ['The thorns cost Rat 12 HP.'], isNew: false });
+    const healed = { type: 'healed', who: rowan, amount: 4, hp: 20 } as const;
+    expect(line(healed)).toBe('Rowan recovers 4 HP.');
+    expect(tell({ ...healed, by: 'tide' })).toMatchObject({ lines: ['The tide brings Rowan 4 HP.'], isNew: false });
+  });
+
+  it('writes "The" small in the middle of a sentence', () => {
+    const says = (text: string): string => {
+      const skills = { ...content.skills, attack: { ...content.skills['attack'], says: text } as Skill };
+      const event = { type: 'skillUsed', who: rat, skillId: 'attack' } as const;
+      return beatOf({ ...content, skills }, event, () => 'The Keeper').lines.join();
+    };
+    expect(says('{name} attacks!')).toBe('The Keeper attacks!');
+    expect(says('Out of the dark, {name} takes your arm.')).toBe('Out of the dark, the Keeper takes your arm.');
+    const keeper = (event: GameEvent): string => beatOf(content, event, () => 'The Keeper').lines.join();
+    expect(keeper({ type: 'unaffected', who: rat })).toBe('Nothing happens to the Keeper.');
+    expect(keeper({ type: 'coverBroken', who: rat })).toContain('and the Keeper stumbles');
+    expect(keeper({ type: 'regrowthStopped', who: rat })).toContain('parts of the Keeper');
+    expect(keeper(blow({ by: 'burn' }))).toBe('The fire costs the Keeper 12 HP.');
+    expect(keeper(blow({ match: 'weak' }))).toBe('That hurts a lot! The Keeper takes 12 damage.');
   });
 
   it('tells a good hit from a bad one', () => {

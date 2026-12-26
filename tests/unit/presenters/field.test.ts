@@ -522,12 +522,39 @@ describe('companions', () => {
     expect(lost.model.followers).toEqual([]);
   });
 
+  it('gather behind the hero also when the last shrine is on the same map', () => {
+    const base = makeContent();
+    const scripts = { ...base.scripts, leave: base.scripts['last-stand'] ?? [] };
+    const { model, session, run } = start(
+      {
+        ...at(2, 2, 'down'),
+        party: party.map((one) => ({ ...one, hp: 1 })),
+        shrine: { ...at(2, 0, 'down').position },
+      },
+      [],
+      makeContent({ scripts }),
+    );
+    run(16, go('down'));
+    run(STEP_MS, IDLE);
+    run(16, go('right'));
+    run(STEP_MS * 3, IDLE);
+    run(STEP_MS, IDLE);
+    expect(model.followers).toHaveLength(2);
+    let events: readonly GameEvent[] = [];
+    while (session.state.battle !== null) {
+      events = session.do({ type: 'fight', orders: party.map(() => ({ type: 'guard' })) });
+    }
+    model.comeBack(events.slice(events.findIndex(({ type }) => type === 'battleEnded') + 1));
+    expect(session.state.position).toMatchObject({ x: 2, y: 0 });
+    expect(model.followers).toEqual([]);
+  });
+
   it('are out of sight aboard a ship', () => {
     const sea = map('id: sea\nname: Sea\nmusic: calm\ntravel: ship\nground: |2\n  ~~~\n  ~~~\n  ~~~\n');
     const world = makeContent({ maps: { ...content.maps, sea } });
     const { model, run } = start({ position: { mapId: 'sea', x: 2, y: 0, facing: 'down' }, party }, [], world);
     run(16, go('down'));
-    expect(model.hero.sprite).toBe('ship');
+    expect(model.hero).toMatchObject({ sprite: 'ship', isAfloat: true });
     expect(model.followers).toEqual([]);
   });
 

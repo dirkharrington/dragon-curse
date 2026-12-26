@@ -184,7 +184,7 @@ keeper:
   - wait: 900
   - clear: lamp-lit
   - Where he stood there's a puddle, and in it a cap.
-  - Osric takes the book out of his bag. There was one empty line left in it. He writes slowly, and then there is none.
+  - Osric takes the book out of his bag, and opens it at the last line. He writes slowly. Now it isn't empty any more.
   - wait: 900
   - You reach into the lamp and take the letter out, as one takes a coal out of a fire. It doesn't hold on. It never belonged here.
   - sound: hammer

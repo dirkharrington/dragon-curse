@@ -6,7 +6,7 @@ import { skillsOf, type Hero } from '../../core/party/hero';
 import type { GameEvent } from '../../core/state/events';
 import { lookup } from '../../core/state/lookup';
 import type { Direction } from '../../core/world/direction';
-import { beatOf, type Look } from './battleWords';
+import { amid, beatOf, type Look } from './battleWords';
 import { MenuModel, wrapAround, type MenuItem } from './menu';
 import { cardOf, cardWords, STATUS_WORDS, type HeroCard } from './party';
 import type { Session } from './session';
@@ -116,6 +116,8 @@ export class BattleModel {
   #picking: OpenPicking | null = null;
   /** Whether the player has been told how the hero is who waits for an order. */
   #isIntroduced = false;
+  /** Whether nobody has an order for this round yet. Then the player is told how everybody is. */
+  #isRoundNew = true;
 
   constructor(
     private readonly session: Session,
@@ -143,7 +145,7 @@ export class BattleModel {
       }
       const foe = this.#foes[index] as Told;
       const what = stance(foe).join(' and ');
-      return [`Aim at ${foe.name}?`, ...(what === '' ? [] : [`${what[0]?.toUpperCase()}${what.slice(1)}.`])];
+      return [`Aim at ${amid(foe.name)}?`, ...(what === '' ? [] : [`${what[0]?.toUpperCase()}${what.slice(1)}.`])];
     }
     const menu = this.#menus.at(-1);
     if (menu === undefined) {
@@ -224,8 +226,10 @@ export class BattleModel {
     if (menu.kind !== 'root' || id === ALL_ATTACK) {
       return `${line}. ${reason ?? detail}`;
     }
-    const card = this.#isIntroduced ? [] : [cardWords(this.#cards[this.#hero] as HeroCard)];
-    return [...card, line, ...(reason === undefined ? [] : [reason])].join('. ');
+    // Whose turn it is comes last, right before what they can do.
+    const others = this.#isRoundNew ? this.#cards.filter((_card, index) => index !== this.#hero) : [];
+    const cards = this.#isIntroduced ? [] : [...others, this.#cards[this.#hero] as HeroCard];
+    return [...cards.map((card) => cardWords(card)), line, ...(reason === undefined ? [] : [reason])].join('. ');
   }
 
   /** Puts the cursor on an enemy, a hero or a line of the menu. Tells whether it moved. */
@@ -418,6 +422,7 @@ export class BattleModel {
 
   #askForOrders(): void {
     this.#orders = this.session.state.party.map(() => null);
+    this.#isRoundNew = true;
     this.#next(0);
   }
 
@@ -592,6 +597,7 @@ export class BattleModel {
 
   #order(order: Order): void {
     this.#orders[this.#hero] = order;
+    this.#isRoundNew = false;
     this.#next(this.#hero + 1);
   }
 

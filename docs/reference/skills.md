@@ -11,7 +11,7 @@ What the heroes learn, and at which level.
 | Rowan | 6 | Ringing Strike | 4 | A blow that rings like a bell. Often stuns. |
 | Rowan | 8 | Spark Shower | 6 | Hot sparks for everyone on the other side. |
 | Rowan | 10 | White Heat | 6 | The blade goes white, and so do the faces in front of it. |
-| Rowan | 13 | Stand Fast | 5 | Steps in front of the others for a round, and takes what was meant for them. |
+| Rowan | 13 | Stand Fast | 5 | Steps in front of the others for a round. Blows meant for one of them hit him instead, at half strength. |
 | Rowan | 17 | Quench | 7 | Hot steel and cold water. A blow of frost that often weakens. |
 | Wren | 3 | Pin Down | 4 | An arrow through the sleeve. Often weakens whoever wears it. |
 | Wren | 7 | Fire Arrow | 4 | What grows back does not grow back where it burns. |
@@ -20,7 +20,7 @@ What the heroes learn, and at which level.
 | Wren | 19 | Heartshot | 10 | One breath in, half a breath out. A single arrow, where it counts. |
 | Osric | 3 | Steady Hands | 5 | He has done this in a rowing boat, at night. Restores a great deal of HP. |
 | Osric | 6 | Cold Water | 5 | A wave, for one person only. Bites like frost. |
-| Osric | 10 | Shelter | 8 | Out of the wind, everybody. The whole party takes a quarter less harm for some rounds. |
+| Osric | 10 | Shelter | 8 | Out of the wind, everybody. The whole party takes a quarter less harm for five rounds. |
 | Osric | 14 | All Hands | 13 | Nobody is left out. Restores HP to the whole party. |
 | Osric | 18 | Not Yet | 14 | There is a line for this name, and it stays empty. Wakes somebody who has fallen. |
 | Osric | 21 | High Water | 15 | The sea asks nobody. A flood for everyone on the other side. |

@@ -26,6 +26,8 @@ export interface StatusRule {
   readonly deals: number;
   /** The share of all harm that gets through to its bearer. */
   readonly takes: number;
+  /** Whether it can be given again before it has ended, and then lasts as long as at first. */
+  readonly renews: boolean;
 }
 
 const HARMLESS = {
@@ -35,6 +37,7 @@ const HARMLESS = {
   mutes: false,
   deals: 1,
   takes: 1,
+  renews: false,
 } as const;
 
 /** The rules for every status. */
@@ -45,7 +48,7 @@ export const STATUS_RULES: Readonly<Record<Status, StatusRule>> = {
   silence: { ...HARMLESS, rounds: [3, 5], mutes: true },
   stun: { ...HARMLESS, rounds: [1, 1], skipsTurn: true },
   weakened: { ...HARMLESS, rounds: [4, 5], deals: 0.75 },
-  shielded: { ...HARMLESS, rounds: [5, 5], takes: 0.75 },
+  shielded: { ...HARMLESS, rounds: [5, 5], takes: 0.75, renews: true },
 };
 
 /** One thing that a skill or an item does to its target. */

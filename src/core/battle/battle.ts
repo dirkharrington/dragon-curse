@@ -144,10 +144,17 @@ export type BattleEvent =
       readonly isCritical: boolean;
       /** Whether an element did more or less than usual. */
       readonly match: 'weak' | 'strong' | null;
-      /** The status that caused it, or null for a blow. */
-      readonly by: Status | null;
+      /** The status or the thorny gear that caused it, or null for a blow. */
+      readonly by: Status | 'thorn' | null;
     }
-  | { readonly type: 'healed'; readonly who: Who; readonly amount: number; readonly hp: number }
+  | {
+      readonly type: 'healed';
+      readonly who: Who;
+      readonly amount: number;
+      readonly hp: number;
+      /** Set when it came out of a blow, with the tide in the blade. */
+      readonly by?: 'tide';
+    }
   | { readonly type: 'magicRestored'; readonly who: Who; readonly amount: number; readonly mp: number }
   | { readonly type: 'magicSpent'; readonly who: Who; readonly mp: number }
   | { readonly type: 'revived'; readonly who: Who; readonly hp: number }

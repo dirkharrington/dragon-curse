@@ -135,6 +135,27 @@ describe('the menu', () => {
     expect(model.words).toMatch(/^Rowan, .* HP, .* MP\. Attack$/);
   });
 
+  it('calls the fallen by that name, as the screen does', () => {
+    const content = calm();
+    const party = [hero(content, 'rowan'), hero(content, 'wren', 1, { hp: 0 })];
+    const { model, listen } = start({ content, party });
+    listen();
+    expect(model.words).toMatch(/^Wren, 0 of \d+ HP, \d+ of \d+ MP, Fallen\. Rowan, .* MP\. Attack$/);
+  });
+
+  it('says how everybody is when a round begins, and then only whose turn it is', () => {
+    const content = calm();
+    const party = [hero(content, 'rowan'), hero(content, 'wren', 1, { hp: 7 })];
+    const { model, listen, go } = start({ content, party });
+    listen();
+    expect(model.words).toMatch(/^Wren, 7 of \d+ HP, \d+ of \d+ MP\. Rowan, .* MP\. Attack$/);
+    go('down', 'down', 'down', 'down');
+    go('ok');
+    expect(model.words).toMatch(/^Wren, 7 of \d+ HP, \d+ of \d+ MP\. Attack$/);
+    go('back');
+    expect(model.words).toMatch(/^Rowan, .* MP\. Attack$/);
+  });
+
   it('says why something cannot be done', () => {
     const { model, listen, go } = start({
       canFlee: false,

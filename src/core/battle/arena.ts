@@ -177,8 +177,8 @@ export class Arena {
         return true;
       case 'afflict': {
         const { status, chance } = effect;
-        const isSafe =
-          target.immune.includes(status) || target.conditions[status] !== undefined;
+        const isLasting = target.conditions[status] !== undefined && !STATUS_RULES[status].renews;
+        const isSafe = target.immune.includes(status) || isLasting;
         if (isSafe || !this.dice.chance('battle', chance)) {
           return false;
         }
@@ -210,13 +210,13 @@ export class Arena {
   }
 
   /** Gives back health. Returns whether any was missing. */
-  #heal(target: Fighter, most: number): boolean {
+  #heal(target: Fighter, most: number, why: { readonly by?: 'tide' } = {}): boolean {
     const amount = Math.min(target.power.maxHp - target.hp, most);
     if (amount === 0) {
       return false;
     }
     target.hp += amount;
-    this.events.push({ type: 'healed', who: target.who, amount, hp: target.hp });
+    this.events.push({ type: 'healed', who: target.who, amount, hp: target.hp, ...why });
     return true;
   }
 
@@ -225,11 +225,11 @@ export class Arena {
     const { tide } = user.traits;
     const { thorns } = target.traits;
     if (tide > 0) {
-      this.#heal(user, Math.max(1, Math.round(dealt * tide)));
+      this.#heal(user, Math.max(1, Math.round(dealt * tide)), { by: 'tide' });
     }
     if (thorns > 0 && target.hp > 0 && user.hp > 0) {
       const amount = Math.max(1, Math.round(dealt * thorns));
-      this.#hurt(user, amount, { isCritical: false, match: null, by: null });
+      this.#hurt(user, amount, { isCritical: false, match: null, by: 'thorn' });
     }
   }
 

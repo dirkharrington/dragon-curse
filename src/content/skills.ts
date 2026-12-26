@@ -53,7 +53,8 @@ const HERO_SKILLS: readonly Skill[] = [
   {
     id: 'stand-fast',
     name: 'Stand Fast',
-    description: 'Steps in front of the others for a round, and takes what was meant for them.',
+    description:
+      'Steps in front of the others for a round. Blows meant for one of them hit him instead, at half strength.',
     cost: 5,
     target: 'self',
     effects: [{ type: 'standBefore' }],
@@ -146,7 +147,7 @@ const HERO_SKILLS: readonly Skill[] = [
   {
     id: 'shelter',
     name: 'Shelter',
-    description: 'Out of the wind, everybody. The whole party takes a quarter less harm for some rounds.',
+    description: 'Out of the wind, everybody. The whole party takes a quarter less harm for five rounds.',
     cost: 8,
     target: 'all-allies',
     effects: [{ type: 'afflict', status: 'shielded', chance: 1 }],
