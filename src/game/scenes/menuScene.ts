@@ -62,6 +62,7 @@ export abstract class MenuScene extends Phaser.Scene {
       },
     });
     this.#window = window;
+    this.services.actions.stopRepeating();
     this.#said = '';
     this.#hint = place.hint ?? '';
     if (this.#hint !== '') {

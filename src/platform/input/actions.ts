@@ -44,6 +44,8 @@ export class ActionState {
   #tapped: DirectionAction | null = null;
   #untilRepeat = 0;
   #repeated = false;
+  /** Whether the direction held was meant for something other than a cursor. */
+  #isStale = false;
 
   /** The direction held down. The one pressed last wins. */
   get direction(): DirectionAction | null {
@@ -58,7 +60,9 @@ export class ActionState {
   /** The direction for moving a cursor: once at first, then again while held. */
   get cursor(): DirectionAction | null {
     const direction = this.direction;
-    return direction !== null && (this.#fresh.has(direction) || this.#repeated) ? direction : null;
+    return direction !== null && (this.#fresh.has(direction) || (this.#repeated && !this.#isStale))
+      ? direction
+      : null;
   }
 
   /** A key, button or finger goes down. */
@@ -73,6 +77,7 @@ export class ActionState {
         this.#order.push(action);
         this.#tapped = action;
         this.#untilRepeat = FIRST_REPEAT_MS;
+        this.#isStale = false;
       }
     }
     this.#holders.set(action, holders.add(source));
@@ -84,6 +89,15 @@ export class ActionState {
     if (holders?.delete(source) === true && holders.size === 0) {
       this.#order = this.#order.filter((held) => held !== action);
     }
+  }
+
+  /**
+   * Keeps the direction held right now from moving a cursor until it is pressed
+   * again. Call this when a menu opens, or it would run off while the player
+   * still means to walk.
+   */
+  stopRepeating(): void {
+    this.#isStale = true;
   }
 
   /** Lets go of everything, for example when the window loses focus. */

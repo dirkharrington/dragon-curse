@@ -220,13 +220,18 @@ describe('the field', () => {
     await open(true);
     await begin();
     await readOn();
-    actions.press('walk', 'left');
+    actions.press('walk', 'down');
     await vi.waitFor(() => {
       expect(services.field?.isFree).toBe(false);
     }, WAIT);
     await press('cancel');
     await hears('Continue');
-    actions.release('walk', 'left');
+    // The direction is still held, but it was meant for walking.
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(spoken.at(-1)).toBe('Continue');
+    actions.release('walk', 'down');
+    await press('down');
+    await hears('Settings');
   });
 
   it('takes a click for a key, except when there is a question', async () => {

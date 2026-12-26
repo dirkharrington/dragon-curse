@@ -60,6 +60,10 @@ export class FieldScene extends Phaser.Scene {
 
   override update(time: number, delta: number): void {
     const { actions, settings } = this.services;
+    if (!this.#model.dialogue.isOpen) {
+      // Held to walk, so it must not pick an answer when a question comes up.
+      actions.stopRepeating();
+    }
     const signals = this.#model.update(
       delta,
       {

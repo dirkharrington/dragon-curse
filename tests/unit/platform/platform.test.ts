@@ -89,6 +89,23 @@ describe('ActionState', () => {
     expect(moves[1]).toBe(340);
     expect(moves.length).toBeGreaterThan(3);
   });
+
+  it('keeps a direction held for walking away from the cursor until it is pressed again', () => {
+    const state = new ActionState();
+    state.press('key', 'down');
+    state.endFrame(20);
+    state.stopRepeating();
+    for (let time = 0; time < 700; time += 20) {
+      expect(state.cursor).toBeNull();
+      expect(state.direction).toBe('down');
+      state.endFrame(20);
+    }
+    state.release('key', 'down');
+    state.press('key', 'down');
+    expect(state.cursor).toBe('down');
+    state.endFrame(400);
+    expect(state.cursor).toBe('down');
+  });
 });
 
 describe('padActions', () => {

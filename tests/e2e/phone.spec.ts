@@ -25,6 +25,7 @@ test('held sideways, the buttons lie beside the picture', async ({ page }) => {
   await page.setViewportSize({ width: 839, height: 412 });
   await page.goto('/?seed=7');
   await expect(page.locator('#spoken')).toHaveText('New Game');
+  await expect(page.locator('#pad .buttons button')).toHaveText(['Menu', 'OK']);
   const picture = await boxOf(page.locator('#game canvas'));
   for (const name of ['Up', 'Left', 'Right', 'Down', 'Menu', 'OK']) {
     const button = page.getByRole('button', { name });
