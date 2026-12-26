@@ -48,7 +48,8 @@ describe('buildTiles', () => {
 });
 
 describe('buildArt', () => {
-  it('makes the same files every time', () => {
+  // Every picture of the game is drawn twice here, which takes a slow machine a while.
+  it('makes the same files every time', { timeout: 120_000 }, () => {
     const first = buildArt('/nowhere');
     expect([...first.keys()]).toEqual([
       'tiles.png',

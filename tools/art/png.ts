@@ -13,14 +13,21 @@ const RGB_OF = Object.fromEntries(
   COLOURS.map((colour) => [colour, rgb(PALETTE[colour])]),
 ) as Record<Colour, readonly [number, number, number]>;
 
+/** The four bytes of every colour as one number, because that is much quicker to write. */
+const RGBA_OF = Object.fromEntries(
+  COLOURS.map((colour) => [colour, Number.parseInt(`${PALETTE[colour].slice(1)}ff`, 16)]),
+) as Record<Colour, number>;
+
 /** Turns a picture into the bytes of a PNG file, each pixel `scale` times as large. */
 export function toPng(canvas: Canvas, scale = 1): Buffer {
   const png = new PNG({ width: canvas.width * scale, height: canvas.height * scale });
+  png.data.fill(0);
   for (let y = 0; y < png.height; y += 1) {
     for (let x = 0; x < png.width; x += 1) {
       const colour = canvas.get(Math.floor(x / scale), Math.floor(y / scale));
-      const [r, g, b] = colour === null ? [0, 0, 0] : RGB_OF[colour];
-      png.data.set([r, g, b, colour === null ? 0 : 255], (y * png.width + x) * 4);
+      if (colour !== null) {
+        png.data.writeUInt32BE(RGBA_OF[colour], (y * png.width + x) * 4);
+      }
     }
   }
   return PNG.sync.write(png);

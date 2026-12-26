@@ -86,7 +86,15 @@ export class Canvas {
 
   /** Fills a shape given by its corners. */
   polygon(corners: readonly (readonly [number, number])[], colour: Colour): this {
-    return this.paint((x, y, current) => (insidePolygon(corners, x + 0.5, y + 0.5) ? colour : current));
+    const [across, down] = [corners.map(([x]) => x), corners.map(([, y]) => y)];
+    for (let y = Math.floor(Math.min(...down)); y < Math.max(...down); y += 1) {
+      for (let x = Math.floor(Math.min(...across)); x < Math.max(...across); x += 1) {
+        if (insidePolygon(corners, x + 0.5, y + 0.5)) {
+          this.set(x, y, colour);
+        }
+      }
+    }
+    return this;
   }
 
   /** Works out every pixel again from its place and what is there now. */
@@ -101,11 +109,12 @@ export class Canvas {
 
   /** Draws another picture on top. */
   draw(source: Canvas, x: number, y: number): this {
-    for (let row = 0; row < source.height; row += 1) {
-      for (let column = 0; column < source.width; column += 1) {
-        const colour = source.get(column, row);
-        if (colour !== null) {
-          this.set(x + column, y + row, colour);
+    // By number instead of by name, because this is done for every pixel of the game, and more than once.
+    for (let row = Math.max(0, -y); row < Math.min(source.height, this.height - y); row += 1) {
+      for (let column = Math.max(0, -x); column < Math.min(source.width, this.width - x); column += 1) {
+        const pixel = source.#pixels[row * source.width + column] as number;
+        if (pixel !== CLEAR) {
+          this.#pixels[(y + row) * this.width + x + column] = pixel;
         }
       }
     }
@@ -133,12 +142,12 @@ export class Canvas {
   /** Surrounds everything drawn so far with a line. The canvas needs a free edge. */
   outline(colour: Colour): this {
     const before = this.copy();
-    return this.paint((x, y, current) =>
-      current === null &&
-      (before.get(x - 1, y) ?? before.get(x + 1, y) ?? before.get(x, y - 1) ?? before.get(x, y + 1)) !==
-        null
-        ? colour
-        : current,
+    return this.paint(
+      (x, y, current) =>
+        current ??
+        ((before.get(x - 1, y) ?? before.get(x + 1, y) ?? before.get(x, y - 1) ?? before.get(x, y + 1)) === null
+          ? null
+          : colour),
     );
   }
 

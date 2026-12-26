@@ -12,11 +12,13 @@ export const shade = (ramp: Ramp, value: number, x: number, y: number): Colour =
 };
 
 /** How bright a pixel is, given lights as [x, y, reach, strength]. */
-export const lit = (x: number, y: number, lights: readonly (readonly [number, number, number, number])[]): number =>
-  lights.reduce(
-    (sum, [lx, ly, reach, strength]) => sum + strength * Math.max(0, 1 - Math.hypot(x - lx, (y - ly) * 1.25) / reach),
-    0,
-  );
+export const lit = (x: number, y: number, lights: readonly (readonly [number, number, number, number])[]): number => {
+  let sum = 0;
+  for (const [lx, ly, reach, strength] of lights) {
+    sum += strength * Math.max(0, 1 - Math.hypot(x - lx, (y - ly) * 1.25) / reach);
+  }
+  return sum;
+};
 
 /** The point of the floor that a pixel shows, so that its pattern runs into the distance. */
 export const onFloor = (x: number, y: number): readonly [number, number] => {
@@ -26,8 +28,11 @@ export const onFloor = (x: number, y: number): readonly [number, number] => {
 
 /** Noise without edges, for ground that has no pattern. */
 export const smooth = (x: number, y: number, seed: number): number => {
-  const [left, top] = [Math.floor(x), Math.floor(y)];
-  const [a, b] = [x - left, y - top].map((part) => part * part * (3 - 2 * part)) as [number, number];
-  const row = (at: number): number => noise(left, at, seed) * (1 - a) + noise(left + 1, at, seed) * a;
-  return row(top) * (1 - b) + row(top + 1) * b;
+  const left = Math.floor(x);
+  const top = Math.floor(y);
+  const a = (x - left) ** 2 * (3 - 2 * (x - left));
+  const b = (y - top) ** 2 * (3 - 2 * (y - top));
+  const upper = noise(left, top, seed) * (1 - a) + noise(left + 1, top, seed) * a;
+  const lower = noise(left, top + 1, seed) * (1 - a) + noise(left + 1, top + 1, seed) * a;
+  return upper * (1 - b) + lower * b;
 };
