@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Battle, Conditions } from '../../../src/core/battle/battle';
+import type { Battle, Conditions, Enemy } from '../../../src/core/battle/battle';
+import type { TemperId } from '../../../src/core/forge/tempers';
 import { newPiece } from '../../../src/core/party/hero';
 import type { GameState } from '../../../src/core/state/state';
 import { careFor, dressing, forging, needsRest, ordersFor, shopping } from '../../../tools/play/tactics';
@@ -91,6 +92,73 @@ describe('ordersFor', () => {
     expect(orderWith(9)).toMatchObject({ skillId: 'smash' });
     expect(orderWith(8)).toEqual(HIT);
     expect(orderWith(8, 'Boss')).toMatchObject({ skillId: 'smash' });
+  });
+
+  describe('against somebody special', () => {
+    const plan = content.heroes['wren'] as NonNullable<(typeof content.heroes)[string]>;
+    const skills = [
+      { level: 1, skillId: 'torch' },
+      { level: 1, skillId: 'smash' },
+      { level: 1, skillId: 'sparks' },
+    ];
+    /** A world in which both heroes know fire, and the boss is not like the others. */
+    const worldWith = (boss: Partial<Enemy>) =>
+      makeContent({
+        heroes: { rowan: { ...plan, id: 'rowan', skills }, wren: { ...plan, skills } },
+        skills: {
+          ...content.skills,
+          torch: {
+            ...content.skills['smash'],
+            id: 'torch',
+            effects: [{ type: 'strike', power: 1.2, element: 'fire' }],
+          } as never,
+        },
+        enemies: { ...content.enemies, Boss: { ...content.enemies['Boss'], ...boss } as never },
+      });
+    const ordersIn = (world: typeof content, temper: TemperId | null = null, wisdom = 9) => {
+      const party = ['rowan', 'wren'].map((id) => {
+        const one = hero(world, id, 1, { mp: wisdom });
+        return { ...one, gear: { ...one.gear, weapon: { ...newPiece('hammer'), temper } } };
+      });
+      return ordersFor(world, battleWith(world, ['Boss'], { party })).map((order) =>
+        order.type === 'skill' ? order.skillId : order.type,
+      );
+    };
+
+    it('burns what grows back, once a round', () => {
+      expect(ordersIn(worldWith({}))).toEqual(['smash', 'smash']);
+      expect(ordersIn(worldWith({ regrowth: 0.1 }))).toEqual(['sparks', 'smash']);
+      // A burning blade does it with every blow, so nothing has to be done about it.
+      expect(ordersIn(worldWith({ regrowth: 0.1 }), 'ember')).toEqual(['smash', 'smash']);
+    });
+
+    it('uses what hurts most', () => {
+      expect(ordersIn(worldWith({ defence: 0 }))).toEqual(['smash', 'smash']);
+      expect(ordersIn(worldWith({ defence: 24 }))).toEqual(['sparks', 'sparks']);
+      expect(ordersIn(worldWith({ defence: 0, elements: { fire: 1.5 } }))).toEqual(['sparks', 'sparks']);
+    });
+
+    it('notices what does not get through for now', () => {
+      const phase = { background: 'cellar', moves: [], steel: 1, magic: 0.1, nears: '', begins: '' };
+      const lit = { rounds: 2, list: [phase, { ...phase, steel: 0.1, magic: 1 }] };
+      const dark = { rounds: 2, list: [...lit.list].reverse() };
+      expect(ordersIn(worldWith({ phases: lit }))).toEqual(['smash', 'smash']);
+      expect(ordersIn(worldWith({ phases: dark }))).toEqual(['sparks', 'sparks']);
+    });
+  });
+
+  it('wakes whoever has fallen, once', () => {
+    const party = [
+      hero(content, 'rowan', 1, { hp: 4 }),
+      hero(content, 'wren', 1, { hp: 0 }),
+      hero(content, 'wren', 1),
+    ];
+    const start = battleWith(content, ['Rat'], { party, bag: { emberwake: 2, 'minor-potion': 1 } });
+    expect(ordersFor(content, start)).toEqual([
+      { type: 'item', itemId: 'emberwake', target: 1 },
+      { type: 'guard' },
+      { type: 'item', itemId: 'minor-potion', target: 0 },
+    ]);
   });
 
   it('helps with the smallest thing that is enough', () => {
@@ -201,6 +269,32 @@ describe('shopping', () => {
     expect(buying({ gold: 100, armoury: [newPiece('vest')] })).toMatchObject({ itemId: 'sword' });
     expect(buying({ gold: 55 })).toMatchObject({ itemId: 'minor-potion' });
     expect(buying({ gold: 20 })).toBeNull();
+  });
+
+  it('buys potions that are worth drinking', () => {
+    const grown = { party: [hero(content, 'rowan', 40)], gold: 500, armoury: [newPiece('vest')] };
+    const strong = makeContent({
+      items: {
+        ...content.items,
+        potion: { ...content.items['minor-potion'], id: 'potion', effects: [{ type: 'heal', amount: 100, perWisdom: 0 }] } as never,
+      },
+    });
+    const stock = ['minor-potion', 'potion'];
+    const buyingIn = (changes: Partial<GameState>) =>
+      shopping(strong, makeState(strong, changes), { ...shop, stock });
+    expect(buyingIn({ gold: 55 })).toMatchObject({ itemId: 'minor-potion' });
+    expect(buyingIn(grown)).toMatchObject({ itemId: 'potion' });
+    // The strongest there is has to do.
+    expect(shopping(strong, makeState(strong, grown), { ...shop, stock: ['minor-potion'] })).toMatchObject({
+      itemId: 'minor-potion',
+    });
+  });
+
+  it('keeps something for whoever falls, if there is anybody to give it', () => {
+    const party = [hero(content, 'rowan'), hero(content, 'wren')];
+    expect(buying({ gold: 55 }, ['emberwake'])).toBeNull();
+    expect(buying({ gold: 55, party }, ['emberwake'])).toMatchObject({ itemId: 'emberwake' });
+    expect(buying({ gold: 55, party, bag: { emberwake: 1 } }, ['emberwake'])).toBeNull();
   });
 
   it('buys what the next step at the forge still lacks', () => {

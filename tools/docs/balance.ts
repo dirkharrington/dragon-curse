@@ -41,13 +41,13 @@ Each number is the share of ${FIGHTS.boss} fights that were won.
 
 ${table(
   ['Boss', 'Level', 'With', 'As planned', 'Rounds', 'Unprepared', 'Stronger'],
-  bosses.map(({ id, ready, without, asPlanned, unprepared, stronger }) => [
+  bosses.map(({ id, ready, asPlanned, unprepared, stronger }) => [
     nameOfEnemy(id),
     String(ready.level),
     gearOf(ready),
     percent(asPlanned.won),
     asPlanned.rounds.toFixed(0),
-    `${percent(unprepared.won)} without ${without}`,
+    unprepared.map(({ what, outlook: seen }) => `${percent(seen.won)} without ${what}`).join(', '),
     percent(stronger.won),
   ]),
 )}

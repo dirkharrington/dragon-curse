@@ -19,9 +19,27 @@ moody-gate:
     then: [Not today.]
     else:
       - warp: [shed, 1, 1, down]
+toll-gate:
+  - pay: 5
+    then:
+      - warp: [shed, 1, 1, down]
+    else: [Next time.]
 loop:
   - warp: [field, 0, 0, down]
 `;
+
+/** The field with something next to the hero that happens to whoever steps on it. */
+const withGate = (script: string) =>
+  makeContent({
+    maps: {
+      ...content.maps,
+      field: {
+        ...content.maps['field'],
+        spots: [{ x: 3, y: 1, when: [], id: 'gate', on: 'touch', script }],
+      },
+    } as never,
+    scripts: { ...content.scripts, ...parseScripts('gate.yaml', GATES) },
+  });
 
 describe('findWay', () => {
   it('finds the shortest way, and none to where nobody can go', () => {
@@ -36,17 +54,18 @@ describe('findWay', () => {
   });
 
   it('knows which steps carry somebody off, but only if they always do', () => {
-    const [field, spot] = [content.maps['field'], { x: 3, y: 1, when: [] }];
-    const withGate = (script: string) =>
-      makeContent({
-        maps: { ...content.maps, field: { ...field, spots: [{ ...spot, id: 'gate', on: 'touch', script }] } } as never,
-        scripts: { ...content.scripts, ...parseScripts('gate.yaml', GATES) },
-      });
     const toShed = (script: string) => findWay(withGate(script), state, ({ mapId }) => mapId === 'shed');
     expect(toShed('gate')).toEqual(['right']);
-    expect(toShed('moody-gate')).toHaveLength(4);
+    expect(toShed('moody-gate')).toEqual(['right']);
+    const greeted = makeState(content, { flags: { greeted: true } });
+    expect(findWay(withGate('moody-gate'), greeted, ({ mapId }) => mapId === 'shed')).toHaveLength(4);
+    expect(toShed('toll-gate')).toHaveLength(4);
     expect(toShed('loop')).toHaveLength(4);
     expect(toShed('look')).toHaveLength(4);
+    // Nobody can stand on a square that carries them off, wherever that is.
+    const onto = (script: string) => findWay(withGate(script), state, ({ x, y }) => x === 3 && y === 1);
+    expect(onto('look')).toEqual(['right']);
+    expect(onto('loop')).toBeNull();
   });
 });
 
@@ -69,6 +88,11 @@ describe('errandFor', () => {
   it('leads to things that can be searched, and onto things that happen by themselves', () => {
     expect(errandFor(content, state, 'stump')).toEqual({ way: ['down'], facing: 'right' });
     expect(errandFor(content, state, 'trap').facing).toBeNull();
+    // Even if nobody can stay there.
+    expect(errandFor(withGate('loop'), state, 'gate')).toEqual({ way: ['right'], facing: null });
+    // Whoever stands there already has to come back to it.
+    const there = { ...state, position: { ...state.position, x: 3 } };
+    expect(errandFor(withGate('look'), there, 'gate').way).toHaveLength(2);
   });
 
   it('knows who is not there at the moment', () => {

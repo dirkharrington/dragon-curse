@@ -79,6 +79,20 @@ describe('Robot', () => {
     }).toThrow('no way to "nowhere"');
   });
 
+  it('looks for the part of a map where something attacks', () => {
+    // It stands on a quiet square at first, and most of the water is far away.
+    const shore = MEADOW.replace(',,,,,,,,\n  ,,,,,,,,\n  ,,,,,,,,', ',,,,,,,,\n  ,,,,,,,,\n  ,,,,,,~~').replace(
+      'grass: wilds',
+      'water: wilds',
+    );
+    const terrains = { ...world.terrains, water: { ...world.terrains['water'], walkable: true } } as never;
+    const beach = { ...world, terrains, maps: { ...world.maps, field: map(shore.replace('[7, 2]', '[7, 0]').replace('[5, 2]', '[0, 2]')) } };
+    const robot = new Robot(beach, 1);
+    robot.train(2, 'field');
+    expect(robot.level).toBe(2);
+    expect(robot.state.position.y).toBe(2);
+  });
+
   it('tries again after a defeat', () => {
     const robot = new Robot(world, 1);
     robot.train(3, 'field');
@@ -96,6 +110,24 @@ describe('Robot', () => {
     robot.visit('rats-nest');
     // It could have paid for the sword before, but nothing sent it to the trader.
     expect(gold).toBeGreaterThan(20);
+    expect(robot.state.party[0]?.gear.weapon).toEqual(newPiece('sword'));
+  });
+
+  it('gives the answer that leads to the shop, when it needs one', () => {
+    const busy = `
+trade:
+  - ask: Well?
+    options:
+      - { label: A story, then: [Once upon a time.] }
+      - { label: Your goods, then: [{ shop: stall }] }
+      - { label: Nothing, then: [Oh.] }
+`;
+    const market = { ...world, scripts: { ...world.scripts, ...parseScripts('trade.yaml', busy) } };
+    const robot = new Robot(market, 1);
+    robot.train(3, 'field');
+    robot.visit('trader');
+    expect(robot.state.party[0]?.gear.weapon).toEqual(newPiece('hammer'));
+    robot.visit('rats-nest');
     expect(robot.state.party[0]?.gear.weapon).toEqual(newPiece('sword'));
   });
 
@@ -158,10 +190,13 @@ talk:
   });
 
   it('gives up when it gets nowhere', () => {
-    const calm = { ...world, maps: { ...world.maps, field: { ...world.maps['field'], zones: {} } as never } };
-    const robot = new Robot(calm, 1, 50);
+    const robot = new Robot(world, 1, 50);
     expect(() => {
-      robot.train(2, 'field');
+      robot.train(9, 'field');
     }).toThrow('stuck on field');
+    const calm = { ...world, maps: { ...world.maps, field: { ...world.maps['field'], zones: {} } as never } };
+    expect(() => {
+      new Robot(calm, 1).train(2, 'field');
+    }).toThrow('no way to "field"');
   });
 });

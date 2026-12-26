@@ -56,7 +56,7 @@ ember-stump:
 
 wood-chest-north:
   - sound: chest
-  - { give: potion, count: 3, once: wood-chest-north }
+  - { give: waking-salts, once: wood-chest-north }
 
 wood-chest-pond:
   - sound: chest

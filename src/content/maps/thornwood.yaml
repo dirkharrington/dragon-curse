@@ -71,6 +71,7 @@ place:
   - { prop: chest, at: [43, 17], when: '!wood-chest-pond' }
   - { prop: chest-open, at: [43, 17], when: wood-chest-pond }
   - { prop: wood-lily, at: [38, 21], when: '!has-wood-lily' }
+  - { prop: shrine, at: [3, 13] }
 people:
   - { id: wren, sprite: wren, at: [7, 13], script: wren, when: [walked-in-circle, '!wren-joined'] }
 exits:
@@ -84,5 +85,6 @@ spots:
   - { id: wood-chest-pond, at: [43, 17], on: search, script: wood-chest-pond, when: '!wood-chest-pond' }
   - { id: wood-lily, at: [38, 21], on: search, script: wood-lily, when: '!has-wood-lily' }
   - { id: wood-sign, at: [5, 13], on: search, script: wood-sign }
+  - { id: wood-shrine, at: [3, 13], on: search, script: shrine }
   - { id: wood-loop, at: [43, 10], on: touch, script: wood-loop, when: '!wren-joined' }
   - { id: wood-loop-below, at: [43, 11], on: touch, script: wood-loop, when: '!wren-joined' }

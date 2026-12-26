@@ -25,8 +25,8 @@ const STARTING_GEAR = { weapon: 'smiths-hammer', armour: 'leather-apron' } as co
 export interface BossTrial {
   readonly id: string;
   readonly ready: Trial;
-  /** What a party has not done that did not prepare. */
-  readonly without: { readonly what: string; readonly changes: Partial<Trial> };
+  /** What a party may not have done that did not prepare. Each of these has to matter. */
+  readonly without: readonly { readonly what: string; readonly changes: Partial<Trial> }[];
 }
 
 /** Every boss of the game so far. */
@@ -38,7 +38,7 @@ export const BOSS_TRIALS: readonly BossTrial[] = [
       party: { rowan: { weapon: 'iron-sword', armour: 'padded-coat', shield: 'oak-shield' } },
       bag: { 'minor-potion': 5 },
     },
-    without: { what: 'bought gear', changes: { party: { rowan: STARTING_GEAR } } },
+    without: [{ what: 'bought gear', changes: { party: { rowan: STARTING_GEAR } } }],
   },
   {
     id: 'halvard',
@@ -48,9 +48,31 @@ export const BOSS_TRIALS: readonly BossTrial[] = [
       forged: 1,
       bag: { 'minor-potion': 5 },
     },
-    without: { what: 'upgrades', changes: { forged: 0 } },
+    without: [{ what: 'upgrades', changes: { forged: 0 } }],
+  },
+  {
+    id: 'mother-bramble',
+    ready: {
+      level: 16,
+      party: {
+        rowan: { weapon: 'dawnbrand', armour: 'bark-mail', shield: 'round-of-oak' },
+        wren: { weapon: 'yew-bow', armour: 'bark-mail', shield: 'round-of-oak' },
+      },
+      forged: 2,
+      bag: { potion: 5, 'waking-salts': 1 },
+    },
+    without: [
+      { what: 'upgrades', changes: { forged: 0 } },
+      { what: 'fire', changes: { avoid: 'fire' } },
+    ],
   },
 ];
+
+/** What Rowan and Wren wear when they meet. */
+const TOGETHER = {
+  rowan: { weapon: 'dawnbrand', armour: 'guards-plate', shield: 'kite-shield' },
+  wren: { weapon: 'hunters-bow', armour: 'rangers-cloak' },
+} as const;
 
 /** Every area with wild creatures, with how strong the party is when it first gets there. */
 export const ZONE_TRIALS: readonly { readonly id: string; readonly ready: Trial }[] = [
@@ -88,14 +110,27 @@ export const ZONE_TRIALS: readonly { readonly id: string; readonly ready: Trial 
       bag: {},
     },
   },
+  { id: 'thornwood', ready: { level: 12, party: TOGETHER, forged: 1, bag: {} } },
+  { id: 'thornwood-deep', ready: { level: 13, party: TOGETHER, forged: 1, bag: {} } },
+  ...['hollow-oak', 'oak-roots'].map((id, floor) => ({
+    id,
+    ready: {
+      level: 14 + floor,
+      party: {
+        rowan: { weapon: 'dawnbrand', armour: 'bark-mail', shield: 'kite-shield' },
+        wren: { weapon: 'yew-bow', armour: 'bark-mail' },
+      },
+      forged: 1,
+      bag: {},
+    },
+  })),
 ];
 
 /** How the fights against a boss go for a prepared party, one that is not, and a strong one. */
 export interface BossOutlook extends Omit<BossTrial, 'without'> {
-  /** What the unprepared party has not done. */
-  readonly without: string;
   readonly asPlanned: Outlook;
-  readonly unprepared: Outlook;
+  /** How it goes without each of the things that a party should have done. */
+  readonly unprepared: readonly { readonly what: string; readonly outlook: Outlook }[];
   readonly stronger: Outlook;
 }
 
@@ -135,9 +170,8 @@ export function weigh(content: Content, fights: { readonly boss: number; readonl
       return {
         id,
         ready,
-        without: without.what,
         asPlanned: go({}),
-        unprepared: go(without.changes),
+        unprepared: without.map(({ what, changes }) => ({ what, outlook: go(changes) })),
         stronger: go({ level: ready.level + TARGETS.extraLevels }),
       };
     }),
@@ -159,13 +193,15 @@ export const percent = (share: number): string => `${Math.round(share * 100)}%`;
 /** Where the game is harder or easier than it should be. Empty when all is well. */
 export function complaints({ bosses, wild }: Balance): readonly string[] {
   const problems: string[] = [];
-  for (const { id, without, asPlanned, unprepared, stronger } of bosses) {
+  for (const { id, asPlanned, unprepared, stronger } of bosses) {
     const { least, most } = TARGETS.boss;
     if (asPlanned.won < least || asPlanned.won > most) {
       problems.push(`${id}: won ${percent(asPlanned.won)}, not ${percent(least)} to ${percent(most)}`);
     }
-    if (unprepared.won > asPlanned.won - TARGETS.gearIsWorth) {
-      problems.push(`${id}: ${without} makes too little difference (${percent(unprepared.won)} without)`);
+    for (const { what, outlook: seen } of unprepared) {
+      if (seen.won > asPlanned.won - TARGETS.gearIsWorth) {
+        problems.push(`${id}: ${what} makes too little difference (${percent(seen.won)} without)`);
+      }
     }
     if (stronger.won < TARGETS.strong) {
       problems.push(`${id}: a strong party still wins only ${percent(stronger.won)}`);

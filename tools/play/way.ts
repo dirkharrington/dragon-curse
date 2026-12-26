@@ -1,4 +1,5 @@
 import type { Content, GameState } from '../../src/core/state/state';
+import type { Instruction } from '../../src/core/script/instructions';
 import { meets, type Flags } from '../../src/core/state/conditions';
 import { lookup } from '../../src/core/state/lookup';
 import { DIRECTIONS, stepFrom, type Direction, type Point } from '../../src/core/world/direction';
@@ -20,15 +21,23 @@ export interface Errand {
 const same = (a: Point, b: Point): boolean => a.x === b.x && a.y === b.y;
 const keyOf = ({ mapId, x, y }: Place): string => `${mapId} ${x},${y}`;
 
-/** Where something leads that happens when somebody steps on it, or null if it leads nowhere else. */
+/** Where somebody is carried who steps on a square, or null if they stay there or nobody can tell. */
 function carriedFrom({ scripts }: Content, map: WorldMap, flags: Flags, at: Point): Place | null {
   const spot = map.spots.find((one) => one.on === 'touch' && same(one, at) && meets(flags, one.when));
   const script = spot === undefined ? [] : lookup(scripts, spot.script, 'script');
-  const line = script.findIndex(({ op }) => op === 'warp');
-  // It only counts when nothing that comes before can lead past it.
-  const isSure = script.slice(0, line).every((one) => !('target' in one) || one.target <= line);
-  const warp = script[line];
-  return warp?.op === 'warp' && isSure && warp.to.mapId !== map.id ? warp.to : null;
+  for (let line = 0; line < script.length; line += 1) {
+    const step = script[line] as Instruction;
+    if (step.op === 'warp') {
+      return step.to;
+    }
+    if (step.op === 'jump' || (step.op === 'unless' && !meets(flags, step.when))) {
+      // The loop itself goes on to the next line.
+      line = step.target - 1;
+    } else if (step.op !== 'unless' && 'target' in step) {
+      return null;
+    }
+  }
+  return null;
 }
 
 /** The free squares of each map, kept for as long as the story stands still. */
@@ -47,13 +56,20 @@ function openSquares(content: Content, map: WorldMap, flags: Flags): readonly bo
   return squares;
 }
 
-/** Where a step leads, through a door if there is one, or null if it is blocked. */
-function stepInto(content: Content, state: GameState, from: Place, direction: Direction): Place | null {
+/** The square next to a place, or null if it is blocked. */
+function besides(content: Content, state: GameState, from: Place, direction: Direction): Point | null {
   const map = lookup(content.maps, from.mapId, 'map');
   const to = stepFrom(from, direction);
-  if (!isInside(map, to) || !openSquares(content, map, state.flags)[to.y * map.width + to.x]) {
+  return isInside(map, to) && openSquares(content, map, state.flags)[to.y * map.width + to.x] ? to : null;
+}
+
+/** Where a step leads, through a door if there is one, or null if it is blocked. */
+function stepInto(content: Content, state: GameState, from: Place, direction: Direction): Place | null {
+  const to = besides(content, state, from, direction);
+  if (to === null) {
     return null;
   }
+  const map = lookup(content.maps, from.mapId, 'map');
   const exit = map.exits.find((one) => same(one, to));
   return (
     exit?.to ?? carriedFrom(content, map, state.flags, to) ?? { mapId: from.mapId, x: to.x, y: to.y }
@@ -108,6 +124,8 @@ export function nearestErrand(content: Content, state: GameState, ids: readonly 
       .map((target) => ({ target, mapId: map.id })),
   );
   let facing: Direction | null = null;
+  /** The last step, onto something that happens by itself. */
+  let onto: readonly Direction[] = [];
   const canUseFrom = (place: Place): boolean =>
     targets.some(({ target, mapId }) => {
       // A counter may lie in between, but nothing is used from further away.
@@ -115,7 +133,12 @@ export function nearestErrand(content: Content, state: GameState, ids: readonly 
         return false;
       }
       if ('on' in target && target.on === 'touch') {
-        return same(place, target);
+        // Nobody can stay there if it carries them off, so the way there ends one step before.
+        onto = DIRECTIONS.filter((direction) => {
+          const next = besides(content, state, place, direction);
+          return next !== null && same(next, target);
+        });
+        return onto.length > 0;
       }
       facing =
         DIRECTIONS.find((direction) =>
@@ -126,7 +149,7 @@ export function nearestErrand(content: Content, state: GameState, ids: readonly 
       return facing !== null;
     });
   const way = findWay(content, state, canUseFrom);
-  return way === null ? null : { way, facing };
+  return way === null ? null : { way: [...way, ...onto], facing };
 }
 
 /** The way to a person, to something that can be searched, or onto a square that starts something. */

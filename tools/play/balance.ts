@@ -1,10 +1,12 @@
 import { startBattle } from '../../src/core/battle/fight';
 import type { Formation } from '../../src/core/battle/battle';
 import { perform } from '../../src/core/engine';
+import type { Element } from '../../src/core/battle/effects';
 import type { Bag } from '../../src/core/items/bag';
 import { GEAR_SLOTS, newHero, newPiece, powerOf, rested, xpForLevel, type GearSlot, type Outfit } from '../../src/core/party/hero';
 import type { Outcome } from '../../src/core/state/events';
 import { createRng } from '../../src/core/rng/rng';
+import { lookup } from '../../src/core/state/lookup';
 import { newGame, type Content, type GameState } from '../../src/core/state/state';
 import { ordersFor } from './tactics';
 
@@ -19,6 +21,8 @@ export interface Trial {
   /** How often every piece was improved at a forge. */
   readonly forged?: number;
   readonly bag: Bag;
+  /** Something the heroes do not use, to see how much depends on it. */
+  readonly avoid?: Element;
 }
 
 /** How a number of fights went. */
@@ -56,8 +60,27 @@ const healthAfter = ({ state, events }: Outcome): number => {
   );
 };
 
+/** The same world, but no hero has ever learned what one of the elements can do. */
+const without = (content: Content, avoided: Element): Content => ({
+  ...content,
+  heroes: Object.fromEntries(
+    Object.entries(content.heroes).map(([id, plan]) => [
+      id,
+      {
+        ...plan,
+        skills: plan.skills.filter(({ skillId }) =>
+          lookup(content.skills, skillId, 'skill').effects.every(
+            (effect) => !('element' in effect) || effect.element !== avoided,
+          ),
+        ),
+      },
+    ]),
+  ),
+});
+
 /** Fights the same battle many times over. The same number of fights always goes the same way. */
-export function outlook(content: Content, trial: Trial, formation: Formation, fights: number): Outlook {
+export function outlook(world: Content, trial: Trial, formation: Formation, fights: number): Outlook {
+  const content = trial.avoid === undefined ? world : without(world, trial.avoid);
   const ready = partyFor(content, trial);
   const most = ready.party.reduce((sum, hero) => sum + powerOf(content, hero).maxHp, 0);
   let [won, hurt, rounds] = [0, 0, 0];

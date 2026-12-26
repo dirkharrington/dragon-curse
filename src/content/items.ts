@@ -147,7 +147,7 @@ const GEARS: readonly Gear[] = [
     slot: 'weapon',
     wearers: ['wren'],
     bonus: { attack: 29 },
-    price: 480,
+    price: 420,
   },
   {
     ...GEAR,
@@ -211,7 +211,7 @@ const GEARS: readonly Gear[] = [
     description: 'Grown in one piece, over nine winters. Birds take an interest in it.',
     slot: 'armour',
     bonus: { defence: 25 },
-    price: 520,
+    price: 450,
   },
   {
     ...GEAR,
@@ -247,7 +247,7 @@ const GEARS: readonly Gear[] = [
     description: 'One slice of a very old tree. You can count how long it has stood its ground.',
     slot: 'shield',
     bonus: { defence: 16 },
-    price: 420,
+    price: 360,
   },
   {
     ...GEAR,

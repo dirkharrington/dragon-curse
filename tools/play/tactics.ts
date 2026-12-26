@@ -1,5 +1,13 @@
-import type { Battle, Conditions, Order } from '../../src/core/battle/battle';
-import { ATTACK, STATUS_RULES, type Skill, type Status } from '../../src/core/battle/effects';
+import {
+  movesOf,
+  phaseIn,
+  type Battle,
+  type Conditions,
+  type Enemy,
+  type Order,
+} from '../../src/core/battle/battle';
+import { ATTACK, STATUS_RULES, type Element, type Skill, type Status } from '../../src/core/battle/effects';
+import { traitsOf } from '../../src/core/forge/tempers';
 import { canPay, gearPlaces, missingFor, nextUpgrade, pieceAt, type GearPlace, type Price } from '../../src/core/forge/forge';
 import { countOf, type Gear, type Material, type Potion } from '../../src/core/items/bag';
 import { canWear, worksIn } from '../../src/core/items/use';
@@ -25,8 +33,10 @@ const HELP_BELOW = 0.45;
 const TEND_BELOW = 0.65;
 /** With less than this, and nothing left to help, it is time to go back and rest. */
 const REST_BELOW = 0.4;
-/** How many of the cheapest potion to carry. */
+/** How many potions to carry. */
 const SUPPLY = 5;
+/** A potion that gives back less than this share of all health is not worth a turn. */
+const WORTHWHILE = 0.35;
 /** Kept for a night at the inn. */
 const PURSE = 12;
 /** How many blows that break a shield to keep magic for, against someone who raises one. */
@@ -96,28 +106,47 @@ const helpsFor = (
   ];
 };
 
-/** What a blow or a spell would do to an enemy, as well as a player can guess it. */
-const harm = (skill: Skill, power: Power, defence: number): number =>
-  skill.effects.reduce((sum, effect) => {
-    if (effect.type === 'strike') {
-      return sum + Math.max(1, power.attack / 2 - defence / 4) * effect.power;
+/** What every part of a skill does to an enemy, as well as a player can guess it, and with what. */
+const harms = (
+  skill: Skill,
+  power: Power,
+  blade: Element | null,
+  enemy: Enemy,
+  round: number,
+): readonly { readonly amount: number; readonly element: Element | null }[] => {
+  const { steel = 1, magic = 1 } = enemy.phases?.list[phaseIn(enemy, round)] ?? {};
+  return skill.effects.flatMap((effect) => {
+    if (effect.type !== 'strike' && effect.type !== 'blast') {
+      return [];
     }
-    return effect.type === 'blast' ? sum + effect.amount + effect.perWisdom * power.wisdom : sum;
-  }, 0);
+    const element = effect.element ?? (effect.type === 'strike' ? blade : null);
+    const force =
+      effect.type === 'strike'
+        ? Math.max(1, power.attack / 2 - enemy.defence / 4) * effect.power * steel
+        : (effect.amount + effect.perWisdom * power.wisdom) * magic;
+    return [{ element, amount: force * ((element === null ? undefined : enemy.elements[element]) ?? 1) }];
+  });
+};
 
 const suffersFrom = (conditions: Conditions, rule: 'skipsTurn' | 'mutes'): boolean =>
   (Object.keys(conditions) as Status[]).some((status) => STATUS_RULES[status][rule]);
 
-const attackWith = (content: Content, hero: Hero, battle: Battle, canCast: boolean): Order => {
+const attackWith = (
+  content: Content,
+  hero: Hero,
+  battle: Battle,
+  canCast: boolean,
+  /** Whether somebody already burns something in this round. */
+  isBurning: boolean,
+): Extract<Order, { type: 'skill' }> => {
   const standing = battle.foes.flatMap(({ enemyId, hp }, index) =>
     hp > 0 ? [{ index, hp, enemy: lookup(content.enemies, enemyId, 'enemy') }] : [],
   );
   const weakest = standing.reduce((a, b) => (b.hp < a.hp ? b : a));
   const isBig = standing.some(({ enemy }) => enemy.isBoss);
   const isCrowd = standing.length >= CROWD;
-  const power = powerOf(content, hero);
   const raisesShield = standing.some(({ enemy }) =>
-    enemy.moves.some(({ skillId }) =>
+    movesOf(enemy).some(({ skillId }) =>
       lookup(content.skills, skillId, 'skill').effects.some(({ type }) => type === 'cover'),
     ),
   );
@@ -130,14 +159,39 @@ const attackWith = (content: Content, hero: Hero, battle: Battle, canCast: boole
       ((isBig && target === 'one-foe') || ((isBig || isCrowd) && target === 'all-foes')),
   );
   const [best] = [lookup(content.skills, ATTACK, 'skill'), ...special]
-    .map((skill) => ({
-      skillId: skill.id,
-      harm:
-        harm(skill, power, weakest.enemy.defence) * (skill.target === 'all-foes' ? standing.length : 1),
-    }))
+    .map((skill) => {
+      const parts = harmsBy(content, hero, skill, weakest.enemy, battle.round);
+      const harm = parts.reduce((sum, { amount }) => sum + amount, 0);
+      // What does not grow back does not have to be struck again.
+      const isSaving = !isBurning && parts.some(({ element }) => element === 'fire');
+      return {
+        skillId: skill.id,
+        harm:
+          harm * (skill.target === 'all-foes' ? standing.length : 1) +
+          (isSaving ? (weakest.enemy.regrowth ?? 0) * weakest.enemy.hp : 0),
+      };
+    })
     .sort((a, b) => b.harm - a.harm);
   return { type: 'skill', skillId: (best as { skillId: string }).skillId, target: weakest.index };
 };
+
+const harmsBy = (
+  content: Content,
+  hero: Hero,
+  skill: Skill,
+  enemy: Enemy,
+  round: number,
+): ReturnType<typeof harms> =>
+  harms(skill, powerOf(content, hero), traitsOf(hero.gear).element, enemy, round);
+
+/** Whether an order burns whoever it hits. */
+const burns = (content: Content, hero: Hero, order: Order): boolean =>
+  order.type === 'skill' &&
+  lookup(content.skills, order.skillId, 'skill').effects.some(
+    (effect) =>
+      (effect.type === 'strike' && (effect.element ?? traitsOf(hero.gear).element) === 'fire') ||
+      (effect.type === 'blast' && effect.element === 'fire'),
+  );
 
 const breaks = ({ effects }: Skill): boolean =>
   effects.some((effect) => effect.type === 'strike' && effect.breaks === true);
@@ -157,8 +211,8 @@ const breakingOrder = (content: Content, hero: Hero, battle: Battle, canCast: bo
 
 /**
  * What a player of middling skill would order this round: after a warning, break
- * the shield in front of it or guard, help whoever is badly hurt, and otherwise
- * strike the weakest enemy.
+ * the shield in front of it or guard, wake the fallen, help whoever is badly hurt, and
+ * otherwise strike the weakest enemy with whatever hurts it most.
  */
 export function ordersFor(content: Content, state: GameState): readonly Order[] {
   const { battle, party, bag } = state;
@@ -169,6 +223,7 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
   const orders: Order[] = [];
   const planned = (itemId: string): number =>
     orders.filter((order) => order.type === 'item' && order.itemId === itemId).length;
+  const isLeft = (itemId: string): boolean => countOf(bag, itemId) > planned(itemId);
   const isHelped = (index: number): boolean =>
     orders.some((order) => order.type !== 'guard' && order.target === index && isHelp(content, order));
 
@@ -183,6 +238,12 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
       orders.push(breakingOrder(content, hero, battle, canCast) ?? { type: 'guard' });
       return;
     }
+    const fallen = party.findIndex((one, at) => one.hp === 0 && !isHelped(at));
+    const waker = potionsIn(content, state).find(({ id, effects }) => wakes(effects) && isLeft(id));
+    if (fallen >= 0 && waker !== undefined) {
+      orders.push({ type: 'item', itemId: waker.id, target: fallen });
+      return;
+    }
     const [worst] = party
       .map((one, at) => ({ at, hp: one.hp, ...healthOf(content, one) }))
       .filter(({ at, hp, share }) => hp > 0 && share < HELP_BELOW && !isHelped(at))
@@ -191,32 +252,33 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
       worst === undefined
         ? undefined
         : bestHelp(
-            helpsFor(
-              content,
-              state,
-              hero,
-              worst.at,
-              (itemId) => countOf(bag, itemId) > planned(itemId),
-              canCast,
-            ),
+            helpsFor(content, state, hero, worst.at, isLeft, canCast),
             worst.missing,
           );
     orders.push(
       help?.order ??
         breakingOrder(content, hero, battle, canCast) ??
-        attackWith(content, hero, battle, canCast),
+        attackWith(
+          content,
+          hero,
+          battle,
+          canCast,
+          orders.some((order, at) => burns(content, party[at] as Hero, order)),
+        ),
     );
   });
   return orders;
 }
 
-/** Whether an order gives health to a hero. */
+const wakes = (effects: Skill['effects']): boolean => effects.some(({ type }) => type === 'revive');
+
+/** Whether an order gives health to a hero, or wakes one. */
 const isHelp = (content: Content, order: Help['order']): boolean => {
   const { effects } =
     order.type === 'item'
       ? (lookup(content.items, order.itemId, 'item') as Potion)
       : lookup(content.skills, order.skillId, 'skill');
-  return effects.some(({ type }) => type === 'heal');
+  return wakes(effects) || effects.some(({ type }) => type === 'heal');
 };
 
 /** The next thing to do about wounds between two battles, or null when nothing needs or helps. */
@@ -315,9 +377,15 @@ export function shopping(content: Content, state: GameState, shop: Shop): Comman
   if (gear !== undefined) {
     return { type: 'buy', itemId: gear.itemId, count: 1 };
   }
-  const potion = goods.find(
-    (item): item is Potion => item.kind === 'potion' && item.effects.some(({ type }) => type === 'heal'),
-  );
+  const potions = goods.filter((item): item is Potion => item.kind === 'potion');
+  const waker = potions.find(({ effects }) => wakes(effects));
+  if (waker !== undefined && state.party.length > 1 && countOf(state.bag, waker.id) === 0) {
+    return { type: 'buy', itemId: waker.id, count: 1 };
+  }
+  const healers = potions.filter(({ effects }) => effects.some(({ type }) => type === 'heal'));
+  const power = powerOf(content, state.party[0] as Hero);
+  const potion =
+    healers.find((item) => healing(item, power) >= power.maxHp * WORTHWHILE) ?? healers.at(-1);
   if (potion !== undefined && countOf(state.bag, potion.id) < SUPPLY) {
     return { type: 'buy', itemId: potion.id, count: 1 };
   }

@@ -1,5 +1,6 @@
 import { CHARACTERS, type Character } from '../../src/content/characters';
 import type { GameContent } from '../../src/content/types';
+import { movesOf } from '../../src/core/battle/battle';
 import type { Skill } from '../../src/core/battle/effects';
 import type { Gear } from '../../src/core/items/bag';
 import { lookup } from '../../src/core/state/lookup';
@@ -42,7 +43,7 @@ export function buildReference(
     Object.entries(enemy.elements)
       .map(([element, factor]) => `${factor > 1 ? 'weak to' : 'resists'} ${element}`)
       .join(', '),
-    [...new Set(enemy.moves.map(({ skillId }) => skillOf(skillId).name))].join(', '),
+    [...new Set(movesOf(enemy).map(({ skillId }) => skillOf(skillId).name))].join(', '),
     String(enemy.xp),
     String(enemy.gold),
     `\`${enemy.id}\``,

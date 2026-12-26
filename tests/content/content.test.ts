@@ -13,6 +13,7 @@ import { Session } from '../../src/game/presenters/session';
 import { measure, wrap } from '../../src/game/presenters/text';
 import { planGround } from '../../src/game/presenters/tiles';
 import { THEME } from '../../src/game/ui/theme';
+import { movesOf, type Enemy } from '../../src/core/battle/battle';
 import type { TemperId } from '../../src/core/forge/tempers';
 import { newHero, xpForLevel } from '../../src/core/party/hero';
 import { newGame, type GameState } from '../../src/core/state/state';
@@ -259,7 +260,7 @@ describe('the enemies', () => {
       });
     for (const foes of groups) {
       const statuses = foes
-        .flatMap((id) => content.enemies[id]?.moves ?? [])
+        .flatMap((id) => movesOf(content.enemies[id] as Enemy))
         .flatMap(({ skillId }) => wordsFor(skillId));
       const all = [...new Set(statuses)].join(' ');
       expect(measure(all, widths), `${foes.join()}: ${all}`).toBeLessThanOrEqual(

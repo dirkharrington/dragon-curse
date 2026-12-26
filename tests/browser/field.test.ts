@@ -131,7 +131,7 @@ describe('the field', () => {
     play = await Play.open({
       isCalm: false,
       state: {
-        position: { mapId: 'vale', x: 53, y: 22, facing: 'right' },
+        position: { mapId: 'vale', x: 52, y: 22, facing: 'right' },
         flags: { 'king-cursed': true, 'sent-east': true },
       },
     });

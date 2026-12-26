@@ -1,14 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildContent } from '../../tools/content/build';
-import { Robot } from '../../tools/play/robot';
+import { costOfChapters, Robot } from '../../tools/play/robot';
 import { follow, ROUTES } from '../../tools/play/routes';
-import { complaints, weigh } from '../../tools/play/trials';
 
 const content = buildContent();
 
-/** The games that are played on every route, each with its own luck. */
-const GAMES = Array.from({ length: 12 }, (_none, index) => index + 1);
 /** Somebody who takes the time to prepare should hardly ever lose. */
 const MOST_DEFEATS = 3;
 
@@ -36,21 +33,30 @@ const flagsOfTheGame = (): readonly string[] => {
   return [...new Set(flags)].sort();
 };
 
-describe('the whole game', () => {
-  it.each(GAMES)('can be played to the end of the story, game %i', (seed) => {
-    const { state, diary } = play('story', seed);
-    expect(state.flags).toMatchObject({ 'halvard-relieved': true, 'dawnbrand-mended': true });
-    expect(state.chapter).toBe(2);
-    expect(diary.defeats).toBeLessThanOrEqual(MOST_DEFEATS);
-  });
-
-  it.each(GAMES)('gives up every one of its secrets, game %i', (seed) => {
-    const { state, diary } = play('secrets', seed);
+/** What has to be true at the end of each route. */
+const GOALS: Readonly<Record<string, (robot: Robot) => void>> = {
+  story: ({ state }) => {
+    expect(state.flags).toMatchObject({ 'dawnbrand-mended': true, 'names-back': true });
+    expect(state.party.map(({ id }) => id)).toEqual(['rowan', 'wren']);
+    expect(state.chapter).toBe(3);
+  },
+  secrets: ({ state }) => {
     expect(Object.keys(state.flags).sort()).toEqual(flagsOfTheGame());
-    expect(diary.defeats).toBeLessThanOrEqual(MOST_DEFEATS);
-  });
+  },
+};
 
-  it('is neither too hard nor too easy', () => {
-    expect(complaints(weigh(content, { boss: 1000, wild: 200 }))).toEqual([]);
+/**
+ * Plays some games on a route to the end, each with its own luck. They take long, so
+ * every file that calls this has a few of them, and the files run side by side.
+ */
+export function playToTheEnd(route: string, games: readonly number[]): void {
+  describe(`the route "${route}"`, () => {
+    it.each(games)('leads through the whole game, game %i', (seed) => {
+      const robot = play(route, seed);
+      GOALS[route]?.(robot);
+      for (const { defeats } of costOfChapters(robot.diary)) {
+        expect(defeats).toBeLessThanOrEqual(MOST_DEFEATS);
+      }
+    });
   });
-});
+}

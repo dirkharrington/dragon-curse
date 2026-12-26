@@ -6,13 +6,14 @@ import { openShop } from '../../src/core/shop/shop';
 import type { Command, GameEvent } from '../../src/core/state/events';
 import { lookup } from '../../src/core/state/lookup';
 import { isFree, leaderOf, type GameState } from '../../src/core/state/state';
-import { DIRECTIONS, opposite, stepFrom, type Direction, type Point } from '../../src/core/world/direction';
-import { canEnter, currentMap } from '../../src/core/world/explore';
+import { DIRECTIONS, stepFrom, type Direction, type Point } from '../../src/core/world/direction';
+import { canEnter } from '../../src/core/world/explore';
+import { terrainAt } from '../../src/core/world/map';
 import type { GameContent } from '../../src/content/types';
 import { beatOf } from '../../src/game/presenters/battleWords';
 import { beatMs } from '../../src/game/presenters/settings';
 import { careFor, dressing, forging, needsRest, ordersFor, shopping } from './tactics';
-import { errandFor, findWay, nearestErrand, type Errand } from './way';
+import { errandFor, findWay, nearestErrand, type Errand, type Place } from './way';
 
 /** What happened on the way through the game. */
 export interface Diary {
@@ -22,7 +23,27 @@ export interface Diary {
   rests: number;
   /** About how long a person would have needed who never hesitates. */
   seconds: number;
+  /** How things stood at the end of each chapter so far. */
+  readonly chapters: ChapterNote[];
 }
+
+/** What a chapter has cost. */
+export interface ChapterNote {
+  readonly defeats: number;
+  readonly seconds: number;
+}
+
+/** What each chapter has cost on its own, the one that is still being played included. */
+export const costOfChapters = ({ chapters, defeats, seconds }: Diary): readonly ChapterNote[] => {
+  const ends = [{ defeats: 0, seconds: 0 }, ...chapters, { defeats, seconds }];
+  return ends.slice(1).map((end, index) => {
+    const start = ends[index] as ChapterNote;
+    return { defeats: end.defeats - start.defeats, seconds: end.seconds - start.seconds };
+  });
+};
+
+/** Which answer to give: its number, counted from 0, or what it should lead to. */
+type Answer = number | ((line: Instruction) => boolean);
 
 /** How long things take, in seconds. */
 const TIME = { step: 0.16, door: 0.5, page: 0.6, letter: 1 / 25, order: 2.5, press: 1.2 } as const;
@@ -35,7 +56,7 @@ const PATIENCE = 60_000;
  * every question is the one that leads on, so it gives that one unless told otherwise.
  */
 export class Robot {
-  readonly diary: Diary = { steps: 0, battles: 0, defeats: 0, rests: 0, seconds: 0 };
+  readonly diary: Diary = { steps: 0, battles: 0, defeats: 0, rests: 0, seconds: 0, chapters: [] };
   #state: GameState;
   /** Whether it is on its way to a bed or a shop, and must not look for another one. */
   #isRetreating = false;
@@ -74,10 +95,12 @@ export class Robot {
   /** Fights on a map until the hero in front has reached a level. */
   train(level: number, mapId: string): void {
     while (this.level < level) {
-      if (this.#state.position.mapId !== mapId) {
-        this.#go(() => ({ way: this.#wayTo(mapId), facing: null }));
+      const { position } = this.#state;
+      const to = position.mapId === mapId ? this.#prowl(position) : undefined;
+      if (to === undefined) {
+        this.#go(() => ({ way: this.#wayTo(mapId, (at) => this.#prowl(at) !== undefined), facing: null }));
       } else {
-        this.#pace();
+        this.#step(to);
       }
     }
   }
@@ -95,7 +118,7 @@ export class Robot {
   }
 
   /** Walks to an errand and does it. Starts again if something carries it off on the way. */
-  #go(find: () => Errand, answer = 0): void {
+  #go(find: () => Errand, answer: Answer = 0): void {
     let errand = find();
     while (!this.#follow(errand)) {
       errand = find();
@@ -167,20 +190,18 @@ export class Robot {
     if (forging(this.content, this.#state) !== null) {
       this.#retreatTo(({ op }) => op === 'forge');
     }
-    if (this.#wayTo(shrine.mapId, shrine).length > 0) {
+    const isBed = ({ x, y }: Point): boolean => x === shrine.x && y === shrine.y;
+    if (this.#wayTo(shrine.mapId, isBed).length > 0) {
       this.#isRetreating = true;
-      this.#go(() => ({ way: this.#wayTo(shrine.mapId, shrine), facing: shrine.facing }));
+      this.#go(() => ({ way: this.#wayTo(shrine.mapId, isBed), facing: shrine.facing }));
       this.#isRetreating = false;
     }
   }
 
-  /** The way to a map, or to one of its squares. */
-  #wayTo(mapId: string, at: Point | null = null): readonly Direction[] {
-    const way = findWay(
-      this.content,
-      this.#state,
-      (place) => place.mapId === mapId && (at === null || (place.x === at.x && place.y === at.y)),
-    );
+  /** The way to the nearest square of a map that will do. */
+  #wayTo(mapId: string, isGood: (place: Place) => boolean): readonly Direction[] {
+    const isGoal = (place: Place): boolean => place.mapId === mapId && isGood(place);
+    const way = findWay(this.content, this.#state, isGoal);
     if (way === null) {
       throw new Error(`There is no way to "${mapId}"`);
     }
@@ -198,27 +219,24 @@ export class Robot {
       return false;
     }
     this.#isRetreating = true;
-    this.#go(() => nearest() as Errand);
+    this.#go(() => nearest() as Errand, isWanted);
     this.#isRetreating = false;
     return true;
   }
 
-  /** Walks to and fro. */
-  #pace(): void {
-    const { position, flags } = this.#state;
-    const map = currentMap(this.content, this.#state);
-    const isQuiet = (direction: Direction): boolean => {
-      const { x, y } = stepFrom(position, direction);
-      const isSpecial = [...map.exits, ...map.spots].some((one) => one.x === x && one.y === y);
-      return !isSpecial && canEnter(this.content, map, flags, { x, y });
-    };
-    const direction = DIRECTIONS.find(isQuiet) as Direction;
-    this.#step(direction);
-    this.#step(opposite(direction));
+  /** The step from a place onto a square where something may attack, if there is one. */
+  #prowl(from: Place): Direction | undefined {
+    const map = lookup(this.content.maps, from.mapId, 'map');
+    return DIRECTIONS.find((direction) => {
+      const to = stepFrom(from, direction);
+      const isSpecial = [...map.exits, ...map.spots].some(({ x, y }) => x === to.x && y === to.y);
+      const isWild = map.zones[terrainAt(map, to) as string] !== undefined;
+      return isWild && !isSpecial && canEnter(this.content, map, this.#state.flags, to);
+    });
   }
 
   /** Goes on until the party is free to walk again, and wears what it has found. */
-  #settle(answer = 0): void {
+  #settle(answer: Answer = 0): void {
     while (!isFree(this.#state)) {
       this.#do(this.#reply(answer));
     }
@@ -228,7 +246,7 @@ export class Robot {
     }
   }
 
-  #reply(answer: number): Command {
+  #reply(answer: Answer): Command {
     const { battle, script } = this.#state;
     if (battle !== null) {
       this.diary.seconds += TIME.order * this.#state.party.length;
@@ -246,8 +264,18 @@ export class Robot {
       return wish;
     }
     const { scriptId, line } = script as NonNullable<GameState['script']>;
-    const isQuestion = lookup(this.content.scripts, scriptId, 'script')[line]?.op === 'ask';
-    return isQuestion ? { type: 'choose', option: answer } : { type: 'continue' };
+    const lines = lookup(this.content.scripts, scriptId, 'script');
+    const question = lines[line];
+    if (question?.op !== 'ask') {
+      return { type: 'continue' };
+    }
+    if (typeof answer === 'number') {
+      return { type: 'choose', option: answer };
+    }
+    // What follows each answer stands below the question, in the same order.
+    const wanted = lines.findIndex((one, index) => index > line && answer(one));
+    const option = question.options.findLastIndex(({ target }) => target <= wanted);
+    return { type: 'choose', option: Math.max(option, 0) };
   }
 
   #note(events: readonly GameEvent[]): void {
@@ -273,6 +301,9 @@ export class Robot {
           break;
         case 'battleLost':
           diary.defeats += 1;
+          break;
+        case 'chapterBegan':
+          diary.chapters.push({ defeats: diary.defeats, seconds: diary.seconds });
           break;
         default:
           break;

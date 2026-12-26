@@ -166,7 +166,7 @@ test.describe('the screens look as approved', () => {
   test('the card between chapters', async ({ page }) => {
     const player = await Player.resume(page, {
       ...SMITH,
-      position: { mapId: 'vale', x: 53, y: 22, facing: 'right' },
+      position: { mapId: 'vale', x: 52, y: 22, facing: 'right' },
       flags: { 'has-blade': true, 'king-cursed': true, 'sent-east': true },
     });
     await page.waitForTimeout(BANNER_MS);

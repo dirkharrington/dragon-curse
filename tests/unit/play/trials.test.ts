@@ -36,6 +36,13 @@ describe('outlook', () => {
     expect(together.rounds).toBeLessThan(alone.rounds);
   });
 
+  it('can leave out what depends on an element', () => {
+    const grown = { ...ready, level: 5 };
+    const crowd = against('Rat', 'Rat', 'Rat');
+    const cold = outlook(small, { ...grown, avoid: 'fire' }, crowd, 20);
+    expect(cold.rounds).toBeGreaterThan(outlook(small, grown, crowd, 20).rounds);
+  });
+
   it('can be hopeless, or endless', () => {
     const hopeless = outlook(small, { level: 1, party: { rowan: {} }, bag: {} }, against('Boss', 'Boss', 'Boss'), 5);
     expect(hopeless).toMatchObject({ won: 0, hurt: 0 });
@@ -77,8 +84,8 @@ describe('the report', () => {
   it('complains about everything that is out of balance', () => {
     const seen = (won: number, hurt = 0): Outlook => ({ won, hurt, rounds: 5 });
     const boss = {
-      ...{ id: 'ogre', ready, without: 'gear' },
-      ...{ asPlanned: seen(0.7), unprepared: seen(0.2), stronger: seen(1) },
+      ...{ id: 'ogre', ready, stronger: seen(1) },
+      ...{ asPlanned: seen(0.7), unprepared: [{ what: 'gear', outlook: seen(0.2) }] },
     };
     const wild = { id: 'wood', ready, foes: ['wolf', 'wolf'], outlook: seen(1, 0.2) };
     const good: Balance = { bosses: [boss], wild: [wild] };
