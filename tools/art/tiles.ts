@@ -7,6 +7,8 @@ import type { Colour } from './palette';
 import { blob, eachMask, grass, GRASS_VARIANTS, still, TILE, wallTop, water, type Drawing } from './tileKit';
 import { VALE_TILES } from './valeTiles';
 import { COAST_TILES } from './coastTiles';
+import { DESERT_TILES } from './desertTiles';
+import { MINE_TILES } from './mineTiles';
 import { WOOD_TILES } from './woodTiles';
 
 export { TILE };
@@ -164,6 +166,8 @@ const DRAWINGS: Readonly<Record<string, Drawing>> = {
   ...CASTLE_TILES,
   ...WOOD_TILES,
   ...COAST_TILES,
+  ...DESERT_TILES,
+  ...MINE_TILES,
   void: still([new Canvas(TILE, TILE).rect(0, 0, TILE, TILE, 'ink')]),
 };
 

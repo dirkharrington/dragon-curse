@@ -37,6 +37,8 @@ const JOINED: Readonly<Record<string, readonly string[]>> = {
   // The sea washes the piles of a pier and the foot of a cliff.
   sea: ['sea', 'quay', 'cliff'],
   quay: ['quay', 'cobble', 'sand'],
+  // The streets of Dunmarrow run right up to its walls.
+  paving: ['paving', 'rampart'],
   // Only grass grows out over the sand.
   sand: ['sand', 'sea', 'quay', 'cliff', 'cobble', 'path', 'tower-wall'],
 };
