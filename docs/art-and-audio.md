@@ -10,7 +10,7 @@
 | Prop | Any size. Its base covers whole tiles |
 | Boss | Up to about 132 x 112 |
 
-On phones and other dense screens, the picture fills the space even if that is not a whole number.
+If a whole number would leave too much of the window empty, the picture fills it instead. Phones and other dense screens do this sooner.
 
 ## Palette
 

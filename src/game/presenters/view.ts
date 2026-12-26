@@ -11,13 +11,15 @@ export interface Size {
 }
 
 const DENSE = 2;
-const WASTE = 0.9;
+/** How much of the possible size a picture must reach to keep its even pixels. */
+const ENOUGH = { dense: 0.9, normal: 0.7 } as const;
 
 /**
  * How much to enlarge the screen, in page units. Every game pixel covers a
- * whole number of screen pixels, so that all of them look equally large. Only
- * on dense screens, such as phones, may the picture fill the space instead: the
- * difference cannot be seen there, but a much smaller picture can.
+ * whole number of screen pixels, so that all of them look equally large. When
+ * that would leave too much of the space empty, the picture fills it instead.
+ * On dense screens, such as phones, this happens sooner, because uneven pixels
+ * cannot be seen there.
  */
 export function fitZoom(space: Size, pixelRatio: number): number {
   const exact = Math.min(
@@ -25,7 +27,8 @@ export function fitZoom(space: Size, pixelRatio: number): number {
     (space.height * pixelRatio) / VIEW.height,
   );
   const whole = Math.max(1, Math.floor(exact));
-  return (pixelRatio >= DENSE && whole < exact * WASTE ? exact : whole) / pixelRatio;
+  const enough = pixelRatio >= DENSE ? ENOUGH.dense : ENOUGH.normal;
+  return (whole < exact * enough ? exact : whole) / pixelRatio;
 }
 
 /** Whether the dialogue box goes to the top, because people stand where it usually is. */

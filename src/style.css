@@ -33,9 +33,9 @@ body {
   overflow: hidden;
 }
 
-#game:focus-visible {
-  outline: 2px solid var(--cream);
-  outline-offset: -2px;
+/* The keys work wherever the focus is, so a line around the page would say nothing. */
+#game:focus {
+  outline: none;
 }
 
 #game canvas {

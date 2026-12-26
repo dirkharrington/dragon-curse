@@ -169,6 +169,11 @@ describe('view', () => {
     expect(fitZoom({ width: 100, height: 100 }, 1)).toBe(1);
   });
 
+  it('fills a small window rather than leaving a third of it empty', () => {
+    expect(fitZoom({ width: 720, height: 500 }, 1)).toBe(720 / 384);
+    expect(fitZoom({ width: 1000, height: 648 }, 1)).toBe(2);
+  });
+
   it('fills the width of a phone', () => {
     expect(fitZoom({ width: 412, height: 600 }, 2.625)).toBeCloseTo(412 / 384);
   });
