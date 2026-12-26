@@ -1,4 +1,5 @@
-import type { Content, GameState } from '../../src/core/state/state';
+import { perform } from '../../src/core/engine';
+import { isFree, type Content, type GameState } from '../../src/core/state/state';
 import type { Instruction } from '../../src/core/script/instructions';
 import { meets, type Flags } from '../../src/core/state/conditions';
 import { lookup } from '../../src/core/state/lookup';
@@ -159,4 +160,69 @@ export function errandFor(content: Content, state: GameState, id: string): Erran
     throw new Error(`There is no way to "${id}" from ${keyOf(state.position)}`);
   }
   return errand;
+}
+
+/** Whether something opens ways again and again: it turns a flag on and off, or carries people elsewhere. */
+function isSwitch(script: readonly Instruction[]): boolean {
+  const turns = (to: boolean): readonly string[] =>
+    script.flatMap((line) => (line.op === 'set' && line.isSet === to ? [line.flag] : []));
+  return (
+    !script.some(({ op }) => op === 'battle') &&
+    (script.some(({ op }) => op === 'warp') || turns(true).some((flag) => turns(false).includes(flag)))
+  );
+}
+
+/** How things stand after an errand has been done, with the first answer to every question. */
+function afterwards(content: Content, state: GameState, { way, facing }: Errand): GameState {
+  const place = way.reduce<Place>(
+    (from, direction) => stepInto(content, state, from, direction) as Place,
+    state.position,
+  );
+  const position = { ...place, facing: facing as Direction };
+  let next = perform(content, { ...state, position }, { type: 'interact' }).state;
+  while (!isFree(next)) {
+    const { scriptId, line } = next.script as NonNullable<GameState['script']>;
+    const isAsked = lookup(content.scripts, scriptId, 'script')[line]?.op === 'ask';
+    next = perform(content, next, isAsked ? { type: 'choose', option: 0 } : { type: 'continue' }).state;
+  }
+  return next;
+}
+
+/**
+ * What to use first when there is no way to somewhere: the chain, the lever or the
+ * ship after which there is one, over as many of them as it takes. Null if none helps.
+ */
+export function switchTowards(
+  content: Content,
+  state: GameState,
+  isOpen: (state: GameState) => boolean,
+): Errand | null {
+  const ids = Object.values(content.maps).flatMap(({ spots }) =>
+    spots
+      .filter(({ on, script }) => on === 'search' && isSwitch(lookup(content.scripts, script, 'script')))
+      .map(({ id }) => id),
+  );
+  const seen = new Set<string>();
+  const open: { readonly state: GameState; readonly first: Errand | null }[] = [{ state, first: null }];
+  for (const here of open) {
+    for (const id of ids) {
+      const errand = nearestErrand(content, here.state, [id]);
+      if (errand === null) {
+        continue;
+      }
+      const next = afterwards(content, here.state, errand);
+      const key = `${id} ${JSON.stringify(next.flags)}`;
+      if (seen.has(key)) {
+        continue;
+      }
+      seen.add(key);
+      const first = here.first ?? errand;
+      if (isOpen(next)) {
+        return first;
+      }
+      // The loop goes on with whatever is added here.
+      open.push({ state: next, first });
+    }
+  }
+  return null;
 }

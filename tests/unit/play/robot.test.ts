@@ -72,7 +72,7 @@ describe('Robot', () => {
 
   it('goes to other maps, and comes back to fight', () => {
     const robot = new Robot(world, 1);
-    follow(robot, { id: 'test', name: 'Test', stops: [{ visit: 'nurse' }, { train: 2, on: 'field' }] });
+    follow(robot, { stops: [{ visit: 'nurse' }, { train: 2, on: 'field' }] });
     expect(robot.state.position.mapId).toBe('field');
     expect(() => {
       robot.train(9, 'nowhere');
@@ -183,7 +183,7 @@ talk:
       scripts: { ...world.scripts, ...parseScripts('talk.yaml', talk) },
     };
     const robot = new Robot(court, 1);
-    follow(robot, { id: 'test', name: 'Test', stops: [{ visit: 'judge', answer: 1 }] });
+    follow(robot, { stops: [{ visit: 'judge', answer: 1 }] });
     expect(robot.state.flags).toEqual({ 'said-no': true });
     robot.visit('judge');
     expect(robot.state.flags).toEqual({ 'said-no': true, 'said-yes': true });

@@ -13,7 +13,7 @@ import type { GameContent } from '../../src/content/types';
 import { beatOf } from '../../src/game/presenters/battleWords';
 import { beatMs } from '../../src/game/presenters/settings';
 import { careFor, dressing, forging, needsRest, ordersFor, shopping } from './tactics';
-import { errandFor, findWay, nearestErrand, type Errand, type Place } from './way';
+import { findWay, nearestErrand, switchTowards, type Errand, type Place } from './way';
 
 /** What happened on the way through the game. */
 export interface Diary {
@@ -91,7 +91,10 @@ export class Robot {
    * @param answer Which answer it gives there, counted from 0.
    */
   visit(id: string, answer = 0): void {
-    this.#go(() => errandFor(this.content, this.#state, id), answer);
+    if (!this.#go((state) => nearestErrand(this.content, state, [id]), answer)) {
+      const { mapId, x, y } = this.#state.position;
+      throw new Error(`There is no way to "${id}" from ${mapId} ${x},${y}`);
+    }
   }
 
   /** Fights on a map until the hero in front has reached a level. */
@@ -99,10 +102,10 @@ export class Robot {
     while (this.level < level) {
       const { position } = this.#state;
       const to = position.mapId === mapId ? this.#prowl(position) : undefined;
-      if (to === undefined) {
-        this.#go(() => ({ way: this.#wayTo(mapId, (at) => this.#prowl(at) !== undefined), facing: null }));
-      } else {
+      if (to !== undefined) {
         this.#step(to);
+      } else if (!this.#go((state) => this.#wayTo(state, mapId, (at) => this.#prowl(at) !== undefined))) {
+        throw new Error(`There is no way to "${mapId}"`);
       }
     }
   }
@@ -119,18 +122,30 @@ export class Robot {
     return events;
   }
 
-  /** Walks to an errand and does it. Starts again if something carries it off on the way. */
-  #go(find: () => Errand, answer: Answer = 0): void {
-    let errand = find();
-    while (!this.#follow(errand)) {
-      errand = find();
-    }
-    if (errand.facing !== null) {
-      if (this.#state.position.facing !== errand.facing) {
-        this.#do({ type: 'move', direction: errand.facing });
+  /**
+   * Walks to an errand and does it, and first works whatever opens the way to it. Starts
+   * again if something carries it off. Tells whether there was any way at all.
+   */
+  #go(find: (state: GameState) => Errand | null, answer: Answer = 0): boolean {
+    for (;;) {
+      const errand = find(this.#state);
+      const next =
+        errand ?? switchTowards(this.content, this.#state, (state) => find(state) !== null);
+      if (next === null) {
+        return false;
       }
-      this.#do({ type: 'interact' });
-      this.#settle(answer);
+      if (this.#follow(next)) {
+        if (next.facing !== null) {
+          if (this.#state.position.facing !== next.facing) {
+            this.#do({ type: 'move', direction: next.facing });
+          }
+          this.#do({ type: 'interact' });
+          this.#settle(errand === null ? 0 : answer);
+        }
+        if (errand !== null) {
+          return true;
+        }
+      }
     }
   }
 
@@ -193,21 +208,23 @@ export class Robot {
       this.#retreatTo(({ op }) => op === 'forge');
     }
     const isBed = ({ x, y }: Point): boolean => x === shrine.x && y === shrine.y;
-    if (this.#wayTo(shrine.mapId, isBed).length > 0) {
+    if (this.#state.position.mapId !== shrine.mapId || !isBed(this.#state.position)) {
       this.#isRetreating = true;
-      this.#go(() => ({ way: this.#wayTo(shrine.mapId, isBed), facing: shrine.facing }));
+      this.#go((state) => this.#wayTo(state, shrine.mapId, isBed, shrine.facing));
       this.#isRetreating = false;
     }
   }
 
-  /** The way to the nearest square of a map that will do. */
-  #wayTo(mapId: string, isGood: (place: Place) => boolean): readonly Direction[] {
+  /** The way to the nearest square of a map that will do, or null if there is none. */
+  #wayTo(
+    state: GameState,
+    mapId: string,
+    isGood: (place: Place) => boolean,
+    facing: Direction | null = null,
+  ): Errand | null {
     const isGoal = (place: Place): boolean => place.mapId === mapId && isGood(place);
-    const way = findWay(this.content, this.#state, isGoal);
-    if (way === null) {
-      throw new Error(`There is no way to "${mapId}"`);
-    }
-    return way;
+    const way = findWay(this.content, state, isGoal);
+    return way && { way, facing };
   }
 
   /** Goes to the nearest person or thing whose script has a certain line. Tells whether there was any. */
@@ -216,14 +233,10 @@ export class Robot {
       .flatMap(({ actors, spots }) => [...actors, ...spots])
       .filter(({ script }) => lookup(this.content.scripts, script, 'script').some(isWanted))
       .map(({ id }) => id);
-    const nearest = (): Errand | null => nearestErrand(this.content, this.#state, ids);
-    if (nearest() === null) {
-      return false;
-    }
     this.#isRetreating = true;
-    this.#go(() => nearest() as Errand, isWanted);
+    const isDone = ids.length > 0 && this.#go((state) => nearestErrand(this.content, state, ids), isWanted);
     this.#isRetreating = false;
-    return true;
+    return isDone;
   }
 
   /** The step from a place onto a square where something may attack, if there is one. */

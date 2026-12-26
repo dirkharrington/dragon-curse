@@ -97,7 +97,7 @@ spots:
   - { id: tide-pool-2, at: [28, 22], on: search, script: tide-pool }
   - { id: tide-pool-3, at: [38, 23], on: search, script: tide-pool }
   - { id: tide-pool-4, at: [39, 23], on: search, script: tide-pool }
-  - { id: red-boots, at: [44, 27], on: search, script: boots-in-sand }
+  - { id: boots-in-sand, at: [44, 27], on: search, script: boots-in-sand }
   - { id: old-boat, at: [32, 20], on: search, script: old-boat }
   - { id: old-boat-right, at: [33, 20], on: search, script: old-boat }
   - { id: coast-sign, at: [26, 15], on: search, script: coast-sign }

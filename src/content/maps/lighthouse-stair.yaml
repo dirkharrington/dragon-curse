@@ -57,6 +57,9 @@ place:
   - { prop: lamp-chain-down, at: [6, 8], when: lamp-lit }
   - { prop: lamp-chain, at: [14, 1], when: '!lamp-lit' }
   - { prop: lamp-chain-down, at: [14, 1], when: lamp-lit }
+  - { prop: lamp-chain, at: [19, 1], when: '!lamp-lit' }
+  - { prop: lamp-chain-down, at: [19, 1], when: lamp-lit }
+  - { prop: shrine, at: [22, 4] }
   - { prop: stairs-down, at: [4, 13] }
   - { prop: stairs-up, at: [20, 3] }
   - { prop: chest, at: [4, 3], when: '!stair-chest-north' }
@@ -84,6 +87,8 @@ spots:
   - { id: rose-stair-three, at: [20, 8], on: search, script: sea-rose, when: [lamp-lit, '!light-burns'] }
   - { id: chain-stair-west, at: [6, 8], on: search, script: lamp-chain }
   - { id: chain-stair-middle, at: [14, 1], on: search, script: lamp-chain }
+  - { id: chain-stair-east, at: [19, 1], on: search, script: lamp-chain }
+  - { id: lamp-shrine, at: [22, 4], on: search, script: shrine }
   - { id: stair-chest-north, at: [4, 3], on: search, script: stair-chest-north, when: '!stair-chest-north' }
   - { id: stair-chest-south, at: [21, 13], on: search, script: stair-chest-south, when: '!stair-chest-south' }
   - { id: keepers-log-three, at: [12, 2], on: search, script: keepers-log-three }

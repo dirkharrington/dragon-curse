@@ -449,7 +449,7 @@ export const ENEMIES: readonly Enemy[] = [
     defence: 42,
     agility: 14,
     elements: { storm: 1.5, frost: 0.5 },
-    xp: 92,
+    xp: 70,
     gold: 58,
     drop: { itemId: 'pearl', chance: 1 / 6 },
     moves: [
@@ -467,7 +467,7 @@ export const ENEMIES: readonly Enemy[] = [
     defence: 20,
     agility: 42,
     elements: { storm: 1.5 },
-    xp: 84,
+    xp: 64,
     gold: 64,
     drop: { itemId: 'sharp-fang', chance: 1 / 4 },
     moves: [
@@ -487,7 +487,7 @@ export const ENEMIES: readonly Enemy[] = [
     wisdom: 26,
     elements: { storm: 1.5, frost: 0.5 },
     immune: ['poison', 'sleep'],
-    xp: 104,
+    xp: 78,
     gold: 60,
     drop: { itemId: 'frost-glass', chance: 1 / 5 },
     moves: [
@@ -507,7 +507,7 @@ export const ENEMIES: readonly Enemy[] = [
     wisdom: 28,
     elements: { fire: 0.5, frost: 1.5 },
     immune: ['burn'],
-    xp: 88,
+    xp: 66,
     gold: 52,
     drop: { itemId: 'ember-glass', chance: 1 / 5 },
     moves: [
@@ -525,8 +525,8 @@ export const ENEMIES: readonly Enemy[] = [
     defence: 18,
     agility: 22,
     wisdom: 32,
-    elements: { storm: 0, fire: 1.5 },
-    xp: 100,
+    elements: { storm: 0.5, fire: 1.5 },
+    xp: 75,
     gold: 56,
     drop: { itemId: 'storm-glass', chance: 1 / 4 },
     moves: [
@@ -545,7 +545,7 @@ export const ENEMIES: readonly Enemy[] = [
     agility: 26,
     elements: { storm: 1.5 },
     immune: ['sleep'],
-    xp: 210,
+    xp: 155,
     gold: 130,
     drop: { itemId: 'heartwood', chance: 1 / 3 },
     moves: [
@@ -558,12 +558,11 @@ export const ENEMIES: readonly Enemy[] = [
     id: 'drowned-keeper',
     name: 'The Drowned Keeper',
     about: 'Josiah Vane, who kept the light for forty years, and then kept everybody from it.',
-    hp: 1500,
-    attack: 132,
+    hp: 1400,
+    attack: 185,
     defence: 44,
     agility: 24,
-    wisdom: 40,
-    elements: { frost: 0.75 },
+    wisdom: 65,
     immune: ['sleep', 'stun', 'silence', 'poison', 'burn'],
     xp: 900,
     gold: 800,
@@ -573,7 +572,7 @@ export const ENEMIES: readonly Enemy[] = [
       list: [
         {
           background: 'lamp-lit',
-          steel: 1,
+          steel: 1.25,
           magic: 0.35,
           nears: 'The shutters begin to glow. They will not hold for long...',
           begins: 'Red light bursts in. Now he is flesh and bone, and steel can touch him!',
@@ -586,7 +585,7 @@ export const ENEMIES: readonly Enemy[] = [
         {
           background: 'lamp-dark',
           steel: 0.2,
-          magic: 1,
+          magic: 1.6,
           nears: 'The Drowned Keeper reaches for the chain...',
           begins: 'It goes dark. Now he is only water, and blades pass through him!',
           moves: [
@@ -603,8 +602,8 @@ export const ENEMIES: readonly Enemy[] = [
     id: 'tallow-ghost',
     name: 'The Tallow Ghost',
     about: 'A hundred years of candle ends that nobody ever let burn down.',
-    hp: 1700,
-    attack: 138,
+    hp: 1800,
+    attack: 150,
     defence: 36,
     agility: 26,
     wisdom: 44,

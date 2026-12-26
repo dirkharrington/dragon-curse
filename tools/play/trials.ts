@@ -29,6 +29,13 @@ export interface BossTrial {
   readonly without: readonly { readonly what: string; readonly changes: Partial<Trial> }[];
 }
 
+/** What everyone can wear after a visit to Saltwick. */
+const BY_THE_SEA = {
+  rowan: { weapon: 'dawnbrand', armour: 'seal-coat', shield: 'whalebone-shield' },
+  wren: { weapon: 'briar-bow', armour: 'seal-coat', shield: 'round-of-oak' },
+  osric: { weapon: 'whalebone-staff', armour: 'bark-mail', shield: 'round-of-oak' },
+} as const;
+
 /** Every boss of the game so far. */
 export const BOSS_TRIALS: readonly BossTrial[] = [
   {
@@ -61,6 +68,22 @@ export const BOSS_TRIALS: readonly BossTrial[] = [
       forged: 2,
       bag: { potion: 5, 'waking-salts': 1 },
     },
+    without: [
+      { what: 'upgrades', changes: { forged: 0 } },
+      { what: 'fire', changes: { avoid: 'fire' } },
+    ],
+  },
+  {
+    id: 'drowned-keeper',
+    ready: { level: 20, party: BY_THE_SEA, forged: 2, bag: { potion: 5, 'waking-salts': 1 } },
+    without: [
+      { what: 'upgrades', changes: { forged: 0 } },
+      { what: 'an eye on the light', changes: { isHeedless: true } },
+    ],
+  },
+  {
+    id: 'tallow-ghost',
+    ready: { level: 22, party: BY_THE_SEA, forged: 2, bag: { potion: 5, 'waking-salts': 1 } },
     without: [
       { what: 'upgrades', changes: { forged: 0 } },
       { what: 'fire', changes: { avoid: 'fire' } },
@@ -123,6 +146,35 @@ export const ZONE_TRIALS: readonly { readonly id: string; readonly ready: Trial 
       forged: 1,
       bag: {},
     },
+  })),
+  {
+    id: 'grey-coast',
+    ready: {
+      level: 17,
+      party: {
+        rowan: { weapon: 'dawnbrand', armour: 'bark-mail', shield: 'round-of-oak' },
+        wren: { weapon: 'briar-bow', armour: 'bark-mail', shield: 'round-of-oak' },
+      },
+      forged: 2,
+      bag: {},
+    },
+  },
+  ...['lighthouse', 'lighthouse-stair'].map((id, floor) => ({
+    id,
+    ready: {
+      level: 17 + floor,
+      party: {
+        rowan: { weapon: 'dawnbrand', armour: 'bark-mail', shield: 'round-of-oak' },
+        wren: { weapon: 'briar-bow', armour: 'bark-mail', shield: 'round-of-oak' },
+        osric: { weapon: 'whalebone-staff', armour: 'rangers-cloak' },
+      },
+      forged: 2,
+      bag: {},
+    },
+  })),
+  ...['grey-sound', 'islands'].map((id) => ({
+    id,
+    ready: { level: 20, party: BY_THE_SEA, forged: 2, bag: {} },
   })),
 ];
 

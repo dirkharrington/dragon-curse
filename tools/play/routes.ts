@@ -9,7 +9,9 @@ export type Stop =
       readonly answer?: number;
     }
   /** Fights on a map until the hero in front has reached a level. */
-  | { readonly train: number; readonly on: string };
+  | { readonly train: number; readonly on: string }
+  /** Does something again and again until a flag is set. */
+  | { readonly until: string; readonly stops: readonly Stop[] };
 
 /** A way to play the game to the end of what there is. */
 export interface Route {
@@ -48,7 +50,15 @@ export const ROUTES: readonly Route[] = [
       ...visit('ebba', 'sorrel', 'tobin', 'oak-shrine', 'lamp-west', 'lamp-east', 'lamp-roots', 'roots-shrine'),
       { train: 16, on: 'oak-roots' },
       { visit: 'ebba', answer: 1 },
-      ...visit('ebba', 'sorrel', 'roots-shrine', 'bramble', 'sorrel', 'jory', 'coast-road', 'coast-end'),
+      ...visit('ebba', 'sorrel', 'roots-shrine', 'bramble', 'sorrel', 'jory', 'coast-road'),
+      // Chapter 3
+      ...visit('coast-shrine', 'saltwick-shrine', 'posy', 'osric'),
+      { visit: 'thora', answer: 1 },
+      ...visit('thora', 'pell', 'tower-door', 'keepers-log-one', 'chain-foot', 'rooms-chest'),
+      { train: 19, on: 'lighthouse-stair' },
+      { visit: 'thora', answer: 1 },
+      ...visit('thora', 'posy', 'lamp-shrine', 'keeper-near-3', 'tarn', 'thora', 'saltwick-shrine'),
+      ...visit('dov', 'dunmarrow-gate'),
     ],
   },
   {
@@ -91,17 +101,41 @@ export const ROUTES: readonly Route[] = [
       { visit: 'ebba', answer: 1 },
       ...visit('ebba', 'sorrel', 'roots-shrine', 'bramble', 'bramble-at-rest-13', 'sorrel', 'bram', 'jory'),
       ...visit('ilse', 'fenn', 'coast-road'),
+      // Chapter 3
+      ...visit('coast-shrine', 'boots-in-sand', 'ember-pool', 'coast-chest', 'coast-chest-east'),
+      ...visit('marga', 'saltwick-shrine', 'tarn', 'nat', 'harbour-book', 'office-chest', 'barnaby', 'inn-slate'),
+      ...visit('osric', 'posy'),
+      { visit: 'thora', answer: 2 },
+      { visit: 'thora', answer: 1 },
+      ...visit('thora', 'pell', 'pell-later', 'head-chest', 'keepers-log-one', 'chain-foot'),
+      ...visit('foot-chest', 'ember-stove', 'rooms-chest', 'keepers-log-two'),
+      { until: 'candle-store', stops: visit('chain-rooms-south', 'loose-boards') },
+      ...visit('candle-chest', 'stair-chest-north', 'keepers-log-three', 'stair-chest-south'),
+      { train: 19, on: 'lighthouse-stair' },
+      { visit: 'thora', answer: 1 },
+      ...visit('thora', 'posy', 'lamp-shrine', 'keeper-near-3', 'great-lamp-2', 'tarn', 'thora'),
+      // Over the sea
+      ...visit('saltwick-shrine', 'ember-nest', 'carved-oar', 'skerry-chest', 'admiral'),
+      ...visit('nats-bottle', 'bell-chest', 'sunken-bell', 'dov', 'barnaby', 'nat', 'posy'),
+      { visit: 'thora', answer: 1 },
+      ...visit('thora', 'saltwick-shrine'),
+      { until: 'beat-tallow', stops: visit('chain-rooms-south', 'tallow-heap-1') },
+      ...visit('dunmarrow-gate'),
     ],
   },
 ];
 
 /** Lets a robot follow a route to its end. */
-export function follow(robot: Robot, { stops }: Route): void {
+export function follow(robot: Robot, { stops }: { readonly stops: readonly Stop[] }): void {
   for (const stop of stops) {
     if ('visit' in stop) {
       robot.visit(stop.visit, stop.answer);
-    } else {
+    } else if ('train' in stop) {
       robot.train(stop.train, stop.on);
+    } else {
+      while (robot.state.flags[stop.until] !== true) {
+        follow(robot, stop);
+      }
     }
   }
 }
