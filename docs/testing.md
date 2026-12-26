@@ -34,7 +34,7 @@ Coverage says that a line has run, not that a test would notice if it were wrong
 npm run test:mutation
 ```
 
-It fails if fewer than 85% of the faults are noticed. It takes about five minutes on four processors, so it is not part of `npm run check`, but GitHub runs it after every push. `coverage/mutation.html` shows every fault that got away. Many of those change nothing that could be seen, such as the words of an error that should never happen.
+It fails if fewer than 85% of the faults are noticed. It takes about ten minutes on four processors, so it is not part of `npm run check`, but GitHub runs it after every push. `coverage/mutation.html` shows every fault that got away. Many of those change nothing that could be seen, such as the words of an error that should never happen.
 
 ## The robot
 

@@ -33,7 +33,7 @@ export interface Material extends ItemBase {
   readonly limit: number;
   /** What several of them are called, if that is not simply its name. */
   readonly plural?: string;
-  /** The only place that has it, if it cannot be found everywhere. */
+  /** Where it comes from, if only one place has it. */
   readonly foundIn?: string;
 }
 

@@ -36,7 +36,7 @@ Each entry says what was decided, why, and what it costs.
 
 **Decided:** After every push, Stryker puts about 2,000 small faults into `core`, one at a time, and at least 85% of them have to make a test fail.
 **Why:** With 100% coverage, a line can still be run by a test that checks nothing about it.
-**Cost:** Five minutes of computing for each push, and two more packages. Both depend on a library with a known weakness against hostile patterns, which only matters for programs that read patterns from strangers. The game itself contains none of it.
+**Cost:** Ten to fifteen minutes of computing for each push, and two more packages. Both depend on a library with a known weakness against hostile patterns, which only matters for programs that read patterns from strangers. The game itself contains none of it.
 
 ## A robot decides whether a fight is fair
 

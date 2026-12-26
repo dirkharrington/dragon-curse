@@ -43,7 +43,7 @@ export const QUESTS: readonly Quest[] = [
       from('knows-dawnbrand', 'The heart of Dawnbrand lies with Sir Halvard, in the Undercroft below the great hall.'),
       from('has-heart', 'Take the heart of the blade to Orla at the royal forge.'),
       from('dawnbrand-mended', 'Dawnbrand is mended. Show it to Queen Maren.'),
-      from('sent-east', 'It was Dawnbrand, the only blade that ever wounded a dragon. Now it is whole again.'),
+      from('sent-east', 'It was Dawnbrand, the only blade that ever wounded a dragon. Now it is mended.'),
     ],
     done: flags('sent-east'),
   },

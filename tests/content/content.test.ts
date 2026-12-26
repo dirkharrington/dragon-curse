@@ -157,6 +157,7 @@ describe('the words of the game', () => {
     ['with nothing to pay with', owner(0, 2, null, {})],
     ['with a temper on everything', owner(99_999, 3, 'steadfast', everything)],
     ['with the longest temper', owner(0, 3, 'keen', {})],
+    ['with nothing to pay for the best', owner(0, 4, 'steadfast', everything)],
     ['with the best of everything', owner(99_999, 5, 'ward', everything)],
   ])('fit onto every page %s', (_how, session) => {
     const pages = [ItemsPage, EquipmentPage, SkillsPage, JournalPage, ForgePage];

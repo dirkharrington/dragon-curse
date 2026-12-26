@@ -11,7 +11,7 @@ import {
   type TemperPlan,
 } from '../../../core/forge/forge';
 import { countOf, type Material } from '../../../core/items/bag';
-import { bonusOf, type GearPiece, type Power } from '../../../core/party/hero';
+import { bonusOf, gearOf, type GearPiece, type Power } from '../../../core/party/hero';
 import { lookup } from '../../../core/state/lookup';
 import { pieceName, pieceWords, temperName } from '../gear';
 import { STAT_WORDS } from '../party';
@@ -158,14 +158,14 @@ export class ForgePage extends Page {
     const { content, state } = this.session;
     const piece = this.#pieceIn(index);
     const wearer = 'hero' in place ? state.party[place.hero]?.id : undefined;
-    const detail = pieceWords(content, piece);
     const reason = this.tab === TEMPER_TAB ? this.#whyNoTemper(piece) : this.#whyNoUpgrade(piece);
     return {
       id: String(index),
       label: pieceName(content, piece),
       ...(wearer === undefined ? {} : { value: lookup(content.heroes, wearer, 'hero').name }),
-      detail,
-      ...(reason === null ? {} : { reason: `${detail} ${reason}` }),
+      detail: pieceWords(content, piece),
+      // There is no room for its temper and a reason. The other tab tells the temper anyway.
+      ...(reason === null ? {} : { reason: `${gearOf(content.items, piece).description} ${reason}` }),
     };
   }
 
@@ -193,27 +193,24 @@ export class ForgePage extends Page {
     return this.#tempers(piece).length === 0 ? 'Nobody knows how to temper this.' : null;
   }
 
-  /** What the party is short of, or where to look for it. It is null if the party can pay. */
+  /** What the party is short of, and where to look for what is rare. It is null if the party can pay. */
   #whyNot(price: Price): string | null {
     const { state } = this.session;
-    if (canPay(state, price)) {
-      return null;
-    }
-    const missing = missingFor(state, price);
-    const rare = Object.keys(missing.materials).flatMap((itemId) => {
-      const { name, foundIn } = this.#material(itemId);
-      return foundIn === undefined ? [] : [`${name} is only found in ${foundIn}.`];
-    });
-    return rare.length > 0 ? rare.join(' ') : `You still need ${this.#words(missing)}.`;
+    return canPay(state, price)
+      ? null
+      : `You still need ${this.#words(missingFor(state, price), ({ foundIn }) =>
+          foundIn === undefined ? '' : ` from ${foundIn}`,
+        )}.`;
   }
 
   /** A price in words, such as "60 gold and 3 Iron Scrap". */
-  #words({ gold, materials }: Price): string {
+  #words({ gold, materials }: Price, hintOf: (material: Material) => string = () => ''): string {
     return listed([
       ...(gold > 0 ? [`${gold} gold`] : []),
       ...Object.entries(materials).map(([itemId, count]) => {
-        const { name, plural = name } = this.#material(itemId);
-        return `${count} ${count === 1 ? name : plural}`;
+        const material = this.#material(itemId);
+        const { name, plural = name } = material;
+        return `${count} ${count === 1 ? name : plural}${hintOf(material)}`;
       }),
     ]);
   }

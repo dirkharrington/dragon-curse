@@ -105,9 +105,12 @@ describe('the forge', () => {
       },
     });
     const { page } = open(piece('sword', 2), { bag: {}, gold: 0 }, rare);
-    expect(page.view.detail).toBe(' scrap is only found in the Woods. fang is only found in the Desert.');
+    expect(page.view.detail).toBe(' You still need 30 gold, 1 scrap from the Woods and 1 fang from the Desert.');
     const { page: near } = open(piece('sword', 2), { bag: { fang: 1 } }, rare);
-    expect(near.view.detail).toBe(' scrap is only found in the Woods.');
+    expect(near.view.detail).toBe(' You still need 1 scrap from the Woods.');
+    const { page: ready } = open(piece('sword', 2), {}, rare);
+    press(ready, 'confirm');
+    expect(ready.view.question?.text).toBe('Forge it? That takes 30 gold, 1 scrap and 1 fang.');
     const { page: poor } = open(piece('sword', 2), { gold: 0 }, rare);
     expect(poor.view.detail).toBe(' You still need 30 gold.');
   });

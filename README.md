@@ -40,7 +40,7 @@ The [player guide](docs/player-guide.md) explains battles, gear and saving, with
 | `npm run lint`, `npm run types` | Style, layer rules and types |
 | `npm test` | All tests with coverage |
 | `npm run test:e2e` | Plays the built game in Chromium. Needs `npm run build` first |
-| `npm run test:mutation` | Breaks the rules on purpose, over 2,000 times, and counts how often a test notices. Takes about five minutes |
+| `npm run test:mutation` | Breaks the rules on purpose, over 2,000 times, and counts how often a test notices. Takes about ten minutes |
 | `npm run content:check` | Looks for broken references and dead ends in the story and the maps |
 | `npm run playthrough` | Lets a robot play the game to the end, on every route |
 | `npm run balance` | Fights every battle many times over, and complains if one is too hard or too easy |

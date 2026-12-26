@@ -30,9 +30,9 @@ const belongings = ({ state }: Save): unknown => ({
 });
 
 describe('saves from earlier versions', () => {
-  it('are kept for every milestone since the game can be saved', () => {
-    expect(kept).toContain('milestone-2-story.json');
-    expect(kept).toContain('milestone-2-secrets.json');
+  it.each([2, 3])('are kept for milestone %i', (milestone) => {
+    expect(kept).toContain(`milestone-${milestone}-story.json`);
+    expect(kept).toContain(`milestone-${milestone}-secrets.json`);
   });
 
   it.each(kept)('%s still opens, with everything in it', (name) => {

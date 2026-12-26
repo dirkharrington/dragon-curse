@@ -59,7 +59,7 @@ Something to work with at a forge.
 | Property | Modifier | Type | Description | Inherited from |
 | ------ | ------ | ------ | ------ | ------ |
 | <a id="property-description-2"></a> `description` | `readonly` | `string` | - | `ItemBase.description` |
-| <a id="property-foundin"></a> `foundIn?` | `readonly` | `string` | The only place that has it, if it cannot be found everywhere. | - |
+| <a id="property-foundin"></a> `foundIn?` | `readonly` | `string` | Where it comes from, if only one place has it. | - |
 | <a id="property-id-2"></a> `id` | `readonly` | `string` | - | `ItemBase.id` |
 | <a id="property-kind-2"></a> `kind` | `readonly` | `"material"` | - | - |
 | <a id="property-limit-1"></a> `limit` | `readonly` | `number` | - | - |
