@@ -203,7 +203,14 @@ const marketStall = (): Canvas => {
     [28, 'sky1', 'sky3'], [33, 'plum1', 'plum2'], [39, 'fire3', 'fire4'], [44, 'fire3', 'fire4'],
   ];
   for (const [x, dark, light] of goods) canvas.ellipse(x, 26, 2.4, 2.4, dark).rect(x - 1, 24, 1, 2, light);
-  return canvas.outline('ink');
+  canvas.outline('ink');
+  // Longer posts leave room for a face between the goods and the awning.
+  const lift = 14;
+  return new Canvas(50, 42 + lift)
+    .draw(canvas.cut(0, 15, 50, 8), 0, 15)
+    .draw(canvas.cut(0, 15, 50, 8), 0, 22)
+    .draw(canvas.cut(0, 15, 50, 27), 0, 15 + lift)
+    .draw(canvas.cut(0, 0, 50, 16), 0, 0);
 };
 
 const cart = (): Canvas => {
@@ -265,7 +272,7 @@ interface House {
   readonly roof: Ramp;
   readonly door: number;
   readonly windows: readonly number[];
-  readonly chimney?: number;
+  readonly chimney: number;
   readonly smoke?: boolean;
   readonly sign?: 'anvil' | 'kettle';
 }
@@ -326,11 +333,9 @@ const house = (plan: House): Canvas => {
   });
   canvas.rect(5, 6, width - 10, 3, plan.roof[plan.roof.length - 1] as Colour).rect(5, 8, width - 10, 1, plan.roof[0]);
 
-  if (plan.chimney !== undefined) {
-    const x = plan.chimney;
-    canvas.box(x - 6, 1, 13, 17, 'stone1', 'stone0').rect(x - 5, 2, 11, 2, 'stone3').rect(x - 3, 2, 7, 2, 'ink');
-    for (const [dx, dy] of [[-4, 7], [1, 10], [-3, 13], [3, 6]] as const) canvas.rect(x + dx, dy, 3, 1, 'stone2');
-  }
+  const { chimney } = plan;
+  canvas.box(chimney - 6, 1, 13, 17, 'stone1', 'stone0').rect(chimney - 5, 2, 11, 2, 'stone3').rect(chimney - 3, 2, 7, 2, 'ink');
+  for (const [dx, dy] of [[-4, 7], [1, 10], [-3, 13], [3, 6]] as const) canvas.rect(chimney + dx, dy, 3, 1, 'stone2');
   if (plan.sign !== undefined) {
     const x = plan.door + 19;
     const y = wallTop + 6;

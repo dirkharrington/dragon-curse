@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Dragon Curse</title>
+    <meta
+      name="claude:search"
+      content="Dragon Curse, a retro role-playing game in the style of the 16-bit classics. Walk around a pixel art village as a blacksmith's apprentice, talk to people and find secrets. Played with the keyboard, a gamepad or touch."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1a1423" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main id="stage">
+      <div id="game" role="application" aria-label="Dragon Curse. Move with the arrow keys, confirm with Enter, go back with Escape."></div>
+      <div id="pad">
+        <div class="arrows">
+          <button type="button" data-action="up" aria-label="Up"></button>
+          <button type="button" data-action="left" aria-label="Left"></button>
+          <button type="button" data-action="right" aria-label="Right"></button>
+          <button type="button" data-action="down" aria-label="Down"></button>
+        </div>
+        <div class="buttons">
+          <button type="button" data-action="cancel">Menu</button>
+          <button type="button" data-action="confirm">OK</button>
+        </div>
+      </div>
+      <p id="spoken" aria-live="polite"></p>
+      <noscript>Dragon Curse needs JavaScript to run.</noscript>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,56 @@
+import { playwright } from '@vitest/browser-playwright';
+import { defineConfig } from 'vitest/config';
+
+import { contentPlugin } from './tools/vite/contentPlugin.ts';
+
+const ALL = { lines: 100, branches: 100, functions: 100, statements: 100 };
+
+export default defineConfig({
+  // Relative paths, so that a build runs from any folder of any site.
+  base: './',
+  plugins: [contentPlugin()],
+  build: { target: 'es2023', chunkSizeWarningLimit: 2000 },
+  test: {
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          environment: 'node',
+          // Drawing every picture takes a while when coverage is measured.
+          testTimeout: 30_000,
+          include: ['tests/{unit,property,content}/**/*.test.ts'],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'browser',
+          include: ['tests/browser/**/*.test.ts'],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            instances: [{ browser: 'chromium' }],
+            viewport: { width: 800, height: 480 },
+            screenshotFailures: false,
+          },
+        },
+      },
+    ],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts', 'tools/**/*.ts'],
+      exclude: ['src/main.ts', '**/*.d.ts', 'tools/build-*.ts', 'tools/check-*.ts'],
+      reporter: ['text', 'html', 'json-summary'],
+      thresholds: {
+        'src/core/**': ALL,
+        'src/content/**': ALL,
+        'src/platform/**': ALL,
+        'src/game/presenters/**': ALL,
+        'tools/**': ALL,
+        'src/game/{scenes,ui}/**': { lines: 90, branches: 90, functions: 90, statements: 90 },
+      },
+    },
+  },
+});

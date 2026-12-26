@@ -86,7 +86,7 @@ export function sculpt(width: number, height: number, parts: readonly Part[]): C
     if (behindEdge) {
       return part.ramp[0];
     }
-    const rough = (noise(x, y, owner[at] as number) - 0.5) * (part.rough ?? 0);
+    const rough = (noise(x, y, owner[at]) - 0.5) * (part.rough ?? 0);
     const value = 0.42 + (light[at] as number) * 0.55 + rough + (part.glow ?? 0);
     const step = value * part.ramp.length - 0.5 + (dither(x, y) - 0.5) * 0.4;
     return part.ramp[Math.max(0, Math.min(part.ramp.length - 1, Math.round(step)))] as Colour;

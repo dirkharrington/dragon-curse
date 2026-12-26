@@ -81,16 +81,3 @@ export function buildFont(glyphs: ReadonlyMap<string, Glyph>, name: string): { c
   ].join('\n');
   return { canvas, xml };
 }
-
-/** Writes a line of text straight onto a new picture. */
-export function writeText(text: string, glyphs: ReadonlyMap<string, Glyph>): Canvas {
-  const widths = fontWidths(glyphs);
-  const width = Array.from(text).reduce((sum, letter) => sum + (widths[letter] ?? 0), 0);
-  const canvas = new Canvas(Math.max(1, width - GAP), GLYPH_HEIGHT);
-  let x = 0;
-  for (const letter of text) {
-    canvas.letters(glyphs.get(letter) ?? [], { [INKED]: 'stone4' }, x, 0);
-    x += widths[letter] ?? 0;
-  }
-  return canvas;
-}

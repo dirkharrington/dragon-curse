@@ -1,0 +1,123 @@
+import * as fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+
+import { beginGame, perform } from '../../src/core/engine';
+import type { Command } from '../../src/core/state/events';
+import { createRng, Dice } from '../../src/core/rng/rng';
+import { DIRECTIONS } from '../../src/core/world/direction';
+import { isOpenGround } from '../../src/core/world/explore';
+import { wrap } from '../../src/game/presenters/text';
+import { cameraScroll, VIEW } from '../../src/game/presenters/view';
+import { parseSettings } from '../../src/game/presenters/settings';
+import { buildContent } from '../../tools/content/build';
+
+const content = buildContent();
+const RUNS = { numRuns: 1000 };
+
+const command: fc.Arbitrary<Command> = fc.oneof(
+  { weight: 6, arbitrary: fc.record({ type: fc.constant('move' as const), direction: fc.constantFrom(...DIRECTIONS) }) },
+  { weight: 2, arbitrary: fc.constant({ type: 'interact' as const }) },
+  { weight: 3, arbitrary: fc.constant({ type: 'continue' as const }) },
+  { weight: 1, arbitrary: fc.record({ type: fc.constant('choose' as const), option: fc.nat(3) }) },
+);
+
+/** The state, frozen all the way down, so that any change to it throws. */
+const frozen = <T>(value: T): T => {
+  if (typeof value === 'object' && value !== null && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    Object.values(value).forEach(frozen);
+  }
+  return value;
+};
+
+describe('whatever the player does', () => {
+  it('the hero stands on open ground, items stay within limits, and nothing old changes', async () => {
+    await fc.assert(
+      fc.property(fc.nat(), fc.array(command, { maxLength: 120 }), (seed, commands) => {
+        let state = frozen(beginGame(content, seed, 'Rowan').state);
+        for (const next of commands) {
+          state = frozen(perform(content, state, next).state);
+          const { position, flags, bag } = state;
+          const map = content.maps[position.mapId];
+          expect(map).toBeDefined();
+          if (map !== undefined) expect(isOpenGround(content, map, flags, position)).toBe(true);
+          for (const [id, count] of Object.entries(bag)) {
+            expect(count).toBeGreaterThan(0);
+            expect(count).toBeLessThanOrEqual(content.items[id]?.limit ?? 0);
+          }
+        }
+      }),
+      RUNS,
+    );
+  }, 60_000);
+
+  it('a stored game goes on exactly like the original', async () => {
+    await fc.assert(
+      fc.property(fc.nat(), fc.array(command, { maxLength: 40 }), command, (seed, before, next) => {
+        const state = before.reduce(
+          (current, one) => perform(content, current, one).state,
+          beginGame(content, seed, 'Rowan').state,
+        );
+        const stored = JSON.parse(JSON.stringify(state)) as typeof state;
+        expect(perform(content, stored, next)).toEqual(perform(content, state, next));
+      }),
+      RUNS,
+    );
+  }, 60_000);
+});
+
+describe('dice', () => {
+  it('never roll outside their range', async () => {
+    await fc.assert(
+      fc.property(fc.integer(), fc.integer({ min: -1000, max: 1000 }), fc.nat(1000), (seed, min, span) => {
+        const roll = new Dice(createRng(seed)).int('battle', min, min + span);
+        expect(roll).toBeGreaterThanOrEqual(min);
+        expect(roll).toBeLessThanOrEqual(min + span);
+        expect(Number.isInteger(roll)).toBe(true);
+      }),
+      RUNS,
+    );
+  });
+});
+
+describe('the screen', () => {
+  it('loses no word when it breaks lines', async () => {
+    const words = fc.array(fc.stringMatching(/^[a-z]{1,12}$/), { minLength: 1, maxLength: 30 });
+    await fc.assert(
+      fc.property(words, fc.integer({ min: 12, max: 60 }), (list, width) => {
+        const widths = Object.fromEntries(Array.from('abcdefghijklmnopqrstuvwxyz ', (letter) => [letter, 1]));
+        const lines = wrap(list.join(' '), widths, width);
+        expect(lines.join(' ')).toBe(list.join(' '));
+        expect(lines.every((line) => line.length <= width)).toBe(true);
+      }),
+      RUNS,
+    );
+  });
+
+  it('never shows what lies beyond a large map', async () => {
+    const size = fc.record({
+      width: fc.integer({ min: VIEW.width, max: 2000 }),
+      height: fc.integer({ min: VIEW.height, max: 2000 }),
+    });
+    await fc.assert(
+      fc.property(size, fc.double({ min: 0, max: 1, noNaN: true }), (map, t) => {
+        const { x, y } = cameraScroll({ x: map.width * t, y: map.height * t }, map);
+        expect(x).toBeGreaterThanOrEqual(0);
+        expect(y).toBeGreaterThanOrEqual(0);
+        expect(x + VIEW.width).toBeLessThanOrEqual(map.width);
+        expect(y + VIEW.height).toBeLessThanOrEqual(map.height);
+      }),
+      RUNS,
+    );
+  });
+
+  it('reads settings from any text without failing', async () => {
+    await fc.assert(
+      fc.property(fc.oneof(fc.string(), fc.json()), (text) => {
+        const { music, sound } = parseSettings(text);
+        expect(music >= 0 && music <= 10 && sound >= 0 && sound <= 10).toBe(true);
+      }),
+      RUNS,
+    );
+  });
+});

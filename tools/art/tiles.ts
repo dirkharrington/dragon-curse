@@ -1,3 +1,4 @@
+import type { Terrain } from '../../src/core/world/map';
 import { TERRAINS } from '../../src/content/terrains';
 import { BLOB_MASKS } from '../../src/core/world/autotile';
 import type { TileSheet, TileRun } from '../../src/game/presenters/tiles';
@@ -19,7 +20,7 @@ const GRASS_TUFTS: readonly (readonly [number, number, 0 | 1][])[] = [
 
 const grass = (variant: number): Canvas => {
   const canvas = new Canvas(TILE, TILE).rect(0, 0, TILE, TILE, 'leaf2');
-  for (const [x, y, light] of GRASS_TUFTS[variant] ?? []) {
+  for (const [x, y, light] of GRASS_TUFTS[variant] as (typeof GRASS_TUFTS)[number]) {
     const colour: Colour = light === 1 ? 'leaf3' : 'leaf1';
     canvas.set(x, y, colour).set(x + 1, y + 1, colour).set(x + 2, y, colour);
     canvas.set(x - 1, y - 1, light === 1 ? 'leaf3' : 'leaf2');
@@ -241,10 +242,10 @@ const DRAWINGS: Readonly<Record<string, Drawing>> = {
 };
 
 /** Draws every ground tile, and lists where each terrain begins. */
-export function buildTiles(): { canvas: Canvas; sheet: TileSheet } {
+export function buildTiles(terrains: readonly Terrain[] = TERRAINS): { canvas: Canvas; sheet: TileSheet } {
   const all: Canvas[] = [];
   const runs: Record<string, TileRun> = {};
-  for (const { id, kind } of TERRAINS) {
+  for (const { id, kind } of terrains) {
     const drawing = DRAWINGS[id];
     if (drawing === undefined) {
       throw new Error(`Nobody has drawn the terrain "${id}"`);

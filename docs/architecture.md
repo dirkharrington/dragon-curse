@@ -1,0 +1,56 @@
+# Architecture
+
+The rules of the game know nothing about the screen. A command goes in, and a new state comes out with a list of what happened. The screen only plays that list.
+
+```
+ keyboard, gamepad, touch
+          |
+          v
+   scenes and UI  --- command --->  core: perform(content, state, command)
+   (Phaser)       <--- events ----  returns { state, events }
+          |                                   ^
+          v                                   |
+   speakers, storage                  content: maps, scripts, items
+```
+
+## Layers
+
+| Folder | Holds | May use |
+|---|---|---|
+| `src/core` | Rules: walking, scripts, items, randomness | Nothing else |
+| `src/content` | Maps, dialogue, items, music | Types from `core` |
+| `src/platform` | Storage, input and sound of the browser | `core` |
+| `src/game/presenters` | What a screen shows, as plain classes | `core`, `content` |
+| `src/game/scenes`, `src/game/ui` | Drawing with Phaser | All of the above |
+| `tools` | Builds pictures, content and docs before the game runs | Anything. Never shipped |
+
+Two checks keep the layers apart. ESLint forbids imports that cross them, and `core` is compiled without the browser's types.
+
+## One step, from key to screen
+
+1. `ActionState` remembers which direction is held, whichever device it came from.
+2. `FieldScene` hands it to `FieldModel` in every frame.
+3. When the hero is free to walk, `FieldModel` calls `perform` with a `move` command.
+4. `core` returns the new state and events such as `moved`, `mapChanged` or `said`.
+5. `FieldModel` plays the events one after the other: a step takes 160 ms, a door waits for the screen to fade, a line of text waits for the player.
+6. `FieldScene` draws what `FieldModel` says, and never decides anything itself.
+
+## State
+
+`GameState` is plain data: the position, story flags, the bag, the running script and the position of every stream of randomness. It can be stored as text at any moment, even in the middle of a conversation, and goes on exactly as before. Tests check this with random play.
+
+## Scripts
+
+Dialogue is written as nested steps and compiled into a flat list of lines with jumps. A running script is therefore only a name and a line number. See the [content guide](content-guide.md#scripts).
+
+## Randomness
+
+Every roll comes from a seed in the state. Battles, loot and encounters have separate streams, so one more step never changes the next battle. Add `?seed=7` to the address to get the same game every time.
+
+## Content
+
+The files in `src/content` are read, checked and joined by `tools/content` when the game is built. The browser gets finished data and never sees YAML or the checking code. `findProblems` then looks for mistakes no single file can show: doors that lead nowhere, people who cannot be reached, flags nothing sets.
+
+## Sound
+
+`Synth` plays songs from lists of notes. It plans them a quarter of a second ahead, so a slow frame is never heard. Browsers allow sound only after a key or a tap, and `Speakers` remembers which song to start then.

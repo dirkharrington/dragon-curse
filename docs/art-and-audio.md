@@ -1,0 +1,39 @@
+# Art and audio
+
+## Sizes
+
+| What | Pixels |
+|---|---|
+| Screen | 384 x 216, enlarged by whole numbers |
+| Ground tile | 16 x 16 |
+| Character | 16 x 24, three frames in each of four directions |
+| Prop | Any size. Its base covers whole tiles |
+| Boss | Up to about 132 x 112 |
+
+On phones and other dense screens, the picture fills the space even if that is not a whole number.
+
+## Palette
+
+All pictures share the 32 colours in `src/content/palette.ts`. They come in families from dark to light, such as `leaf0` to `leaf4`. The menus use the same colours through `src/game/ui/theme.ts`.
+
+## How pictures are made
+
+`npm run assets` draws everything into `public/assets`. It runs by itself before `dev`, `build` and `test`.
+
+| Tool in `tools/art` | Use it for |
+|---|---|
+| `canvas.ts` | Rectangles, lines, polygons, outlines, and pictures written as rows of letters |
+| `sculpt.ts` | Round things. You place balls of a material, and it lights and shades them |
+| `characters.ts` | People: a shared body, with hair, clothes and extras for each |
+| `props.ts`, `tiles.ts` | Things on the map, and the ground |
+| `bosses.ts`, `title.ts` | Large single pictures |
+
+The font is drawn in `tools/art/glyphs.txt`, where `#` is ink. A letter the font lacks fails the content check.
+
+## Replacing a picture
+
+Save a PNG in `art/overrides`, named after the picture with `__` instead of `/`. For example, `prop__oak.png` replaces `prop/oak`, and `character__rowan__down__0.png` replaces one frame of Rowan. Colours are matched to the palette. A name that fits nothing stops the build.
+
+## Sound
+
+`src/platform/audio/synth.ts` has four voices: `square`, `soft`, `triangle` and `noise`. Volumes in the settings go from 0 to 10. How to write songs is in the [content guide](content-guide.md#music).

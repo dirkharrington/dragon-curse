@@ -1,0 +1,180 @@
+import { describe, expect, it } from 'vitest';
+
+import { DialogueModel } from '../../../src/game/presenters/dialogue';
+import { MenuModel } from '../../../src/game/presenters/menu';
+import {
+  adjust,
+  cycle,
+  DEFAULT_SETTINGS,
+  isSettingName,
+  lettersPerSecond,
+  parseSettings,
+  settingsMenu,
+} from '../../../src/game/presenters/settings';
+import { measure, paginate, wrap } from '../../../src/game/presenters/text';
+import { cameraScroll, fitZoom, isBoxOnTop } from '../../../src/game/presenters/view';
+
+const WIDTHS = Object.fromEntries(Array.from('abcdefghijklmnopqrstuvwxyz ', (letter) => [letter, 1]));
+
+describe('text', () => {
+  it('measures only letters the font has', () => {
+    expect(measure('ab?', WIDTHS)).toBe(2);
+  });
+
+  it('breaks lines between words', () => {
+    expect(wrap('one two three', WIDTHS, 7)).toEqual(['one two', 'three']);
+    expect(wrap('abcdefgh i', WIDTHS, 4)).toEqual(['abcdefgh', 'i']);
+    expect(wrap('', WIDTHS, 4)).toEqual(['']);
+  });
+
+  it('fills pages', () => {
+    expect(paginate(['a', 'b', 'c'], 2)).toEqual([['a', 'b'], ['c']]);
+  });
+});
+
+describe('MenuModel', () => {
+  const menu = (): MenuModel => new MenuModel(['a', 'b', 'c'].map((id) => ({ id, label: id })));
+
+  it('wraps around at both ends', () => {
+    const model = menu();
+    expect(model.move(-1)).toBe(true);
+    expect(model.selected.id).toBe('c');
+    model.move(1);
+    expect(model.index).toBe(0);
+  });
+
+  it('does not move when there is only one line', () => {
+    expect(new MenuModel([{ id: 'a', label: 'a' }]).move(1)).toBe(false);
+  });
+
+  it('can be pointed at', () => {
+    const model = menu();
+    expect(model.select(2)).toBe(true);
+    expect(model.select(2)).toBe(false);
+    expect(model.select(9)).toBe(false);
+    expect(model.selected.id).toBe('c');
+  });
+
+  it('needs at least one line', () => {
+    expect(() => new MenuModel([])).toThrow('at least one line');
+  });
+});
+
+describe('settings', () => {
+  it('start with sensible values', () => {
+    expect(parseSettings(null)).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it('come back as they were stored', () => {
+    const own = { textSpeed: 'fast', music: 0, sound: 10 } as const;
+    expect(parseSettings(JSON.stringify(own))).toEqual(own);
+  });
+
+  it.each(['{', '3', 'null', '{"textSpeed":"warp","music":11,"sound":"loud"}', '{"music":-1,"sound":0.5}'])(
+    'fall back when %s is stored',
+    (text) => {
+      expect(parseSettings(text)).toEqual(DEFAULT_SETTINGS);
+    },
+  );
+
+  it('move a step at a time and stop at the ends', () => {
+    expect(adjust(DEFAULT_SETTINGS, 'textSpeed', 1).textSpeed).toBe('fast');
+    expect(adjust({ ...DEFAULT_SETTINGS, textSpeed: 'slow' }, 'textSpeed', -1).textSpeed).toBe('slow');
+    expect(adjust(DEFAULT_SETTINGS, 'music', -1).music).toBe(5);
+    expect(adjust({ ...DEFAULT_SETTINGS, sound: 10 }, 'sound', 1).sound).toBe(10);
+  });
+
+  it('go round when they are pressed', () => {
+    expect(cycle(DEFAULT_SETTINGS, 'music').music).toBe(7);
+    expect(cycle({ ...DEFAULT_SETTINGS, music: 10 }, 'music').music).toBe(0);
+    expect(cycle({ ...DEFAULT_SETTINGS, textSpeed: 'instant' }, 'textSpeed').textSpeed).toBe('slow');
+  });
+
+  it('are shown in words', () => {
+    const values = settingsMenu({ textSpeed: 'slow', music: 0, sound: 4 }).map(({ value }) => value);
+    expect(values).toEqual(['Slow', 'Off', '4', undefined]);
+    expect(settingsMenu(DEFAULT_SETTINGS).filter(({ id }) => isSettingName(id))).toHaveLength(3);
+  });
+
+  it('make text appear faster and faster', () => {
+    const speeds = (['slow', 'normal', 'fast', 'instant'] as const).map(lettersPerSecond);
+    expect(speeds).toEqual([...speeds].sort((a, b) => a - b));
+  });
+});
+
+describe('DialogueModel', () => {
+  const make = (): DialogueModel => new DialogueModel(WIDTHS, 5);
+
+  it('has nothing to say at first', () => {
+    const model = make();
+    expect(model.isOpen).toBe(false);
+    expect(model.pageText).toBe('');
+    expect(model.update(100, 10)).toBe(false);
+    expect(model.confirm()).toEqual({ type: 'ignored' });
+  });
+
+  it('writes letter by letter', () => {
+    const model = make();
+    model.show({ speaker: 'Pip', text: 'abc defg' });
+    expect(model.speaker).toBe('Pip');
+    expect(model.lines).toEqual(['', '']);
+    expect(model.update(100, 10)).toBe(true);
+    expect(model.update(50, 10)).toBe(false);
+    expect(model.lines).toEqual(['a', '']);
+    model.update(600, 10);
+    expect(model.lines).toEqual(['abc', 'defg']);
+    expect(model.isPageComplete).toBe(true);
+  });
+
+  it('shows the rest at once, turns the page and finishes', () => {
+    const model = make();
+    model.show({ speaker: null, text: 'aaaaa bbbbb ccccc ddddd' });
+    expect(model.confirm()).toEqual({ type: 'revealed' });
+    expect(model.pageText).toBe('aaaaa bbbbb ccccc');
+    expect(model.confirm()).toEqual({ type: 'turned' });
+    expect(model.lines).toEqual(['']);
+    model.update(1, Infinity);
+    expect(model.lines).toEqual(['ddddd']);
+    expect(model.confirm()).toEqual({ type: 'finished' });
+    model.close();
+    expect(model.isOpen).toBe(false);
+  });
+
+  it('offers the answers only after the last page', () => {
+    const model = make();
+    model.show({ speaker: null, text: 'aaaaa bbbbb ccccc ddddd', options: ['Yes', 'No'] });
+    model.confirm();
+    expect(model.menu).toBeNull();
+    model.confirm();
+    model.update(1, Infinity);
+    model.menu?.move(1);
+    expect(model.confirm()).toEqual({ type: 'chosen', option: 1 });
+  });
+});
+
+describe('view', () => {
+  it('enlarges by whole numbers of screen pixels', () => {
+    expect(fitZoom({ width: 1200, height: 700 }, 1)).toBe(3);
+    expect(fitZoom({ width: 1000, height: 2000 }, 2)).toBe(2.5);
+    expect(fitZoom({ width: 100, height: 100 }, 1)).toBe(1);
+  });
+
+  it('fills the width of a phone', () => {
+    expect(fitZoom({ width: 412, height: 600 }, 2.625)).toBeCloseTo(412 / 384);
+  });
+
+  it('follows the hero, but not past the edge', () => {
+    const map = { width: 640, height: 480 };
+    expect(cameraScroll({ x: 320, y: 240 }, map)).toEqual({ x: 128, y: 132 });
+    expect(cameraScroll({ x: 0, y: 480 }, map)).toEqual({ x: 0, y: 264 });
+  });
+
+  it('puts a small room in the middle', () => {
+    expect(cameraScroll({ x: 0, y: 0 }, { width: 184, height: 116 })).toEqual({ x: -100, y: -50 });
+  });
+
+  it('moves the dialogue box away from the hero', () => {
+    expect(isBoxOnTop(40)).toBe(false);
+    expect(isBoxOnTop(180)).toBe(true);
+  });
+});

@@ -1,0 +1,49 @@
+import content from 'virtual:content';
+
+import { startGame } from './game/game';
+import { Speakers } from './platform/audio/speakers';
+import { ActionState } from './platform/input/actions';
+import { connectKeyboard, connectTouchPad } from './platform/input/devices';
+import { Store } from './platform/store';
+import './style.css';
+
+const element = (id: string): HTMLElement => {
+  const found = document.getElementById(id);
+  if (found === null) {
+    throw new Error(`The page has no element called "${id}"`);
+  }
+  return found;
+};
+
+const actions = new ActionState();
+const speakers = new Speakers(() => new AudioContext());
+connectKeyboard(window, actions);
+connectTouchPad(element('pad'), actions);
+for (const name of ['keydown', 'pointerup'] as const) {
+  window.addEventListener(name, () => {
+    speakers.turnOn();
+  });
+}
+
+// ?seed=7 makes a game that can be repeated exactly, for tests and bug reports.
+const fixedSeed = new URLSearchParams(window.location.search).get('seed');
+
+const spoken = element('spoken');
+
+startGame({
+  parent: element('game'),
+  content,
+  assets: 'assets/',
+  actions,
+  speakers,
+  store: new Store(() => window.localStorage, 'dragon-curse/'),
+  announce: (text) => {
+    spoken.textContent = text;
+  },
+  makeSeed: () =>
+    fixedSeed === null ? Math.floor(Math.random() * 0x1_0000_0000) : Number(fixedSeed),
+  isCalm: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  onReady: () => {
+    document.body.classList.add('is-ready');
+  },
+});

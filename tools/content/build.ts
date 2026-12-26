@@ -13,7 +13,8 @@ import { parseSongs } from './songs';
 /** Where the content files are kept. */
 export const CONTENT_DIR = new URL('../../src/content/', import.meta.url).pathname;
 
-const byId = <T extends { readonly id: string }>(entries: readonly T[], what: string) => {
+/** Turns a list into a table by id, and refuses two entries of the same name. */
+export const indexById = <T extends { readonly id: string }>(entries: readonly T[], what: string) => {
   const table: Record<string, T> = {};
   for (const entry of entries) {
     if (Object.hasOwn(table, entry.id)) {
@@ -58,10 +59,10 @@ export function buildContent(dir: string = CONTENT_DIR): GameContent {
   const read = (name: string): string => readFileSync(join(dir, 'music', name), 'utf8');
   return {
     ...START,
-    terrains: byId(TERRAINS, 'terrains'),
-    props: byId(PROPS, 'props'),
-    items: byId(ITEMS, 'items'),
-    maps: byId(maps, 'maps'),
+    terrains: indexById(TERRAINS, 'terrains'),
+    props: indexById(PROPS, 'props'),
+    items: indexById(ITEMS, 'items'),
+    maps: indexById(maps, 'maps'),
     scripts: mergeTables(scripts, 'scripts'),
     songs: parseSongs('songs.yaml', read('songs.yaml')),
     sounds: parseSongs('sounds.yaml', read('sounds.yaml')),

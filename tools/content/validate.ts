@@ -3,6 +3,7 @@ import { PROPS } from '../../src/content/props';
 import type { GameContent } from '../../src/content/types';
 import type { Instruction } from '../../src/core/script/instructions';
 import type { Condition, Flags } from '../../src/core/state/conditions';
+import { lookup } from '../../src/core/state/state';
 import { DIRECTIONS, stepFrom, type Point } from '../../src/core/world/direction';
 import { isOpenGround } from '../../src/core/world/explore';
 import { isInside, terrainAt, type Position, type WorldMap } from '../../src/core/world/map';
@@ -43,6 +44,19 @@ export function findProblems(content: GameContent, art: ArtFacts): readonly stri
     problems.push(`${where}: ${what}`);
   };
   const { maps, scripts, props, items, songs, sounds } = content;
+
+  for (const map of Object.values(maps)) {
+    for (const { prop } of map.props) {
+      if (!Object.hasOwn(props, prop)) {
+        report(`map ${map.id}`, `has a "${prop}", which does not exist`);
+      }
+    }
+  }
+  if (problems.length > 0) {
+    // Without knowing what blocks the way, nothing else can be judged.
+    return problems;
+  }
+
   const floating = new Set(PROPS.filter(({ floats }) => floats === true).map(({ id }) => id));
   const speakers = new Set(CHARACTERS.map(({ name }) => name));
   const lines = Object.entries(scripts).flatMap(([id, script]) =>
@@ -145,21 +159,16 @@ export function findProblems(content: GameContent, art: ArtFacts): readonly stri
       report(where, `plays "${map.music}", which does not exist`);
     }
     for (const placed of map.props) {
-      const prop = props[placed.prop];
+      const prop = lookup(props, placed.prop, 'prop');
       checkConditions(where, placed.when);
-      if (prop === undefined) {
-        report(where, `has a "${placed.prop}", which does not exist`);
-      } else if (!isInside(map, { x: placed.x + prop.width - 1, y: placed.y + prop.height - 1 })) {
+      if (!isInside(map, { x: placed.x + prop.width - 1, y: placed.y + prop.height - 1 })) {
         report(where, `has a ${placed.prop} at ${at(placed)} that sticks out of the map`);
       } else {
-        const ground = content.terrains[terrainAt(map, placed) as string];
-        if (ground?.walkable === floating.has(placed.prop)) {
+        const ground = lookup(content.terrains, terrainAt(map, placed) as string, 'terrain');
+        if (ground.walkable === floating.has(placed.prop)) {
           report(where, `has a ${placed.prop} at ${at(placed)} on ${ground.id}`);
         }
       }
-    }
-    if (map.props.some(({ prop }) => !Object.hasOwn(props, prop))) {
-      continue;
     }
 
     const reach = reachableFrom(content, map, {}, arrivals.get(map.id) ?? []);
@@ -170,9 +179,9 @@ export function findProblems(content: GameContent, art: ArtFacts): readonly stri
         const counter = stepFrom(point, direction);
         return (
           map.props.some((placed) => {
-            const prop = props[placed.prop];
+            const prop = lookup(props, placed.prop, 'prop');
             return (
-              prop?.counter === true &&
+              prop.counter &&
               counter.y === placed.y &&
               counter.x >= placed.x &&
               counter.x < placed.x + prop.width

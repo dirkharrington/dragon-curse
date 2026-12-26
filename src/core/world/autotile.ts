@@ -61,6 +61,7 @@ export function blobIndex(mask: number): number {
 
 /** A number from 0 to `count - 1` that is always the same for a square. */
 export function variantAt(at: Point, count: number): number {
-  const mixed = Math.imul(at.x + 1, 0x1f1f1f1f) ^ Math.imul(at.y + 1, 0x5bd1e995);
+  let mixed = Math.imul(at.x + 1, 0x1f1f1f1f) ^ Math.imul(at.y + 1, 0x5bd1e995);
+  mixed = Math.imul(mixed ^ (mixed >>> 15), 0x85ebca6b);
   return ((mixed ^ (mixed >>> 13)) >>> 0) % count;
 }
