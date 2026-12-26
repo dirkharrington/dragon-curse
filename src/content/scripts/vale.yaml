@@ -21,10 +21,6 @@ far-bank:
   - set: chapter-two
   - chapter: 2
 
-thornwood-road:
-  - The road goes on between the trees. A moment ago it went left. Now it goes right.
-  - Chapter 2 begins here, in the next version of the game. Behind you lie the first six of the game's fifty secrets.
-
 goose:
   - if: has-loaf
     then:

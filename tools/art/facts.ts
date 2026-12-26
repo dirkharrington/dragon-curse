@@ -4,12 +4,13 @@ import { buildBosses } from './bosses';
 import { CHARACTER_NAMES } from './characters';
 import { buildEnemies } from './enemies';
 import { GLYPHS } from './font';
+import { buildWoodEnemies } from './woodEnemies';
 
 /** What has been drawn, for checking the content against it. */
 export function artFacts(): ArtFacts {
   return {
     characterSprites: new Set(CHARACTER_NAMES),
-    enemyPictures: new Set(Object.keys({ ...buildEnemies(), ...buildBosses() })),
+    enemyPictures: new Set(Object.keys({ ...buildEnemies(), ...buildBosses(), ...buildWoodEnemies() })),
     backgrounds: new Set(Object.keys(buildBackdrops())),
     glyphs: new Set(GLYPHS.keys()),
   };

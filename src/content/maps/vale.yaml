@@ -129,13 +129,15 @@ place:
 exits:
   - { at: [13, 11], to: [hearthmere, 19, 25, up] }
   - { at: [30, 39], to: [aldercrest, 21, 43, up] }
+  - { at: [59, 21], to: [thornwood, 1, 14, right] }
+  - { at: [59, 22], to: [thornwood, 1, 14, right] }
+  - { at: [59, 23], to: [thornwood, 1, 15, right] }
 spots:
   - { id: vale-shrine, at: [36, 20], on: search, script: shrine }
   - { id: milestone, at: [33, 20], on: search, script: milestone }
   - { id: bridge-sign, at: [48, 21], on: search, script: bridge-sign }
   - { id: burned-bridge, at: [50, 22], on: search, script: burned-bridge, when: '!sent-east' }
-  - { id: far-bank, at: [54, 22], on: touch, script: far-bank, when: '!chapter-two' }
-  - { id: thornwood-road, at: [58, 22], on: touch, script: thornwood-road }
+  - { id: far-bank, at: [53, 22], on: touch, script: far-bank, when: '!chapter-two' }
   - { id: goose, at: [13, 31], on: search, script: goose, when: '!goose-fed' }
   - { id: goose-eating, at: [15, 29], on: search, script: goose-eating, when: goose-fed }
   - { id: ember-goose, at: [12, 31], on: search, script: ember-goose, when: '!ember-goose' }

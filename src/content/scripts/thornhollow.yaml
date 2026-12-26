@@ -1,0 +1,319 @@
+# Chapter 2: the village that loses its words, and gets them back
+
+home-at-last:
+  - Wren: "There. The well, the smoke, and the chimney that my grandfather built. It's meant to look like that."
+  - Wren: "...Why is there a note on the well?"
+  - set: saw-thornhollow
+
+note-post:
+  - if: names-back
+    then:
+      - Forty notes, all in the same hand. Somebody has written under the last one, "THANK YOU, ALDER."
+    else:
+      - Forty notes, all in the same hand. "THIS IS A POST." "BREAD IS IN THE HOT PLACE."
+      - '"IF YOU CAN READ THIS, YOU ARE STILL YOU."'
+
+alder-gate:
+  - Alder: "Stop. This is the... the north..."
+  - He looks at a note on his sleeve.
+  - Alder: "The north GATE. It is shut. That's the other side of the note."
+  - if: '!met-alder'
+    then:
+      - Wren: "Alder, it's me. You taught me to read."
+      - Alder: "Did I? Then I made a good job of it. ...I am sorry, child. I haven't got you on the board."
+      - Wren doesn't answer at once.
+      - Wren: "Gran will know. Gran first. Please. It's the house with the herbs, down in the south-west."
+      - set: met-alder
+    else:
+      - Wren: "Gran first. The house in the south-west."
+
+alder:
+  - if: names-back
+    then:
+      - Alder: "ALDER. I can take the note off now."
+      - Alder: "I'm leaving the others up. The children like them, and you never know."
+      - if: '!sent-to-coast'
+        then:
+          - Alder: "There's a rider at the east end, from the coast. He has been shouting since dawn. I think he wants somebody like you."
+    else:
+      - Alder: "I write things down while I still have them. WELL. DOOR. BREAD. Yesterday I wrote ALDER, and pinned it to my coat."
+      - Alder: "It came off in the night. That was a long night."
+      - Alder: "The Hollow Oak is north of here. The paths move about, but not everything up there has forgotten where it belongs."
+      - Alder: "Moss. Flowers. Water. I've got it here somewhere. It was a song."
+
+midge:
+  - if: names-back
+    then:
+      - Midge: "I'm Midge! I knew that the whole time, actually. I just didn't tell anybody."
+    else:
+      - Midge: "Do you want to hop? You have to sing it, or it doesn't count."
+      - Midge: "One for the stone with the green hair on. Two for the flowers, they look where they've gone."
+      - Midge: "Three for the water, it always runs home. Four for the oak, and she's never alone!"
+      - Midge: "I don't know what it means. It's the only thing here that nobody has forgotten."
+  - Midge: "One of the flowers always looks the wrong way. That's my favourite. I wonder what it's looking at."
+  - set: heard-of-flower
+
+ember-well:
+  - if: '!ember-well'
+    then:
+      - The well steams, and nobody has made a fire down there. You let the bucket down as far as it goes.
+      - sound: secret
+      - { give: lost-ember, once: ember-well }
+      - It comes up with boiling water, and something red that doesn't mind.
+    else:
+      - The water is cold now, as water should be. There will be complaints about the tea.
+
+thornhollow-chest:
+  - sound: chest
+  - { give: mana-tonic, once: thornhollow-chest }
+
+locked-hut:
+  - if: names-back
+    then:
+      - The door is shut. From inside you hear two people who are trying to laugh quietly.
+    else:
+      - '"THIS IS A DOOR." Somebody has tried to be helpful, and has written, "NOT YOURS."'
+
+east-thorns:
+  - A hedge has grown across the road to the coast. It wasn't there last week, and it moves a little when nobody looks.
+
+# Bram and Linnet -------------------------------------------------------------
+
+bram:
+  - if: lily-done
+    then:
+      - if: names-back
+        then:
+          - Bram: "It turns out that we're married! Thirty-one years. I've asked her again, to be on the safe side."
+        else:
+          - Bram: "I don't know what I know. But I've combed my hair."
+    else:
+      - if: has-ring
+        then:
+          - You hold out the ring. Inside it, very small, it says "B & L".
+          - take: plain-ring
+            then:
+              - if: names-back
+                then:
+                  - Bram: "There it is! It fell off while I didn't know what it was for. L for Linnet. Thirty-one years of L."
+                else:
+                  - Bram: "B... for Bram. I still have that one. And L is for..."
+                  - He looks across to the well. He does not finish the sentence.
+                  - Bram: "I'll wait until I know it. It wouldn't be right to guess."
+          - sound: item
+          - { give: plaited-ring, once: lily-done }
+          - Bram: "Take this one. I plaited it while I was wondering what my hands were for."
+        else:
+          - if: names-back
+            then:
+              - Bram: "LINNET! Her name is Linnet! We've been married for thirty-one years, and I forgot it for nine days."
+              - Bram: "I owe her a wood lily. They grow by the pond, off the road to the vale. I daren't leave. What if I forget the way back?"
+            else:
+              - Bram: "There's somebody over by the well. I don't know the name. I only know that I'd like to bring a flower."
+              - Bram: "A wood lily. They grow by the pond, off the road to the vale. I can't go myself. I'd forget what for."
+          - set: lily-asked
+
+linnet:
+  - if: [lily-asked, has-wood-lily, '!has-ring']
+    then:
+      - take: wood-lily
+        then:
+          - if: names-back
+            then:
+              - Linnet: "A lily, by messenger. Thirty-one years, and he still can't walk up to a well."
+              - Linnet: "His ring was in the washing. Take it to him, will you? And tell him that I'm thinking about it."
+            else:
+              - Linnet: "For me? From the one at the fence?"
+              - Linnet: "That's kind, but I'm married. I think. I have a ring in my pocket, and I can't say whose it is."
+              - Linnet: "Ask him. He looks like somebody who has lost a ring."
+          - sound: item
+          - { give: plain-ring, once: has-ring }
+    else:
+      - if: names-back
+        then:
+          - Linnet: "He has asked me to marry him. I told him that I'd think about it, and I did. For nearly a second."
+        else:
+          - Linnet: "Do we know each other? No, don't tell me. I say that to everybody now."
+          - Linnet: "The water is hot again this morning. It's always hot, and nobody remembers why. It does save wood."
+
+# The inn ---------------------------------------------------------------------
+
+tobin:
+  - if: '!inn-named'
+    then:
+      - if: has-inn-board
+        then:
+          - You put the board on the counter. Tobin reads it. His lips move.
+          - take: inn-board
+            then:
+              - Tobin: "Inn. ...INN! It was only three letters, the whole time!"
+          - sound: secret
+          - set: inn-named
+          - Tobin: "You sleep here for nothing from now on. In the inn. At the inn. This is an inn, you know."
+          - gold: 150
+          - Tobin: "And take this. I kept a jar for whoever would tell me what I do for a living."
+        else:
+          - if: names-back
+            then:
+              - Tobin: "It's an INN! I know what it is again, and now I've got no board to write it on. It walked off in the night."
+            else:
+              - Tobin: "Welcome to the... It's got beds. You pay, you lie down, and then it's morning. People used to have a word for it."
+              - Tobin: "There was a board outside with the word on it. It's gone. If you see a word lying about, it's probably mine."
+          - set: inn-asked
+  - if: inn-named
+    then:
+      - ask: "Will you stay at the inn? I mean this one."
+        by: Tobin
+        options:
+          - label: Stay
+            then:
+              - sound: rest
+              - rest: everyone
+              - shrine: here
+              - Tobin: "Good morning! That's what one says at an inn."
+          - label: Not now
+            then:
+              - Tobin: "The inn will be here. The INN. Here."
+    else:
+      - ask: "Fifteen gold for a bed. Will you stay?"
+        by: Tobin
+        options:
+          - label: Stay (15 gold)
+            then:
+              - pay: 15
+                then:
+                  - sound: rest
+                  - rest: everyone
+                  - shrine: here
+                  - Tobin: "It's morning. See? It works, whatever it's called."
+                else:
+                  - Tobin: "I've forgotten a lot, but I can still count to fifteen."
+          - label: Not now
+            then:
+              - Tobin: "Then not. The beds aren't going anywhere. I've checked."
+
+inn-beds:
+  - Three beds, and a note on each of them. "BED." "BED." "ALSO BED."
+
+# The smith -------------------------------------------------------------------
+
+ebba:
+  - if: names-back
+    then:
+      - Ebba: "HAMMER! Tongs! Anvil! BELLOWS! I've been at it since this morning. The neighbours are thrilled."
+    else:
+      - if: '!met-ebba'
+        then:
+          - Ebba: "Don't laugh. This is the hitty thing, and that's what you hit with it on. Under. ON."
+          - Ebba: "My hands still know everything. It's my mouth that went home on Tuesday."
+          - set: met-ebba
+        else:
+          - Ebba: "Mind the hot thing. It's hot. That one I've still got."
+  - ask: "What do you need?"
+    by: Ebba
+    options:
+      - label: To the forge
+        then:
+          - forge: open
+          - Ebba: "Good hands. Same school as mine, I think, whatever that was."
+      - label: Show me your work
+        then:
+          - shop: ebba-works
+          - Ebba: "Wear it, don't hang it up. It sulks."
+      - label: Any secrets?
+        then:
+          - Ebba: "Great-gran had a trick with thorns. Whoever hit her armour was sorry for it."
+          - Ebba: "She cut it into the oak, where she cut her name, so that none of us could ever lose it. Down among the roots. You need a light."
+          - set: heard-of-thorn
+      - label: Not now
+        then:
+          - Ebba: "Then don't stand in the... the bright. That."
+
+ebba-tools:
+  - if: names-back
+    then:
+      - Tongs, files and three hammers. A smith can tell that each of them has been greeted this morning.
+    else:
+      - 'Tongs, files and three hammers. A note says, "NOT SPOONS."'
+
+# Sorrel ----------------------------------------------------------------------
+
+sorrel:
+  - if: '!heard-of-oak'
+    then:
+      - Sorrel: "Come in, come in, it's open. And you've brought... You've brought..."
+      - She looks at Wren for a long time.
+      - Sorrel: "You're the one who whistles. With the muddy boots. I know the boots."
+      - Wren: "Gran. It's Wren."
+      - Sorrel: "That's a bird, dear."
+      - Wren: "I've only been gone since this morning."
+      - Sorrel: "Somebody has been gone for nine days. Every evening I put a cup out for somebody, and I couldn't think who."
+      - Wren puts the kettle on. She doesn't have to look where anything is.
+      - Sorrel: "It took the tools first. Then the bread, then the neighbours. It comes down from the oak at night, like damp."
+      - Sorrel: "When a child is born here, we carry it up to the Hollow Oak and whisper its name to Mother Bramble. So that somebody will always know it."
+      - Sorrel: "Somebody has been to see her. A gentleman. He asked me the way, and he wiped his feet."
+      - Wren: "We're going up there. I'll bring it back, Gran. All of it."
+      - set: heard-of-oak
+      - Sorrel: "Then take these, whoever you are. You look as if you never eat."
+      - sound: item
+      - { give: potion, count: 2 }
+    else:
+      - if: [names-back, '!sorrel-knows']
+        then:
+          - Sorrel: "WREN! Boots! Not in the house!"
+          - Wren laughs. Then she has to look at the ceiling for a while.
+          - Sorrel: "Wren. Wren, Wren, Wren. I've got nine days of it to make up for."
+          - Wren: "Gran, the man who came. If he can do that to a forest... I'm going with {hero}. It takes two."
+          - Sorrel: "I know. I packed your bag when I still didn't know whose it was."
+          - set: sorrel-knows
+        else:
+          - if: names-back
+            then:
+              - Sorrel: "{hero}, is it? The oak has got you now. So there will always be somebody who knows."
+            else:
+              - Sorrel: "Is that you, dear? ...No, don't say it. I'll have it in a moment."
+  - ask: "Something for the road?"
+    by: Sorrel
+    options:
+      - label: Yes, please
+        then:
+          - shop: sorrel-herbs
+          - Sorrel: "The salts are for whoever falls down. Hold your own nose first."
+      - label: Not now
+        then:
+          - Sorrel: "Then a cup of tea. You can't refuse that, it's already poured."
+
+two-cups:
+  - Two cups. One says SORREL. The other one has no name on it, only a small brown bird.
+
+wrens-bed:
+  - if: names-back
+    then:
+      - '"SOMEBODY SLEEPS HERE." The first word is crossed out now, and somebody has written over it.'
+    else:
+      - A bed, made with great care. The note says, "SOMEBODY SLEEPS HERE."
+
+# The road to the coast ---------------------------------------------------------
+
+jory:
+  - if: '!sent-to-coast'
+    then:
+      - Jory: "Is anybody in charge here? I've been shouting since dawn, and all they do is tell me their names!"
+      - Jory: "I'm from Saltwick. Our lighthouse went dark, the same night the dragon came over. We've lit it three times. It won't stay lit."
+      - Jory: "No ship has left since, and two have come in that shouldn't have. There's one in the harbour that nobody will own to."
+      - Wren: "The same night. First the king, then the forest, then a light."
+      - Jory: "Then come and look at it! Follow the road east. Ask for Osric at the infirmary. He writes everything down."
+      - set: sent-to-coast
+    else:
+      - Jory: "Follow the road east, and ask for Osric. I'll come after you when this horse has forgiven me."
+
+coast-road:
+  - The air tastes of salt here, only a little, as if somebody had cried a long time ago.
+  - Wren: "I've never seen the sea. Gran says it's a forest that has lain down."
+  - sound: secret
+  - set: chapter-three
+  - chapter: 3
+
+coast-end:
+  - Beyond the last trees the road goes down to the sea. There ought to be a light out there. There is none.
+  - Chapter 3 begins here, in the next version of the game. Behind you lie the first thirteen of the game's fifty secrets.

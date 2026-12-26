@@ -1,0 +1,38 @@
+id: thornhollow-inn
+name: The Place with the Beds
+music: thornhollow
+later:
+  - { music: thornhollow-whole, when: names-back }
+ground: |2
+  ##############
+  ##############
+  #____________#
+  #____________#
+  #____________#
+  #____________#
+  #____________#
+  #____________#
+  ######_#######
+props: |2
+  ..............
+  ..............
+  .k...o........
+  ..............
+  .CCC..........
+  ..............
+  .........s..s.
+  .p..........p.
+  ......m.......
+place:
+  - { prop: hearth, at: [3, 2] }
+  - { prop: rug, at: [6, 4] }
+  - { prop: table, at: [10, 6] }
+  - { prop: bed, at: [8, 2] }
+  - { prop: bed, at: [10, 2] }
+  - { prop: bed, at: [12, 2] }
+people:
+  - { id: tobin, sprite: tobin, at: [2, 3], script: tobin }
+exits:
+  - { at: [6, 8], to: [thornhollow, 11, 13, down] }
+spots:
+  - { id: inn-beds, at: [10, 3], on: search, script: inn-beds }

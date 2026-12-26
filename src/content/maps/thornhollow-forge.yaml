@@ -1,0 +1,36 @@
+id: thornhollow-forge
+name: The Hot Place
+music: thornhollow
+later:
+  - { music: thornhollow-whole, when: names-back }
+ground: |2
+  #############
+  #############
+  #-----------#
+  #-----------#
+  #-----------#
+  #-----------#
+  #-----------#
+  #-----------#
+  ######-######
+props: |2
+  .............
+  .............
+  .............
+  ....a........
+  .............
+  ..q..........
+  ...........x.
+  .o.........x.
+  ......m......
+place:
+  - { prop: forge-fire, at: [1, 2] }
+  - { prop: weapon-rack, at: [8, 2] }
+  - { prop: table, at: [9, 4] }
+people:
+  - { id: ebba, sprite: ebba, at: [5, 3], facing: left, script: ebba }
+exits:
+  - { at: [6, 8], to: [thornhollow, 30, 13, down] }
+spots:
+  - { id: ebba-tools, at: [9, 4], on: search, script: ebba-tools }
+  - { id: ebba-tools-right, at: [10, 4], on: search, script: ebba-tools }

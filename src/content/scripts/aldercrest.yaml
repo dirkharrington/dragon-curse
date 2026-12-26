@@ -217,10 +217,33 @@ fenn:
           - Fenn: "I said no. He thanked me and wrote it down. I have been afraid of polite people ever since."
         else:
           - Fenn: "People don't know what they have. They use them to dry socks. Geese sit on them."
-  - Fenn: "Bring me five of them, at the same time. When five lie in one room, they do something. I would pay well to see it."
+  - if: '!fenn-five'
+    then:
+      - take: lost-ember
+        count: 5
+        then:
+          - Fenn: "Is that... That's five. That is FIVE! Nobody move. Nobody breathe out."
+          - He lays them on their cushions, one after the other. The first begins to glow, and then the next.
+          - wait: 500
+          - sound: secret
+          - flash: 400
+          - Then there is a note in the air, very quiet, and none of you is making it.
+          - Fenn: "They're singing. Thirty years, and it never once occurred to me that they might be LONELY."
+          - set: fenn-five
+          - Fenn: "Here. It was made for the first one I would ever find. I have five, and I never thought about where to pin it."
+          - give: ember-brooch
+          - Fenn: "There are fifteen more. Five more, and I believe they will manage a second voice."
+        else:
+          - Fenn: "Bring me five of them, at the same time. When five lie in one room, they do something. I would pay well to see it."
+    else:
+      - Fenn: "Listen. They do it whenever nobody talks. I have hardly said a word for days."
 
 ember-cases:
-  - Twenty velvet cushions, and not one ember. Each cushion has a name on it. Most of the names are his own guesses.
+  - if: fenn-five
+    then:
+      - Five embers glow on velvet and hum to themselves. Fifteen cushions are waiting.
+    else:
+      - Twenty velvet cushions, and not one ember. Each cushion has a name on it. Most of the names are his own guesses.
 
 ember-notes:
   - '"One behind a smithy? One in a cold place? Heat hides where nobody expects it. NOT IN VOLCANOES. Have checked. Have scars."'

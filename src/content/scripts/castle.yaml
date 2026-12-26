@@ -209,7 +209,13 @@ ilse:
                     then:
                       - Ilse: "Then you are the first person this year without one."
             else:
-              - Ilse: "I let him in here, you know. The wizard. I was nine, and he said please."
+              - if: [fragment-bramble, '!read-second']
+                then:
+                  - Ilse: "You have another one. Show me. ...A U. After the A, I should say. It leans that way."
+                  - Ilse: "A rat, and then a tree. That is not how one hides a word. It is how one makes sure that nobody ever says it again."
+                  - set: read-second
+                else:
+                  - Ilse: "I let him in here, you know. The wizard. I was nine, and he said please."
 
 lectern:
   - '"The Oath of the Watch. I will not leave this post until one who has the right relieves me."'

@@ -1,0 +1,112 @@
+id: thornhollow
+name: Thornhollow
+music: thornhollow
+later:
+  - { music: thornhollow-whole, when: names-back }
+ground: |2
+  FFFFFFFFFFFFFFFFFFFFmtmFFFFFFFFFFFFFFFFFFFFF
+  FFFFFFFFFFFFFFFFFFFFmtmFFFFFFFFFFFFFFFFFFFFF
+  FFFFFFFFFFFFFFFFFFFFmtmFFFFFFFFFFFFFFFFFFFFF
+  FFFFFFFFFFFFFFFFFFFFmtmFFFFFFFFFFFFFFFFFFFFF
+  FFFFFFFFFFFFFFFFFFFFmtmFFFFFFFFFFFFFFFFFFFFF
+  FFFFFFFFFFFFFFFFFFFFmtmFFFFFFFFFFFFFFFFFFFFF
+  FFFFFFFFFFFFFFFmmFmmmtmmmmmFFFFFFFFFFFFFFFFF
+  FFFFFFFFFFFFFmFmmmmmmtmmmmmmmFFmFFFFFFFFFFFF
+  FFFFFFFFFFFmmmmmmmmmmtmmmmmmmmmmmFFFFFFFFFFF
+  FFFFFFFmmmmmmmmmmmmmmtmmmmmmmmmmmmmmFFFFFFFF
+  FFFFFFFmmmmmmmmmmmmmmtmmmmmmmmmmmmmmFFFFFFFF
+  FFFFFFmmmmmmmmmmmmmmmtmmmmmmmmmmmmmmmFFFFFFF
+  FFFFFFmmmmmmmmmmmmmmmtmmmmmmmmmmmmmmmmFFFFFF
+  FFFFFmmmmmmtmmmmmmmmmtmmmmmmmmtmmmmmmmmFFFFF
+  FFFFFmmmmmmtmmmmmmmmmtmmmmmmmmtmmmmmmmmFFFFF
+  mmmmmmmmmmmtmmmmmmmmmtmmmmmmmmtmmmmmmmmmmmmm
+  tttttttttttttttttttttttttttttttttttttttttttt
+  tttttttttttttttttttttttttttttttttttttttttttt
+  mmmmmmmmmmmmmmmmmtmmmmmmmmmtmmmmmmmmmmmmmmmm
+  FFFFmFmmmmmmmmmmmtmmmmmmmmmtmmmmmmmmmmmmFFFF
+  FFFFFFmmmmmmmmmmmtmmmmmmmmmtmmmmmmmmmmmFFFFF
+  FFFFFFmmmmmmmmmmmtmmmmmmmmmtmmmmmmmmmmmFFFFF
+  FFFFFFFmmmmmmmmmmtmmmmmmmmmtmmmmmmmmmmmFFFFF
+  FFFFFFFFmmtmmmmmmtmmmmmmmmmtmmmmmmmmmmmFFFFF
+  FFFFFFFFFmttttttttmmmmmmmmmttttttmmmmmmFFFFF
+  FFFFFFFFFFmmmmmmmmmmmmmmmmmmmmmmmFFFFFFFFFFF
+  FFFFFFFFFFFFFFFmmmmmmmmmmmmmmmmFFFFFFFFFFFFF
+  FFFFFFFFFFFFFFFFmmmmmmmmmFmmFFFFFFFFFFFFFFFF
+  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+  FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+props: |2
+  ............................................
+  ............................................
+  ............................................
+  ............................................
+  ............................................
+  ............................................
+  ....................=.=.g...................
+  ................fb......f...................
+  ............................................
+  ........................g...................
+  ............................................
+  ......f.....................................
+  ............................................
+  .....T....g.....................u.....f.....
+  .......db.......................d.b.........
+  .....f.........u...................f........
+  ............................................
+  ............................................
+  .fd...................g................d.d..
+  ..............db.......................U....
+  ..............d.f.g...T.....................
+  ..................d.....u.............d.....
+  ...............g...d.f...U..d...............
+  ....................U.b...d.................
+  .........d........................====......
+  ...............d.d...d.......d.g............
+  ................gd....uT...f.b..............
+  ...................T......T.................
+  ............................................
+  ............................................
+place:
+  - { prop: wood-inn, at: [8, 9], when: '!inn-named' }
+  - { prop: wood-inn-named, at: [8, 9], when: inn-named }
+  - { prop: wood-smithy, at: [28, 9], when: '!names-back' }
+  - { prop: wood-smithy-named, at: [28, 9], when: names-back }
+  - { prop: wood-hut, at: [8, 20] }
+  - { prop: wood-hut, at: [30, 20] }
+  - { prop: well, at: [23, 12] }
+  - { prop: shrine, at: [26, 14] }
+  - { prop: note-post, at: [18, 14] }
+  - { prop: thorns, at: [40, 16], when: '!names-back' }
+  - { prop: thorns, at: [40, 17], when: '!names-back' }
+  - { prop: chest, at: [36, 11], when: '!thornhollow-chest' }
+  - { prop: chest-open, at: [36, 11], when: thornhollow-chest }
+people:
+  - { id: alder-gate, sprite: alder, at: [21, 6], script: alder-gate, when: '!heard-of-oak' }
+  - { id: alder, sprite: alder, at: [19, 14], script: alder, when: heard-of-oak }
+  - { id: midge, sprite: midge, at: [13, 15], facing: right, script: midge }
+  - { id: bram, sprite: bram, at: [36, 23], script: bram }
+  - { id: linnet, sprite: linnet, at: [25, 13], facing: left, script: linnet }
+  - { id: jory, sprite: jory, at: [37, 15], facing: left, script: jory, when: names-back }
+exits:
+  - { at: [0, 16], to: [thornwood, 44, 10, left] }
+  - { at: [0, 17], to: [thornwood, 44, 11, left] }
+  - { at: [21, 0], to: [paths-stones, 12, 15, up] }
+  - { at: [11, 12], to: [thornhollow-inn, 6, 7, up] }
+  - { at: [30, 12], to: [thornhollow-forge, 6, 7, up] }
+  - { at: [10, 22], to: [wrens-home, 5, 6, up] }
+spots:
+  - { id: thornhollow-chest, at: [36, 11], on: search, script: thornhollow-chest, when: '!thornhollow-chest' }
+  - { id: thornhollow-shrine, at: [26, 14], on: search, script: shrine }
+  - { id: note-post, at: [18, 14], on: search, script: note-post }
+  - { id: ember-well, at: [23, 13], on: search, script: ember-well }
+  - { id: ember-well-right, at: [24, 13], on: search, script: ember-well }
+  - { id: locked-hut, at: [32, 22], on: search, script: locked-hut }
+  - { id: east-thorns, at: [40, 16], on: search, script: east-thorns, when: '!names-back' }
+  - { id: east-thorns-below, at: [40, 17], on: search, script: east-thorns, when: '!names-back' }
+  - { id: home-at-last-15, at: [5, 15], on: touch, script: home-at-last, when: '!saw-thornhollow' }
+  - { id: home-at-last-16, at: [5, 16], on: touch, script: home-at-last, when: '!saw-thornhollow' }
+  - { id: home-at-last-17, at: [5, 17], on: touch, script: home-at-last, when: '!saw-thornhollow' }
+  - { id: home-at-last-18, at: [5, 18], on: touch, script: home-at-last, when: '!saw-thornhollow' }
+  - { id: coast-road, at: [41, 16], on: touch, script: coast-road, when: '!chapter-three' }
+  - { id: coast-road-below, at: [41, 17], on: touch, script: coast-road, when: '!chapter-three' }
+  - { id: coast-end, at: [43, 16], on: touch, script: coast-end }
+  - { id: coast-end-below, at: [43, 17], on: touch, script: coast-end }

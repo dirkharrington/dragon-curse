@@ -1,0 +1,72 @@
+id: paths-flowers
+name: The Shifting Paths
+music: thornwood
+ground: |2
+  FFFFFFFFFFFmttmFFFFFFFFFFF
+  FFFFFFFFFFFmttmFFFFFFFFFFF
+  FFFFFFFFFFFmttmFFFFFFFFFFF
+  FFFFFFFFFFmmttmmFFFFFFFFFF
+  FFFFFFFmmmmmttmmmmmFFFFFFF
+  FFFFFmmmmmmmttmmmmmmmmmFFF
+  FFFFmmmmmmmmttmmmmmmmmmFFF
+  mmmmmmmmmmmmttmmmmmmmmmmmm
+  tttttttttttttttttttttttttt
+  tttttttttttttttttttttttttt
+  mmmmmmmmmmmmttmmmmmmmmmmmm
+  FFFFmmmmmmmmttmmmmmmmFFFFF
+  FFFFFmmmmmmmttmmmmmmFFFFFF
+  FFFFFFmmmmmmttmmmmmmFFFFFF
+  FFFFFFFFFmmmttmmmFFFFFFFFF
+  FFFFFFFFFFFmttmFFFFFFFFFFF
+  FFFFFFFFFFFmttmFFFFFFFFFFF
+  FFFFFFFFFFFmttmFFFFFFFFFFF
+props: |2
+  ..........................
+  ..........................
+  ..........................
+  ..........................
+  ..................W.......
+  ..........d....dd.d.......
+  .........dU....dbdb.......
+  .......u...........d......
+  ..........................
+  ..........................
+  .......d..d...d..du.ud....
+  ......d.U.b....W..........
+  ..........................
+  ..........................
+  ..........................
+  ..........................
+  ..........................
+  ..........................
+zones:
+  moss: thornwood-deep
+place:
+  - { prop: sunflowers, at: [10, 3] }
+  - { prop: sunflowers, at: [15, 3] }
+  - { prop: sunflowers, at: [9, 14] }
+  - { prop: sunflowers, at: [16, 14] }
+  - { prop: sunflowers, at: [4, 6] }
+  - { prop: sunflowers, at: [4, 11] }
+  - { prop: sunflowers, at: [7, 5] }
+  - { prop: sunflowers, at: [18, 12] }
+  - { prop: sunflower-odd, at: [21, 6] }
+exits:
+  - { at: [12, 17], to: [paths-stones, 12, 2, down] }
+  - { at: [13, 17], to: [paths-stones, 13, 2, down] }
+  - { at: [0, 8], to: [paths-brook, 23, 8, left] }
+  - { at: [0, 9], to: [paths-brook, 23, 9, left] }
+  - { at: [25, 8], to: [lost-clearing, 2, 8, right] }
+  - { at: [25, 9], to: [lost-clearing, 2, 9, right] }
+spots:
+  - { id: sunflowers-10-3, at: [10, 3], on: search, script: sunflowers }
+  - { id: sunflowers-15-3, at: [15, 3], on: search, script: sunflowers }
+  - { id: sunflowers-9-14, at: [9, 14], on: search, script: sunflowers }
+  - { id: sunflowers-16-14, at: [16, 14], on: search, script: sunflowers }
+  - { id: sunflowers-4-6, at: [4, 6], on: search, script: sunflowers }
+  - { id: sunflowers-4-11, at: [4, 11], on: search, script: sunflowers }
+  - { id: sunflowers-7-5, at: [7, 5], on: search, script: sunflowers }
+  - { id: sunflowers-18-12, at: [18, 12], on: search, script: sunflowers }
+  - { id: sunflower-odd, at: [21, 6], on: search, script: sunflower-odd }
+  - { id: wrong-flowers-1, at: [12, 1], on: touch, script: wrong-flowers }
+  - { id: wrong-flowers-2, at: [13, 1], on: touch, script: wrong-flowers }

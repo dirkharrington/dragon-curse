@@ -91,4 +91,46 @@ export const ZONES: readonly Zone[] = [
       { weight: 1, foes: ['strongbox'] },
     ],
   },
+  {
+    id: 'thornwood',
+    steps: [16, 28],
+    background: 'wood',
+    groups: [
+      { weight: 3, foes: ['thornling'] },
+      { weight: 2, foes: ['wayward-sign'] },
+      { weight: 2, foes: ['whisper-moth'] },
+      { weight: 1, foes: ['moss-boar'] },
+    ],
+  },
+  {
+    id: 'thornwood-deep',
+    steps: [20, 32],
+    background: 'wood',
+    groups: [
+      { weight: 3, foes: ['thornling', 'thornling'] },
+      { weight: 2, foes: ['whisper-moth', 'wayward-sign'] },
+      { weight: 2, foes: ['moss-boar'] },
+      { weight: 1, foes: ['whisper-moth', 'thornling', 'whisper-moth'] },
+    ],
+  },
+  {
+    id: 'hollow-oak',
+    steps: [18, 30],
+    background: 'roots',
+    groups: [
+      { weight: 3, foes: ['acorn-knight', 'thornling'] },
+      { weight: 2, foes: ['hollow-owl', 'whisper-moth'] },
+      { weight: 2, foes: ['acorn-knight', 'acorn-knight'] },
+    ],
+  },
+  {
+    id: 'oak-roots',
+    steps: [18, 30],
+    background: 'roots',
+    groups: [
+      { weight: 3, foes: ['hollow-owl', 'acorn-knight'] },
+      { weight: 2, foes: ['thornling', 'hollow-owl', 'thornling'] },
+      { weight: 2, foes: ['acorn-knight', 'whisper-moth', 'acorn-knight'] },
+    ],
+  },
 ];

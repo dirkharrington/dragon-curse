@@ -1,0 +1,62 @@
+id: paths-stones
+name: The Shifting Paths
+music: thornwood
+ground: |2
+  FFFFFFFFFFFmttmFFFFFFFFFFF
+  FFFFFFFFFFFmttmFFFFFFFFFFF
+  FFFFFFFFFFFmttmFFFFFFFFFFF
+  FFFFFFFFmmmmttmmFFFFFFFFFF
+  FFFFFFFmmmmmttmmmmmmFFFFFF
+  FFFFFFmmmmmmttmmmmmmmFFFFF
+  FFFFmmmmmmmmttmmmmmmmmFFFF
+  mmmmmmmmmmmmttmmmmmmmmmmmm
+  tttttttttttttttttttttttttt
+  tttttttttttttttttttttttttt
+  mmmmmmmmmmmmttmmmmmmmmmmmm
+  FFFFmmmmmmmmttmmmmmmmmFFFF
+  FFFFFFmmmmmmttmmmmmmFFFFFF
+  FFFFFFFmmmmmttmmmmmmFFFFFF
+  FFFFFFFFFFmmttmFFFFFFFFFFF
+  FFFFFFFFFFFmttmFFFFFFFFFFF
+  FFFFFFFFFFFmttmFFFFFFFFFFF
+  FFFFFFFFFFFmttmFFFFFFFFFFF
+props: |2
+  ..........................
+  ..........................
+  ..........................
+  ..........................
+  .................U.d......
+  ..........d....Wd.........
+  ..........d........b......
+  ........d......d....d.....
+  ..........................
+  ..........................
+  ....d..........u..........
+  .........U.d...ddb........
+  ........d.....d..d........
+  .......bu........W.u......
+  ..........................
+  ..........................
+  ..........................
+  ..........................
+zones:
+  moss: thornwood-deep
+place:
+  - { prop: mossy-stone, at: [11, 2] }
+  - { prop: bare-stone, at: [14, 15] }
+  - { prop: bare-stone, at: [3, 7] }
+  - { prop: bare-stone, at: [22, 10] }
+exits:
+  - { at: [12, 17], to: [thornhollow, 21, 1, down] }
+  - { at: [13, 17], to: [thornhollow, 21, 1, down] }
+  - { at: [12, 0], to: [paths-flowers, 12, 15, up] }
+  - { at: [13, 0], to: [paths-flowers, 13, 15, up] }
+spots:
+  - { id: stone-mossy, at: [11, 2], on: search, script: stone-mossy }
+  - { id: stone-bare-14, at: [14, 15], on: search, script: stone-bare }
+  - { id: stone-bare-3, at: [3, 7], on: search, script: stone-bare }
+  - { id: stone-bare-22, at: [22, 10], on: search, script: stone-bare }
+  - { id: wrong-stones-1, at: [1, 8], on: touch, script: wrong-stones }
+  - { id: wrong-stones-2, at: [1, 9], on: touch, script: wrong-stones }
+  - { id: wrong-stones-3, at: [24, 8], on: touch, script: wrong-stones }
+  - { id: wrong-stones-4, at: [24, 9], on: touch, script: wrong-stones }

@@ -1,0 +1,117 @@
+id: oak-roots
+name: Among the Roots
+music: hollow-oak
+ground: |2
+  XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+  XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+  XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+  XXXXXXXXXrrrrrrrrrrrrXXXXXXXXX
+  XXXXXXXXXrrrrrrrrrrrrXXXXXXXXX
+  XXrrrrXrrrrrrrrrrrrrrrrXXXXXXX
+  XXrrrrXrrrrrrrrrrrrrrrrXXXXXXX
+  XXrrrrXrrrrrrrrrrrrrrrrXXXXXXX
+  XXrrrrXrssrrrrrrrrrrsssXXXXXXX
+  XXXXrXXrssrrrrrrrrrrsssXXXXXXX
+  XXXXrXXrrrrrrrrrrrrrrrrXXXXXXX
+  XXXXrXXXXXXXXXrrXXXXXXXXXXXXXX
+  XXXXrXXXXXXrrrrrrrrXXXXXXXXXXX
+  XXrrrrrrXXXrrrrrrrrXXXXXXXXXXX
+  XXrrrrrrXXXrrrrrrrrXXXXXXXXXXX
+  XXrrrrrrXXXXXXrrXXXXXXrrrrrrXX
+  XXrrrrrrXXXXXXrrXXXXXXrrrrrrXX
+  XXrrrrrrXXXXXXrrXXXXXXrrsrrrXX
+  XXrrrrrrXXXXXXrrXXXXXXrsssrrXX
+  XXrrrrrrXXXXXXrrXXXXXXrsssrrXX
+  XXrrrrrrXrrrrrrrrrrrrXrrsrrrXX
+  XXrrrrrrrrrrrrrrrrrrrrrrrrrrXX
+  XXrrrrrrrrrrrrrrrrrrrrrrrrrrXX
+  XXrrrrrrXrrrrrrrrrrrrXrrrrrrXX
+  XXXXXXXXXrrrrrrrrrrrrXXXXXXXXX
+  XXXXXXXXXrrrrrrrrrrrrXXXXXXXXX
+  XXXXXXXXXrrrrrrrrrrrrXXXXXXXXX
+  XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+  XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+props: |2
+  ..............................
+  ..............................
+  ..............................
+  .........n....................
+  ..............................
+  ..............................
+  ....................y.........
+  ....................u.........
+  ..............................
+  .............u..u.............
+  ...........u..................
+  ..............................
+  ..................W...........
+  ..............................
+  ..............................
+  ..............................
+  ..............................
+  .......W.................u....
+  ..............................
+  ..W..yW.......................
+  .................y.......u....
+  ..............................
+  ..............................
+  ................y.............
+  .........W...n....n.n.........
+  ..............................
+  ..................W...........
+  ..............................
+  ..............................
+zones:
+  heartwood-floor: oak-roots
+place:
+  - { prop: stairs-up, at: [14, 26] }
+  - { prop: name-lamp, at: [3, 21], when: '!lamp-roots' }
+  - { prop: name-lamp-lit, at: [3, 21], when: lamp-roots }
+  - { prop: thorns, at: [14, 17], when: '!lamp-roots' }
+  - { prop: thorns, at: [15, 17], when: '!lamp-roots' }
+  - { prop: hollow-bark, at: [4, 12], when: '!oak-wall' }
+  - { prop: names-worn, at: [2, 12], when: '!lamp-roots' }
+  - { prop: names-bright, at: [2, 12], when: lamp-roots }
+  - { prop: names-worn, at: [6, 12], when: '!lamp-roots' }
+  - { prop: names-bright, at: [6, 12], when: lamp-roots }
+  - { prop: names-worn, at: [10, 19], when: '!names-back' }
+  - { prop: names-bright, at: [10, 19], when: names-back }
+  - { prop: names-worn, at: [19, 19], when: '!names-back' }
+  - { prop: names-bright, at: [19, 19], when: names-back }
+  - { prop: names-worn, at: [24, 14], when: '!names-back' }
+  - { prop: names-bright, at: [24, 14], when: names-back }
+  - { prop: names-worn, at: [26, 14], when: '!names-back' }
+  - { prop: names-bright, at: [26, 14], when: names-back }
+  - { prop: nest-ember, at: [3, 5], when: '!ember-oak' }
+  - { prop: nest, at: [3, 5], when: ember-oak }
+  - { prop: shrine, at: [12, 12] }
+  - { prop: chest, at: [27, 16], when: '!roots-chest-east' }
+  - { prop: chest-open, at: [27, 16], when: roots-chest-east }
+  - { prop: chest, at: [26, 23], when: '!roots-chest-south' }
+  - { prop: chest-open, at: [26, 23], when: roots-chest-south }
+  - { prop: bramble-asleep, at: [12, 4], when: '!names-back' }
+  - { prop: bramble-at-rest, at: [12, 4], when: names-back }
+exits:
+  - { at: [14, 26], to: [hollow-oak, 12, 5, down] }
+spots:
+  - { id: lamp-roots, at: [3, 21], on: search, script: lamp-roots }
+  - { id: thorns-roots, at: [14, 17], on: search, script: thorns-roots, when: '!lamp-roots' }
+  - { id: thorns-roots-right, at: [15, 17], on: search, script: thorns-roots, when: '!lamp-roots' }
+  - { id: oak-wall, at: [4, 12], on: search, script: oak-wall, when: '!oak-wall' }
+  - { id: smiths-wall-2, at: [2, 12], on: search, script: smiths-wall }
+  - { id: smiths-wall-6, at: [6, 12], on: search, script: smiths-wall }
+  - { id: roots-names-10, at: [10, 19], on: search, script: oak-names }
+  - { id: roots-names-19, at: [19, 19], on: search, script: oak-names }
+  - { id: roots-names-24, at: [24, 14], on: search, script: oak-names }
+  - { id: roots-names-26, at: [26, 14], on: search, script: oak-names }
+  - { id: ember-oak, at: [3, 5], on: search, script: ember-oak }
+  - { id: roots-shrine, at: [12, 12], on: search, script: shrine }
+  - { id: roots-chest-east, at: [27, 16], on: search, script: roots-chest-east, when: '!roots-chest-east' }
+  - { id: roots-chest-south, at: [26, 23], on: search, script: roots-chest-south, when: '!roots-chest-south' }
+  - { id: bramble-at-rest-12, at: [12, 5], on: search, script: bramble-at-rest, when: names-back }
+  - { id: bramble-at-rest-13, at: [13, 5], on: search, script: bramble-at-rest, when: names-back }
+  - { id: bramble-at-rest-14, at: [14, 5], on: search, script: bramble-at-rest, when: names-back }
+  - { id: bramble-at-rest-15, at: [15, 5], on: search, script: bramble-at-rest, when: names-back }
+  - { id: bramble-at-rest-16, at: [16, 5], on: search, script: bramble-at-rest, when: names-back }
+  - { id: bramble, at: [14, 10], on: touch, script: mother-bramble, when: '!names-back' }
+  - { id: bramble-right, at: [15, 10], on: touch, script: mother-bramble, when: '!names-back' }

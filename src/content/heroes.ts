@@ -15,8 +15,26 @@ export const HEROES: readonly HeroPlan[] = [
       { level: 6, skillId: 'ringing-strike' },
       { level: 8, skillId: 'spark-shower' },
       { level: 10, skillId: 'white-heat' },
+      { level: 13, skillId: 'stand-fast' },
+      { level: 17, skillId: 'quench' },
     ],
     gear: { weapon: 'smiths-hammer', armour: 'leather-apron' },
+  },
+  {
+    id: 'wren',
+    name: 'Wren',
+    sprite: 'wren',
+    joinsAt: 12,
+    base: { hp: 25, mp: 8, strength: 7, toughness: 4, agility: 12, wisdom: 5 },
+    growth: { hp: 5, mp: 2, strength: 2, toughness: 1.4, agility: 1.9, wisdom: 1.2 },
+    skills: [
+      { level: 3, skillId: 'pin-down' },
+      { level: 7, skillId: 'fire-arrow' },
+      { level: 11, skillId: 'arrow-rain' },
+      { level: 15, skillId: 'grans-tea' },
+      { level: 19, skillId: 'heartshot' },
+    ],
+    gear: { weapon: 'hunters-bow', armour: 'rangers-cloak' },
   },
 ];
 

@@ -1,0 +1,102 @@
+id: hollow-oak
+name: Inside the Hollow Oak
+music: hollow-oak
+ground: |2
+  XXXXXXXXXXXXXXXXXXXXXXXXXX
+  XXXXXXXXXXXXXXXXXXXXXXXXXX
+  XXXXXXXXXXXXXXXXXXXXXXXXXX
+  XXXXXXrrrrrrrrrrrrrrXXXXXX
+  XXXXXXrrrrrrrrrrrsrrXXXXXX
+  XXXXXXrrrrrrrrrrsssrXXXXXX
+  XXXXXXrrrrrrrrrrsssrXXXXXX
+  XXXXXXrrrrrrrrrrrsrrXXXXXX
+  XXXXXXrrrrrrrrrrrrrrXXXXXX
+  XXXXXXrrrrrrrrrrrrrrXXXXXX
+  XXXXXXXXXXXXrrXXXXXXXXXXXX
+  XXXXXXXXXXXXrrXXXXXXXXXXXX
+  XXXXXXXXXXXXrrXXXXXXXXXXXX
+  XXXXXXXXXXXXrrXXXXXXrrrrXX
+  XXrrrrrXXXXXrrXXXXXXrrrrXX
+  XXrrrrrXrXXrrrrrrrXXrrrrXX
+  XXrrrrrrrrrrrrrrrrrrrrrrXX
+  XXrrrrrrrrrrrrrrrrrrrrrrXX
+  XXrrrrrXrrrrrrrrrrXXrrrrXX
+  XXrrrrrXrrrrrrrrrrXXXXXXXX
+  XXXXXXXXrrrrrrrrrrXXXXXXXX
+  XXXXXXXXrrrrrrrrrrXXXXXXXX
+  XXXXXXXXXXXXrrXXXXXXXXXXXX
+  XXXXXXXXXXXXrrXXXXXXXXXXXX
+props: |2
+  ..........................
+  ..........................
+  ..........................
+  ..............u...........
+  ..........................
+  ..........................
+  ..........W....W..........
+  ........W....u............
+  ...............y..........
+  ..............u.n.W.......
+  ..........................
+  ..........................
+  ..........................
+  ..........................
+  ....y.....................
+  ........y......y..........
+  ......u...................
+  ..........................
+  .........u............n...
+  ..........................
+  ...............W..........
+  ........n.u...............
+  ..........................
+  ..........................
+zones:
+  heartwood-floor: hollow-oak
+place:
+  - { prop: name-lamp, at: [3, 14], when: '!lamp-west' }
+  - { prop: name-lamp-lit, at: [3, 14], when: lamp-west }
+  - { prop: name-lamp, at: [22, 13], when: '!lamp-east' }
+  - { prop: name-lamp-lit, at: [22, 13], when: lamp-east }
+  - { prop: thorns, at: [12, 12], when: '!thorns-upper' }
+  - { prop: thorns, at: [13, 12], when: '!thorns-upper' }
+  - { prop: stairs-down, at: [12, 4] }
+  - { prop: chest, at: [5, 19], when: '!oak-chest-west' }
+  - { prop: chest-open, at: [5, 19], when: oak-chest-west }
+  - { prop: chest, at: [7, 3], when: '!oak-chest-north' }
+  - { prop: chest-open, at: [7, 3], when: oak-chest-north }
+  - { prop: names-worn, at: [2, 13], when: '!names-back' }
+  - { prop: names-bright, at: [2, 13], when: names-back }
+  - { prop: names-worn, at: [5, 13], when: '!names-back' }
+  - { prop: names-bright, at: [5, 13], when: names-back }
+  - { prop: names-worn, at: [8, 14], when: '!names-back' }
+  - { prop: names-bright, at: [8, 14], when: names-back }
+  - { prop: names-worn, at: [16, 14], when: '!names-back' }
+  - { prop: names-bright, at: [16, 14], when: names-back }
+  - { prop: names-worn, at: [21, 12], when: '!names-back' }
+  - { prop: names-bright, at: [21, 12], when: names-back }
+  - { prop: names-worn, at: [8, 2], when: '!names-back' }
+  - { prop: names-bright, at: [8, 2], when: names-back }
+  - { prop: names-worn, at: [11, 2], when: '!names-back' }
+  - { prop: names-bright, at: [11, 2], when: names-back }
+  - { prop: names-worn, at: [15, 2], when: '!names-back' }
+  - { prop: names-bright, at: [15, 2], when: names-back }
+exits:
+  - { at: [12, 4], to: [oak-roots, 14, 25, up] }
+  - { at: [12, 23], to: [oak-clearing, 14, 13, down] }
+  - { at: [13, 23], to: [oak-clearing, 14, 13, down] }
+spots:
+  - { id: thorns-upper, at: [12, 12], on: search, script: thorns-upper, when: '!thorns-upper' }
+  - { id: thorns-upper-right, at: [13, 12], on: search, script: thorns-upper, when: '!thorns-upper' }
+  - { id: lamp-west, at: [3, 14], on: search, script: lamp-west }
+  - { id: lamp-east, at: [22, 13], on: search, script: lamp-east }
+  - { id: oak-chest-west, at: [5, 19], on: search, script: oak-chest-west, when: '!oak-chest-west' }
+  - { id: oak-chest-north, at: [7, 3], on: search, script: oak-chest-north, when: '!oak-chest-north' }
+  - { id: oak-names-2, at: [2, 13], on: search, script: oak-names }
+  - { id: oak-names-5, at: [5, 13], on: search, script: oak-names }
+  - { id: oak-names-8, at: [8, 14], on: search, script: oak-names }
+  - { id: oak-names-16, at: [16, 14], on: search, script: oak-names }
+  - { id: oak-names-21, at: [21, 12], on: search, script: oak-names }
+  - { id: oak-names-n8, at: [8, 2], on: search, script: oak-names }
+  - { id: oak-names-n11, at: [11, 2], on: search, script: oak-names }
+  - { id: oak-names-n15, at: [15, 2], on: search, script: oak-names }

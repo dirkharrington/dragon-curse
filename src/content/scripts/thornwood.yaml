@@ -1,0 +1,302 @@
+# Chapter 2: the road, the shifting paths, and the clearing where lost things go
+
+wood-sign:
+  - if: names-back
+    then:
+      - '"THORNHOLLOW, EAST. ALDERMERE VALE, WEST." The letters look a little out of breath.'
+    else:
+      - A signpost. Both arms point somewhere. There is not a word on either of them.
+
+wood-loop:
+  - if: '!walked-in-circle'
+    then:
+      - The road bends once more, and there stands a signpost. You have seen this signpost.
+      - set: walked-in-circle
+      - warp: [thornwood, 7, 14, up]
+      - You are back where you came in. This time you are not alone.
+    else:
+      - The road bends once more. Hello, signpost.
+      - warp: [thornwood, 7, 14, up]
+
+wren:
+  - Wren: "Let me guess. You walked east, and here you are."
+  - Wren: "I was born in this forest. I know every tree in it. This morning I went out for mushrooms, and I've been going home ever since."
+  - Wren: "The road changes when nobody looks at it. So somebody has to look. One stands still, and the other walks on. Then we swap."
+  - Wren: "It takes two. I've tried it with a mushroom. It isn't the same."
+  - ask: "You've got a sword, and a face as if you meant to get somewhere. Shall we get lost together?"
+    by: Wren
+    options:
+      - label: Come with me
+        then:
+          - Wren: "Good. I'm Wren. ...Say it back to me, will you?"
+          - You say it.
+          - Wren: "Thanks. Nobody has said it all day. I was beginning to wonder."
+          - sound: secret
+          - join: wren
+          - set: wren-joined
+      - label: Not yet
+        then:
+          - Wren: "I'll be here. That's rather the trouble with it."
+
+wood-lily:
+  - A wood lily, pale pink, and very sure of itself.
+  - sound: item
+  - { give: wood-lily, once: has-wood-lily }
+  - It smells of rain. Somebody ought to be given this.
+
+ember-stump:
+  - if: '!ember-stump'
+    then:
+      - No snow would ever lie on this stump. The bark is warm, and something glows underneath.
+      - sound: secret
+      - { give: lost-ember, once: ember-stump }
+      - The mushrooms around it look offended.
+    else:
+      - The stump has gone cold. The mushrooms are getting used to it.
+
+wood-chest-north:
+  - sound: chest
+  - { give: potion, count: 3, once: wood-chest-north }
+
+wood-chest-pond:
+  - sound: chest
+  - { give: heartwood, once: wood-chest-pond }
+
+# The shifting paths ----------------------------------------------------------
+
+stone-mossy:
+  - A standing stone, thick with moss. It has not moved for a very long time, whatever the paths may say.
+
+stone-bare:
+  - A standing stone, clean and smooth. It might have been put here this morning.
+
+sunflowers:
+  - Sunflowers. All of them look the same way, and none of them has any doubt about it.
+
+sunflower-odd:
+  - One sunflower, all by itself. It looks the other way.
+
+brook-spring:
+  - A spring comes up between the stones and runs off to the north. It does not have to think about it.
+
+wrong-stones:
+  - if: names-back
+    then:
+      - This way leads into a blackberry thicket. It always has.
+    else:
+      - if: '!lost-once'
+        then:
+          - The path bends twice, and there is the same clearing again. Your own footprints lead out of it.
+          - set: lost-once
+          - Wren: "It isn't us. The path moved. Look for something that can't be talked into it."
+        else:
+          - The path bends twice, and there is the same clearing again.
+      - warp: [paths-stones, 12, 15, up]
+
+wrong-flowers:
+  - if: names-back
+    then:
+      - This way leads into a blackberry thicket. It always has.
+    else:
+      - The path bends twice, and there is the same clearing again. The flowers have not even turned their heads.
+      - warp: [paths-flowers, 12, 15, up]
+
+wrong-brook:
+  - if: names-back
+    then:
+      - This way leads into a blackberry thicket. It always has.
+    else:
+      - The path bends twice, and there is the same clearing again. Something gurgles. It might be the water.
+      - warp: [paths-brook, 23, 8, left]
+
+# Where lost things go --------------------------------------------------------
+
+lost-heap:
+  - Hats. Keys. Single gloves. Nine shoes, all of them left ones. A clock that says half past something.
+  - if: '!lost-heap'
+    then:
+      - Wren: "That's my kite. I lost that when I was six."
+      - Nobody has put these things here. It is only where they go.
+      - sound: secret
+      - set: lost-heap
+      - Wren: "...I'll leave it. It looks as if it had friends here."
+
+lost-board:
+  - A painted board with three letters on it. It leans there as if it were waiting to be asked for.
+  - sound: item
+  - { give: inn-board, once: has-inn-board }
+
+lost-chest:
+  - sound: chest
+  - gold: 280
+  - It is what the forest found in other people's pockets.
+  - set: lost-chest
+
+# The Hollow Oak --------------------------------------------------------------
+
+oak-bark:
+  - Names are cut into the bark, as high as an arm can reach, and then a good deal higher.
+  - if: names-back
+    then:
+      - A new one has been added near the door. The bark has already begun to grow around it, like a hand.
+    else:
+      - Some of them have begun to close, like eyes.
+
+oak-names:
+  - if: names-back
+    then:
+      - Hundreds of names, as sharp as on the day they were cut. WREN is one of the newest.
+    else:
+      - Rows and rows of names, worn so smooth that only your fingertips can read them. And they are not sure.
+
+lamp-west:
+  - if: lamp-west
+    then:
+      - '"LEAVE A LIGHT, SO THAT SHE CAN READ." The flame stands up very straight.'
+    else:
+      - An old lamp of horn and iron. On its foot it says, "LEAVE A LIGHT, SO THAT SHE CAN READ."
+      - You strike a spark. A smith always has something to strike a spark with.
+      - sound: flame
+      - set: lamp-west
+      - if: lamp-east
+        then:
+          - set: thorns-upper
+          - Not far away something dry creaks, and draws back.
+        else:
+          - Not far away something dry creaks. It has let go with one hand.
+
+lamp-east:
+  - if: lamp-east
+    then:
+      - '"LEAVE A LIGHT, SO THAT SHE CAN READ." The flame stands up very straight.'
+    else:
+      - An old lamp of horn and iron. On its foot it says, "LEAVE A LIGHT, SO THAT SHE CAN READ."
+      - You strike a spark. A smith always has something to strike a spark with.
+      - sound: flame
+      - set: lamp-east
+      - if: lamp-west
+        then:
+          - set: thorns-upper
+          - Not far away something dry creaks, and draws back.
+        else:
+          - Not far away something dry creaks. It has let go with one hand.
+
+thorns-upper:
+  - Thorns, as long as a finger, from wall to wall. When you strike a spark, they lean away from it.
+  - Wren: "They don't like fire. Nothing that grows does. There used to be two lamps here, one on each side."
+
+lamp-roots:
+  - if: lamp-roots
+    then:
+      - The lamp throws its light on the wall behind you, right up to the ceiling.
+    else:
+      - The last of the lamps. The oil is still good.
+      - sound: flame
+      - set: lamp-roots
+      - The thorns in the passage let go. On the wall to the north, letters stand out of the dark.
+
+thorns-roots:
+  - More thorns, and behind them somebody breathes. It takes a very long time to breathe in.
+
+smiths-wall:
+  - if: '!lamp-roots'
+    then:
+      - Something is cut into the wall here, smaller than the names. It is too dark to read it.
+    else:
+      - '"SMITHS OF THE HOLLOW. EBBA. IDA. OLD IDA." Beside the last one stand four lines in tiny letters.'
+      - if: '!recipe-thorn'
+        then:
+          - '"Heartwood in the quench, and a fang in the seam. What strikes it will be struck."'
+          - sound: secret
+          - set: recipe-thorn
+          - It is not a prayer at all. It is a recipe, and Old Ida put it where her family would always look.
+        else:
+          - '"Heartwood in the quench, and a fang in the seam. What strikes it will be struck."'
+
+oak-wall:
+  - A round knot in the wall, as big as a door. You knock. It sounds as if somebody had moved out.
+  - wait: 400
+  - sound: break
+  - set: oak-wall
+  - The bark swings aside.
+
+ember-oak:
+  - if: '!ember-oak'
+    then:
+      - A nest of moss and shavings, and in the middle something red. A squirrel has lived here like a king.
+      - sound: secret
+      - { give: lost-ember, once: ember-oak }
+      - The nest is full of nutshells. All of them are roasted.
+    else:
+      - The nest is still warm. It will be for years.
+
+oak-chest-west:
+  - sound: chest
+  - { give: old-steel, count: 2, once: oak-chest-west }
+
+oak-chest-north:
+  - sound: chest
+  - { give: heartwood, once: oak-chest-north }
+
+roots-chest-east:
+  - sound: chest
+  - { give: briar-bow, once: roots-chest-east }
+
+roots-chest-south:
+  - sound: chest
+  - { give: waking-salts, count: 2, once: roots-chest-south }
+
+mother-bramble:
+  - music: none
+  - wait: 500
+  - All the roots of the forest come together here. What sits between them is a tree, but it is not only a tree.
+  - look: up 4
+  - Deep in the wood of her chest burns a letter.
+  - Mother Bramble: "Who is it? Say it. Say it quickly, before it is gone."
+  - Wren: "Mother Bramble. It's Wren. You've had my name since the day I was born."
+  - Mother Bramble: "He was so polite. He asked me to keep a word for him. Only the one."
+  - Mother Bramble: "It is too hot. It has eaten all the others. I had ten thousand, and now I have ONE LETTER."
+  - look: hero
+  - shake: 600
+  - sound: growl
+  - battle: [mother-bramble]
+    background: roots
+  - music: none
+  - wait: 600
+  - The branches come down, slowly, like arms that have been held up for too long.
+  - The letter glows in the split wood. You have drawn hot iron out of a fire all your life.
+  - You do it the way Brannoc taught you, quickly, and without looking brave.
+  - sound: hammer
+  - flash: 500
+  - It falls between the roots and hisses there for a while.
+  - wait: 700
+  - Mother Bramble: "Oh. ...Oh, that is better. How quiet it is."
+  - Mother Bramble: "Edda. Old Ida. Tobin, and Ebba, and Midge. And Wren, who whistles. There you all are."
+  - Mother Bramble: "And you, child of the forge? Nobody ever told me yours."
+  - You tell her.
+  - Mother Bramble: "{hero}. Now I have it. Nobody can take it off you without coming past me."
+  - sound: secret
+  - set: names-back
+  - music: hollow-oak
+  - Mother Bramble: "He tried them on, you know. My names, one after the other, like coats. He held each one up against something very big, and none of them would fit."
+  - Wren: "Then he's trying to put a name on something. Or he has taken one off."
+  - Wren: "...Let's go home. There's something I want to hear."
+
+bramble-at-rest:
+  - if: '!fragment-bramble'
+    then:
+      - Mother Bramble: "The word he left me has gone cold. I do not want it. But you should not leave a thing like that lying about."
+      - ask: "It is only one letter. Will you take it?"
+        by: Mother Bramble
+        options:
+          - label: Take it
+            then:
+              - Between the roots lies a letter, black now and cool. It is dragon script. It is a U.
+              - sound: secret
+              - { give: name-letter, once: fragment-bramble }
+              - Mother Bramble: "It was never his, child. He held it as one holds something stolen, with both hands."
+          - label: Leave it
+            then:
+              - Mother Bramble: "Then I shall sit on it."
+    else:
+      - Mother Bramble: "Wren, who whistles. {hero}, who hammers. I like to go over them in the evening."

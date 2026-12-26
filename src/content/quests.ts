@@ -30,6 +30,8 @@ export const QUESTS: readonly Quest[] = [
       from('king-cursed', 'King Aldric stands in stone, and his heart still beats. Something must be able to undo it.'),
       from('sent-east', 'The dragon flew east. Cross the mended bridge and find Thornhollow.'),
       from('chapter-two', 'You have crossed into Thornwood, where the paths do not stay where they are.'),
+      from('names-back', 'Whoever cursed the king also stole the names of Thornwood. He is looking for one that fits.'),
+      from('sent-to-coast', 'In the same night the lighthouse of Saltwick went dark. Take the road east, to the sea.'),
     ],
     // It ends with the last chapter.
     done: null,
@@ -82,5 +84,42 @@ export const QUESTS: readonly Quest[] = [
       from('maud-thanked', 'It was the grave of her sister. Maud has kept her bell for fifty years.'),
     ],
     done: flags('maud-thanked'),
+  },
+  {
+    id: 'forest',
+    name: 'The Forest That Forgets',
+    from: 'Wren',
+    notes: [
+      from('walked-in-circle', 'The road through Thornwood leads back to its own beginning. It takes two to walk it.'),
+      from('wren-joined', 'Go east with Wren, to the village of Thornhollow.'),
+      from('saw-thornhollow', 'Thornhollow is losing its words. Ask Sorrel, in the house with the herbs, in the south-west.'),
+      from('heard-of-oak', 'Someone has been to see Mother Bramble. The Hollow Oak is north, where the paths move about.'),
+      from('names-back', 'Mother Bramble has her names back. Go home with Wren, and listen.'),
+      from('sorrel-knows', 'Sorrel knows whose boots those are.'),
+    ],
+    done: flags('sorrel-knows'),
+  },
+  {
+    id: 'inn-word',
+    name: 'Three Letters',
+    from: 'Tobin',
+    notes: [
+      from('inn-asked', 'The board with the word on it has walked off. Lost things must go somewhere.'),
+      from('has-inn-board', 'You have found a board with three letters on it. Take it to Tobin, in the place with the beds.'),
+      from('inn-named', 'It is an inn. It was an inn the whole time.'),
+    ],
+    done: flags('inn-named'),
+  },
+  {
+    id: 'lily',
+    name: 'Somebody by the Well',
+    from: 'Bram',
+    notes: [
+      from('lily-asked', 'Bram wants a wood lily for the person by the well. They grow by the pond, west of the village.'),
+      { when: flags('lily-asked', 'has-wood-lily'), text: 'You have a wood lily. Take it to the person by the well.' },
+      from('has-ring', 'There is a ring now, too. Bram, at the fence, might know whose it is.'),
+      from('lily-done', 'B and L. It says so on the inside.'),
+    ],
+    done: flags('lily-done'),
   },
 ];

@@ -1,0 +1,59 @@
+id: lost-clearing
+name: Where Lost Things Go
+music: silence
+ground: |2
+  FFFFFFFFFFFFFFFFFFFFFFFFFF
+  FFFFFFFFFFFFFFFFFFFFFFFFFF
+  FFFFFFFFFFFFFFFFFFFFFFFFFF
+  FFFFFFFFmmmmmmmmmmmFFFFFFF
+  FFFFFFmmmmmmmmmmmmmmmFFFFF
+  FFFFFFmmmmmmmmmmmmmmmmFFFF
+  FFFFFmmmmmmmmmmmmmmmmmmFFF
+  mmmmmmmmmmmmmmmmmmmmmmmFFF
+  ttttttttttmmmmmmmmmmmmmmFF
+  ttttttttttmmmmmmmmmmmmmmFF
+  mmmmmmmmmmmmmmmmmmmmmmmmFF
+  FFFFFmmmmmmmmmmmmmmmmmmFFF
+  FFFFFmmmmmmmmmmmmmmmmmmFFF
+  FFFFFFmmmmmmmmmmmmmmmFFFFF
+  FFFFFFFFmmmmmmmmmmmFFFFFFF
+  FFFFFFFFFFFFFFFFFFFFFFFFFF
+  FFFFFFFFFFFFFFFFFFFFFFFFFF
+  FFFFFFFFFFFFFFFFFFFFFFFFFF
+props: |2
+  ..........................
+  ..........................
+  ..........................
+  ........d.d...............
+  ......d.d....u...ud.......
+  ................f.........
+  .................d........
+  ..........d...............
+  ..........................
+  .....................d....
+  ..........u..d.......fd...
+  ..........dd........f.d...
+  .....d.uf..d.........d....
+  ..........................
+  ............u.............
+  ..........................
+  ..........................
+  ..........................
+place:
+  - { prop: lost-heap, at: [12, 6] }
+  - { prop: inn-board, at: [18, 8], when: '!has-inn-board' }
+  - { prop: lost-heap, at: [16, 11] }
+  - { prop: chest, at: [20, 6], when: '!lost-chest' }
+  - { prop: chest-open, at: [20, 6], when: lost-chest }
+exits:
+  - { at: [0, 8], to: [paths-flowers, 23, 8, left] }
+  - { at: [0, 9], to: [paths-flowers, 23, 9, left] }
+spots:
+  - { id: lost-heap, at: [12, 7], on: search, script: lost-heap }
+  - { id: lost-heap-middle, at: [13, 7], on: search, script: lost-heap }
+  - { id: lost-heap-right, at: [14, 7], on: search, script: lost-heap }
+  - { id: lost-rows, at: [16, 12], on: search, script: lost-heap }
+  - { id: lost-rows-middle, at: [17, 12], on: search, script: lost-heap }
+  - { id: lost-rows-right, at: [18, 12], on: search, script: lost-heap }
+  - { id: lost-board, at: [18, 8], on: search, script: lost-board, when: '!has-inn-board' }
+  - { id: lost-chest, at: [20, 6], on: search, script: lost-chest, when: '!lost-chest' }

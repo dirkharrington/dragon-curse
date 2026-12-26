@@ -9,8 +9,8 @@ export const FORGE: ForgeBook = {
     { gold: 30, materials: { 'iron-scrap': 2 } },
     { gold: 60, materials: { 'iron-scrap': 3, 'sharp-fang': 1 } },
     { gold: 140, materials: { 'old-steel': 2, 'sharp-fang': 1 } },
-    // The last two need what only later chapters bring.
     { gold: 400, materials: { 'old-steel': 3, heartwood: 2 } },
+    // The last one needs what only the desert has.
     { gold: 900, materials: { heartwood: 2, sunsteel: 2 } },
   ],
   tempers: [
@@ -58,6 +58,14 @@ export const FORGE: ForgeBook = {
       slots: WORN,
       price: { gold: 100, materials: { 'old-steel': 2 } },
       recipe: 'recipe-steadfast',
+    },
+    {
+      id: 'thorn',
+      name: 'Thorn',
+      description: 'What strikes it will be struck. A quarter of every blow goes back. One piece is enough.',
+      slots: WORN,
+      price: { gold: 160, materials: { heartwood: 1, 'sharp-fang': 2 } },
+      recipe: 'recipe-thorn',
     },
   ],
 };

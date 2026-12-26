@@ -1,0 +1,37 @@
+id: wrens-home
+name: Sorrel's House
+music: thornhollow
+later:
+  - { music: thornhollow-whole, when: names-back }
+ground: |2
+  ############
+  ############
+  #__________#
+  #__________#
+  #__________#
+  #__________#
+  #__________#
+  #####_######
+props: |2
+  ............
+  ....E.E.E...
+  .k..........
+  ............
+  ............
+  ...s........
+  .p........p.
+  .....m......
+place:
+  - { prop: hearth, at: [2, 2] }
+  - { prop: potion-shelf, at: [5, 2] }
+  - { prop: rug, at: [6, 3] }
+  - { prop: bed, at: [10, 2] }
+  - { prop: table, at: [4, 5] }
+people:
+  - { id: sorrel, sprite: sorrel, at: [7, 3], script: sorrel }
+exits:
+  - { at: [5, 7], to: [thornhollow, 10, 23, down] }
+spots:
+  - { id: two-cups, at: [4, 5], on: search, script: two-cups }
+  - { id: two-cups-right, at: [5, 5], on: search, script: two-cups }
+  - { id: wrens-bed, at: [10, 3], on: search, script: wrens-bed }

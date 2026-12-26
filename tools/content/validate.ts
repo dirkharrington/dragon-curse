@@ -18,6 +18,9 @@ export interface ArtFacts {
   readonly glyphs: ReadonlySet<string>;
 }
 
+/** Ground that things can float on. */
+const WATERS: readonly string[] = ['water', 'brook'];
+
 const at = ({ x, y }: Point): string => `${x}, ${y}`;
 
 /** Whether a square is open at some point of the story: a hatch may be opened later. */
@@ -189,8 +192,8 @@ export function findProblems(content: GameContent, art: ArtFacts): readonly stri
       } else {
         const ground = lookup(content.terrains, terrainAt(map, placed) as string, 'terrain');
         const belongs = floating.has(placed.prop)
-          ? ground.id === 'water'
-          : ground.walkable !== hanging.has(placed.prop) && ground.id !== 'water';
+          ? WATERS.includes(ground.id)
+          : ground.walkable !== hanging.has(placed.prop) && !WATERS.includes(ground.id);
         if (!belongs) {
           report(where, `has a ${placed.prop} at ${at(placed)} on ${ground.id}`);
         }
