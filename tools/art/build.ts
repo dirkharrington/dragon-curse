@@ -14,6 +14,7 @@ import { buildProps } from './props';
 import { buildTiles } from './tiles';
 import { carve, titleScene } from './title';
 import { buildUi } from './ui';
+import { buildWoodEnemies } from './woodEnemies';
 
 /** The title carved into the title screen. */
 export const LOGO_TEXT = 'DRAGON CURSE';
@@ -25,7 +26,7 @@ export function drawSprites(): Record<string, Canvas> {
   return Object.fromEntries([
     ...named('prop', buildProps()),
     ...named('character', buildCharacters()),
-    ...named('enemy', { ...buildEnemies(), ...buildBosses() }),
+    ...named('enemy', { ...buildEnemies(), ...buildWoodEnemies(), ...buildBosses() }),
     ...named('backdrop', buildBackdrops()),
     ...Object.entries(buildUi()),
     ['ui/logo', carve(LOGO_TEXT, GLYPHS, 2)],

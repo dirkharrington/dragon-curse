@@ -84,8 +84,9 @@ const glowcap = (): Canvas => {
   return sculpt(20, 26, [stem(9, 23, 14), stem(15, 23, 7), stem(4, 23, 5), cap(9, 8, 5.4), cap(15, 15, 3.4), cap(4, 17, 2.8)]).outline('ink');
 };
 
-const mossyStone = (): Canvas => {
+const wayStone = (hasMoss: boolean): Canvas => {
   const canvas = sculpt(20, 28, [{ ramp: RAMPS.stone, balls: limb([10, 22, 0, 7], [10, 12, 0, 6.2], [10, 8, 0, 5]), rough: 0.14, glow: -0.12 }]).outline('ink');
+  if (!hasMoss) return canvas;
   return canvas.paint((x, y, current) => {
     if (current === null || current === 'ink') return current;
     const hang = 9 + Math.sin(x * 1.1) * 3 + noise(x, 0, 475) * 5;
@@ -94,10 +95,10 @@ const mossyStone = (): Canvas => {
   });
 };
 
-/** Three tall flowers that all look the same way. */
-const sunflowers = (): Canvas => {
+/** Tall flowers that all look the same way. */
+const sunflowers = (places: readonly (readonly [number, number, number])[]): Canvas => {
   const canvas = new Canvas(20, 32);
-  for (const [x, y, foot] of [[13, 9, 30], [6, 6, 31], [9, 15, 31]] as const) {
+  for (const [x, y, foot] of places) {
     canvas.line(x + 2, y + 2, x + 3, foot, 'leaf1').line(x + 3, y + 2, x + 4, foot, 'leaf2');
     canvas.rect(x + 4, y + 12, 3, 2, 'leaf3').rect(x, y + 10, 3, 2, 'leaf2');
     // Seen from the side: petals around the edge, the dark middle towards the sun
@@ -144,8 +145,8 @@ const thorns = (): Canvas => {
   return canvas.outline('ink');
 };
 
-/** The oldest thing in the forest, dreaming badly. */
-const brambleAsleep = (): Canvas => {
+/** The oldest thing in the forest, dreaming badly or, later on, well. */
+const brambleAsleep = (isAtPeace: boolean): Canvas => {
   const [width, height] = [92, 70] as const;
   const arms: readonly Part[] = ([[8, 60, 2, 34, 18, 16], [84, 60, 90, 34, 74, 16], [22, 64, 14, 44, 30, 26], [70, 64, 78, 44, 62, 26]] as const).map(
     ([x, y, mx, my, tx, ty]) => ({ ramp: BARK, balls: limb([x, y, 2, 6], [mx, my, 4, 4], [tx, ty, 6, 2]), rough: 0.34 }),
@@ -158,7 +159,8 @@ const brambleAsleep = (): Canvas => {
   ]).outline('ink');
   // Closed eyes, a mouth that mumbles, and a letter that burns through the bark
   canvas.line(37, 38, 42, 40, 'ink').line(42, 40, 44, 38, 'ink').line(48, 38, 50, 40, 'ink').line(50, 40, 55, 38, 'ink').line(41, 48, 51, 48, 'ink').line(45, 42, 46, 45, 'bark1');
-  canvas.box(41, 54, 11, 12, 'fire2', 'fire1').rect(44, 56, 2, 8, 'fire4').rect(49, 56, 2, 7, 'fire4').rect(46, 62, 3, 2, 'stone4');
+  if (isAtPeace) canvas.line(43, 49, 49, 49, 'ink').ellipse(46, 60, 4, 5, 'bark3').ellipse(46, 60, 2, 3, 'bark4');
+  else canvas.box(41, 54, 11, 12, 'fire2', 'fire1').rect(44, 56, 2, 8, 'fire4').rect(49, 56, 2, 7, 'fire4').rect(46, 62, 3, 2, 'stone4');
   for (const [x, y] of [[30, 20], [40, 15], [52, 15], [62, 20]] as const) canvas.rect(x, y, 3, 3, 'stone4').set(x + 1, y + 1, 'fire4');
   return canvas;
 };
@@ -251,7 +253,6 @@ const herbs = (): Canvas => {
 export function buildWoodProps(): Record<string, Canvas> {
   const inn = { width: 112, height: 96, wall: 38, walls: 'plaster', roof: MOSS_ROOF, door: 56, windows: [16, 34, 96], chimney: 22 } as const;
   const smithy = { width: 112, height: 92, wall: 36, walls: 'stone', roof: MOSS_ROOF, door: 40, windows: [16, 82, 100], chimney: 84 } as const;
-  const flowers = sunflowers();
   return {
     'wood-inn': house({ ...inn, sign: 'blank' }),
     'wood-inn-named': house({ ...inn, sign: 'bed' }),
@@ -264,14 +265,16 @@ export function buildWoodProps(): Record<string, Canvas> {
     log: log(),
     fern: fern(),
     glowcap: glowcap(),
-    'mossy-stone': mossyStone(),
-    'sunflowers-west': flowers,
-    'sunflowers-east': flowers.mirrored(),
+    'mossy-stone': wayStone(true),
+    'bare-stone': wayStone(false),
+    sunflowers: sunflowers([[13, 9, 30], [6, 6, 31], [9, 15, 31]]),
+    'sunflower-odd': sunflowers([[8, 7, 31]]).mirrored(),
     'wood-lily': woodLily(),
     'name-lamp': nameLamp(false),
     'name-lamp-lit': nameLamp(true),
     thorns: thorns(),
-    'bramble-asleep': brambleAsleep(),
+    'bramble-asleep': brambleAsleep(false),
+    'bramble-at-rest': brambleAsleep(true),
     'lost-heap': lostHeap(),
     'inn-board': innBoard(),
     'note-post': notePost(),

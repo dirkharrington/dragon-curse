@@ -280,7 +280,105 @@ const crypt = (): Canvas => {
   return canvas;
 };
 
+/** Deep in Thornwood, where the light has to ask its way down. */
+const wood = (): Canvas => {
+  const { width, height } = VIEW;
+  // Where the sun comes through the leaves
+  const shafts = [[96, 26], [214, 40], [318, 20]] as const;
+  const ray = (x: number, y: number): number =>
+    shafts.reduce((sum, [sx, wide]) => sum + Math.max(0, 1 - Math.abs(x - sx - (y - 40) * 0.34) / wide) * 0.26, 0);
+  const canvas = new Canvas(width, height).paint((x, y) => {
+    if (y < FLOOR) {
+      const haze = 0.34 + Math.exp(-(((y - 70) / 34) ** 2)) * 0.34 + ray(x, y) * 0.8;
+      return shade(['ink', 'leaf0', 'leaf0', 'leaf1', 'leaf2', 'leaf3'], haze * 0.86 + (smooth(x / 9, y / 7, 340) - 0.5) * 0.12, x, y);
+    }
+    const [u, v] = onFloor(x, y);
+    const blade = (smooth(u / 1.2, v / 2, 341) - 0.5) * 0.3 + (smooth(u / 8, v / 14, 342) - 0.5) * 0.4;
+    return shade(['ink', 'leaf0', 'leaf1', 'leaf1', 'leaf2', 'leaf3'], 0.36 + blade + ray(x, y) * 1.3, x, y);
+  });
+  // Trunks, the far ones first and pale with mist
+  const trunk = (cx: number, half: number, foot: number, ramp: Ramp, seed: number): void => {
+    canvas.paint((x, y, current) => {
+      if (y > foot) return current;
+      const flare = Math.max(0, (y - foot + 16) / 16) ** 2 * half * 0.9;
+      const bend = Math.sin(y / 31 + seed) * half * 0.24;
+      const across = (x + 0.5 - cx - bend) / (half + flare);
+      if (Math.abs(across) > 1) return current;
+      if (Math.abs(across) > 1 - 1.3 / half) return ramp[0];
+      const ridge = Math.sin(x * 0.9 + Math.sin(y * 0.13 + seed) * 2) * 0.12;
+      return shade(ramp, 0.62 - across * 0.34 + ridge + (noise(x, y >> 2, 343 + seed) - 0.5) * 0.14, x, y);
+    });
+  };
+  for (const [cx, half] of [[30, 5], [78, 4], [128, 5], [168, 4], [236, 5], [276, 4], [330, 5], [366, 4]] as const) trunk(cx, half, FLOOR + 1, ['leaf0', 'leaf0', 'leaf1', 'leaf1'], cx);
+  for (const [cx, half] of [[58, 9], [150, 7], [258, 8], [350, 9]] as const) trunk(cx, half, FLOOR + 6, ['ink', 'bark0', 'bark0', 'bark1', 'bark2'], cx);
+  for (const [cx, half] of [[4, 19], [384, 21]] as const) trunk(cx, half, FLOOR + 22, ['ink', 'bark0', 'bark1', 'bark2', 'bark3'], cx);
+  // A roof of leaves
+  canvas.paint((x, y, current) => {
+    const edge = 17 + Math.sin(x / 23) * 6 + smooth(x / 8, 0, 344) * 16 + Math.abs(x - 192) * 0.07;
+    if (y > edge) return current;
+    const leaves = smooth(x / 5, y / 4, 345) + ray(x, y) * 0.5 - (edge - y < 3 ? 0.3 : 0);
+    return shade(['ink', 'leaf0', 'leaf0', 'leaf1', 'leaf2'], leaves * 0.8 + 0.06, x, y);
+  });
+  // Ferns, and mushrooms that glow a little
+  for (let index = 0; index < 26; index += 1) {
+    const x = Math.floor(noise(index, 0, 346) * width);
+    const y = FLOOR + 5 + Math.floor(noise(index, 1, 346) ** 2 * 70);
+    const size = 4 + (y - FLOOR) / 9;
+    for (const [dx, dy] of [[-1, -0.3], [-0.7, -0.8], [0, -1.1], [0.7, -0.8], [1, -0.3]] as const) {
+      canvas.line(x, y, Math.round(x + dx * size), Math.round(y + dy * size), dx === 0 ? 'leaf3' : 'leaf2');
+    }
+  }
+  for (const [x, y] of [[36, 104], [41, 107], [300, 99], [340, 118], [346, 121], [352, 117]] as const) {
+    canvas.rect(x, y, 2, 4, 'stone3').ellipse(x + 1, y, 3.4, 2.2, 'sky2').set(x, y - 1, 'sky3').set(x + 1, y - 1, 'stone4');
+  }
+  return canvas;
+};
+
+/** Among the roots of the Hollow Oak, where the names are kept. */
+const roots = (): Canvas => {
+  const lights = [[192, 46, 150, 0.56], [58, 92, 96, 0.34], [330, 92, 96, 0.34], [192, 150, 220, 0.3]] as const;
+  const canvas = new Canvas(VIEW.width, VIEW.height).paint((x, y) => {
+    const light = 0.05 + lit(x, y, lights);
+    if (y < FLOOR) {
+      // Rings of wood around the hollow
+      const ring = Math.sin(Math.hypot((x - 192) * 0.55, (y - 50) * 1.3) * 0.62 + smooth(x / 30, y / 16, 350) * 4);
+      return shade(['ink', 'bark0', 'bark0', 'bark1', 'bark2', 'bark3'], light + ring * 0.1 - (ring < -0.86 ? 0.14 : 0), x, y);
+    }
+    const [u, v] = onFloor(x, y);
+    const grain = Math.sin(v * 1.1 + smooth(u / 9, v / 9, 351) * 5) * 0.1 + (smooth(u / 2, v / 2, 352) - 0.5) * 0.16;
+    return shade(['ink', 'bark0', 'bark1', 'bark1', 'bark2', 'bark3'], light + grain + 0.06, x, y);
+  });
+  // Roots hang down like the ribs of something
+  for (const [cx, half, long, lean] of [[24, 13, 96, 16], [78, 8, 74, -10], [122, 6, 48, 8], [262, 6, 52, -8], [306, 8, 78, 10], [364, 14, 98, -18]] as const) {
+    canvas.paint((x, y, current) => {
+      if (y > long) return current;
+      const thin = half * (1 - (y / long) * 0.72);
+      const across = (x + 0.5 - cx - Math.sin(y / 19 + cx) * 4 - (y / long) * lean) / thin;
+      if (Math.abs(across) > 1) return current;
+      if (Math.abs(across) > 1 - 1.4 / thin) return 'ink';
+      return shade(['bark0', 'bark1', 'bark2', 'bark3'], 0.2 + lit(x, y, lights) * 0.6 - across * 0.24 + (noise(x, y >> 2, 353) - 0.5) * 0.16, x, y);
+    });
+  }
+  // Names in the wood, row upon row, most of them gone dark
+  for (let row = 0; row < 9; row += 1) {
+    for (let word = 0; word < 15; word += 1) {
+      const [x, y] = [138 + Math.floor((noise(word, row, 354) * 0.6 + word) * 7.4), 14 + row * 7];
+      const long = 2 + Math.floor(noise(word, row, 355) * 4);
+      if (Math.hypot((x - 192) * 0.9, (y - 44) * 1.2) > 52) continue;
+      canvas.rect(x, y, long, 1, noise(word, row, 356) > 0.8 ? 'fire4' : noise(word, row, 356) > 0.62 ? 'fire2' : 'bark0');
+    }
+  }
+  // Old sap that still gives light
+  for (const [x, y, r] of [[52, 92, 15], [334, 94, 17]] as const) {
+    canvas.paint((px, py, current) => {
+      const far = Math.hypot(px - x, (py - y) * 2.7) / r;
+      return far > 1 ? current : far > 0.86 ? 'bark0' : far > 0.7 ? 'fire2' : far > 0.36 ? 'fire3' : 'fire4';
+    });
+  }
+  return canvas;
+};
+
 /** The places where battles are fought, by name. */
 export function buildBackdrops(): Record<string, Canvas> {
-  return { cellar: cellar(), barrow: barrow(), vale: vale(), hall: hall(), crypt: crypt() };
+  return { cellar: cellar(), barrow: barrow(), vale: vale(), hall: hall(), crypt: crypt(), wood: wood(), roots: roots() };
 }

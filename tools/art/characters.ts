@@ -408,6 +408,76 @@ const LOOKS: Readonly<Record<string, Look>> = {
     steel: ['stone0', 'stone1', 'stone3'],
     pieces: ['cape', 'helmet', 'visor', 'plume'],
   },
+
+  // Thornwood
+  wren: {
+    hair: ['bark0', 'fire0', 'fire1'],
+    clothes: ['leaf0', 'leaf1', 'leaf2'],
+    trim: 'bark3',
+    trimLight: 'bark4',
+    trousers: ['bark1', 'bark2'],
+    cape: ['ink', 'leaf0', 'leaf1'],
+    skin: ['bark1', 'bark2', 'skin1'],
+    pieces: ['longHair', 'cape', 'scarf'],
+  },
+  alder: {
+    hair: ['stone1', 'stone2', 'stone3'],
+    clothes: ['leaf1', 'bark2', 'bark3'],
+    trim: 'stone4',
+    trousers: ['leaf0', 'leaf1'],
+    pieces: ['glasses', 'moustache', 'bald'],
+  },
+  tobin: {
+    hair: ['bark1', 'bark3', 'bark4'],
+    clothes: ['sky0', 'sky1', 'sky2'],
+    trim: 'stone4',
+    apron: ['stone3', 'stone4'],
+    pieces: ['beard', 'apron'],
+  },
+  ebba: {
+    hair: ['bark2', 'bark4', 'fire4'],
+    clothes: ['fire0', 'fire1', 'fire2'],
+    trim: 'bark1',
+    apron: ['bark0', 'bark1'],
+    pieces: ['headscarf', 'apron'],
+  },
+  sorrel: {
+    hair: ['stone2', 'stone3', 'stone4'],
+    clothes: ['leaf0', 'leaf2', 'leaf3'],
+    trim: 'bark4',
+    skin: ['bark1', 'bark2', 'skin1'],
+    apron: ['plum1', 'plum2'],
+    pieces: ['longHair', 'skirt', 'apron'],
+  },
+  midge: {
+    hair: ['fire0', 'fire2', 'fire3'],
+    clothes: ['plum0', 'plum1', 'plum2'],
+    trim: 'fire4',
+    pieces: ['bun', 'skirt'],
+    without: [13, 16, 18, 21],
+  },
+  bram: {
+    hair: ['stone2', 'stone3', 'stone4'],
+    clothes: ['bark0', 'bark1', 'bark2'],
+    trim: 'fire2',
+    trousers: ['stone0', 'stone1'],
+    pieces: ['cap', 'beard', 'scarf'],
+  },
+  linnet: {
+    hair: ['stone2', 'stone3', 'stone4'],
+    clothes: ['fire0', 'fire2', 'fire3'],
+    trim: 'stone4',
+    trimLight: 'stone4',
+    pieces: ['bun', 'skirt', 'scarf'],
+  },
+  jory: {
+    hair: ['ink', 'bark0', 'bark1'],
+    clothes: ['sky0', 'sky1', 'sky2'],
+    trim: 'fire3',
+    trousers: ['stone0', 'stone1'],
+    cape: ['ink', 'dusk', 'sky0'],
+    pieces: ['cap', 'cape'],
+  },
 };
 
 /** Everyone who has a walking sprite. */
