@@ -77,6 +77,7 @@ export function findProblems(content: GameContent, art: ArtFacts): readonly stri
   }
 
   const floating = new Set(PROPS.filter(({ floats }) => floats === true).map(({ id }) => id));
+  const hanging = new Set(PROPS.filter(({ hangs }) => hangs === true).map(({ id }) => id));
   const speakers = new Set(CHARACTERS.map(({ name }) => name));
   const lines = Object.entries(scripts).flatMap(([id, script]) =>
     script.map((line): readonly [string, Instruction] => [`script ${id}`, line]),
@@ -184,7 +185,10 @@ export function findProblems(content: GameContent, art: ArtFacts): readonly stri
         report(where, `has a ${placed.prop} at ${at(placed)} that sticks out of the map`);
       } else {
         const ground = lookup(content.terrains, terrainAt(map, placed) as string, 'terrain');
-        if (ground.walkable === floating.has(placed.prop)) {
+        const belongs = floating.has(placed.prop)
+          ? ground.id === 'water'
+          : ground.walkable !== hanging.has(placed.prop) && ground.id !== 'water';
+        if (!belongs) {
           report(where, `has a ${placed.prop} at ${at(placed)} on ${ground.id}`);
         }
       }

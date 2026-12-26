@@ -32,8 +32,8 @@ describe('the content of the game', () => {
     for (const id of Object.keys(content.props)) {
       expect(sprites, id).toHaveProperty([`prop/${id}`]);
     }
-    for (const { sprite } of CHARACTERS) {
-      expect(sprites, sprite).toHaveProperty([`character/${sprite}/down/0`]);
+    for (const { name, sprite } of CHARACTERS) {
+      if (sprite !== null) expect(sprites, name).toHaveProperty([`character/${sprite}/down/0`]);
     }
   });
 
@@ -49,6 +49,11 @@ describe('the content of the game', () => {
       expect(solid.length, id).toBe(height);
       expect(solid.every((row) => row.length === width), id).toBe(true);
     }
+  });
+
+  it('keeps every picture of the ground on one sheet that a phone can load', () => {
+    const { canvas } = buildTiles();
+    expect(Math.max(canvas.width, canvas.height)).toBeLessThanOrEqual(2048);
   });
 
   it('has a loop for every song and an end for every sound', () => {

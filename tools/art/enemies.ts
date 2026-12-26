@@ -1,25 +1,12 @@
 import { Canvas, dither, noise } from './canvas';
-import { RAMPS, type Colour, type Ramp } from './palette';
+import { RAMPS, type Ramp } from './palette';
+import { CREAM, eye, PINK, STEEL, toes } from './creatureKit';
+import { buildCryptEnemies } from './cryptEnemies';
+import { buildRoadEnemies } from './roadEnemies';
 import { limb, sculpt, type Ball, type Part } from './sculpt';
 
 const RAT: Ramp = ['ink', 'bark0', 'bark1', 'bark2', 'bark3'];
 const RAT_FAR: Ramp = ['ink', 'bark0', 'bark0', 'bark1'];
-const PINK: Ramp = ['skin0', 'skin1', 'skin1', 'skin2'];
-const STEEL: Ramp = ['ink', 'stone0', 'stone1', 'stone2', 'stone3'];
-const CREAM: Ramp = ['bark2', 'bark3', 'bark4', 'stone4'];
-
-/** An eye with a gleam in it. */
-const eye = (canvas: Canvas, x: number, y: number, colour: Colour): Canvas =>
-  canvas.rect(x, y, 3, 3, 'ink').rect(x + 1, y + 1, 2, 2, colour).set(x + 1, y + 1, 'stone4');
-
-/** Three or four claws in a row. */
-const toes = (ramp: Ramp, x: number, y: number, z: number, count = 3): Part => ({
-  ramp,
-  balls: Array.from({ length: count }, (_, index) =>
-    limb([x + index * 3.4, y, z, 1.5], [x + index * 3.4 - 2, y + 1.6, z + 1, 0.8]),
-  ).flat(),
-});
-
 const cellarRat = (): Canvas => {
   const canvas = sculpt(62, 44, [
     // Tail
@@ -327,5 +314,7 @@ export function buildEnemies(): Record<string, Canvas> {
     candlewisp: candlewisp(),
     'burrow-thief': burrowThief(),
     gnawbrand: gnawbrand(),
+    ...buildRoadEnemies(),
+    ...buildCryptEnemies(),
   };
 }

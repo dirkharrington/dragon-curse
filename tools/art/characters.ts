@@ -10,6 +10,7 @@ type Rows = readonly string[];
  * Bodies are drawn with letters that stand for a role rather than a colour:
  *   k outline   h H j hair (middle, light, dark)   s S z skin (middle, light, dark)
  *   e eyes      c C d clothes (middle, light, dark)   t trim   p P trousers   b boots
+ *   A B D steel   q r R cape (dark, middle, light)   G gold   w W glass
  *
  * The front and the back are drawn as a left half and mirrored.
  */
@@ -175,6 +176,51 @@ const PIECES = {
     back: half('....kttt', '...ktttt'),
     side: ['....kTTttkkk....', '....kttttttk....', '.........ttk....'],
   },
+  crown: {
+    top: 0,
+    front: half('....k.k.', '...kGkGk', '...kGGGR', '...kGGGG'),
+    back: half('....k.k.', '...kGkGk', '...kGGGG', '...kGGGG'),
+    side: ['....k.kk.k.k....', '...kGkGGkGkGk...', '...kGGRGGGGGk...', '...kGGGGGGGGk...'],
+  },
+  hood: {
+    top: 0,
+    front: half('.....kkk', '....kctC', '...kccCC', '...kcCcc', '..kccctt', '..kcctk.', '..kct...', '..kct...', '..kct...', '..kcct..', '...kcct.', '...kkcct'),
+    back: half('.....kkk', '....kccC', '...kccCC', '...kcCCc', '..kccccc', '..kccccc', '..kccccc', '..kccccc', '..kdcccc', '..kdcccc', '...kdccc', '...kkddd'),
+    side: ['.....kkkkkk.....', '....kccCCccck...', '...kccCCcccck...', '...kcCcccccck...', '..ktccccccccck..', '..kttcccccccck..', '....tccccccck...', '....tccccccck...', '....tccccccck...', '....tccccccdk...', '...ktcccccddk...', '....kttccddk....'],
+  },
+  plume: {
+    top: 0,
+    front: half('......rr', '.....krR', '......kr'),
+    back: half('......rr', '.....krR', '......rr', '......rr', '......kr'),
+    side: ['......rrrrr.....', '....krRRrrrrr...', '.....kkkkrrrrk..', '..........rrrk..', '...........rrk..', '...........kk...'],
+  },
+  cape: {
+    top: 12,
+    front: half('..kr....', '..kr....', '..kr....', '..kr....', '..kr....', '..kr....', '..kr....', '...k....'),
+    back: half('...krrrr', '..krrRrr', '..krrRrr', '..krrRrr', '..krrRrr', '..krrRrr', '..krrRrr', '..kqrrrr', '..kqqrrr', '...kqqqq'),
+    side: ['.........rrk....', '.........rrrk...', '.........rrrk...', '.........rrrk...', '.........rrrrk..', '.........rrrrk..', '.........rrrrk..', '.........qrrrk..', '.........qqrrk..', '..........kkk...'],
+  },
+  glasses: {
+    top: 8,
+    front: half('....wew.', '....wewk'),
+    side: ['..wew...........', '..wewkkk........'],
+  },
+  headscarf: {
+    top: 1,
+    front: half('.....kkk', '....kttT', '...kttTT', '...ktttt', '..kttttt'),
+    back: half('.....kkk', '....kttT', '...kttTT', '...ktttt', '..kttttt', '..kttttt', '...kttkt'),
+    side: ['.....kkkkkk.....', '....kttTTttk....', '...kttTTttttk...', '...ktTtttttttk..', '..ktttttttttttk.', '..........ktttk.', '...........kkk..'],
+  },
+  moustache: {
+    top: 10,
+    front: half('.....hhh', '....hh.k'),
+    side: ['..khhh..........', '..khh...........'],
+  },
+  visor: {
+    top: 7,
+    front: half('..kDAAAA', '..kDkkkk', '..kDAkAA', '...kAAAA', '....kDAA'),
+    side: ['..kAAAAAAAAADk..', '..kkkkkkAAADDk..', '..kAkAAAAADDk...', '...kAAAADDDk....', '....kDDDkkk.....'],
+  },
 } as const satisfies Record<string, Piece>;
 
 /** The looks of one person. */
@@ -186,6 +232,11 @@ interface Look {
   readonly trousers?: readonly [dark: Colour, light: Colour];
   readonly boots?: Colour;
   readonly apron?: readonly [dark: Colour, light: Colour];
+  /** The colours of a cape or a plume. */
+  readonly cape?: readonly [dark: Colour, middle: Colour, light: Colour];
+  /** What a face looks like, for people who have not been alive for a while. */
+  readonly skin?: readonly [dark: Colour, middle: Colour, light: Colour];
+  readonly steel?: readonly [dark: Colour, middle: Colour, light: Colour];
   readonly pieces?: readonly (keyof typeof PIECES)[];
   /** Rows of the body to leave out, which makes a person shorter. */
   readonly without?: readonly number[];
@@ -248,20 +299,129 @@ const LOOKS: Readonly<Record<string, Look>> = {
     trousers: ['stone0', 'stone1'],
     pieces: ['helmet'],
   },
+
+  // The capital
+  aldric: {
+    hair: ['stone1', 'stone2', 'stone3'],
+    clothes: ['fire0', 'fire1', 'fire2'],
+    trim: 'fire4',
+    cape: ['sky0', 'sky1', 'sky2'],
+    pieces: ['skirt', 'cape', 'beard', 'crown'],
+  },
+  maren: {
+    hair: ['ink', 'bark0', 'bark1'],
+    clothes: ['sky0', 'sky1', 'sky2'],
+    trim: 'fire4',
+    trimLight: 'stone4',
+    pieces: ['longHair', 'skirt', 'crown'],
+  },
+  morrow: {
+    hair: ['bark0', 'bark1', 'bark2'],
+    clothes: ['stone1', 'stone2', 'stone3'],
+    trim: 'fire4',
+    cape: ['fire0', 'fire1', 'fire2'],
+    trousers: ['stone0', 'stone1'],
+    pieces: ['cape', 'helmet', 'plume', 'moustache'],
+  },
+  ilse: {
+    hair: ['stone1', 'stone3', 'stone4'],
+    clothes: ['leaf0', 'leaf1', 'leaf2'],
+    trim: 'bark4',
+    pieces: ['bun', 'skirt', 'glasses'],
+  },
+  orla: {
+    hair: ['ink', 'bark0', 'bark1'],
+    clothes: ['bark2', 'bark3', 'bark4'],
+    trim: 'fire1',
+    trimLight: 'fire2',
+    apron: ['bark0', 'bark1'],
+    skin: ['bark1', 'skin0', 'skin1'],
+    pieces: ['headscarf', 'apron'],
+  },
+  fenn: {
+    hair: ['fire0', 'fire1', 'fire2'],
+    clothes: ['plum0', 'plum1', 'plum2'],
+    trim: 'fire3',
+    trimLight: 'fire4',
+    pieces: ['hood', 'skirt'],
+  },
+  hobb: {
+    hair: ['bark0', 'bark1', 'bark2'],
+    clothes: ['stone0', 'stone1', 'stone2'],
+    trim: 'bark3',
+    apron: ['bark2', 'bark3'],
+    pieces: ['bald', 'moustache', 'apron'],
+  },
+  nettie: {
+    hair: ['fire1', 'fire2', 'fire3'],
+    clothes: ['leaf1', 'leaf2', 'leaf3'],
+    trim: 'plum1',
+    apron: ['stone3', 'stone4'],
+    pieces: ['longHair', 'skirt', 'glasses', 'apron'],
+  },
+  dorrit: {
+    hair: ['stone0', 'stone1', 'stone2'],
+    clothes: ['fire0', 'fire1', 'fire2'],
+    trim: 'fire4',
+    apron: ['stone3', 'stone4'],
+    skin: ['bark1', 'bark2', 'skin1'],
+    pieces: ['bun', 'skirt', 'apron'],
+  },
+  guard: {
+    hair: ['bark0', 'bark1', 'bark2'],
+    clothes: ['sky0', 'sky1', 'sky2'],
+    trim: 'fire4',
+    trousers: ['stone0', 'stone1'],
+    pieces: ['helmet'],
+  },
+  ottoline: {
+    hair: ['bark2', 'bark4', 'fire4'],
+    clothes: ['plum0', 'plum2', 'stone4'],
+    trim: 'fire4',
+    trimLight: 'stone4',
+    pieces: ['longHair', 'skirt', 'scarf'],
+  },
+  perrin: {
+    hair: ['ink', 'bark0', 'bark1'],
+    clothes: ['fire1', 'fire2', 'fire3'],
+    trim: 'sky2',
+    skin: ['bark1', 'skin0', 'skin1'],
+    without: [13, 16, 18, 21],
+  },
+  wilmot: {
+    hair: ['stone2', 'stone3', 'stone4'],
+    clothes: ['bark1', 'bark2', 'bark3'],
+    trim: 'leaf1',
+    trousers: ['stone0', 'stone1'],
+    pieces: ['cap', 'moustache'],
+  },
+
+  // Below the castle, and far above it
+  halvard: {
+    hair: ['stone1', 'stone2', 'stone3'],
+    clothes: ['sky0', 'stone1', 'sky2'],
+    trim: 'sky3',
+    cape: ['ink', 'sky0', 'sky1'],
+    trousers: ['stone0', 'stone1'],
+    boots: 'stone0',
+    skin: ['sky0', 'sky1', 'sky3'],
+    steel: ['stone0', 'stone1', 'stone3'],
+    pieces: ['cape', 'helmet', 'visor', 'plume'],
+  },
 };
 
 /** Everyone who has a walking sprite. */
 export const CHARACTER_NAMES: readonly string[] = Object.keys(LOOKS);
 
-const keyOf = (look: Look): Record<string, Colour> => ({
+const keyOf = (look: Look): Record<string, Colour | undefined> => ({
   k: 'ink',
   e: 'ink',
   j: look.hair[0],
   h: look.hair[1],
   H: look.hair[2],
-  z: 'skin0',
-  s: 'skin1',
-  S: 'skin2',
+  z: look.skin?.[0] ?? 'skin0',
+  s: look.skin?.[1] ?? 'skin1',
+  S: look.skin?.[2] ?? 'skin2',
   d: look.clothes[0],
   c: look.clothes[1],
   C: look.clothes[2],
@@ -271,9 +431,15 @@ const keyOf = (look: Look): Record<string, Colour> => ({
   p: look.trousers?.[1] ?? 'bark1',
   b: look.boots ?? 'bark1',
   a: look.apron?.[1] ?? look.trim,
-  A: look.pieces?.includes('helmet') === true ? 'stone2' : (look.apron?.[0] ?? look.trim),
-  B: 'stone3',
-  D: 'stone1',
+  A: look.pieces?.includes('helmet') === true ? (look.steel?.[1] ?? 'stone2') : (look.apron?.[0] ?? look.trim),
+  B: look.steel?.[2] ?? 'stone3',
+  D: look.steel?.[0] ?? 'stone1',
+  q: look.cape?.[0],
+  r: look.cape?.[1],
+  R: look.cape?.[2] ?? 'fire2',
+  G: 'fire4',
+  w: 'stone3',
+  W: 'stone4',
 });
 
 type View = 'front' | 'back' | 'side';

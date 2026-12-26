@@ -123,6 +123,21 @@ describe('findProblems', () => {
     expect(problems(withField(from, to)).join('\n')).toContain(message);
   });
 
+  it('hangs banners on walls and nowhere else', () => {
+    const { terrains, props, maps } = makeContent();
+    const world = (x: number): Partial<GameContent> => {
+      const field = map(`${FIELD}place: [{ prop: banner, at: [${x}, 0] }]\n`);
+      const terrain = field.terrain.map((id, index) => (index === 5 ? 'wall' : id));
+      return {
+        terrains: { ...terrains, wall: { id: 'wall', kind: 'wall', walkable: false } },
+        props: { ...props, banner: { ...(props['oak'] as GameContent['props'][string]), id: 'banner' } },
+        maps: { ...maps, field: { ...field, terrain } },
+      };
+    };
+    expect(problems(world(5))).toEqual([]);
+    expect(problems(world(2))).toEqual(['map field: has a banner at 2, 0 on grass']);
+  });
+
   it('notices people who are walled in', () => {
     const text = FIELD.replace('  ......\n  .T..C.', '  ...T..\n  .T..CT').replace('[0, 1], script', '[5, 0], script');
     const found = problems({ maps: { ...makeContent().maps, field: map(text) } });

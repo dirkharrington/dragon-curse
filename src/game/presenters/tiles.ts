@@ -32,7 +32,8 @@ const JOINED: Readonly<Record<string, readonly string[]>> = {
   // The river runs on underneath a bridge, and a road runs up to it.
   water: ['water', 'bridge'],
   path: ['path', 'cobble', 'bridge'],
-  cobble: ['cobble', 'path'],
+  // Streets run right up to the foot of the town wall.
+  cobble: ['cobble', 'path', 'rampart'],
 };
 
 const tileNumber = (map: WorldMap, sheet: TileSheet, at: Point): number => {

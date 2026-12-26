@@ -56,6 +56,30 @@ growl:
   voices:
     - { wave: square, volume: 0.3, notes: 'D2:1 D#2:1 D2:1 C#2:1 C2:4' }
     - { wave: noise, volume: 0.22, notes: 'C2:8' }
+hammer:
+  tempo: 600
+  voices:
+    - { wave: noise, volume: 0.32, notes: 'C6:1 C5:1' }
+    - { wave: square, volume: 0.22, notes: 'E6:1 B5:1 E6:4' }
+    - { wave: triangle, volume: 0.5, notes: 'E3:1 C3:2' }
+roar:
+  tempo: 260
+  voices:
+    - { wave: square, volume: 0.34, notes: 'C2:1 E2:1 F2:2 E2:1 D#2:1 D2:1 C#2:1 C2:3' }
+    - { wave: square, volume: 0.2, notes: 'C3:1 D#3:1 F#3:2 F3:1 E3:1 D#3:1 D3:1 C3:3' }
+    - { wave: noise, volume: 0.42, notes: 'C3:1 E3:1 G3:3 E3:2 C3:4' }
+shatter:
+  tempo: 720
+  voices:
+    - { wave: noise, volume: 0.5, notes: 'C7:1 C6:1 G5:1 C5:1 G4:2 C4:3' }
+    - { wave: square, volume: 0.3, notes: 'E7:1 -:1 B6:1 G6:1 -:1 E6:1 C6:1 -:1 A5:2' }
+    - { wave: soft, volume: 0.34, notes: '-:3 D6:1 -:1 F6:1 -:2 G#5:4' }
+stone:
+  tempo: 200
+  voices:
+    - { wave: triangle, volume: 0.7, notes: 'E3:1 D#3:1 D3:1 C#3:1 C3:1 A2:1 F2:1 C2:4' }
+    - { wave: noise, volume: 0.26, notes: 'C2:2 E2:2 G2:2 C3:2 C2:3' }
+    - { wave: soft, volume: 0.24, notes: 'E5:2 D#5:2 D5:2 C5:2 A4:3' }
 
 # Battles
 encounter:

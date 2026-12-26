@@ -19,5 +19,18 @@ export const TERRAINS: readonly TerrainEntry[] = [
   { id: 'brick-wall', letter: 'B', kind: 'wall', walkable: false },
   { id: 'earth', letter: '.', kind: 'plain', walkable: true },
   { id: 'rock-wall', letter: 'R', kind: 'wall', walkable: false },
+  // The world map
+  { id: 'forest', letter: 'f', kind: 'blob', walkable: true },
+  { id: 'hills', letter: 'n', kind: 'plain', walkable: true },
+  { id: 'mountains', letter: 'A', kind: 'blob', walkable: false },
+  // The capital and its castle
+  { id: 'rampart', letter: 'W', kind: 'wall', walkable: false },
+  { id: 'marble', letter: 'o', kind: 'plain', walkable: true },
+  { id: 'carpet', letter: 'c', kind: 'blob', walkable: true },
+  { id: 'castle-wall', letter: 'C', kind: 'wall', walkable: false },
+  // A second row of wall underneath, for halls with a high ceiling
+  { id: 'castle-panel', letter: 'K', kind: 'plain', walkable: false },
+  { id: 'crypt-floor', letter: 'u', kind: 'plain', walkable: true },
+  { id: 'crypt-wall', letter: 'U', kind: 'wall', walkable: false },
   { id: 'void', letter: ' ', kind: 'plain', walkable: false },
 ];

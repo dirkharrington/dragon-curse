@@ -5,10 +5,22 @@ export interface PropEntry extends Prop {
   readonly letter?: string;
   /** Belongs on water. Everything else must stand on ground. */
   readonly floats?: true;
+  /** Hangs on a wall. */
+  readonly hangs?: true;
 }
 
 const SOLID = { width: 1, height: 1, solid: ['#'], counter: false, flat: false } as const;
 const OPEN = { width: 1, height: 1, solid: ['.'], counter: false, flat: true } as const;
+const HANGING = { width: 1, height: 1, solid: ['#'], counter: false, flat: true, hangs: true } as const;
+
+/** The base of a building: solid all over, but for the door in the bottom row. */
+const building = (width: number, height: number, door: number): Pick<Prop, 'width' | 'height' | 'solid'> => ({
+  width,
+  height,
+  solid: Array.from({ length: height }, (_row, y) =>
+    y < height - 1 ? '#'.repeat(width) : `${'#'.repeat(door)}.${'#'.repeat(width - door - 1)}`,
+  ),
+});
 
 export const PROPS: readonly PropEntry[] = [
   // Outdoors
@@ -74,4 +86,68 @@ export const PROPS: readonly PropEntry[] = [
   { ...OPEN, id: 'bones', letter: 'n' },
   { ...OPEN, id: 'mushrooms', letter: 'u' },
   { ...OPEN, id: 'straw', letter: 'z' },
+
+  // The world map
+  { ...SOLID, id: 'great-peak', width: 3, height: 1, solid: ['###'] },
+  { ...SOLID, id: 'village-far', ...building(3, 2, 1) },
+  { ...SOLID, id: 'capital-far', ...building(5, 3, 2) },
+  { ...SOLID, id: 'burned-bridge', width: 3, height: 1, solid: ['###'], flat: true },
+  { ...OPEN, id: 'mended-bridge', width: 3, height: 1, solid: ['...'] },
+  { ...SOLID, id: 'charred-tree' },
+  { ...SOLID, id: 'scarecrow' },
+  { ...SOLID, id: 'goose' },
+  { ...SOLID, id: 'nest' },
+  { ...SOLID, id: 'nest-ember' },
+  { ...OPEN, id: 'grave-flowers' },
+  { ...SOLID, id: 'milestone' },
+
+  // The capital
+  { ...SOLID, id: 'castle', ...building(17, 5, 8) },
+  { ...SOLID, id: 'armoury', ...building(7, 4, 3) },
+  { ...SOLID, id: 'apothecary', ...building(5, 4, 1) },
+  { ...SOLID, id: 'lion-inn', ...building(7, 4, 2) },
+  { ...SOLID, id: 'ember-house', ...building(5, 3, 2) },
+  { ...SOLID, id: 'town-house', ...building(5, 4, 2) },
+  { ...SOLID, id: 'town-house-red', ...building(5, 4, 2) },
+  { ...SOLID, id: 'fountain', width: 3, height: 2, solid: ['###', '###'] },
+  { ...SOLID, id: 'bunting', width: 5, height: 1, solid: ['#...#'] },
+  { ...SOLID, id: 'statue' },
+  { ...SOLID, id: 'hedge', letter: 'H' },
+  { ...SOLID, id: 'flower-tub', letter: 'v' },
+  { ...SOLID, id: 'bench', width: 2, height: 1, solid: ['##'] },
+
+  // The castle
+  { ...SOLID, id: 'pillar', letter: 'I' },
+  { ...SOLID, id: 'pillar-broken' },
+  { ...SOLID, id: 'throne', width: 2, height: 1, solid: ['##'] },
+  { ...HANGING, id: 'stained-glass', letter: 'G' },
+  { ...HANGING, id: 'banner', letter: 'B' },
+  { ...HANGING, id: 'torch', letter: 'j' },
+  { ...HANGING, id: 'torch-blue', letter: 'J' },
+  { ...HANGING, id: 'niche', letter: 'N' },
+  { ...HANGING, id: 'portcullis' },
+  { ...SOLID, id: 'candelabra', letter: 'Y' },
+  { ...SOLID, id: 'king-stone' },
+  { ...SOLID, id: 'rubble', width: 2, height: 1, solid: ['##'] },
+  { ...SOLID, id: 'fallen-beam', width: 3, height: 1, solid: ['###'] },
+  { ...OPEN, id: 'scorch', width: 4, height: 3, solid: ['....', '....', '....'] },
+  { ...OPEN, id: 'skylight', width: 5, height: 4, solid: ['.....', '.....', '.....', '.....'] },
+  { ...SOLID, id: 'feast-table', width: 3, height: 1, solid: ['###'] },
+  { ...SOLID, id: 'lectern', letter: 'e' },
+  { ...SOLID, id: 'book-pile', letter: 'K' },
+  { ...SOLID, id: 'armour-stand', letter: 'A' },
+  { ...SOLID, id: 'potion-shelf', width: 2, height: 1, solid: ['##'] },
+  { ...SOLID, id: 'cauldron' },
+  { ...SOLID, id: 'ember-case', width: 2, height: 1, solid: ['##'] },
+  { ...SOLID, id: 'desk', width: 2, height: 1, solid: ['##'] },
+  { ...SOLID, id: 'cindermaw-landed', width: 6, height: 3, solid: ['######', '######', '######'] },
+
+  // The Undercroft
+  { ...SOLID, id: 'sarcophagus', width: 2, height: 1, solid: ['##'] },
+  { ...OPEN, id: 'dawn-steel' },
+  { ...SOLID, id: 'lever' },
+  { ...SOLID, id: 'lever-pulled' },
+  { ...OPEN, id: 'cobweb', letter: 'y' },
+  { ...OPEN, id: 'stairs-down' },
+  { ...OPEN, id: 'stairs-up' },
 ];

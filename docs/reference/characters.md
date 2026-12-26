@@ -14,3 +14,18 @@ Everyone who can speak.
 | Joss | A travelling pedlar with a cart and an opinion on everything. | `joss` |
 | Tilda | Runs the watermill across the river. Always a little white with flour. | `tilda` |
 | Corin | Guards the south gate, mostly from boredom. | `corin` |
+| King Aldric | Thirty years on the throne, and one day that he would like to have back. | `aldric` |
+| Queen Maren | Runs the kingdom in the mornings, and lets the king think that he does. | `maren` |
+| Captain Morrow | Commands the castle guard. Always knows where everybody is. | `morrow` |
+| Ilse | The royal archivist. Trusts nothing that has no source. | `ilse` |
+| Orla | The royal smith. Once lost a wager to Brannoc, and has not forgotten. | `orla` |
+| Fenn | Collects Lost Embers, and would rather not say why. | `fenn` |
+| Hobb | Sells arms and armour, and tells you what happened to the last owner. | `hobb` |
+| Nettie | The apothecary. Tries everything on herself first. | `nettie` |
+| Dorrit | Keeps the Sleeping Lion, where nobody has slept since the jubilee began. | `dorrit` |
+| Lady Ottoline | Has an invitation. Would like you to know that she has an invitation. | `ottoline` |
+| Perrin | Sells paper flags, two for a copper. | `perrin` |
+| Wilmot | Has fed the birds at the fountain every day for forty years. | `wilmot` |
+| Guard | One of the castle guard. | `guard` |
+| Sir Halvard | Swore to stand here until somebody relieved him. That was two hundred years ago. | `halvard` |
+| Vezarin | A wizard with very good manners. So far, only a voice. | `null` |
