@@ -42,7 +42,8 @@ export class HeroRow extends Phaser.GameObjects.Container {
     super(scene, x, y);
     const { hp, mp, ailments, level } = LAYOUTS[layout];
     this.#cursor = new Phaser.GameObjects.Image(scene, 0, -1, 'sprites', 'ui/cursor').setOrigin(0, 0);
-    this.#shield = new Phaser.GameObjects.Image(scene, 0, -2, 'sprites', 'ui/shield').setOrigin(0, 0);
+    // The shield is wider than the cursor. It ends where the cursor ends, so that it does not touch the name.
+    this.#shield = new Phaser.GameObjects.Image(scene, this.#cursor.width, -2, 'sprites', 'ui/shield').setOrigin(1, 0);
     this.#name = new Label(scene, THEME.space.cursor, 0, '');
     this.#hp = new Label(scene, hp[0], hp[1], '');
     this.#mp = new Label(scene, mp[0], mp[1], '');

@@ -139,7 +139,7 @@ export const PROPS: readonly PropEntry[] = [
   { ...SOLID, id: 'potion-shelf', width: 2, height: 1, solid: ['##'] },
   { ...SOLID, id: 'cauldron' },
   { ...SOLID, id: 'ember-case', width: 2, height: 1, solid: ['##'] },
-  { ...SOLID, id: 'desk', width: 2, height: 1, solid: ['##'] },
+  { ...SOLID, id: 'desk', width: 2, height: 1, solid: ['##'], counter: true },
   { ...SOLID, id: 'cindermaw-landed', width: 6, height: 3, solid: ['######', '######', '######'] },
 
   // The Undercroft

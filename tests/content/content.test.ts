@@ -17,6 +17,7 @@ import { movesOf, type Enemy } from '../../src/core/battle/battle';
 import type { TemperId } from '../../src/core/forge/tempers';
 import { newHero, xpForLevel } from '../../src/core/party/hero';
 import { newGame, type GameState } from '../../src/core/state/state';
+import { canEnter, personInFront, visibleProps } from '../../src/core/world/explore';
 import { drawSprites } from '../../tools/art/build';
 import { artFacts } from '../../tools/art/facts';
 import { fontWidths, GLYPHS } from '../../tools/art/font';
@@ -27,6 +28,9 @@ import { findProblems } from '../../tools/content/validate';
 const content = buildContent();
 const sprites = drawSprites();
 const { sheet } = buildTiles();
+
+/** Things that people sell, write and wait behind. */
+const FURNITURE = new Set(['desk', 'counter', 'market-stall']);
 
 describe('the content of the game', () => {
   it('has no broken references, dead ends or unreadable letters', () => {
@@ -39,6 +43,28 @@ describe('the content of the game', () => {
     }
     for (const { name, sprite } of CHARACTERS) {
       if (sprite !== null) expect(sprites, name).toHaveProperty([`character/${sprite}/down/0`]);
+    }
+  });
+
+  it('lets people behind a desk or a counter be spoken to from the front', () => {
+    const behind = Object.values(content.maps).flatMap((map) =>
+      map.actors.flatMap((actor) => {
+        // Whoever comes and goes is there now.
+        const needed = actor.when.filter(({ isSet }) => isSet);
+        const flags = Object.fromEntries(needed.map(({ flag }) => [flag, true] as const));
+        const party = { x: actor.x, y: actor.y + 2 };
+        const isDesk = visibleProps(map, flags).some(({ prop, x, y }) => {
+          const mark = content.props[prop]?.solid[actor.y + 1 - y]?.[actor.x - x];
+          return mark === '#' && FURNITURE.has(prop);
+        });
+        return isDesk && canEnter(content, map, flags, party) ? [{ map, actor, flags, party }] : [];
+      }),
+    );
+    expect(behind.map(({ actor }) => actor.id)).toContain('osric');
+    for (const { map, actor, flags, party } of behind) {
+      const position = { ...party, mapId: map.id, facing: 'up' } as const;
+      const found = personInFront(content, { ...newGame(content, 1), flags, position });
+      expect(found?.id, map.id).toBe(actor.id);
     }
   });
 
