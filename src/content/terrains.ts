@@ -50,6 +50,7 @@ export const TERRAINS: readonly TerrainEntry[] = [
   // Dunmarrow, the city that counts, and its mines
   { id: 'dust', letter: 'd', kind: 'plain', walkable: true },
   { id: 'paving', letter: 'p', kind: 'blob', walkable: true },
+  { id: 'mesa', letter: 'y', kind: 'wall', walkable: false },
   { id: 'clay-wall', letter: 'M', kind: 'wall', walkable: false },
   { id: 'mosaic', letter: 'i', kind: 'plain', walkable: true },
   { id: 'mine-floor', letter: 'g', kind: 'plain', walkable: true },

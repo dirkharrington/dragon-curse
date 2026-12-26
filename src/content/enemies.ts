@@ -633,7 +633,7 @@ export const ENEMIES: readonly Enemy[] = [
     agility: 34,
     wisdom: 34,
     elements: { frost: 1.5, fire: 0.5 },
-    xp: 105,
+    xp: 85,
     gold: 60,
     drop: { itemId: 'ember-glass', chance: 1 / 5 },
     moves: [
@@ -652,7 +652,7 @@ export const ENEMIES: readonly Enemy[] = [
     agility: 8,
     elements: { frost: 1.5, storm: 0.5 },
     immune: ['poison', 'burn'],
-    xp: 170,
+    xp: 140,
     gold: 105,
     drop: { itemId: 'old-steel', chance: 1 / 4 },
     moves: [
@@ -670,7 +670,7 @@ export const ENEMIES: readonly Enemy[] = [
     defence: 34,
     agility: 28,
     elements: { storm: 1.5 },
-    xp: 140,
+    xp: 110,
     gold: 90,
     drop: { itemId: 'sharp-fang', chance: 1 / 4 },
     moves: [
@@ -689,7 +689,7 @@ export const ENEMIES: readonly Enemy[] = [
     agility: 40,
     elements: { storm: 1.5, fire: 0.5 },
     immune: ['poison', 'sleep'],
-    xp: 175,
+    xp: 140,
     gold: 110,
     drop: { itemId: 'iron-scrap', chance: 1 / 2 },
     moves: [
@@ -709,7 +709,7 @@ export const ENEMIES: readonly Enemy[] = [
     wisdom: 46,
     elements: { fire: 0.5, frost: 1.5 },
     immune: ['poison', 'burn', 'stun'],
-    xp: 165,
+    xp: 130,
     gold: 80,
     drop: { itemId: 'storm-glass', chance: 1 / 4 },
     moves: [
@@ -728,7 +728,7 @@ export const ENEMIES: readonly Enemy[] = [
     agility: 30,
     elements: { storm: 1.5 },
     immune: ['poison', 'silence'],
-    xp: 230,
+    xp: 190,
     gold: 190,
     drop: { itemId: 'heartwood', chance: 1 / 4 },
     moves: [
@@ -742,14 +742,14 @@ export const ENEMIES: readonly Enemy[] = [
     id: 'ironmaw',
     name: 'Ironmaw',
     about: 'The digging engine of Dunmarrow. For nineteen years she was the best-loved colleague of the whole shift.',
-    hp: 2600,
-    attack: 172,
+    hp: 2400,
+    attack: 195,
     defence: 48,
     agility: 26,
     wisdom: 40,
     elements: { storm: 1.5, fire: 0.5 },
     immune: ['sleep', 'stun', 'silence', 'poison'],
-    xp: 2400,
+    xp: 1500,
     gold: 1600,
     moves: [
       { skillId: 'stoke', weight: 0, every: 4 },
@@ -757,7 +757,7 @@ export const ENEMIES: readonly Enemy[] = [
       { skillId: 'teeth-of-iron', weight: 2 },
       { skillId: 'hot-steam', weight: 2 },
     ],
-    plates: { count: 4, blows: 5, blocks: 0.18, hastens: 0.5 },
+    plates: { count: 4, blows: 8, blocks: 0.22, hastens: 0.34 },
     isBoss: true,
   },
 

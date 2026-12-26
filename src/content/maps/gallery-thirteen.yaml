@@ -31,9 +31,11 @@ place:
   - { prop: bench, at: [5, 5] }
   - { prop: bed, at: [11, 2] }
   - { prop: rug, at: [7, 5] }
+  - { prop: gallery-13, at: [6, 1] }
 exits:
   - { at: [6, 9], to: [mine-two, 35, 29, down] }
 spots:
+  - { id: gallery-sign, at: [6, 1], on: search, script: gallery-sign }
   - { id: ember-kettle, at: [9, 3], on: search, script: ember-kettle }
   - { id: mugs-1, at: [3, 4], on: search, script: mugs }
   - { id: mugs-2, at: [4, 4], on: search, script: mugs }

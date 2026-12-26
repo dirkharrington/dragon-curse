@@ -1,6 +1,6 @@
 import { Canvas, noise } from './canvas';
 import type { Colour } from './palette';
-import { blob, eachMask, still, TILE, wallTop, type Drawing } from './tileKit';
+import { blob, depthInside, eachMask, still, TILE, wallTop, type Drawing } from './tileKit';
 
 /** Yellow earth that a whole city walks on, and has walked hard. */
 const dust = (variant: number): Canvas =>
@@ -26,6 +26,28 @@ const paving = blob(
   () => dust(0),
   'bark4',
 );
+
+/** The front of a table hill: red and yellow layers, one for every thousand years. */
+const mesaFace = (): Canvas =>
+  new Canvas(TILE, TILE).paint((x, y) => {
+    if (y > 14) return 'ink';
+    const bend = noise(x >> 2, 0, 840) > 0.6 ? 1 : 0;
+    const layer = Math.floor((y + bend) / 3);
+    if (noise(x >> 1, y >> 2, 841) > 0.93) return 'bark0';
+    const tone = (['skin2', 'bark3', 'bark2', 'bark3', 'bark1', 'bark0'] as const)[layer] ?? 'bark0';
+    return (y + bend) % 3 === 2 ? (layer > 2 ? 'bark0' : 'bark1') : tone;
+  });
+
+/** The top of a table hill, where nobody has ever swept. */
+const mesaTop = (mask: number): Canvas =>
+  new Canvas(TILE, TILE).paint((x, y) => {
+    const depth = depthInside(x, y, mask);
+    if (depth < 0.8) return 'bark0';
+    if (depth < 2) return 'skin2';
+    const wave = Math.sin((x + noise(0, y >> 2, 842) * 6) * 0.39 + y * 1.05);
+    if (noise(x, y, 843) > 0.97) return 'bark1';
+    return wave > 0.72 ? 'bark2' : 'bark3';
+  });
 
 /** Whitewash, with the blue line that every house in Dunmarrow has. */
 const clayFace = (): Canvas =>
@@ -55,6 +77,7 @@ const mosaic = (variant: number): Canvas =>
 export const DESERT_TILES: Readonly<Record<string, Drawing>> = {
   dust: still([0, 1, 2, 0, 3, 1].map(dust)),
   paving: still(eachMask(paving)),
+  mesa: still([mesaFace(), ...eachMask(mesaTop)]),
   'clay-wall': still([clayFace(), ...eachMask(wallTop('bark2' satisfies Colour))]),
   mosaic: still([1, 0, 2, 3, 1, 2].map(mosaic)),
 };

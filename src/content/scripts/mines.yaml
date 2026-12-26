@@ -1,0 +1,632 @@
+# Chapter 4: the mines of Dunmarrow, where a lever decides where a cart goes
+
+# The pit head -------------------------------------------------------------------------------
+
+odo:
+  - if: beat-ironmaw
+    then:
+      - if: miners-home
+        then:
+          - Odo: "Back to work tomorrow, Bettany says. Four days a week. And everybody shouts their name down the shaft first, so that the mine knows who's coming."
+        else:
+          - Number 40: "It's HEAVY! The wheel's HEAVY! Do you know how long I've been waiting for it to be heavy?"
+          - Number 40: "Don't stand about! Go in with them! Somebody has to be there when she sees them!"
+    else:
+      - if: '!tamsin-joined'
+        then:
+          - Number 40: "I turn the wheel. It goes down empty, and it comes up empty. I oil it anyway."
+          - Number 40: "There's no way in but the old stairs, and 212's got the key to those. She does the lamps. Glassworks, in the city."
+        else:
+          - if: '!met-odo'
+            then:
+              - Number 40: "Two hundred and twelve! Haven't seen you out here with other people before."
+              - Tamsin: "Tamsin."
+              - Number 40: "WHAT? Is that what you're called? I've known you for four years!"
+              - Tamsin: "I know. I was hoping that you wouldn't ask."
+              - Number 40: "Odo. How do you do. If you see them down there... Tell them that the wheel's oiled."
+              - set: met-odo
+            else:
+              - Number 40: "I'm here. If anybody pulls on that chain, day or night, I'm here."
+
+bettany-up:
+  - Bettany Crow: "You go first, and we'll come after you. We're only getting our faces straight."
+
+joren-up:
+  - Joren: "Is my hair all right? No. Don't tell me."
+
+oske-up:
+  - Little Oske doesn't say anything. He's looking at the sky, all of it, from one end to the other.
+
+pit-gate:
+  - if: tamsin-joined
+    then:
+      - Tamsin turns the key. She has to lean on it.
+      - Tamsin: "Mind your heads. Mind your feet, too. Actually, mind everything."
+      - sound: chain
+      - set: mine-open
+    else:
+      - A grating with a good lock. Cool air comes up behind it, and with it a sound, very far down, as if something large were chewing.
+
+cups:
+  - if: beat-ironmaw
+    then:
+      - Twenty-three mugs, and all of them are dirty. Nobody is allowed to wash them yet.
+    else:
+      - Twenty-three mugs stand upside down on a board. Somebody dusts them every day.
+
+pit-board:
+  - if: miners-home
+    then:
+      - '"IN THE MINE: NOBODY." It has been underlined three times.'
+    else:
+      - '"IN THE MINE: 23. DAYS WITHOUT AN ACCIDENT:" There was a number after that. It has been wiped off with a sleeve.'
+
+dog-found:
+  - Under the tipped cart lies a dog, and he's hiding as hard as he can. Only the tail is no good at it.
+  - Tamsin: "Isn't that 643?"
+  - The tail stops.
+  - Wren: "...Biscuit?"
+  - The cart nearly falls over.
+  - sound: secret
+  - set: found-dog
+  - He's off through the gate before anybody has finished laughing. He knows what time dinner is.
+
+lift-down:
+  - ask: The lift is a wooden box on a chain, and it smells of oil and of tea. Ride down to the last gallery?
+    options:
+      - label: Ride down
+        then:
+          - sound: chain
+          - shake: 300
+          - warp: [engine-hall, 20, 9, left]
+      - label: Stay up here
+        then:
+          - The chain creaks. It has been oiled for this.
+
+# Carts and points ------------------------------------------------------------------------------
+
+cart-lesson:
+  - The floor ends here. The rails don't. They go on over the dark as if nobody had told them.
+  - Tamsin: "You sit down in the cart, and you let go of the brake. That's all there is to it."
+  - Wren: "And who steers?"
+  - Tamsin: "The points do. And a lever sets the points, and the lever's always somewhere else. Miners think that's funny."
+  - set: saw-carts
+
+cart-one-a:
+  - ask: The cart rocks a little when you touch it. Get in?
+    options:
+      - label: Get in
+        then:
+          - sound: cart
+          - shake: 700
+          - set: saw-carts
+          - if: points-one
+            then:
+              - warp: [mine-one, 24, 22, right]
+            else:
+              - warp: [mine-one, 24, 7, right]
+      - label: Stay here
+        then:
+          - You put the brake back on.
+
+cart-one-back:
+  - ask: The cart has turned round by itself. Ride back?
+    options:
+      - label: Ride back
+        then:
+          - sound: cart
+          - shake: 700
+          - warp: [mine-one, 12, 17, left]
+      - label: Stay here
+        then:
+          - You put the brake back on.
+
+cart-two-d:
+  - ask: This one has "MIND THE BEND" painted on it, and under that "WHAT BEND". Get in?
+    options:
+      - label: Get in
+        then:
+          - sound: cart
+          - shake: 700
+          - if: points-two
+            then:
+              - warp: [mine-two, 11, 20, left]
+            else:
+              - warp: [mine-two, 32, 8, right]
+      - label: Stay here
+        then:
+          - You put the brake back on.
+
+cart-two-home:
+  - ask: Ride back to where the stairs are?
+    options:
+      - label: Ride back
+        then:
+          - sound: cart
+          - shake: 700
+          - warp: [mine-two, 11, 8, left]
+      - label: Stay here
+        then:
+          - You put the brake back on.
+
+cart-two-on:
+  - ask: Another cart, and more dark. Get in?
+    options:
+      - label: Get in
+        then:
+          - sound: cart
+          - shake: 700
+          - if: points-three
+            then:
+              - if: '!found-gallery-fourteen'
+                then:
+                  - set: found-gallery-fourteen
+                  - warp: [mine-two, 32, 25, right]
+                  - Gallery 14. The lamps are full here, and burn quietly. Below you something enormous is digging, and it doesn't stop to breathe.
+                else:
+                  - warp: [mine-two, 32, 25, right]
+            else:
+              - warp: [mine-two, 22, 29, down]
+      - label: Stay here
+        then:
+          - You put the brake back on.
+
+cart-two-junction:
+  - ask: Ride back to the junction?
+    options:
+      - label: Ride back
+        then:
+          - sound: cart
+          - shake: 700
+          - warp: [mine-two, 11, 25, left]
+      - label: Stay here
+        then:
+          - You put the brake back on.
+
+cart-deep-j:
+  - if: '!track-mended'
+    then:
+      - The cart is all right. The track isn't. Two steps further on it has been torn out of the floor, like a loose thread.
+    else:
+      - ask: Your own track lies in front of you. It looks as if it would hold. Get in?
+        options:
+          - label: Get in
+            then:
+              - sound: cart
+              - shake: 700
+              - if: points-four
+                then:
+                  - warp: [mine-deep, 22, 22, right]
+                else:
+                  - warp: [mine-deep, 22, 5, right]
+          - label: Stay here
+            then:
+              - You put the brake back on.
+
+cart-deep-back:
+  - ask: Ride back to the anvil?
+    options:
+      - label: Ride back
+        then:
+          - sound: cart
+          - shake: 700
+          - warp: [mine-deep, 11, 8, left]
+      - label: Stay here
+        then:
+          - You put the brake back on.
+
+points-one:
+  - sound: chain
+  - if: points-one
+    then:
+      - clear: points-one
+      - The lever goes back. Far out in the dark something heavy changes its mind.
+    else:
+      - set: points-one
+      - The lever goes over. Far out in the dark something heavy changes its mind.
+
+points-two:
+  - sound: chain
+  - if: points-two
+    then:
+      - clear: points-two
+      - The points swing back, towards the east.
+    else:
+      - set: points-two
+      - The points swing over, towards the south.
+
+points-three:
+  - sound: chain
+  - if: points-three
+    then:
+      - clear: points-three
+      - It's a long way off, but you hear it. The far points swing back.
+    else:
+      - set: points-three
+      - It's a long way off, but you hear it. The far points swing over.
+
+points-four:
+  - sound: chain
+  - if: points-four
+    then:
+      - clear: points-four
+      - The points swing back, up the slope, where the digging comes from.
+    else:
+      - set: points-four
+      - The points swing over, down the slope, where water is running.
+
+# Galleries 1 to 6 ----------------------------------------------------------------------------------
+
+jem:
+  - if: '!met-jem'
+    then:
+      - Jem Tolliver: "Fourteen! Here! Present!"
+      - Osric: "And before Thursday?"
+      - Jem Tolliver: "Before...? Oh. OH. Jem. Jem Tolliver. I'd nearly put that down somewhere."
+      - Osric writes it in his book. It makes a very small noise, and Jem Tolliver listens to it as if it were music.
+      - Jem Tolliver: "I came back for a wheel, and then the points went over, and here I sit. You've got to set them BEFORE you ride. The lever's back where you came in, and then down, as far as it goes."
+      - set: met-jem
+    else:
+      - Jem Tolliver: "Lever back, and the cart comes here to the stores. Lever over, and it goes down to the stairs. I'll come when the others come."
+
+wim:
+  - if: '!met-wim'
+    then:
+      - Wim Ferrow: "I'm not afraid. I've only got my eyes shut to save the oil."
+      - His lamp is empty. It has been empty for some time.
+      - Tamsin: "Hold out your hands."
+      - She breathes into one of her small lamps, and sets it down between his palms.
+      - wait: 600
+      - Wim Ferrow: "...That's very yellow."
+      - Tamsin: "It's an old one. It only burns if there's somebody with it. So you'd be doing me a favour."
+      - Osric: "What's your name?"
+      - Wim Ferrow: "Wim Ferrow. You won't write down the thing about the eyes?"
+      - Osric: "What thing?"
+      - set: met-wim
+    else:
+      - Wim Ferrow: "It's still on. I look every now and then. It's still on."
+
+mine-chest-first:
+  - sound: chest
+  - { give: strong-potion, count: 2, once: mine-chest-first }
+
+mine-chest-stores:
+  - sound: chest
+  - { give: pit-coat, once: mine-chest-stores }
+
+mine-chest-dark:
+  - sound: chest
+  - { give: ember-glass, count: 3, once: mine-chest-dark }
+
+# Galleries 7 to 14 -----------------------------------------------------------------------------------
+
+ada:
+  - if: '!met-ada'
+    then:
+      - Ada Pike: "Sit down, all of you. You look like people who take sugar."
+      - Tamsin: "You owe me a lamp."
+      - Ada Pike: "Number eight doesn't owe you a thing, 212. ADA PIKE owes you a lamp. Which of them would you like to talk to?"
+      - Tamsin: "...Ada. It's good to see you."
+      - set: met-ada
+    else:
+      - Ada Pike: "There's always another cup in it. I've been filling it up with hot water since Thursday."
+  - sound: rest
+  - rest: everyone
+  - It's thin, and it's far too sweet, and it's the best tea you have ever had.
+  - Ada Pike: "The lever by the wall sets the far points. Over, and you get to Gallery 14, and the stairs. Back, and you get to where I heard a bird."
+
+duchess:
+  - if: duchess-asked
+    then:
+      - A yellow bird sits in the rubble and sings, as if she were being paid for it. You hold out the seed.
+      - She inspects your hand. She inspects the seed. She takes one grain, to see whether it's the right sort.
+      - take: bird-seed
+        then:
+          - sound: secret
+          - set: found-duchess
+          - Then she climbs on Wren's shoulder, and pulls her hair until she stands up straight.
+          - Wren: "Ow. Yes. Yes, your grace."
+    else:
+      - A yellow bird sits in the rubble and sings, as if she were being paid for it. When you come nearer, she moves away, and looks at your pockets.
+
+marrick:
+  - Marrick: "Gallery 13? There's no Gallery 13. Miners are superstitious. It goes twelve, fourteen. Everybody knows that."
+  - He says it to the ceiling.
+  - Marrick: "And if there were one, it'd be the only place down here with a decent chair. But there isn't. Two nails in the wall, and that's all."
+  - set: heard-of-thirteen
+  - if: '!met-marrick'
+    then:
+      - Osric: "And you are...?"
+      - Marrick: "Marrick. Just Marrick. My mother had seven of us, she was running out."
+      - set: met-marrick
+
+nails-in-wall:
+  - Two nails, and between them a clean patch, exactly as large as a sign.
+
+gallery-thirteen:
+  - Boards, nailed across a gap in the rock. The nails are bright. Somebody takes them out, and puts them back in again, every single day.
+  - ask: Have a look behind them?
+    options:
+      - label: Take out the nails
+        then:
+          - They come out with two fingers.
+          - sound: secret
+          - set: gallery-thirteen
+      - label: Leave them
+        then:
+          - From behind the boards comes a smell of tea.
+
+mine-chest-east:
+  - sound: chest
+  - { give: frost-glass, count: 3, once: mine-chest-east }
+
+mine-chest-west:
+  - sound: chest
+  - { give: mana-tonic, count: 2, once: mine-chest-west }
+
+mine-chest-quiet:
+  - sound: chest
+  - { give: old-steel, count: 3, once: mine-chest-quiet }
+
+gallery-sign:
+  - The number that is missing outside. Here it hangs quite straight, and somebody has given it a small roof against the drips.
+
+mugs:
+  - Twenty-three mugs, and every one has a name on it. ADA. JEM. OSKE, on a bucket.
+  - Nobody has ever written a number on any of them.
+
+ember-kettle:
+  - if: '!ember-kettle'
+    then:
+      - The kettle is singing. There's no fire under it, and there's no soot, either. There never was.
+      - sound: secret
+      - { give: lost-ember, once: ember-kettle }
+      - The singing stops. Tamsin looks guilty, puts three lamps under the kettle, and lights them.
+    else:
+      - Tamsin's lamps burn under the kettle. It'll take longer now, but it'll be proper tea.
+
+# Below the galleries -----------------------------------------------------------------------------------
+
+bassett:
+  - if: track-mended
+    then:
+      - Old Bassett: "That's a proper weld. Who taught you? No, let me guess. Somebody grumpy."
+    else:
+      - Old Bassett: "Careful! She came through here on Thursday like a bull through the washing. Took the track with her."
+      - Old Bassett: "There's an anvil, and there's a crate of scrap. What there isn't, is anybody under seventy."
+      - He looks at your arms. He looks at the hammer. He's too polite to say anything.
+  - if: '!met-bassett'
+    then:
+      - Osric: "May I write you down?"
+      - Old Bassett: "Bassett. Put 'Old' in front. They've called me that since I was thirty."
+      - set: met-bassett
+
+mine-scrap:
+  - if: '!mine-scrap'
+    then:
+      - Bolts, brackets, and half a wheel. Somebody has written "MIGHT COME IN USEFUL" on the crate, and has been right.
+      - sound: item
+      - { give: iron-scrap, count: 3, once: mine-scrap }
+    else:
+      - Only the lid is left. It might come in useful.
+
+miners-anvil:
+  - if: track-mended
+    then:
+      - A good anvil, with a dent in the middle that three generations have worked on.
+    else:
+      - ask: The anvil is sound, and the coals still glow. For the track you would need three pieces of iron scrap. Mend it?
+        options:
+          - label: Mend it
+            then:
+              - take: iron-scrap
+                count: 3
+                then:
+                  - sound: hammer
+                  - wait: 500
+                  - sound: hammer
+                  - wait: 500
+                  - sound: hammer
+                  - set: track-mended
+                  - It isn't beautiful, but it's straight. You lay it down, and it closes the gap as if it had only been out for a walk.
+                else:
+                  - That won't reach. Over the dark, "nearly" isn't a length.
+          - label: Not now
+            then:
+              - The coals can wait. They've been waiting since Thursday.
+
+hatty:
+  - if: '!met-hatty'
+    then:
+      - From far away you've heard somebody singing. It is not a good voice, but there is a great deal of it.
+      - Hatty Coe: "...and THREE for the lamp that you leave on the stair! Hello! Sorry. I sing so that the dark knows where I am, and doesn't walk into me."
+      - Osric: "I'd like to write that down. And your name."
+      - Hatty Coe: "Hatty Coe! One for the hammer, and two for the light! It goes on for nineteen verses!"
+      - Tamsin: "It really does."
+      - set: met-hatty
+    else:
+      - Hatty Coe: "Best water in the world. It's never seen the sun. The further back you reach, the colder it gets."
+  - if: '!has-timber'
+    then:
+      - Hatty Coe: "If you're going up to Oske, take him the long prop, from the end of the passage. He's been holding up the roof since Thursday. We feed him in turns."
+
+mine-spring:
+  - if: recipe-wellspring
+    then:
+      - Water runs out of the rock and into a basin that somebody has cut for it. It's so clear that you only see it because it moves.
+    else:
+      - Water runs out of the rock and into a stone basin. Behind it the wall isn't quite smooth.
+      - ask: Reach in behind the water?
+        options:
+          - label: Reach in
+            then:
+              - It's so cold that it feels like an insult. Your fingers find letters, cut deep and clean, by somebody who knew steel.
+              - '"NEVER SHOW IT THE SUN. QUENCH ONCE, AND SLOWLY. IT WILL BE THIRSTY EVER AFTER, AND SHARE."'
+              - sound: secret
+              - set: recipe-wellspring
+              - A recipe for the forge. Any smith could do it, now that you can tell them how.
+          - label: Drink
+            then:
+              - It tastes of nothing at all, and very much of it.
+
+timber:
+  - A pit prop, as long as two men, and still a little green at one end. You take the front. Everybody else takes the back.
+  - sound: item
+  - set: has-timber
+
+oske:
+  - if: oske-free
+    then:
+      - Little Oske: "I keep looking up. It's still there. It's so nice when somebody else does it."
+    else:
+      - if: '!met-oske'
+        then:
+          - A very large man stands in the passage. He's holding up the roof with his shoulders, and looks as if somebody had asked him to hold their coat.
+          - Little Oske: "Please don't lean on anything."
+          - Osric: "How long have you...?"
+          - Little Oske: "What day is it?"
+          - set: met-oske
+      - if: '!has-timber'
+        then:
+          - Little Oske: "I'd let you through. But then I'd have to let everything else through, too. There's a long prop down by the water, if you're going that way."
+        else:
+          - You put the prop in place, and knock the wedge in.
+          - sound: hammer
+          - wait: 400
+          - sound: hammer
+          - Little Oske: "Can I...?"
+          - Osric: "Yes. You can let go now."
+          - He lets go with one hand. He waits. Then he lets go with the other, and looks at both of them.
+          - Little Oske: "Oske. They call me Little Oske. It's a joke. I didn't get it for years."
+          - sound: secret
+          - set: oske-free
+          - Little Oske: "The others are through there, with her. Please be nice to her. She's not herself."
+
+deep-chest-hall:
+  - sound: chest
+  - { give: bottled-storm, once: deep-chest-hall }
+
+deep-chest-spring:
+  - sound: chest
+  - { give: tag-mail, once: deep-chest-spring }
+
+deep-chest-west:
+  - sound: chest
+  - { give: strong-potion, count: 2, once: deep-chest-west }
+
+deep-chest-north:
+  - sound: chest
+  - { give: heartwood, count: 2, once: deep-chest-north }
+
+# Ironmaw --------------------------------------------------------------------------------------------------
+
+ironmaw:
+  - music: none
+  - look: up 5
+  - An engine as big as a house, and it's eating the mountain. All round the walls stand people with grey faces, and pass the stones along. Nobody looks up.
+  - Bettany Crow: "Nine. Ten. Keep in line. Eleven..."
+  - Osric: "Bettany Crow? You can stop now."
+  - wait: 700
+  - Bettany Crow: "...What did you call me?"
+  - The line of stones comes to a halt. The engine doesn't.
+  - Bettany Crow: "We can't stop, she won't let us! We've taken out the coal. We've taken off the belts. There's a fire in there that isn't ours!"
+  - In the middle of the fire burns a letter.
+  - Tamsin: "He wanted to see whether something works harder if you make it angry."
+  - Joren: "She's called Ironmaw. Nineteen years she's been with us, and she's had every Sunday off. Please. She doesn't know it's us!"
+  - The engine lets go of the mountain, and turns round.
+  - look: hero
+  - sound: growl
+  - shake: 900
+  - Bettany Crow: "DON'T HURT HER!"
+  - Osric: "We'll do our best. Does SHE know that?"
+  - battle: [ironmaw]
+    background: old-gallery
+  - music: none
+  - wait: 700
+  - The last plate falls. Behind it there's only an old engine, and she's very tired. She lets out all her steam in one long breath, and sits down.
+  - Bettany puts a hand on the iron. It must be hot. She leaves it there.
+  - Bettany Crow: "There, old girl. There. Shift's over."
+  - wait: 900
+  - set: beat-ironmaw
+  - Then nobody knows what to do with their hands.
+  - Osric: "I've had enough of numbers. One name each, please, and take your time."
+  - It does take time. Some have to think about it. One of them cries, and one of them has a name so long that it needs two lines.
+  - Osric: "Sixteen. And seven on the way down. Twenty-three."
+  - He looks at the full page for quite a while. For once it's the right sort of list.
+  - sound: item
+  - give: boiler-plate
+  - Bettany Crow: "This came off her in one piece. Take it. She'd want somebody to be standing behind it."
+  - wait: 600
+  - look: up 5
+  - Behind the engine she has dug the wall free. It's smooth, and as high as a house, and there's writing on all of it. It's far older than the mine.
+  - look: hero
+  - Tamsin: "'Here the sun goes down under the sand. The iron that lies beside it remembers the light, and never grows cold.'"
+  - Tamsin: "It's a temple. Qasr. It must be right out in the desert, in the south. That's what he was looking for. The mine was only in the way."
+  - She has read it without stopping once.
+  - Wren: "Where does somebody who makes lamps learn THAT?"
+  - Tamsin: "...From books."
+  - sound: secret
+  - set: read-wall
+  - music: mines
+  - Bettany Crow: "There's the lift. If anybody's still up there at the wheel, he'll be the most patient man in the world."
+
+ironmaw-rest:
+  - if: '!fragment-ironmaw'
+    then:
+      - The fire has gone out. In the ashes lies the letter that burned in it. It's black now, and quite cold. It is dragon script. It is an E.
+      - ask: Take the letter along?
+        options:
+          - label: Take it
+            then:
+              - sound: secret
+              - { give: name-letter, once: fragment-ironmaw }
+              - The engine gives a small creak, as an old dog does when somebody finally takes the thorn out.
+          - label: Leave it
+            then:
+              - It has done enough harm in there. But it isn't in a hurry.
+    else:
+      - Ironmaw is asleep. Somebody has put a blanket over her. It covers one bolt.
+
+old-wall:
+  - if: read-wall
+    then:
+      - '"Here the sun goes down under the sand. The iron that lies beside it remembers the light, and never grows cold."'
+      - You can't read a word of it. But you've heard it said, and it's hard to forget.
+    else:
+      - Writing, as high as a house. None of you has ever seen letters like these. Tamsin looks at her shoes.
+
+bettany:
+  - Bettany Crow: "I'll have the bellows seen to, and the left tooth. And she's getting a holiday. I don't know where one takes an engine. To the sea?"
+
+joren:
+  - Joren: "Seventeen. I mean, Joren. I'll have to get used to that."
+  - Joren: "Is there anybody up there who's waiting for a seventeen? I only ask because she won't have said so."
+
+miner-corrie:
+  - Miner: "Corrie! Two R's! He asked me how it's spelled! Nobody's ever asked me how it's spelled!"
+
+miner-dunstan:
+  - Miner: "I've carried stones from there to here, and then from here to there. For seven days. And I never once asked what for."
+
+miner-lorna:
+  - Miner: "The gentleman came down and had a look at us. He thanked everybody. Then he put something in the fire, and wished us a pleasant shift."
+
+miner-fitch:
+  - Miner: "First I'm going to have a bath, and then I'm going to have another one."
+
+lift-up:
+  - ask: The lift is a wooden box on a chain, and the chain goes up into the dark. Give it a pull?
+    options:
+      - label: Pull the chain
+        then:
+          - sound: chain
+          - if: '!lift-runs'
+            then:
+              - Nothing happens. Then, very far up, somebody shouts something that isn't a word.
+              - And the wheel begins to turn.
+              - set: lift-runs
+          - shake: 300
+          - warp: [pit-head, 20, 8, down]
+      - label: Stay down here
+        then:
+          - The chain sways a little, and hangs still.

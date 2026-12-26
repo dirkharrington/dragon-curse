@@ -35,7 +35,7 @@ place:
   - { prop: desk, at: [11, 6] }
   - { prop: rug, at: [6, 6] }
 people:
-  - { id: halla, sprite: halla, at: [7, 4], script: halla, when: '!miners-home' }
+  - { id: halla, sprite: halla, at: [7, 4], script: halla, when: '!lift-runs' }
   - { id: perrow, sprite: clerk, at: [12, 5], script: perrow }
 exits:
   - { at: [7, 9], to: [dunmarrow, 10, 11, down] }

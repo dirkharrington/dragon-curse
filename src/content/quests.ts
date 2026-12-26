@@ -35,7 +35,7 @@ export const QUESTS: readonly Quest[] = [
       from('light-burns', 'The marks are letters of one name. Whoever cursed the king is trying to lose it, piece by piece.'),
       from('ship-yours', 'He sailed for Dunmarrow, far in the south. Now you have a ship as well.'),
       from('saw-dunmarrow', 'You have crossed the Grey Sound. In Dunmarrow he asked for the way to the mines.'),
-      from('beat-ironmaw', 'He wanted to see whether people without names do as they are told. They did, for eleven days.'),
+      from('beat-ironmaw', 'He wanted to see whether people without names do as they are told. They did, for seven days.'),
       from('read-wall', 'The wall below the mines speaks of a temple in the desert. That is where he has gone.'),
     ],
     // It ends with the last chapter.
@@ -192,7 +192,7 @@ export const QUESTS: readonly Quest[] = [
     from: 'Grandfather Tull',
     notes: [
       from('duchess-asked', "Tull's canary is still in the mine. She has no number, so nobody has missed her. She likes seed."),
-      from('duchess-found', 'The Duchess was in a gallery off the junction, where the points usually do not lead.'),
+      from('found-duchess', 'The Duchess was in a gallery off the junction, where the points usually do not lead.'),
       from('duchess-home', 'Twenty-four came home. Tull has always said so.'),
     ],
     done: flags('duchess-home'),

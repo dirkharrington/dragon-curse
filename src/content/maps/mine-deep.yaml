@@ -86,10 +86,10 @@ place:
   - { prop: chest, at: [24, 11], when: '!deep-chest-north' }
   - { prop: chest-open, at: [24, 11], when: deep-chest-north }
 people:
-  - { id: bassett, sprite: bassett, at: [9, 16], facing: left, script: bassett }
-  - { id: hatty, sprite: hatty, at: [39, 19], facing: left, script: hatty }
+  - { id: bassett, sprite: bassett, at: [9, 16], facing: left, script: bassett, when: '!beat-ironmaw' }
+  - { id: hatty, sprite: hatty, at: [39, 19], facing: left, script: hatty, when: '!beat-ironmaw' }
   - { id: oske-beam, sprite: oske, at: [32, 6], facing: left, script: oske, when: '!oske-free' }
-  - { id: oske, sprite: oske, at: [28, 3], script: oske, when: oske-free }
+  - { id: oske, sprite: oske, at: [28, 3], script: oske, when: [oske-free, '!beat-ironmaw'] }
 exits:
   - { at: [4, 3], to: [mine-two, 39, 20, left] }
   - { at: [37, 0], to: [engine-hall, 12, 20, up] }
@@ -99,7 +99,7 @@ spots:
   - { id: cart-deep-l, at: [21, 5], on: search, script: cart-deep-back }
   - { id: cart-deep-k, at: [21, 22], on: search, script: cart-deep-back }
   - { id: miners-anvil, at: [8, 5], on: search, script: miners-anvil }
-  - { id: scrap-crate, at: [2, 9], on: search, script: scrap-crate }
+  - { id: mine-scrap, at: [2, 9], on: search, script: mine-scrap }
   - { id: points-four, at: [4, 23], on: search, script: points-four }
   - { id: mine-spring, at: [38, 16], on: search, script: mine-spring }
   - { id: mine-spring-right, at: [39, 16], on: search, script: mine-spring }

@@ -127,7 +127,11 @@ tarn:
           - Captain Tarn: "Then take her. She half knows the way. Keep between the red buoys, and stay off the Teeth."
           - Captain Tarn: "And bring her back. You can bring her back late. Only bring her back."
         else:
-          - Captain Tarn: "She likes the wind from behind. Well, who doesn't?"
+          - if: tamsin-joined
+            then:
+              - Captain Tarn: "Some evenings she lies here, and some evenings she lies at Dunmarrow, and I've never once seen her leave. She goes where you are. I've stopped asking."
+            else:
+              - Captain Tarn: "She likes the wind from behind. Well, who doesn't?"
 
 gangway:
   - if: ship-yours

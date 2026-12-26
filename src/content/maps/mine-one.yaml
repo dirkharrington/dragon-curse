@@ -80,12 +80,12 @@ place:
   - { prop: chest-open, at: [25, 26], when: mine-chest-dark }
   - { prop: stairs-down, at: [34, 12] }
   - { prop: tool-rack, at: [32, 3] }
-  - { prop: gallery-board, at: [7, 2] }
-  - { prop: gallery-board, at: [26, 2] }
-  - { prop: gallery-board, at: [30, 10] }
+  - { prop: gallery-1, at: [7, 2] }
+  - { prop: gallery-3, at: [26, 2] }
+  - { prop: gallery-5, at: [30, 10] }
 people:
-  - { id: jem, sprite: jem, at: [29, 6], facing: left, script: jem }
-  - { id: wim, sprite: miner, at: [33, 24], facing: left, script: wim }
+  - { id: jem, sprite: jem, at: [29, 6], facing: left, script: jem, when: '!beat-ironmaw' }
+  - { id: wim, sprite: miner, at: [33, 24], facing: left, script: wim, when: '!beat-ironmaw' }
 exits:
   - { at: [4, 3], to: [pit-head, 15, 9, down] }
   - { at: [34, 12], to: [mine-two, 4, 4, down] }

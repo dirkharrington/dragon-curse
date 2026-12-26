@@ -22,7 +22,7 @@ const since = (flag: string): readonly Condition[] => [{ flag, isSet: true }];
 /** The shrines that lead to each other, in the order of the story. */
 export const TRAVEL: readonly TravelPlace[] = [
   passed('hearthmere', 'Hearthmere', VALE, [23, 19], 'The green in the middle of the village. It smells of bread and hot iron.'),
-  passed('aldercrest', 'Aldercrest', VALE, [ALDERCREST_AT], 'The capital, below the castle where a king stands and waits.'),
+  passed('aldercrest', 'Aldercrest', VALE, [13, 26], 'The capital, below the castle where a king stands and waits.'),
   passed('vale', 'Aldermere Vale', VALE, [36, 21], 'Beside the road between the village and the city.'),
   passed('old-barrow', 'The Old Barrow', VALE, [22, 17], 'Below the hills, where the stones have names. All but one.'),
   passed('undercroft-lower', 'The Deep Undercroft', VALE, [25, 16], 'Under the great hall, among kings who do not move either.'),

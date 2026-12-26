@@ -1,0 +1,565 @@
+# Chapter 4: the city that counts
+
+dunmarrow-gate:
+  - The gate of Dunmarrow is shut. Behind it you can hear hammers, a great many of them, and somebody counting.
+  - In the gate a small window opens, exactly as wide as a pair of eyes.
+  - Number 88: "Shut until the heat of the day is over. That isn't me. That's the heat."
+  - ask: "You can wait in the shade. It's over there, all of it. Will you wait?"
+    by: Number 88
+    options:
+      - label: Wait
+        then:
+          - You sit down against the wall. The stones are warm. Behind them somebody counts to a hundred, and begins again.
+          - Wren is asleep at once, like a cat. Osric sits up very straight, and is asleep too.
+          - flash: 500
+          - rest: everyone
+          - wait: 700
+          - sound: chain
+          - set: dunmarrow-open
+          - Number 88: "Evening! In you come. One after the other, and count yourselves."
+      - label: Not now
+        then:
+          - Number 88: "It'll still be hot when you come back. It's reliable, the heat."
+
+first-numbers:
+  - White houses, brass lamps, and hammers in every yard. It could be a cheerful city.
+  - look: down 6
+  - Everybody in the street wears a small brass tag. They nod to each other, and read the tag, and go on.
+  - Wren: "Nobody here has said a name. Did you notice? Not one."
+  - look: hero
+  - sound: secret
+  - set: chapter-four
+  - chapter: 4
+
+# The gate ---------------------------------------------------------------------------------
+
+kester:
+  - if: miners-home
+    then:
+      - Kester: "Kester! That's me. I've written it on the gate in chalk, on both sides, in case I'm out."
+      - Kester: "He thanked me by my number, you know. I thought at the time that it was polite."
+    else:
+      - if: '!met-kester'
+        then:
+          - Number 88: "Three visitors. That's 9,412, 9,413 and 9,414. Wear them where one can see them."
+          - He holds out three brass tags. They're still warm.
+          - Wren: "I've only had my name back for a month. No."
+          - Number 88: "But it's quicker! You shout 'Tom' in the street, and thirty people turn round. You shout a number, and it's one."
+          - Osric turns his tag over, and writes OSRIC VANE on the back, small and upright.
+          - Number 88: "The back doesn't count."
+          - Osric: "That's what I like about it."
+          - set: met-kester
+        else:
+          - if: beat-ironmaw
+            then:
+              - Number 88: "The big wheel's turning. I can hear it from here. It hasn't turned for seven days, and now it's turning!"
+            else:
+              - Number 88: "Questions? That's the counting house. Down the street, first on the right. Ask for Number 1."
+              - Number 88: "What I was called before? For dinner, mostly."
+
+# The square --------------------------------------------------------------------------------
+
+old-tree:
+  - if: miners-home
+    then:
+      - Nine thousand brass tags hang in the old tree. When the wind comes, it sounds like very small applause.
+    else:
+      - The only tree in the city, and older than the wall. Names have been cut into the bark, hundreds of them, as high as an arm can reach.
+      - Somebody has begun to fill them in with clay. After the first seven they stopped.
+
+juno:
+  - if: seek-done
+    then:
+      - if: miners-home
+        then:
+          - Juno: "Eight thousand and four, eight thousand and five... You're not hiding! You've got to HIDE!"
+        else:
+          - Number 640: "It's your turn to hide now. I'll give you a head start. Nine thousand."
+    else:
+      - if: '!seek-asked'
+        then:
+          - Number 640: "Forty thousand and eight, forty thousand and nine... Now you've made me lose it."
+          - Number 640: "I count, and the others hide. Only to a hundred! But everybody here is so pleased when you count that nobody's told me to stop."
+          - Number 640: "That was on Thursday."
+          - ask: "I can't go and look. If I stop, I've lost. Will you find them for me?"
+            by: Number 640
+            options:
+              - label: We'll find them
+                then:
+                  - Number 640: "It's six hundred and forty-one, six hundred and forty-two, and six hundred and forty-three. He's the dog."
+                  - She looks round, and then she whispers.
+                  - Number 640: "Bo, Mab and Biscuit. We only say it when we're hiding."
+                  - sound: secret
+                  - set: seek-asked
+              - label: Not now
+                then:
+                  - Number 640: "One. Two. Three..."
+        else:
+          - if: [found-bo, found-mab, found-dog]
+            then:
+              - Number 640: "All THREE? Even Biscuit? But he's a professional!"
+              - Number 640: "Then I can stop."
+              - She stands there with her mouth open, and listens. It's very quiet, when somebody stops counting.
+              - sound: item
+              - { give: knucklebones, once: seek-done }
+              - Number 640: "They're for luck. I've had them since I was four, so there's a lot of it in there."
+            else:
+              - Number 640: "Forty thousand and ten. Have you got them all? Forty thousand and eleven..."
+
+bo:
+  - if: miners-home
+    then:
+      - Bo: "BO! It's the shortest name there is. Nobody's ever been quicker with a number."
+    else:
+      - Number 641: "The jar was the best place in the city. I'm going to live in it when I'm big. No, I'll be too big. That's the trouble with it."
+
+mab:
+  - if: miners-home
+    then:
+      - Mab: "Uncle Jem's back! He says that he was never scared. Uncle Wim says that he was. I like Uncle Wim."
+    else:
+      - Number 642: "Uncle Jem's still hiding too. He's better at it than me. He's been gone since Thursday."
+
+dog-home:
+  - 'The tag says 643. On the back, in crooked letters, it says "BISCUIT. IF FOUND, PLEASE THROW A STICK."'
+
+jar-bo:
+  - if: found-bo
+    then:
+      - An empty jar. It smells of olives and of boy.
+    else:
+      - if: seek-asked
+        then:
+          - You look into the jar. The jar looks back.
+          - Number 641: "...How did you know?"
+          - Wren: "You sneezed."
+          - Number 641: "I've been sneezing since Thursday! Nobody ever came!"
+          - sound: secret
+          - set: found-bo
+        else:
+          - The jar sneezes. Then it remembers that it's a jar.
+
+jar-empty:
+  - Olives, from here to the bottom. Nobody is hiding in this one, unless they're very fond of olives.
+
+cart-mab:
+  - if: found-mab
+    then:
+      - A cart full of sacks, and between the sacks a hollow, exactly as big as a girl of six.
+    else:
+      - if: seek-asked
+        then:
+          - One of the sacks has shoes on.
+          - Number 642: "I'm a sack."
+          - Osric: "Naturally. Would the sack like to go home? It's nearly dinner time."
+          - Number 642: "...What is there?"
+          - sound: secret
+          - set: found-mab
+        else:
+          - A cart full of sacks. One of them is breathing, very carefully.
+
+nima:
+  - if: miners-home
+    then:
+      - Nima: "Water! Salts! SALVE! You can shout it again, and people know what it is!"
+      - ask: "What can I get you?"
+        by: Nima
+        options:
+          - label: Show me
+            then:
+              - shop: nima-stall
+              - Nima: "Drink it in the shade. It doesn't help more, but it's nicer."
+          - label: Nothing today
+            then:
+              - Nima: "Then have a look at the tree. That's for nothing."
+    else:
+      - Number 30: "Get your ones! Get your fours! Fresh sevens!"
+      - Number 30: "It's potions, salts and tonics. I'm not supposed to shout that. Nobody has bought a seven since Thursday."
+      - ask: "What can I get you?"
+        by: Number 30
+        options:
+          - label: Show me
+            then:
+              - shop: nima-stall
+              - Number 30: "Drink it in the shade. It doesn't help more, but it's nicer."
+          - label: Nothing today
+            then:
+              - Number 30: "Nothing. That's a nought. I've got plenty of those."
+
+farid:
+  - if: miners-home
+    then:
+      - Farid: "FARID! You can shout it across the whole square. Go on. Everybody else has."
+    else:
+      - Number 1204: "I carry the water, and 212 carries the oil. Between us we know every corner of this city."
+      - Number 1204: "All but one. There's a lamp in the south-west that I've never seen her fill. It burns, though. It burns lovely."
+
+amara:
+  - if: miners-home
+    then:
+      - Amara: "Twenty-three small rugs, one for each of them, with the name in the border. JEM! ADA! I could kiss whoever thought of short names."
+    else:
+      - Number 386: "I always weave the owner's name into the border. The last one says, 'Three thousand, seven hundred and forty-one'."
+      - Number 386: "It's a bath mat."
+
+# Home again ---------------------------------------------------------------------------------
+
+coming-home:
+  - music: none
+  - The hammers stop, one after the other, until it's so quiet that you can hear the lamps burn.
+  - look: left 5
+  - The whole city stands along the street. Nobody calls out. They are counting.
+  - Number 1: "How many?"
+  - look: hero
+  - Osric opens the book.
+  - Osric: "Bettany Crow."
+  - Somewhere in the crowd somebody drops a jug.
+  - Osric: "Ada Pike. Jem Tolliver. Marrick. Hatty Coe..."
+  - He doesn't hurry. After every name somebody pushes through the crowd, and stops being one of nine thousand.
+  - Osric: "Wim Ferrow. Old Bassett. Little Oske."
+  - That is twenty-two. He looks up, and waits. He's very good at waiting.
+  - wait: 900
+  - Number 1: "Seventeen."
+  - Nobody moves.
+  - wait: 900
+  - Provost Halla: "...Joren."
+  - Provost Halla: "My son is called Joren."
+  - Joren: "Hello, Mum. I'm a bit late."
+  - wait: 1200
+  - She holds on to him. She doesn't seem to be counting anything.
+  - flash: 700
+  - sound: secret
+  - set: miners-home
+  - music: dunmarrow-named
+  - Then all of them shout at once, and not one of them shouts a number.
+  - Later somebody hangs a brass tag in the old tree, and then somebody else does. By nightfall there are nine thousand. It takes a long time, because everybody has to say whose it was.
+  - Wren: "He said that nobody grieves for a number."
+  - Tamsin: "He's right. He's nearly always right. That's what's so wrong with him."
+  - Provost Halla: "This is what the city has saved since Thursday, by being quick. It turns out that nobody wants it."
+  - sound: coin
+  - gold: 1500
+  - Provost Halla: "And I'll have the south gate unbolted. If he's gone to the temple, he'll have gone that way."
+
+halla-named:
+  - Provost Halla: "Twenty-three, I kept saying. As long as I said twenty-three, I didn't have to say one."
+  - Provost Halla: "Your friend with the book has offered to show me how he does it. One line for each. It takes much longer. That's the point, he says."
+
+joren-named:
+  - Joren: "She's checked twice whether I'm still here. I'm standing next to her."
+
+hatty-named:
+  - Hatty Coe: "They all want to hear how dark it was. I tell them, bring a chair, and sing something, and then you'll see."
+  - if: '!gallery-thirteen'
+    then:
+      - Hatty Coe: "And if anybody asks you about Gallery 13, there isn't one. Between twelve and fourteen there are two nails in the wall, and that's all."
+      - set: heard-of-thirteen
+
+oske-named:
+  - Little Oske: "It's very high, the sky. Nobody has to hold it. I looked."
+
+# The south ------------------------------------------------------------------------------------
+
+sand-gate:
+  - if: [read-wall, miners-home]
+    then:
+      - The bolts are drawn back. Through the bars you see sand, and behind the sand there is more sand, and somewhere under it lies a temple.
+      - The way into the desert opens in the next version of the game. Behind you lie twenty-five of the game's fifty secrets.
+    else:
+      - Bolted, twice, and from the inside. A little sand has come in underneath, all the same.
+
+ember-lamp:
+  - if: '!ember-lamp'
+    then:
+      - This lamp has no oil in it. There's dust in the bowl, and a dead moth of great age. It burns all the same.
+      - sound: secret
+      - { give: lost-ember, once: ember-lamp }
+      - if: tamsin-joined
+        then:
+          - Tamsin: "Four years I've written 'full' on the list. I thought that somebody else was filling it. I was so grateful to them."
+        else:
+          - Osric: "I had a stove like that once."
+    else:
+      - An ordinary street lamp. It would like some oil, please.
+
+dunmarrow-chest:
+  - sound: chest
+  - { give: storm-glass, count: 3, once: dunmarrow-chest }
+
+# Doors that stay shut ----------------------------------------------------------------------------
+
+locked-white:
+  - if: miners-home
+    then:
+      - '"STILL US!" it says on the door, in fresh paint, as large as the door allows.'
+    else:
+      - 'A number has been painted on the door. Under it, very small and in pencil, it says "still us".'
+
+locked-green:
+  - if: miners-home
+    then:
+      - Behind the door somebody is telling a story. "Once upon a time there was a girl, and she was called..." "Tell me what she was called!"
+    else:
+      - Behind the door somebody is telling a story. "Once upon a time 5,016 met 5,017, and they lived happily ever after, in order."
+
+locked-north:
+  - Locked. On the step stands a row of shoes, from very large to very small.
+
+locked-dome:
+  - Cool air comes from under the door, and it smells of lemons. Nobody answers. Perhaps you've got the wrong number.
+
+locked-south:
+  - Locked. The window is full of glass beads, which throw small colours on the street. The street doesn't mind.
+
+# The counting house -------------------------------------------------------------------------------
+
+halla:
+  - if: '!met-halla'
+    then:
+      - Number 1: "Sit down, or stand. It makes no difference to the sum."
+      - Behind her hang tags in long rows. Twenty-three of the hooks are empty.
+      - Osric: "Those are people who are missing?"
+      - Number 1: "Those are twenty-three. They went down into the mine seven days ago. The engine is still digging. We hear it at night, under the floor. Nobody has come up."
+      - Osric: "What are they called?"
+      - Number 1: "Twenty-three."
+      - wait: 600
+      - Wren: "Who thought of that? The numbers."
+      - Number 1: "A gentleman on his way through. He saw how tired I was. He said that nobody grieves for a number."
+      - Number 1: "And it's true. Twenty-three is what I can carry."
+      - Osric shuts his book, and leaves a finger in it.
+      - Number 1: "Only one person still goes down there, because of the lamps. Number 212, in the glassworks, on the other side of the street. Tell her that I said she's to be sensible."
+      - set: met-halla
+    else:
+      - if: beat-ironmaw
+        then:
+          - Number 1: "The wheel is turning. Somebody is coming up. I ought to go and count them."
+          - She doesn't get up.
+          - Number 1: "What if it's twenty-two?"
+        else:
+          - Number 1: "Twenty-three. I go over it every hour. It doesn't get any more. It doesn't get any less, either."
+          - Her hand lies on one of the empty hooks. It isn't the first, and it isn't the last. It's the seventeenth.
+
+perrow:
+  - if: miners-home
+    then:
+      - Perrow: "PERROW! With a W at the end that doesn't do anything. I've missed it so much."
+    else:
+      - Number 2: "Nine thousand, four hundred and eleven people, and I know every single one. By number. So, strictly speaking, I don't know anybody."
+      - Number 2: "She goes over the empty hooks every hour. At seventeen she always stops for a while. I've never asked."
+
+tag-board:
+  - if: miners-home
+    then:
+      - Empty hooks, from one end to the other. Somebody has hung up a hat.
+    else:
+      - One small brass tag for everybody in the city, in rows, by number. Twenty-three hooks are empty, and somebody keeps them polished.
+
+abacus:
+  - if: miners-home
+    then:
+      - All the beads have been pushed to one side, to make room for a cup of tea.
+    else:
+      - An abacus as long as a table. It says 9,411. Twenty-three beads have been tied together with a bit of thread, so that they don't get lost.
+
+ledger:
+  - if: miners-home
+    then:
+      - Everybody in the city has come in and written their name in the book themselves. It's a dreadful mess. It can't be added up at all.
+    else:
+      - '"THURSDAY. Names used: none. Time saved: two hours."'
+      - '"Used the time saved for:" The rest of the line is empty.'
+
+# The glassworks --------------------------------------------------------------------------------------
+
+tamsin:
+  - if: '!met-halla'
+    then:
+      - Number 212: "Don't touch the red one, it isn't cold. It only looks cold. That's the whole trouble with glass."
+      - Number 212: "If it's about a lamp, put it over there. If it's about the mine, ask Number 1. Big house, on the other side of the street."
+    else:
+      - if: '!met-tamsin'
+        then:
+          - A young woman in a scorched coat holds a lamp up to her eyes. Something in it crackles, and it isn't fire.
+          - Number 212: "She's sent you, and I'm to be sensible. Yes?"
+          - Osric: "I'm writing down who's in the mine. What are they called?"
+          - Number 212: "One to twenty-three."
+          - Osric waits. He can do that all day.
+          - Number 212: "...Ada Pike. She still owes me a lamp. Jem Tolliver. Old Bassett. Oske, who doesn't fit through my door."
+          - Number 212: "I've been down as far as the rails. But I can't pull a lever, and hold a lamp, and fight a mole. I've tried it in every order."
+          - Wren: "How did he know that it would work? The man with the good boots."
+          - Number 212: "He didn't know. He wanted to see it. Whether people without names do as they're told. He asks a whole city a question, and then he leaves before it answers, because by then he's bored."
+          - It's quiet in the workshop, except for the kiln.
+          - Osric: "You've talked to him."
+          - Number 212: "...He bought a lamp."
+          - set: met-tamsin
+        else:
+          - Number 212: "Still going down there? Without a light?"
+      - ask: "You don't want me along. Nobody comes looking for two hundred and twelve. That's what's so nice about it."
+        by: Number 212
+        options:
+          - label: Come with us
+            then:
+              - Osric dips his pen.
+              - Osric: "And what do I write?"
+              - Number 212: "Two hundred and tw..."
+              - The pen stays where it is, just above the paper.
+              - wait: 700
+              - Tamsin: "Tamsin. With an I. You needn't say it so loudly."
+              - sound: secret
+              - join: tamsin
+              - set: tamsin-joined
+              - She takes a glass rod off the wall, and a key out of a jar of blue sand.
+              - sound: item
+              - give: pit-key
+              - Tamsin: "The pit's outside the east gate, under the big wheel. And if we ever have to get away from somewhere quickly, find me one of those old warm stones."
+              - Tamsin: "They're lamps, you know. Sort of. Light always knows the way from one lamp to the next. You only have to hold on to it."
+          - label: Not yet
+            then:
+              - Number 212: "I'll be here. I'm always here. It's in the book."
+
+kiln:
+  - The air in front of the kiln wobbles. For the first time in weeks you're properly warm.
+
+lens:
+  - A lens as large as a cartwheel. On the other side of it stands an enormous Osric, and looks worried.
+
+glass-shelf:
+  - Lamps, bottles, beads. On the lowest shelf stands a row of small glass dragons, and all of them look out into the room.
+  - All but one. That one has been turned to the wall.
+
+# Number Nine ---------------------------------------------------------------------------------------------
+
+safi:
+  - if: miners-home
+    then:
+      - Safi: "The house is called The Last Date again! There was only one left in the bowl when my grandfather opened it, and he wouldn't give it to anybody."
+      - ask: "You sleep here for nothing. Don't argue, I've already written your names on the breakfast. Will you stay?"
+        by: Safi
+        options:
+          - label: Stay
+            then:
+              - sound: rest
+              - rest: everyone
+              - shrine: here
+              - Safi: "Good morning! {hero}, two eggs. Wren, three. Osric, tea, and somebody to make him eat. Tamsin, toast, and burnt, as ordered."
+          - label: Not now
+            then:
+              - Safi: "Then take some dates along. There are plenty. We've learned."
+    else:
+      - Number 9: "Nine is the house, nine is me, and the beds are nine A, nine B and nine C. It's very clear. Nobody's laughed in here since Thursday."
+      - ask: "Thirty gold for the night. Will you stay?"
+        by: Number 9
+        options:
+          - label: Stay (30 gold)
+            then:
+              - pay: 30
+                then:
+                  - sound: rest
+                  - rest: everyone
+                  - shrine: here
+                  - Number 9: "Good morning. I used to write people's names on the breakfast. Now it says '1204, two eggs', and he sends it back."
+                else:
+                  - Number 9: "That's fewer than thirty. You'd be surprised how good we've got at noticing that."
+          - label: Not now
+            then:
+              - Number 9: "The beds will be here. All three. I've counted."
+
+ninth-barrel:
+  - A barrel of date wine. "4 of 12", says the chalk on it. Under that somebody has added, "the good one".
+
+# Works No. 5 ----------------------------------------------------------------------------------------------
+
+idris:
+  - if: miners-home
+    then:
+      - Idris: "I'm making a gate! With leaves on it! And a bird, look, there, that's meant to be a bird!"
+      - ask: "What do you need?"
+        by: Idris
+        options:
+          - label: To the forge
+            then:
+              - forge: open
+              - Idris: "You don't sign your work? With hands like that? You will. It comes by itself, the day you've earned it."
+          - label: Show me your work
+            then:
+              - shop: works-five
+              - Idris: "It's all got corners that nobody needs. I'm very proud of the corners."
+          - label: Any secrets?
+            then:
+              - Idris: "My master quenched her blades in water that had never seen the sun. She had it brought up from below, at night, with a lid on. They drank from every fight, she used to say."
+              - Idris: "She cut it into the rock down there, behind the water, for anybody who isn't afraid of cold fingers."
+              - set: heard-of-wellspring
+          - label: Not now
+            then:
+              - Idris: "Then hold this leaf. No, the other way up. ...No, you were right."
+    else:
+      - if: '!met-idris'
+        then:
+          - Number 5: "Nine thousand tags in two days. Ones are easy. If I never see another eight, it'll be too soon."
+          - The smith's eye falls on your sword, and the hammer sinks.
+          - Number 5: "That's got no number on it."
+          - Osric: "It's got a name."
+          - Number 5: "Then put it away. No. Wait. Let me look at it a bit longer."
+          - set: met-idris
+        else:
+          - Number 5: "I used to make gates. With leaves on. Now I make sevens."
+      - ask: "What do you need?"
+        by: Number 5
+        options:
+          - label: To the forge
+            then:
+              - forge: open
+              - Number 5: "You don't sign your work? With hands like that? You will. It comes by itself, the day you've earned it."
+          - label: Show me your work
+            then:
+              - shop: works-five
+              - Number 5: "I made all that before Thursday. You can tell. It's got corners that nobody needed."
+          - label: Any secrets?
+            then:
+              - Number 5: "My master quenched her blades in water that had never seen the sun. She had it brought up from below, at night, with a lid on. They drank from every fight, she used to say."
+              - Number 5: "She cut it into the rock down there, behind the water, for anybody who isn't afraid of cold fingers."
+              - set: heard-of-wellspring
+          - label: Not now
+            then:
+              - Number 5: "Then mind the crate."
+
+numbers-crate:
+  - Blank brass tags, three thousand of them. There's still room in this city for a great many people whom nobody needs to know.
+
+# Grandfather Tull --------------------------------------------------------------------------------------------
+
+tull:
+  - if: duchess-home
+    then:
+      - if: miners-home
+        then:
+          - Grandfather Tull: "Twenty-four went down, and twenty-four came up. I've said so all along. Nobody listens to a man of eighty. She does, though."
+        else:
+          - Number 3: "Listen to that. ...That's her telling me off."
+    else:
+      - if: found-duchess
+        then:
+          - The Duchess leaves Wren's shoulder without saying goodbye, flies into her cage, and turns her back on everybody.
+          - Number 3: "There you are, you old boot. And not a word of apology."
+          - He has to sit down.
+          - Number 3: "Seven days she's been singing to them down there. A miner who hears a canary knows that he can breathe. You don't leave off, do you, girl? No. You don't."
+          - sound: item
+          - { give: canary-feather, once: duchess-home }
+          - Number 3: "That's from her first moult. I've carried it for nine years, and I've always been lighter on my feet than I had any right to be."
+        else:
+          - if: '!duchess-asked'
+            then:
+              - Number 3: "Third man on the rope, that was me. Sixty years. Now I'm Number 3, and it only means that I live near the counting house."
+              - Number 3: "Twenty-three went down, she says. Rubbish. Twenty-FOUR. Nobody counts the Duchess."
+              - He nods at the empty cage.
+              - Number 3: "She's yellow, she's in charge, and she won't come to a number. She'll come to this."
+              - sound: item
+              - { give: bird-seed, once: duchess-asked }
+            else:
+              - Number 3: "If a canary stops singing, you go up. She's never stopped. So she's sitting down there somewhere, and she's singing, and I can't hear it from here."
+
+bird-cage:
+  - if: duchess-home
+    then:
+      - The Duchess looks you up and down. She has worked with better.
+    else:
+      - An empty cage. The door stands open, and the water is fresh. He must change it every day.

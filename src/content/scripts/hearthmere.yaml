@@ -316,6 +316,16 @@ shrine:
   - rest: everyone
   - shrine: here
   - Your wounds close. If you fall in battle, you will wake up here.
+  - if: tamsin-joined
+    then:
+      - ask: Tamsin holds her lamp next to it. The flame leans over, towards another light, a long way off. Go with it?
+        options:
+          - label: Stay here
+            then:
+              - The flame sits up straight again.
+          - label: Travel
+            then:
+              - travel: open
 
 maud-books-right:
   - '"On Dragons. They are not beasts. A beast has no name to steal."'

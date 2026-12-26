@@ -119,6 +119,13 @@ people:
   - { id: joren-tree, sprite: joren, at: [25, 17], facing: left, script: joren-named, when: miners-home }
   - { id: hatty-tree, sprite: hatty, at: [26, 22], facing: up, script: hatty-named, when: miners-home }
   - { id: oske-tree, sprite: oske, at: [20, 23], facing: up, script: oske-named, when: miners-home }
+  - { id: crowd-0, sprite: halla, at: [39, 20], facing: right, script: coming-home, when: [lift-runs, '!miners-home'] }
+  - { id: crowd-1, sprite: safi, at: [38, 19], facing: right, script: coming-home, when: [lift-runs, '!miners-home'] }
+  - { id: crowd-2, sprite: idris, at: [38, 22], facing: right, script: coming-home, when: [lift-runs, '!miners-home'] }
+  - { id: crowd-3, sprite: odo, at: [40, 22], facing: right, script: coming-home, when: [lift-runs, '!miners-home'] }
+  - { id: crowd-4, sprite: tull, at: [37, 21], facing: right, script: coming-home, when: [lift-runs, '!miners-home'] }
+  - { id: crowd-5, sprite: clerk, at: [36, 22], facing: right, script: coming-home, when: [lift-runs, '!miners-home'] }
+  - { id: crowd-6, sprite: kester, at: [35, 19], facing: right, script: coming-home, when: [lift-runs, '!miners-home'] }
 exits:
   - { at: [22, 0], to: [dunmarrow-mole, 14, 17, up] }
   - { at: [23, 0], to: [dunmarrow-mole, 15, 17, up] }
@@ -134,10 +141,8 @@ spots:
   - { id: dog-home, at: [18, 18], on: search, script: dog-home, when: found-dog }
   - { id: first-numbers, at: [22, 5], on: touch, script: first-numbers, when: '!chapter-four' }
   - { id: first-numbers-right, at: [23, 5], on: touch, script: first-numbers, when: '!chapter-four' }
-  - { id: coming-home-0, at: [44, 20], on: touch, script: coming-home, when: [lift-runs, '!miners-home'] }
-  - { id: coming-home-0b, at: [44, 21], on: touch, script: coming-home, when: [lift-runs, '!miners-home'] }
   - { id: coming-home-1, at: [43, 20], on: touch, script: coming-home, when: [lift-runs, '!miners-home'] }
-  - { id: coming-home-1b, at: [43, 21], on: touch, script: coming-home, when: [lift-runs, '!miners-home'] }
+  - { id: coming-home-2, at: [43, 21], on: touch, script: coming-home, when: [lift-runs, '!miners-home'] }
   - { id: sand-gate, at: [22, 38], on: search, script: sand-gate }
   - { id: sand-gate-right, at: [23, 38], on: search, script: sand-gate }
   - { id: jar-bo, at: [3, 8], on: search, script: jar-bo }

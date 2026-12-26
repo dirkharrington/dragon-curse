@@ -212,7 +212,7 @@ export const SECRETS: readonly Secret[] = [
     id: 'ember-lamp',
     name: 'The Lamp Without Oil',
     place: 'Dunmarrow',
-    about: 'It stood on the list for eleven years: "Full. Full. Full." Nobody had ever filled it.',
+    about: 'It stood on the list for four years: "Full. Full. Full." Nobody had ever filled it.',
     found: 'ember-lamp',
     clues: [
       rumour('Somebody fills the street lamps of Dunmarrow every evening. All but one.'),

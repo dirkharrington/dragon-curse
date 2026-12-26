@@ -37,4 +37,4 @@ people:
 exits:
   - { at: [6, 9], to: [dunmarrow, 9, 21, down] }
 spots:
-  - { id: inn-sign, at: [4, 2], on: search, script: inn-sign }
+  - { id: ninth-barrel, at: [4, 2], on: search, script: ninth-barrel }

@@ -36,6 +36,14 @@ const BY_THE_SEA = {
   osric: { weapon: 'whalebone-staff', armour: 'bark-mail', shield: 'round-of-oak' },
 } as const;
 
+/** What everyone can wear once the smith of Dunmarrow has been paid. */
+const IN_THE_MINES = {
+  rowan: { weapon: 'dawnbrand', armour: 'pit-coat', shield: 'oven-door' },
+  wren: { weapon: 'crank-bow', armour: 'seal-coat', shield: 'whalebone-shield' },
+  osric: { weapon: 'pit-crook', armour: 'pit-coat', shield: 'whalebone-shield' },
+  tamsin: { weapon: 'copper-rod', armour: 'glassblowers-coat', shield: 'round-of-oak' },
+} as const;
+
 /** Every boss of the game so far. */
 export const BOSS_TRIALS: readonly BossTrial[] = [
   {
@@ -87,6 +95,14 @@ export const BOSS_TRIALS: readonly BossTrial[] = [
     without: [
       { what: 'upgrades', changes: { forged: 0 } },
       { what: 'fire', changes: { avoid: 'fire' } },
+    ],
+  },
+  {
+    id: 'ironmaw',
+    ready: { level: 26, party: IN_THE_MINES, forged: 3, bag: { potion: 5, 'strong-potion': 3, 'waking-salts': 2 } },
+    without: [
+      { what: 'upgrades', changes: { forged: 0 } },
+      { what: 'blows that break plates', changes: { avoid: 'breaking' } },
     ],
   },
 ];
@@ -175,6 +191,15 @@ export const ZONE_TRIALS: readonly { readonly id: string; readonly ready: Trial 
   ...['grey-sound', 'islands'].map((id) => ({
     id,
     ready: { level: 20, party: BY_THE_SEA, forged: 2, bag: {} },
+  })),
+  ...['mine-upper', 'mine-junction', 'mine-deep'].map((id, floor) => ({
+    id,
+    ready: {
+      level: 23 + floor,
+      party: { ...BY_THE_SEA, tamsin: { weapon: 'glass-rod', armour: 'glassblowers-coat' } },
+      forged: 2,
+      bag: {},
+    },
   })),
 ];
 

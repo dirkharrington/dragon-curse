@@ -4,30 +4,30 @@ music: dunmarrow
 later:
   - { music: dunmarrow-named, when: miners-home }
 ground: |2
-  WWkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-  WWkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-  WWkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-  WWkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-  WWkkddddddddddddddddddddddddkkkk
-  WWkkddddddddddddddddddddddddkkkk
-  WWkkddddddddddddddddddddddddkkkk
-  WWkkddddddddddddddddddddddddkkkk
-  WWkkddddddddddddddddddddddddddkk
-  WWdddddddddddddpddxdddddddddddkk
-  WWdddddddddddddpddxdddddddddddkk
-  WWdddddddddddddpddxddddddddddddk
-  WWdddddddddddddpddxddddddddddddk
-  pppppppppppppppppdxdddddddddddkk
-  pppppppppppppppppdxdddddddddddkk
-  WWddddddddddddddddxdddddddddddkk
-  WWddddddddddddddddxdddddddddddkk
-  WWddddddddddddddddxxxxxxxdddddkk
-  WWkkkdddddddddddddddddddddkkkkkk
-  WWkkkdddddddddddddddddddddkkkkkk
-  WWkkkdddddddddddddddddddddkkkkkk
-  WWkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-  WWkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-  WWkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+  WWyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+  WWyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+  WWyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+  WWyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+  WWyyddddddddddddddddddddddddyyyy
+  WWyyddddddddddddddddddddddddyyyy
+  WWyyddddddddddddddddddddddddyyyy
+  WWyyddddddddddddddddddddddddyyyy
+  WWyyddddddddddddddddddddddddddyy
+  WWdddddddddddddpddxdddddddddddyy
+  WWdddddddddddddpddxdddddddddddyy
+  WWdddddddddddddpddxddddddddddddy
+  WWdddddddddddddpddxddddddddddddy
+  pppppppppppppppppdxdddddddddddyy
+  pppppppppppppppppdxdddddddddddyy
+  WWddddddddddddddddxdddddddddddyy
+  WWddddddddddddddddxdddddddddddyy
+  WWddddddddddddddddxxxxxxxdddddyy
+  WWyyydddddddddddddddddddddyyyyyy
+  WWyyydddddddddddddddddddddyyyyyy
+  WWyyydddddddddddddddddddddyyyyyy
+  WWyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+  WWyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+  WWyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 props: |2
   ................................
   ................................
@@ -70,9 +70,12 @@ place:
   - { prop: rope-lift, at: [20, 7], when: lift-runs }
 people:
   - { id: odo, sprite: odo, at: [17, 9], facing: left, script: odo }
+  - { id: bettany-up, sprite: bettany, at: [22, 9], facing: left, script: bettany-up, when: [lift-runs, '!miners-home'] }
+  - { id: joren-up, sprite: joren, at: [19, 10], facing: right, script: joren-up, when: [lift-runs, '!miners-home'] }
+  - { id: oske-up, sprite: oske, at: [22, 10], facing: up, script: oske-up, when: [lift-runs, '!miners-home'] }
 exits:
-  - { at: [0, 13], to: [dunmarrow, 42, 20, left] }
-  - { at: [0, 14], to: [dunmarrow, 42, 21, left] }
+  - { at: [0, 13], to: [dunmarrow, 44, 20, left] }
+  - { at: [0, 14], to: [dunmarrow, 44, 21, left] }
   - { at: [15, 8], to: [mine-one, 4, 4, down] }
 spots:
   - { id: pit-shrine, at: [10, 9], on: search, script: shrine }

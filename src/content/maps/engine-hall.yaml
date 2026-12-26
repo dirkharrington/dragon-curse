@@ -62,12 +62,12 @@ place:
   - { prop: ironmaw-at-rest, at: [10, 6], when: beat-ironmaw }
   - { prop: rope-lift, at: [21, 9], when: beat-ironmaw }
 people:
-  - { id: joren, sprite: joren, at: [17, 9], facing: left, script: joren, when: beat-ironmaw }
-  - { id: miner-1, sprite: miner, at: [7, 7], facing: right, script: miner-corrie, when: beat-ironmaw }
-  - { id: miner-2, sprite: jem, at: [18, 7], facing: left, script: miner-dunstan, when: beat-ironmaw }
-  - { id: miner-3, sprite: ada, at: [6, 10], facing: right, script: miner-lorna, when: beat-ironmaw }
-  - { id: miner-4, sprite: marrick, at: [19, 11], facing: left, script: miner-fitch, when: beat-ironmaw }
-  - { id: bettany, sprite: bettany, at: [9, 9], facing: right, script: bettany, when: beat-ironmaw }
+  - { id: joren, sprite: joren, at: [17, 9], facing: left, script: joren, when: [beat-ironmaw, '!lift-runs'] }
+  - { id: miner-1, sprite: miner, at: [7, 7], facing: right, script: miner-corrie, when: [beat-ironmaw, '!lift-runs'] }
+  - { id: miner-2, sprite: jem, at: [18, 7], facing: left, script: miner-dunstan, when: [beat-ironmaw, '!lift-runs'] }
+  - { id: miner-3, sprite: ada, at: [6, 10], facing: right, script: miner-lorna, when: [beat-ironmaw, '!lift-runs'] }
+  - { id: miner-4, sprite: marrick, at: [19, 11], facing: left, script: miner-fitch, when: [beat-ironmaw, '!lift-runs'] }
+  - { id: bettany, sprite: bettany, at: [9, 9], facing: right, script: bettany, when: [beat-ironmaw, '!lift-runs'] }
 exits:
   - { at: [12, 21], to: [mine-deep, 37, 1, down] }
   - { at: [13, 21], to: [mine-deep, 38, 1, down] }

@@ -112,6 +112,7 @@ place:
   - { prop: bunting, at: [19, 19] }
   - { prop: bunting, at: [19, 34] }
   - { prop: statue, at: [16, 26] }
+  - { prop: shrine, at: [13, 25] }
   - { prop: bench, at: [25, 26] }
   - { prop: bench, at: [15, 30] }
   - { prop: signpost, at: [18, 41] }
@@ -131,6 +132,7 @@ exits:
   - { at: [21, 45], to: [vale, 30, 40, down] }
 spots:
   - { id: town-sign, at: [18, 41], on: search, script: town-sign }
+  - { id: aldercrest-shrine, at: [13, 25], on: search, script: shrine }
   - { id: statue, at: [16, 26], on: search, script: statue }
   - { id: fountain, at: [21, 28], on: search, script: fountain }
   - { id: door-weaver, at: [13, 38], on: touch, script: door-weaver }

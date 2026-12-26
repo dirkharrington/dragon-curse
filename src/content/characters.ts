@@ -87,7 +87,7 @@ export const CHARACTERS: readonly Character[] = [
   { name: 'Miner', sprite: 'miner', about: 'One of the twenty-three.' },
   { name: 'Wim Ferrow', sprite: 'miner', about: 'A miner. Afraid of the dark, which he has never told anybody.' },
   { name: 'Jem Tolliver', sprite: 'jem', about: 'A miner. Knows the points, and talks to them.' },
-  { name: 'Ada Pike', sprite: 'ada', about: 'A miner. Has kept the tea warm on a lamp for eleven days.' },
+  { name: 'Ada Pike', sprite: 'ada', about: 'A miner. Has kept the tea warm on a lamp for seven days.' },
   { name: 'Marrick', sprite: 'marrick', about: 'A miner. Never lost his way until somebody took the thirteen off the wall.' },
   { name: 'Hatty Coe', sprite: 'hatty', about: 'A miner. Sings, so that the dark knows where she is.' },
   { name: 'Old Bassett', sprite: 'bassett', about: 'A miner. Was going to retire on Tuesday.' },

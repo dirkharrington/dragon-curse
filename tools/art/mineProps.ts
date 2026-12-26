@@ -1,3 +1,4 @@
+import { GALLERY_NUMBERS } from '../../src/content/props';
 import { Canvas, dither, noise } from './canvas';
 import { ironmaw } from './mineEnemies';
 import type { Colour, Ramp } from './palette';
@@ -50,12 +51,28 @@ const crystals = (): Canvas => {
   return canvas.draw(shards.outline('ink'), 0, 0);
 };
 
-/** The number of a gallery. Where there is none, two nails are left. */
-const galleryBoard = (hasNumber: boolean): Canvas => {
-  const canvas = new Canvas(16, 16);
-  if (!hasNumber) return canvas.rect(2, 4, 12, 8, 'dusk').set(3, 5, 'stone2').set(12, 5, 'stone2').rect(2, 11, 12, 1, 'ink');
-  return canvas.box(1, 3, 14, 10, 'bark3', 'bark0').rect(2, 4, 12, 1, 'bark4').rect(4, 6, 1, 5, 'bark0').rect(7, 6, 3, 1, 'bark0').rect(9, 7, 1, 2, 'bark0').rect(7, 8, 2, 1, 'bark0').rect(7, 9, 1, 2, 'bark0').rect(7, 10, 4, 1, 'bark0').rect(12, 6, 1, 5, 'bark0').outline('ink');
+const DIGITS: Readonly<Record<string, readonly string[]>> = {
+  1: ['.#.', '##.', '.#.', '.#.', '###'],
+  2: ['##.', '..#', '.#.', '#..', '###'],
+  3: ['##.', '..#', '.#.', '..#', '##.'],
+  4: ['#.#', '#.#', '###', '..#', '..#'],
+  5: ['###', '#..', '##.', '..#', '##.'],
+  7: ['###', '..#', '.#.', '.#.', '.#.'],
+  9: ['###', '#.#', '###', '..#', '##.'],
+  0: ['###', '#.#', '#.#', '#.#', '###'],
 };
+
+/** The number of a gallery. */
+const galleryBoard = (number: string): Canvas => {
+  const canvas = new Canvas(16, 16).box(1, 3, 14, 10, 'bark3', 'bark0').rect(2, 4, 12, 1, 'bark4');
+  const left = number.length === 1 ? 7 : 5;
+  Array.from(number).forEach((digit, at) => canvas.letters(DIGITS[digit] as string[], { '#': 'bark0' }, left + at * 4, 6));
+  return canvas.outline('ink');
+};
+
+/** Where a number used to hang. Two nails are left. */
+const goneBoard = (): Canvas =>
+  new Canvas(16, 16).rect(2, 4, 12, 8, 'dusk').set(3, 5, 'stone2').set(12, 5, 'stone2').rect(2, 11, 12, 1, 'ink');
 
 /** Boards across a way that somebody would rather one did not take. */
 const boarded = (): Canvas => {
@@ -141,8 +158,8 @@ export function buildMineProps(): Record<string, Canvas> {
     'copper-rock': oreRock(true),
     'shale-rock': oreRock(false),
     crystals: crystals(),
-    'gallery-board': galleryBoard(true),
-    'gallery-board-gone': galleryBoard(false),
+    ...Object.fromEntries(GALLERY_NUMBERS.map((number) => [`gallery-${number}`, galleryBoard(number)])),
+    'gallery-board-gone': goneBoard(),
     'boarded-up': boarded(),
     'torn-track': tornTrack(),
     'mended-track': mendedTrack(),

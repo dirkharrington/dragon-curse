@@ -44,22 +44,24 @@ props: |2
   ..............................
   ..............................
 place:
-  - { prop: portcullis, at: [14, 18] }
-  - { prop: portcullis, at: [15, 18] }
+  - { prop: portcullis, at: [14, 18], when: '!dunmarrow-open' }
+  - { prop: portcullis, at: [15, 18], when: '!dunmarrow-open' }
   - { prop: boat, at: [20, 15] }
   - { prop: nets, at: [5, 14] }
 people:
   - { id: dov, sprite: dov, at: [9, 12], script: dov }
   - { id: sailor-south, sprite: sailor, at: [19, 13], facing: left, script: sailor-south }
 exits:
+  - { at: [14, 19], to: [dunmarrow, 22, 1, down] }
+  - { at: [15, 19], to: [dunmarrow, 23, 1, down] }
   - { at: [14, 3], to: [grey-sound, 24, 36, up] }
   - { at: [13, 3], to: [grey-sound, 24, 36, up] }
   - { at: [15, 3], to: [grey-sound, 24, 36, up] }
   - { at: [12, 3], to: [grey-sound, 24, 36, up] }
   - { at: [16, 3], to: [grey-sound, 24, 36, up] }
 spots:
-  - { id: dunmarrow-gate, at: [14, 18], on: search, script: dunmarrow-gate }
-  - { id: dunmarrow-gate-right, at: [15, 18], on: search, script: dunmarrow-gate }
+  - { id: dunmarrow-gate, at: [14, 18], on: search, script: dunmarrow-gate, when: '!dunmarrow-open' }
+  - { id: dunmarrow-gate-right, at: [15, 18], on: search, script: dunmarrow-gate, when: '!dunmarrow-open' }
   - { id: new-shore-1, at: [14, 8], on: touch, script: new-shore, when: '!saw-dunmarrow' }
   - { id: new-shore-2, at: [12, 8], on: touch, script: new-shore, when: '!saw-dunmarrow' }
   - { id: new-shore-3, at: [13, 8], on: touch, script: new-shore, when: '!saw-dunmarrow' }

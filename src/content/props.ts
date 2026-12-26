@@ -13,6 +13,9 @@ const SOLID = { width: 1, height: 1, solid: ['#'], counter: false, flat: false }
 const OPEN = { width: 1, height: 1, solid: ['.'], counter: false, flat: true } as const;
 const HANGING = { width: 1, height: 1, solid: ['#'], counter: false, flat: true, hangs: true } as const;
 
+/** The galleries of the mine that have a sign on the wall. */
+export const GALLERY_NUMBERS = ['1', '3', '5', '7', '9', '10', '11', '12', '13', '14'] as const;
+
 /** The base of a building: solid all over, but for the door in the bottom row. */
 const building = (width: number, height: number, door: number): Pick<Prop, 'width' | 'height' | 'solid'> => ({
   width,
@@ -279,7 +282,7 @@ export const PROPS: readonly PropEntry[] = [
   { ...SOLID, id: 'copper-rock', letter: '$' },
   { ...SOLID, id: 'shale-rock', letter: '%' },
   { ...SOLID, id: 'crystals', letter: '&' },
-  { ...HANGING, id: 'gallery-board' },
+  ...GALLERY_NUMBERS.map((number) => ({ ...HANGING, id: `gallery-${number}` })),
   { ...HANGING, id: 'gallery-board-gone' },
   { ...SOLID, id: 'boarded-up' },
   { ...SOLID, id: 'torn-track', width: 2, solid: ['##'] },

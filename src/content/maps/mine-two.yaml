@@ -98,18 +98,18 @@ place:
   - { prop: bird-cage-home, at: [19, 30], when: '!found-duchess' }
   - { prop: shrine, at: [36, 19] }
   - { prop: stairs-down, at: [40, 19] }
-  - { prop: gallery-board, at: [33, 28] }
+  - { prop: gallery-12, at: [33, 28] }
   - { prop: gallery-board-gone, at: [36, 28] }
-  - { prop: gallery-board, at: [41, 28] }
+  - { prop: gallery-14, at: [41, 28] }
   - { prop: boarded-up, at: [35, 28], when: '!gallery-thirteen' }
-  - { prop: gallery-board, at: [3, 2] }
-  - { prop: gallery-board, at: [34, 4] }
-  - { prop: gallery-board, at: [9, 17] }
-  - { prop: gallery-board, at: [26, 28] }
-  - { prop: gallery-board, at: [38, 18] }
+  - { prop: gallery-7, at: [3, 2] }
+  - { prop: gallery-9, at: [34, 4] }
+  - { prop: gallery-10, at: [9, 17] }
+  - { prop: gallery-11, at: [26, 28] }
+  - { prop: gallery-14, at: [38, 18] }
 people:
-  - { id: ada, sprite: ada, at: [37, 15], script: ada }
-  - { id: marrick, sprite: marrick, at: [37, 31], facing: left, script: marrick }
+  - { id: ada, sprite: ada, at: [37, 15], script: ada, when: '!beat-ironmaw' }
+  - { id: marrick, sprite: marrick, at: [37, 31], facing: left, script: marrick, when: '!lift-runs' }
 exits:
   - { at: [4, 3], to: [mine-one, 33, 12, left] }
   - { at: [40, 19], to: [mine-deep, 4, 4, down] }
