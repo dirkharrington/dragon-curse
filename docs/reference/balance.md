@@ -19,6 +19,8 @@ Each number is the share of 1000 fights that were won.
 | Gnawbrand | 6 | Iron Sword, Padded Coat, Oak Shield, 5 × Minor Potion | 74% | 13 | 2% without bought gear | 100% |
 | Sir Halvard | 10 | Steel Sword +1, Chain Shirt +1, Kite Shield +1, 5 × Minor Potion | 67% | 16 | 43% without upgrades | 100% |
 | Mother Bramble | 16 | Rowan: Dawnbrand +2, Bark Mail +2, Round of Oak +2. Wren: Yew Bow +2, Bark Mail +2, Round of Oak +2. 5 × Potion. 1 × Waking Salts | 82% | 14 | 28% without upgrades, 0% without fire | 100% |
+| The Drowned Keeper | 20 | Rowan: Dawnbrand +2, Seal Coat +2, Whalebone Shield +2. Wren: Briar Bow +2, Seal Coat +2, Round of Oak +2. Osric: Whalebone Staff +2, Bark Mail +2, Round of Oak +2. 5 × Potion. 1 × Waking Salts | 73% | 17 | 43% without upgrades, 41% without an eye on the light | 100% |
+| The Tallow Ghost | 22 | Rowan: Dawnbrand +2, Seal Coat +2, Whalebone Shield +2. Wren: Briar Bow +2, Seal Coat +2, Round of Oak +2. Osric: Whalebone Staff +2, Bark Mail +2, Round of Oak +2. 5 × Potion. 1 × Waking Salts | 73% | 20 | 47% without upgrades, 40% without fire | 100% |
 
 ## Wild creatures
 
@@ -74,3 +76,19 @@ For a party that has just arrived, without potions, in 300 fights each. At least
 | oak-roots | 15 | Hollow Owl, Acorn Knight | 100% | 37% | 4.5 |
 | oak-roots | 15 | Thornling, Hollow Owl, Thornling | 100% | 14% | 2.0 |
 | oak-roots | 15 | Acorn Knight, Whisper Moth, Acorn Knight | 100% | 27% | 3.6 |
+| grey-coast | 17 | Squatter Crab, Bold Gull | 100% | 30% | 4.6 |
+| grey-coast | 17 | Bold Gull, Bold Gull | 100% | 39% | 3.7 |
+| grey-coast | 17 | Oilskin | 100% | 19% | 2.5 |
+| grey-coast | 17 | Squatter Crab, Squatter Crab | 100% | 32% | 5.5 |
+| lighthouse | 17 | Wickling, Wickling | 100% | 22% | 2.7 |
+| lighthouse | 17 | Oilskin | 100% | 9% | 2.0 |
+| lighthouse | 17 | Wickling, Oilskin | 100% | 23% | 3.2 |
+| lighthouse-stair | 18 | Oilskin, Wickling | 100% | 21% | 3.1 |
+| lighthouse-stair | 18 | Wickling, Wickling, Wickling | 100% | 28% | 2.4 |
+| lighthouse-stair | 18 | Oilskin, Oilskin | 100% | 26% | 3.8 |
+| grey-sound | 20 | Lantern Jelly, Lantern Jelly | 100% | 29% | 2.9 |
+| grey-sound | 20 | Timber Shark | 100% | 17% | 3.7 |
+| grey-sound | 20 | Bold Gull, Lantern Jelly, Bold Gull | 100% | 25% | 2.0 |
+| islands | 20 | Squatter Crab, Lantern Jelly | 100% | 18% | 3.2 |
+| islands | 20 | Bold Gull, Bold Gull, Bold Gull | 100% | 22% | 2.0 |
+| islands | 20 | Squatter Crab, Squatter Crab, Bold Gull | 100% | 18% | 3.0 |

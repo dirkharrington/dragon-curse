@@ -33,7 +33,17 @@
 | 25 | Among the Roots | Light the lamp in the south-west. Touch the shrine in the middle |
 | 26 | Among the Roots | Beat Mother Bramble at about level 16 |
 | 27 | Thornhollow | Go home and see Sorrel. She sends you to the coast. The thorns in the east are gone |
-| 28 | Thornhollow | Take the road east. Chapter 3 begins, in the next version |
+| 28 | Thornhollow | Take the road east. **Chapter 3** begins |
+| 29 | The Grey Coast | Touch the shrine, and follow the road east to Saltwick |
+| 30 | Saltwick, infirmary | The house with the lantern over the door. Talk to Osric, and take him along. Posy sells potions |
+| 31 | Saltwick, slip | Buy a Whalebone Staff from Thora first, then coats and shields. She has an anvil as well |
+| 32 | Saltwick, east end | Talk to Pell on the path. He gives you the key |
+| 33 | The lighthouse | Pull the chains. **Lit, the wax walls melt and the sea roses open up. Dark, it is the other way about.** So if the way up is shut, find the nearest chain |
+| 34 | Under the Lamp | Touch the shrine at the stairs. Go back and upgrade everything you wear twice |
+| 35 | The Lamp | Beat the Drowned Keeper at about level 20 |
+| 36 | Saltwick, far pier | Talk to Captain Tarn. Now the ship is yours. Search the gangway to set sail |
+| 37 | The Grey Sound | Sail south to Dunmarrow, between the red buoys. Gull Skerry lies in the west, Bell Rock in the east |
+| 38 | Dunmarrow | Go to the gate. Chapter 4 begins, in the next version |
 
 ## Side quests
 
@@ -43,11 +53,14 @@
 | A Very Large Goose | Corin tells you about it when you leave through the south gate. Take the loaf from the sill of the house with the blue door, and give it to the goose by the lake | Four Iron Scrap, 60 gold, and a Lost Ember under the goose |
 | Three Letters | Ask Tobin in Thornhollow about his board. It lies where the forest keeps what it has lost: leave the clearing with the sunflowers on the side where **one** of them looks | A bed for nothing, 150 gold |
 | Somebody by the Well | Talk to Bram at the fence. Pick a wood lily by the pond in Thornwood, bring it to Linnet at the well, and bring her ring to Bram | Plaited Ring, a charm |
+| Three Empty Lines | Ask Posy in the infirmary. The names are in the boots on the coast road, on the slate in the Low Tide, and on the oar on Gull Skerry. Bring them to her | Sailor's Knot, a charm |
+| The Missing Admiral | Ask Barnaby in the Low Tide about his cat. Take the herring to Gull Skerry, give it to the Admiral, and go back to Barnaby | 400 gold, and a bed for nothing |
+| Number Seven | Talk to Nat at the harbour. Pick up his bottle on Bell Rock, take it to Dov in Dunmarrow, and bring Nat the answer | Three Pearls |
 | Flowers for Nobody | After Gnawbrand, talk to Elder Maud. Pick the dawnbells in the northern hills of the Vale, lay them on the stone without a name in the Old Barrow, and tell her | Silver Bell, a charm |
 
 ## Secrets
 
-The Journal counts 50, which is how many the finished game will have. Thirteen of them can be found now.
+The Journal counts 50, which is how many the finished game will have. Twenty of them can be found now.
 
 | Secret | Where | Clue |
 |---|---|---|
@@ -64,8 +77,15 @@ The Journal counts 50, which is how many the finished game will have. Thirteen o
 | The Ember in the Nest | Behind that knot | Roasted nutshells |
 | Old Ida's Four Lines | Light the lamp Among the Roots, then read the wall to the north. It holds the recipe for the temper Thorn | Ebba, if you ask her for secrets |
 | The Second Letter | After the fight, search the roots where Mother Bramble rests, and take the letter | What burned in her chest |
+| The Rich Uncle | On the Grey Coast, search the tide pool that steams | A crab that looks very comfortable |
+| The Patient Stove | Search the stove at the foot of the lighthouse | It is warm, and there is no ash in it |
+| A Hundred Birthdays | In the keeper's rooms, search the boards in the east wall while it is **dark** | Pell, if you talk to him again after you have the key |
+| The Third Letter | After the fight, search the great lamp, and take the letter | What burned in the light |
+| The Third Egg | On Gull Skerry, search the westernmost of the three nests | One gull never gets cold feet |
+| The Rim of the Bell | On Bell Rock, search the sunken bell. It holds the recipe for the temper Tide | Thora, if you ask her for secrets |
+| The Tallow Ghost | When the light burns again, pull a chain to put it out, and search the heap of candles in the store | Pell asks you to leave it burning |
 
-Fenn in Aldercrest collects Lost Embers. **Five at once earn you the Ember Brooch**, a charm. There are six so far.
+Fenn in Aldercrest collects Lost Embers. **Five at once earn you the Ember Brooch**, a charm. There are nine so far.
 
 ## Bosses
 
@@ -100,3 +120,28 @@ Every fourth round he raises his shield, and strikes hard in the round after tha
 She grows back at the end of every round in which nobody has burned her. **So burn her every round:** Wren's Fire Arrow costs 4 MP, and Rowan has Spark Shower and White Heat. A blade with the temper Ember does it with every blow, and leaves you all your magic.
 
 Every fourth round she raises her roots, and in the round after that they come down on everyone. Defend with both: Stand Fast does not help, because the roots are meant for everyone. If someone falls, wake them with Waking Salts, but only after the roots have come down.
+
+### The Drowned Keeper
+
+| | |
+|---|---|
+| **Where** | The Lamp, at the top of the lighthouse |
+| **Ready at** | Level 20. Everyone in a Seal Coat or Bark Mail, Rowan with Dawnbrand and a Whalebone Shield, Wren with a Briar Bow, Osric with a Whalebone Staff, both with a Round of Oak, everything upgraded twice. Five Potions and one Waking Salts |
+| **Resists** | Magic while it is lit, blows while it is dark |
+
+The light changes every three rounds, and the text above says so a round before.
+
+- **While it is lit, strike.** Blows do more than usual, and magic does next to nothing. So save your MP, and let Osric heal.
+- **While it is dark, use magic.** Blows go straight through him. Osric has Cold Water and High Water, Wren has Fire Arrow, and Rowan has Spark Shower and White Heat.
+
+In the last round of light he raises his lantern, and in the first round of darkness the tide comes in and hits everyone. Defend in that round, with everyone who is not healing.
+
+### The Tallow Ghost
+
+| | |
+|---|---|
+| **Where** | The candle store beside the keeper's rooms, but only when the light burns again and you have put it out yourself |
+| **Ready at** | Level 22, with the gear for the Drowned Keeper. The shrine Under the Lamp is close |
+| **Weak to** | Fire |
+
+It has more health than anything before it, so this takes a while. Fire does half as much again. Every fourth round it breathes in, and in the next round every wick burns at once: defend then. Below a third of its health it burns faster, and strikes harder. It leaves the Lamplighter's Pole, a staff for Osric.

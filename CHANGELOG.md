@@ -2,6 +2,20 @@
 
 Milestones are listed newest first.
 
+## Milestone 4, second half: chapter 3
+
+- The dark lighthouse: the Grey Coast, the harbour of Saltwick, the lighthouse with its keeper's rooms, and the Grey Sound with two islands. Sixteen new places.
+- Osric, a healer, joins for good. He has a staff, six skills, and can wake whoever has fallen.
+- The Drowned Keeper, the fourth boss. Every three rounds the light changes, and with it what can hurt him.
+- A lamp that opens some ways through the tower and shuts others.
+- A ship. Sail her from Saltwick to the islands, and to the gate of Dunmarrow in the south.
+- A secret boss, who only wakes in the dark.
+- Six new wild creatures, eight new pieces of gear, and the hidden temper Tide.
+- Three side quests and seven secrets, so eight and twenty in all.
+- Four new songs.
+- Saves from chapter 2 go on to the coast.
+- Changed: a hero who deals less harm is now called "Weak", because "Weakened" did not always fit next to a second word.
+
 ## Milestone 4, first half: chapter 2
 
 - The forest that forgets: Thornwood, the village of Thornhollow, the shifting paths and the Hollow Oak. Twelve new places.

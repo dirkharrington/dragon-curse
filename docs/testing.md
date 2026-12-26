@@ -38,13 +38,13 @@ It fails if fewer than 85% of the faults are noticed. It takes about ten minutes
 
 ## The robot
 
-`tools/play` holds a player of middling skill that knows the rules but not the screens. It finds its own way across all maps, shops, fights, upgrades its gear, breaks raised shields, burns what grows back, wakes the fallen, rests when it is hurt, and buys what it needs after a defeat.
+`tools/play` holds a player of middling skill that knows the rules but not the screens. It finds its own way across all maps, shops, fights, upgrades its gear, breaks raised shields, burns what grows back, saves its magic for the rounds in which it works, wakes the fallen, works the chains of the lighthouse, rests when it is hurt, and buys what it needs after a defeat.
 
 | Used by | For |
 |---|---|
 | `npm run playthrough` | Playing every route in `routes.ts` to its end, in twelve games with different luck. A chapter may take at most three defeats. The games run side by side: here in processes, and in `tests/content/playthrough` in files with a few games each. The route `secrets` must set every story flag there is |
-| `npm run balance` | Fighting every boss 1,000 times and comparing the result with the targets in `trials.ts`. The [report](reference/balance.md) is written by `npm run docs:build` |
-| `tests/e2e/player.ts` | Playing in a real browser, with keys. `chapter.spec.ts` plays the dragon scene, an upgrade, Sir Halvard, the mending of Dawnbrand and the road to chapter 2. `forest.spec.ts` plays the way to Wren, "All attack", Mother Bramble and the road to the coast |
+| `npm run balance` | Fighting every boss 1,000 times and comparing the result with the targets in `trials.ts`. `tests/content/balance` does the same, in files that run side by side. The [report](reference/balance.md) is written by `npm run docs:build` |
+| `tests/e2e/player.ts` | Playing in a real browser, with keys. `chapter.spec.ts` plays the dragon scene, an upgrade, Sir Halvard, the mending of Dawnbrand and the road to chapter 2. `forest.spec.ts` plays the way to Wren, "All attack", Mother Bramble and the road to the coast. `coast.spec.ts` plays Osric joining, the lamp in the tower, the Drowned Keeper, and a journey by ship with a break in between |
 
 The one in the browser runs the same rules next to the page. It checks that the game says exactly what the rules say, blow by blow. It reads the text the game gives to screen readers, so that text is tested too.
 
@@ -57,7 +57,7 @@ expect(player.state.gold).toBe(60);
 
 `Player.resume(page, { … })` starts from a saved game with whatever state a test needs.
 
-**If a new secret or quest sets a flag, add a stop to the route.** The test names the flag that nobody reached.
+**If a new secret or quest sets a flag, add a stop to the route.** The test names the flag that nobody reached. A stop can be a visit, a level to reach, something to buy for somebody else, or a round trip that is repeated until a flag is set.
 
 ## Old saves
 

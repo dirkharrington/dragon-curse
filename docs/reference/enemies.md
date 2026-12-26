@@ -29,4 +29,12 @@ Everything that fights back. **Bosses are listed too**, so this page spoils who 
 | Acorn Knight | Sworn to protect the oak. So far it has mostly protected it from squirrels. | 78 | 74 | 44 | 14 | resists frost, weak to storm | Attack, Acorn Helmet | 66 | 54 | `acorn-knight` |
 | Hollow Owl | It knew everybody in the forest. Now it asks, and nobody can tell it. | 88 | 66 | 22 | 28 | resists storm, weak to fire | Attack, Who? | 68 | 50 | `hollow-owl` |
 | Mother Bramble (boss) | The oldest tree of Thornwood. She keeps every name that was ever whispered to her. | 700 | 116 | 34 | 18 | weak to fire | Raise Roots, Attack, Rain of Thorns, Forgotten | 620 | 500 | `mother-bramble` |
+| Squatter Crab | Lives in a knight's helmet. Nobody has dared to ask about the knight. | 112 | 92 | 42 | 14 | weak to storm, resists frost | Attack, Shut the Visor | 70 | 58 | `squatter-crab` |
+| Bold Gull | It has never paid for a meal, and it is not going to begin with yours. | 82 | 88 | 20 | 42 | weak to storm | Attack, Screech | 64 | 64 | `bold-gull` |
+| Oilskin | A coat that came home without anybody in it. The sea has moved in instead. | 126 | 94 | 28 | 20 | weak to storm, resists frost | Attack, Wet Embrace | 78 | 60 | `oilskin` |
+| Wickling | It fell out of the lamp one evening and has made its own way since. | 88 | 86 | 24 | 30 | resists fire, weak to frost | Attack, Hot Wax | 66 | 52 | `wickling` |
+| Lantern Jelly | It has swallowed the moon, or believes so. Sailors steer by it once. | 104 | 82 | 18 | 22 | resists storm, weak to fire | Attack, Sting of Light | 75 | 56 | `lantern-jelly` |
+| Timber Shark | Whoever builds a raft out there should ask first whose back it is. | 240 | 108 | 36 | 26 | weak to storm | Attack, Circle | 155 | 130 | `timber-shark` |
+| The Drowned Keeper (boss) | Josiah Vane, who kept the light for forty years, and then kept everybody from it. | 1400 | 185 | 44 | 24 |  | Call the Tide, Attack, Boathook, Cold Hands, Undertow | 900 | 800 | `drowned-keeper` |
+| The Tallow Ghost (boss) | A hundred years of candle ends that nobody ever let burn down. | 1800 | 150 | 36 | 26 | weak to fire, resists frost | Breathe In, Attack, Every Wick, Wax Over, Burn Low | 800 | 900 | `tallow-ghost` |
 | Cindermaw (boss) | A dragon with an iron ring around its neck. It sings one note, over and over, and it is always the same wrong one. | 9000 | 90 | 400 | 60 | resists fire | Draw Breath, Tail Sweep, Attack | 0 | 0 | `cindermaw` |

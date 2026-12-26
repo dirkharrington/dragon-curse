@@ -23,19 +23,27 @@ Everything the party can carry. Shops pay half the price.
 | Hunter's Bow | Gear | Ash and patience. There are seventeen notches, and none of them is a rabbit. | weapon: attack +21 | 280 | `hunters-bow` |
 | Yew Bow | Gear | As tall as whoever draws it. It creaks as if it wanted to say something. | weapon: attack +29 | 420 | `yew-bow` |
 | Briar Bow | Gear | It was not carved. It grew like this, and it still puts out leaves in spring. | weapon: attack +34, wisdom +3 | 620 | `briar-bow` |
+| Gullfeather Bow | Gear | Light, white, and always hungry. The arrows come back wet. | weapon: attack +42, agility +4 | 880 | `gullfeather-bow` |
+| Driftwood Staff | Gear | The sea worked on it for years, and then gave it to somebody who would look after it. | weapon: attack +18, wisdom +6 | 320 | `driftwood-staff` |
+| Whalebone Staff | Gear | If you put your ear to it, you can hear somebody singing, a long way down. | weapon: attack +24, wisdom +14 | 640 | `whalebone-staff` |
+| Lamplighter's Pole | Gear | It has lit every lamp in Saltwick. The flame at the end has never quite gone out. | weapon: attack +30, wisdom +22 | 980 | `lamplighters-pole` |
 | Leather Apron | Gear | Has stopped a thousand sparks and one angry goat. | armour: defence +3 | 10 | `leather-apron` |
 | Padded Coat | Gear | Wool, linen and more wool. Warm in summer, sadly. | armour: defence +8 | 70 | `padded-coat` |
 | Chain Shirt | Gear | Eleven thousand rings. Somebody counted, and then lay down. | armour: defence +14 | 260 | `chain-shirt` |
 | Guard's Plate | Gear | So heavy that you stay at your post out of convenience. | armour: defence +20, agility +-2 | 420 | `guards-plate` |
 | Ranger's Cloak | Gear | Green on one side and brown on the other. Both are mud by now. | armour: defence +12, agility +3 | 240 | `rangers-cloak` |
 | Bark Mail | Gear | Grown in one piece, over nine winters. Birds take an interest in it. | armour: defence +25 | 450 | `bark-mail` |
+| Seal Coat | Gear | A present from a seal, who had grown out of it. Water runs off, and so do most knives. | armour: defence +31 | 680 | `seal-coat` |
 | Pot Lid | Gear | A lid from a very large pot. Rings when it is hit. | shield: defence +3 | 16 | `pot-lid` |
 | Oak Shield | Gear | Oak planks with an iron rim. Heavier than it looks. | shield: defence +7 | 60 | `oak-shield` |
 | Kite Shield | Gear | Named after the bird. It has never flown, but people behind it have. | shield: defence +12 | 240 | `kite-shield` |
 | Round of Oak | Gear | One slice of a very old tree. You can count how long it has stood its ground. | shield: defence +16 | 360 | `round-of-oak` |
+| Whalebone Shield | Gear | One shoulder blade. The rest of the whale is said to have been against it. | shield: defence +21 | 540 | `whalebone-shield` |
 | Silver Bell | Gear | It gives one clear note. A dragonkeeper once wore it on her belt. | charm: maxMp +12, wisdom +6 | 200 | `silver-bell` |
 | Lucky Horseshoe | Gear | The horse was very fast. Some of that is left. | charm: agility +6 | 90 | `lucky-horseshoe` |
 | Plaited Ring | Gear | Bark and red thread, made by hands that did not know what for. | charm: defence +6, agility +4 | 260 | `plaited-ring` |
+| Sailor's Knot | Gear | Red cord, worn soft. Nobody has ever got it undone. | charm: defence +9, agility +5 | 420 | `sailors-knot` |
+| Lantern of the Rock | Gear | As small as a walnut. Whoever had the night watch wore it round the neck. | charm: maxMp +18, wisdom +9 | 460 | `lantern-of-the-rock` |
 | Ember Brooch | Gear | Room for one ember. It is empty, and it is warm all the same. | charm: attack +8, maxMp +10 | - | `ember-brooch` |
 | Iron Scrap | Material | Bent nails and half a hinge. A smith sees a sword in it. | Up to 99 | 12 | `iron-scrap` |
 | Sharp Fang | Material | Ground to powder, it gives steel its bite. | Up to 99 | 24 | `sharp-fang` |
@@ -44,6 +52,7 @@ Everything the party can carry. Shops pay half the price.
 | Frost Glass | Material | It has been in your pocket for an hour and has not melted. | Up to 99 | 40 | `frost-glass` |
 | Storm Glass | Material | Left behind where lightning struck. It tickles. | Up to 99 | 40 | `storm-glass` |
 | Heartwood | Material | From the oldest trees of Thornwood. It burns for days. | Up to 99 | 120 | `heartwood` |
+| Pearl | Material | The sea took a grain of sand, and brought it back better. | Up to 99 | 90 | `pearl` |
 | Sunsteel | Material | Dug out of the desert at noon. It shines in the dark. | Up to 99 | 300 | `sunsteel` |
 | King's Blade | Key item | A ceremonial sword for the king, wrapped in oilcloth. | Up to 1 | - | `kings-blade` |
 | King's Scabbard | Key item | Black leather and silver. There are tooth marks on it now. | Up to 1 | - | `kings-scabbard` |
@@ -56,3 +65,6 @@ Everything the party can carry. Shops pay half the price.
 | Wood Lily | Key item | Pale pink. It is meant for somebody by the well. | Up to 1 | - | `wood-lily` |
 | Plain Ring | Key item | Worn thin on the inside. Somebody has turned it a great deal. | Up to 1 | - | `plain-ring` |
 | A Word on a Board | Key item | INN, it says. Somebody in Thornhollow is looking for this. | Up to 1 | - | `inn-board` |
+| Smoked Herring | Key item | From the Low Tide in Saltwick. Meant for an admiral. | Up to 1 | - | `smoked-herring` |
+| A Letter in a Bottle | Key item | Number seven. It is for Dov, who sails on the Petrel, and who is quite tall. | Up to 1 | - | `nats-letter` |
+| Dov's Answer | Key item | For Nat, in Saltwick. The N is the wrong way round. | Up to 1 | - | `dovs-answer` |

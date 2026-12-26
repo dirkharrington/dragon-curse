@@ -44,6 +44,7 @@ spots:
 | `exits` | Doors. `to` is the map, the square and the direction to face |
 | `spots` | Squares that run a script when stepped on (`touch`) or searched (`search`) |
 | `zones` | Optional. Which wild creatures live on which ground, such as `earth: old-barrow` |
+| `travel` | Optional. `ship` turns things round: the sea is open, and the land is not. The exits are the landing stages |
 | `later` | Optional. Other music once something has happened: `{ music: silence, when: king-cursed }`. The last one that holds is played |
 
 - Squares are counted from 0, from the top left.

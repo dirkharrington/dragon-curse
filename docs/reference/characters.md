@@ -37,5 +37,16 @@ Everyone who can speak.
 | Bram | Has mended the same fence for a week, and does not know why. | `bram` |
 | Linnet | Has a ring, and nobody to go with it. | `linnet` |
 | Jory | Rides for the harbour of Saltwick. Has not slept since the light went out. | `jory` |
+| Osric | Runs the infirmary of Saltwick, and keeps the list of the drowned. | `osric` |
+| Marga | Harbourmaster of Saltwick. No ship leaves without her, and at present none leaves with her. | `marga` |
+| Captain Tarn | Was ashore with a toothache on the night when her ship sailed without her. | `tarn` |
+| Posy | Osric's apprentice. Has been doing the beds since Tuesday. | `posy` |
+| Thora | Smith and shipwright. Everything that she makes floats. | `thora` |
+| Barnaby | Keeps the Low Tide. Answers to a cat. | `barnaby` |
+| Nat | Six years old, with a very good throwing arm. | `nat` |
+| Pell | Under-keeper of the lighthouse for thirty years. Has the key, and all day. | `pell` |
+| Sailor | One of those who sail, when anybody does. | `sailor` |
+| Dov | Nat's father. Sails on the Petrel. Quite tall. | `dov` |
+| The Keeper | Josiah Vane kept the light for forty years. One night he rowed out, and somebody came back. | `keeper` |
 | Mother Bramble | The oldest tree in Thornwood. Every name in the village was whispered to her first. | `null` |
 | Vezarin | A wizard with very good manners. So far, only a voice. | `null` |

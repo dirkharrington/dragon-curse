@@ -62,6 +62,12 @@ Each entry says what was decided, why, and what it costs.
 **Why:** What a party does together is the best part of a hard fight, and a companion who wastes the last potion is the worst.
 **Cost:** Easy fights take more presses. "All attack" is there for those, and groups of creatures are fewer and stronger.
 
+## What can be worked out is not saved
+
+**Decided:** Whether the lamp is lit in the Drowned Keeper's battle follows from the number of the round. Whether the party is on its ship follows from the map it is on: the sea is a map of its own, where water is open and land is not.
+**Why:** What is worked out cannot contradict the rest of a save. Two new ideas needed no new save format, and saves from chapter 1 go on as they are.
+**Cost:** A light that changes at another moment than every few rounds would need a new rule.
+
 ## Saves carry a version and a checksum
 
 **Decided:** A save says which format it has and whether it is whole. Old formats are upgraded step by step.

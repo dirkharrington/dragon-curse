@@ -50,6 +50,21 @@ Rowan, a blacksmith's apprentice of eighteen, carries a sword to the castle for 
 
 **What Vezarin did there.** He asked Mother Bramble, very politely, to keep one word for him. It was the letter U, and it burned the ten thousand names around it. Before he left he tried those names on, "like coats". He held each one up against something very big, and none of them would fit. That is why the forest forgot, and it is the first hint that he is looking for a name to rule the dragon by.
 
+## The people of chapter 3
+
+| Name | Wants | Hides |
+|---|---|---|
+| Osric | That nobody is forgotten | That the keeper of the light is his father, and that he has not spoken to him for years. It is two miles |
+| Posy | To run the infirmary | That she has been running it since Tuesday |
+| Pell | To see the boy go up that hill | That he saw the keeper row out, and did not see him come back |
+| Josiah Vane, the Drowned Keeper | That nobody follows that light again | Nothing. He was the best man Pell ever argued with |
+| Captain Tarn | Her nineteen people | That she was ashore because of a tooth, and cannot forgive herself |
+| Thora | To build a boat that floats | That the last one did not |
+| Marga | A harbour with ships in it | How often she lies awake |
+| Nat and Dov | To see each other again | That Dov cannot do his N's |
+
+**What Vezarin did there.** He asked the keeper whether he might leave a thing somewhere high, where it can be seen. It was the letter R. From then on the light showed open water where there was rock. The Homeward steered by it, and nineteen people drowned. Josiah Vane rowed out for them, although he could not swim, and came back to keep everyone from the light. Wren lays the three letters side by side, and they fit: they are pieces of one name. Then Vezarin took passage to Dunmarrow, and thanked the gulls.
+
 ## What has happened before
 
 1. **Two hundred years ago** Dawnbrand broke in the last dragon war. Sir Halvard carried it. He was buried with the heart of the steel, and the rest went into the vault.
@@ -58,7 +73,7 @@ Rowan, a blacksmith's apprentice of eighteen, carries a sword to the castle for 
 4. **Thirty years ago** Vezarin asked his question at court. King Aldric, young and new to the crown, banished him instead of asking how he knew the answer.
 5. **This spring** Vezarin took the name of Aurelis and called what was left Cindermaw.
 
-The name has seven letters, and so there are seven fragments: A, U, R, E, L, I, S. The A was on Gnawbrand, the U in Mother Bramble.
+The name has seven letters, and so there are seven fragments: A, U, R, E, L, I, S. The A was on Gnawbrand, the U in Mother Bramble, the R in the lamp of Saltwick.
 
 ## Chapter by chapter
 

@@ -31,6 +31,8 @@ Wild creatures turn up in cellars, caves and open country. You are safe on a roa
 
 **When an enemy grows back, burn it.** It does not recover in a round in which fire has touched it.
 
+**When an enemy changes, change with it.** One may shrug off blows for a few rounds, and magic for the next few. The text above says so a round before it happens. Save your MP for the rounds in which it counts.
+
 Some creatures cannot stand fire, frost or storm, and some hardly notice them. The game says so when you try.
 
 | Status | What it does |
@@ -55,6 +57,10 @@ Others join you on the way, and stay. They walk behind Rowan and never block a p
 - You have only lost when everyone has fallen.
 - Going back a step while you give orders takes back the last one.
 
+## At sea
+
+Later on you will have a ship. Search the gangway where she lies to set sail. At sea the water is open and the land is not, so to go ashore, sail onto a landing stage. The ship waits there until you come back.
+
 ## If you lose
 
 You wake up at the last shrine you touched or the last bed you slept in, healthy again. You keep all experience and everything in your bag, but lose a quarter of your gold. So spend it before a hard fight.
@@ -72,9 +78,9 @@ Gear matters more than a level or two. If a boss keeps beating you, visit a shop
 
 The first forge you can use is in the capital. Later Brannoc lets you work at his as well. Both do the same.
 
-- **Upgrade** takes gold and materials, from +0 to +5. Every level adds 8% to what a piece does, and at least 2 points. The last two levels need materials that only turn up in later chapters.
+- **Upgrade** takes gold and materials, from +0 to +5. Every level adds 8% to what a piece does, and at least 2 points. The last level needs a material that only turns up in a later chapter.
 - **Temper** gives a piece from +3 on something of its own, such as a blade that burns. A piece holds one temper. A new one replaces the old one.
-- **Materials** come from creatures, from chests, and from the scrap crate in the capital. The Journal says what a creature drops once you have beaten it.
+- **Materials** come from creatures, from chests, from the scrap crate in the capital, and from other smiths. The Journal says what a creature drops once you have beaten it.
 
 Upgrade what you will wear for a while. What was put into a piece is lost when you sell it.
 

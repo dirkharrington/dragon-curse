@@ -18,3 +18,9 @@ What the heroes learn, and at which level.
 | Wren | 11 | Arrow Rain | 7 | Straight up, and then wait. Hits everyone on the other side. |
 | Wren | 15 | Gran's Tea | 6 | Nobody asks what is in it. Restores HP and cures poison, burns and silence. |
 | Wren | 19 | Heartshot | 10 | One breath in, half a breath out. A single arrow, where it counts. |
+| Osric | 3 | Steady Hands | 5 | He has done this in a rowing boat, at night. Restores a great deal of HP. |
+| Osric | 6 | Cold Water | 5 | A wave, for one person only. Bites like frost. |
+| Osric | 10 | Shelter | 8 | Out of the wind, everybody. The whole party takes a quarter less harm for some rounds. |
+| Osric | 14 | All Hands | 13 | Nobody is left out. Restores HP to the whole party. |
+| Osric | 18 | Not Yet | 14 | There is a line for this name, and it stays empty. Wakes somebody who has fallen. |
+| Osric | 21 | High Water | 15 | The sea asks nobody. A flood for everyone on the other side. |

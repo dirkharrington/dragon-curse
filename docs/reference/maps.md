@@ -10,14 +10,28 @@ Every area, with its size in tiles.
 | Nettie's Apothecary | 11 x 9 | 1 | Aldercrest | `apothecary` |
 | Hobb's Armoury | 13 x 9 | 1 | Aldercrest | `armoury` |
 | The Nest | 17 x 13 | 0 | The Old Barrow | `barrow-nest` |
+| Bell Rock | 27 x 22 | 0 | The Grey Sound | `bell-rock` |
+| The Candle Store | 17 x 9 | 0 | The Keeper's Rooms | `candle-store` |
+| The Mole of Dunmarrow | 30 x 20 | 2 | The Grey Sound | `dunmarrow-mole` |
 | The House of Embers | 11 x 9 | 1 | Aldercrest | `ember-house` |
 | The Great Hall | 22 x 20 | 10 | Aldercrest, The Castle Library, The Undercroft | `great-hall` |
+| The Grey Coast | 60 x 32 | 0 | Thornhollow, Saltwick | `grey-coast` |
+| The Grey Sound | 48 x 44 | 0 | Saltwick, Gull Skerry, Bell Rock, The Mole of Dunmarrow | `grey-sound` |
+| Gull Skerry | 27 x 21 | 0 | The Grey Sound | `gull-skerry` |
 | The Last Post | 17 x 15 | 1 | The Deep Undercroft | `halvards-tomb` |
+| The Harbour Office | 12 x 9 | 0 | Saltwick | `harbour-office` |
 | Hearthmere | 50 x 30 | 3 | Hearthmere Smithy, The Copper Kettle, Elder Maud's Cottage, Hearthmere Mill | `hearthmere` |
 | Inside the Hollow Oak | 26 x 24 | 0 | Among the Roots, The Hollow Oak | `hollow-oak` |
+| The Sailors' Infirmary | 18 x 11 | 2 | Saltwick | `infirmary` |
 | The Copper Kettle | 14 x 9 | 1 | Hearthmere | `inn` |
+| Keeper's Head | 32 x 34 | 0 | Foot of the Lighthouse, Saltwick | `keepers-head` |
+| The Lamp | 23 x 15 | 1 | Under the Lamp | `lamp-room` |
 | The Castle Library | 19 x 14 | 1 | The Great Hall | `library` |
+| Foot of the Lighthouse | 25 x 19 | 0 | Keeper's Head, The Keeper's Rooms | `lighthouse-foot` |
+| The Keeper's Rooms | 25 x 17 | 0 | The Candle Store, Foot of the Lighthouse, Under the Lamp | `lighthouse-rooms` |
+| Under the Lamp | 25 x 16 | 0 | The Keeper's Rooms, The Lamp | `lighthouse-stair` |
 | Where Lost Things Go | 26 x 18 | 0 | The Shifting Paths | `lost-clearing` |
+| The Low Tide | 15 x 10 | 1 | Saltwick | `low-tide` |
 | Elder Maud's Cottage | 11 x 8 | 1 | Hearthmere | `maud-cottage` |
 | Mill Cellars | 24 x 18 | 0 | Hearthmere Mill, The Old Barrow | `mill-cellar` |
 | Hearthmere Mill | 14 x 9 | 1 | Hearthmere, Mill Cellars | `mill` |
@@ -28,11 +42,13 @@ Every area, with its size in tiles.
 | The Shifting Paths | 26 x 18 | 0 | The Shifting Paths, Where Lost Things Go | `paths-flowers` |
 | The Shifting Paths | 26 x 18 | 0 | Thornhollow, The Shifting Paths | `paths-stones` |
 | The Royal Forge | 14 x 9 | 1 | Aldercrest | `royal-forge` |
+| Saltwick | 54 x 40 | 8 | The Grey Coast, Keeper's Head, The Sailors' Infirmary, The Harbour Office, The Low Tide, Thora's Slip | `saltwick` |
 | The Sleeping Lion | 14 x 9 | 1 | Aldercrest | `sleeping-lion` |
+| Thora's Slip | 14 x 10 | 1 | Saltwick | `slip` |
 | Hearthmere Smithy | 13 x 9 | 1 | Hearthmere | `smithy` |
 | The Hot Place | 13 x 9 | 1 | Thornhollow | `thornhollow-forge` |
 | The Place with the Beds | 14 x 9 | 1 | Thornhollow | `thornhollow-inn` |
-| Thornhollow | 44 x 30 | 6 | Thornwood, The Shifting Paths, The Place with the Beds, The Hot Place, Sorrel's House | `thornhollow` |
+| Thornhollow | 44 x 30 | 6 | The Grey Coast, Thornwood, The Shifting Paths, The Place with the Beds, The Hot Place, Sorrel's House | `thornhollow` |
 | Thornwood | 46 x 28 | 1 | Aldermere Vale, Thornhollow | `thornwood` |
 | The Deep Undercroft | 30 x 25 | 0 | The Undercroft, The Last Post | `undercroft-lower` |
 | The Undercroft | 30 x 25 | 0 | The Great Hall, The Deep Undercroft | `undercroft-upper` |
