@@ -262,8 +262,12 @@ oske-named:
 sand-gate:
   - if: [read-wall, miners-home]
     then:
-      - The bolts are drawn back. Through the bars you see sand, and behind the sand there is more sand, and somewhere under it lies a temple.
-      - The way into the desert opens in the next version of the game. Behind you lie twenty-five of the game's fifty secrets.
+      - The bolts are stiff. Nobody has gone out this way since the city began to count.
+      - Tamsin: "Hats. Water. And don't sit down on anything that looks back."
+      - sound: chain
+      - shake: 300
+      - set: sand-open
+      - Behind the gate there's nothing but sand, and a great deal of sky.
     else:
       - Bolted, twice, and from the inside. A little sand has come in underneath, all the same.
 

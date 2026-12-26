@@ -5,6 +5,7 @@ const VALE = 'Aldermere Vale';
 const WOOD = 'Thornwood';
 const COAST = 'The Grey Coast';
 const SOUTH = 'Dunmarrow';
+const DESERT = 'The Long Sand';
 
 /** A shrine that everybody has passed by the time the first journey begins. */
 const passed = (
@@ -35,4 +36,7 @@ export const TRAVEL: readonly TravelPlace[] = [
   passed('lighthouse-stair', 'Under the Lamp', COAST, [22, 5], 'High up in the lighthouse. There are many steps below you.'),
   passed('pit-head', 'The Pit Head', SOUTH, [10, 10], 'Outside the east gate of Dunmarrow, next to the great wheel.'),
   passed('mine-two', 'Gallery 14', SOUTH, [36, 20], 'Deep in the mines. Somebody keeps the lamps here filled.', since('found-gallery-fourteen')),
+  passed('oasis', 'Nine Palms', DESERT, [11, 19], 'Water, shade and lentils, and somebody who sings the way.', since('heard-of-wind')),
+  passed('qasr-upper', 'The Hall of Hours', DESERT, [17, 30], 'Below the Sea of Glass, where the sun comes in through the roof.', since('first-hours')),
+  passed('qasr-lower', 'The Hall Without Hours', DESERT, [34, 32], 'Two floors under the sand, in front of a door that asks questions.', since('found-asking-place')),
 ];

@@ -127,11 +127,24 @@ tarn:
           - Captain Tarn: "Then take her. She half knows the way. Keep between the red buoys, and stay off the Teeth."
           - Captain Tarn: "And bring her back. You can bring her back late. Only bring her back."
         else:
-          - if: tamsin-joined
+          - if: tamsin-told
             then:
-              - Captain Tarn: "Some evenings she lies here, and some evenings she lies at Dunmarrow, and I've never once seen her leave. She goes where you are. I've stopped asking."
+              - if: '!asked-north'
+                then:
+                  - Osric: "Captain, how does one get to Frostgate?"
+                  - Captain Tarn: "In spring."
+                  - Captain Tarn: "There's ice in front of it, from one side to the other. She's a good ship. She isn't an axe."
+                  - Tamsin: "It breaks up early some years. When it does, you can hear it from the harbour."
+                  - Captain Tarn: "Then I'll sit here and listen. I'm good at that."
+                  - sound: secret
+                  - set: asked-north
+              - The way to the north opens in the next version of the game. Behind you lie thirty of the game's fifty secrets.
             else:
-              - Captain Tarn: "She likes the wind from behind. Well, who doesn't?"
+              - if: tamsin-joined
+                then:
+                  - Captain Tarn: "Some evenings she lies here, and some evenings she lies at Dunmarrow, and I've never once seen her leave. She goes where you are. I've stopped asking."
+                else:
+                  - Captain Tarn: "She likes the wind from behind. Well, who doesn't?"
 
 gangway:
   - if: ship-yours

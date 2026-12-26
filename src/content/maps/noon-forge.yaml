@@ -1,0 +1,46 @@
+id: noon-forge
+name: The Noon Forge
+music: qasr
+ground: |2
+  EEEEEEEEEEEEEEEEEEEEEEE
+  EEEEEEEEEEEEEEEEEEEEEEE
+  EEEEEEEEEEEEEEEEEEEEEEE
+  EEEEEEEEEEEEEEEEEEEEEEE
+  EEeeeeeeeeeeeeeeeeeeeEE
+  EEeeeeeeeeeeeeeeeeeeeEE
+  EEeeeeeeeeeeeeeeeeeeeEE
+  EEeeeeeeeeeeeeeeeeeeeEE
+  EEeeeeeeeeeeeeeeeeeeeEE
+  EEeeeeeeeeeeeeeeeeeeeEE
+  EEeeeeeeeeeeeeeeeeeeeEE
+  EEeeeeeeeeeeeeeeeeeeeEE
+  EEeeeeeeeeeeeeeeeeeeeEE
+  EEeeeeeeeeeeeeeeeeeeeEE
+  EEeeeeeeeeeeeeeeeeeeeEE
+  EEeeeeeeeeeeeeeeeeeeeEE
+  EEeeeeeeeeeeeeeeeeeeeEE
+  EEEEEEEEEEEeEEEEEEEEEEE
+  EEEEEEEEEEEeEEEEEEEEEEE
+place:
+  - { prop: soot, at: [8, 8] }
+  - { prop: sun-shaft, at: [10, 10] }
+  - { prop: noon-anvil, at: [10, 10], when: '!noon-struck' }
+  - { prop: noon-anvil-bright, at: [10, 10], when: noon-struck }
+  - { prop: temple-pillar, at: [5, 7] }
+  - { prop: temple-pillar, at: [17, 7] }
+  - { prop: temple-pillar, at: [5, 14] }
+  - { prop: temple-pillar, at: [17, 14] }
+  - { prop: stairs-up, at: [19, 5], when: noon-struck }
+  - { prop: cupboard, at: [3, 4] }
+  - { prop: inscription-2, at: [8, 3] }
+  - { prop: inscription-3, at: [14, 3] }
+exits:
+  - { at: [11, 18], to: [sphinx-hall, 13, 4, down] }
+spots:
+  - { id: noon-anvil-0, at: [10, 10], on: search, script: noon-anvil }
+  - { id: noon-anvil-1, at: [11, 10], on: search, script: noon-anvil }
+  - { id: noon-anvil-2, at: [12, 10], on: search, script: noon-anvil }
+  - { id: noon-way-out, at: [19, 5], on: touch, script: noon-way-out, when: noon-struck }
+  - { id: smiths-shelf, at: [3, 4], on: search, script: smiths-shelf }
+  - { id: noon-wall-0, at: [8, 3], on: search, script: noon-wall }
+  - { id: noon-wall-1, at: [14, 3], on: search, script: noon-wall }

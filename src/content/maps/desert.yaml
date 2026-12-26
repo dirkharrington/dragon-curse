@@ -1,0 +1,242 @@
+id: desert
+name: The Long Sand
+music: desert
+ground: |2
+  DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDaaaDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+  DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDaaaDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+  DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDaaaDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+  DDDDDDDDDDDDDDDDDDDDDDDDDDDDDaDaaaaaaDDaaaDDDDDDDDDDDDDDDDDDDDDDDDDD
+  DDDDDDDDDDDDDDDDDDDDDDDDDaDaaaaaaaaaaaaDaaaaDaDDDDaaaaaaaaaaaaaDDDDD
+  DDDDDDDDDDDDDDDDDDDDDaaaaaaaaaaaaaaaaaaaaaaaaDDDDDaaaaaaaaaaaaaDDDDD
+  DDDDDDDDDDDDDDDDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDDDDDaaaDDDDaaaDDDDD
+  DDDDDDDDDDDDDDDaDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDaaaaaaaaaDDaaaDDDDD
+  DDDDDDDDDDDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDaaaaaaaaaDDaaaDDDDD
+  DDDDDDDDDDDaaaaaaaaaaDDDDDDDaaaaaaaaaaaaaaaaaaDDDaaaaaaaaaaaaaaDDDDD
+  DDDDDDDDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDaaaaaaaaaaaaaaDDDDD
+  DDDDDDDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDaaaaaaaaaDDaaaDDDDD
+  DDDDDDDDaaaaaaaaaaaaDDDDDDaaaaaaaaaaDDDDDDDaaaDDDDDDDDDDDDDDaaaDDDDD
+  DDDDDDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDDDDDDDDDDDDaaaDDDDD
+  DDDDDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDDD
+  DDDDDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDDD
+  DDDDaDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDaaaaaaaaaaaaaaaaaaaDDDDD
+  DDDDDaaaaaaaaDDDDDDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDDD
+  DDDDaaaaaaaaaDDDDDDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDDD
+  DDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDDD
+  DDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  DDDDaaaDDDDDDDaaaDDDDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  DDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDD
+  DDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDaaaDaaaaaaaaaaaaaaaaDD
+  DDaaaaaaaaaaaaaaaaaaaaaaaDDDDDDaaaaaaaaaDDDaaaaaaaaaaaaaaaaaaaaaaaDD
+  DaDaaaaaaaaaaaaaaaaaaaaaaDDDDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDD
+  DDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDD
+  DDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDDaaaDDDaaaaaaaaaDDDDaaaDD
+  DDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDDaaaaaaaaaaaaaaaaaaaaaaDD
+  DaaaaDDDDaaaaaaaaaDDDaaaaDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDD
+  DDDaaaaaaaaaDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDD
+  DDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDDDDDaaDDDDDDDaaaaaaaDaaD
+  DDDaaaaaaaaaaaaaaaaaaaaaaDDDDDDDaaaaaaaaaaaaaaaaaaDDDDDDDaaaaaaaaDDD
+  DDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDaDDD
+  DDDaaaaaaaaaaaaaDDDDDDaaaaaaaaaaaaaaaaaaDDDDDDDDaaaaaaaaaaaaaaaaDDDD
+  DDDDDaaaaaaaaaaaaaaaaaaaDDDDDDaaaaaaaaaaaaaaaaaaaaaaaaDDDDDaaaaDDDDD
+  DDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDDDaaaaaaDDD
+  DDDDDaaaaaaaaaDDDDDaaaaaaaaaaaaaaaaaaaaaDDDaaaDDDDDaaaaaaaaaaDDDDDDD
+  DDDDaaaaaaaaaaDDDDDaaaaaaDDDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDDDD
+  DDDDaaaaaaaaaaaaaaaaaaaaaDDDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDaDDDDDD
+  DDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDDDDDDaaaDDDDDDDD
+  DDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDDDDD
+  DDDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDDaaaaaaaaaaaaaaaaaaaDDDDDD
+  DDDDDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDDDD
+  DDDDDDDDDDDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDDDD
+  DDDDDDDDDDDDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDDDD
+  DDDDDDDDDDDDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDDDDD
+  DDDDDDDDDDDDDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDDaaaaaaaaDDDDDDDD
+  DDDDDDDDDDDDDDDDaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDDaDDDDDDDDDDDDDDDDDDD
+  DDDDDDDDDDDDDDDDDDDDDDDaDDaaaaaaaaaaaaaaaaaaaaDDDDDDDDDDDDDDDDDDDDDD
+  DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDaaaaaaaaDDaDDDDDDDDDDDDDDDDDDDDDDDDDDD
+  DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDaaaaaaaDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+  DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDaaaaaaaDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+  DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDaaaaaaaDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+  DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDaaaaaaaDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+  DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDaaaaaaaDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+  DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDaaaaaaaDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+  DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDaaaaaaaDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+props: |2
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  .........................Z..........................................
+  ....................................................................
+  ...................Z................................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ......................Z.............................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ..........r.Z............................r..........................
+  ....................................................................
+  .........r..........................................................
+  .......................r............................................
+  ....................................................................
+  ....................................................................
+  ...........................Z.....................................Z..
+  .......................................................r............
+  ....................................................................
+  ..Z.................................................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ........r...................................Z.......................
+  ....................................................................
+  ....................................................................
+  .......................r........Z........Z...............r..........
+  ..............................................................Z.....
+  .............r......................................................
+  ....................................................................
+  ....................................................................
+  ........................r...........................................
+  ......................................................Z.............
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+  ....................................................................
+zones:
+  long-sand: long-sand
+place:
+  - { prop: waystone-one, at: [15, 10] }
+  - { prop: waystone-two, at: [57, 42] }
+  - { prop: waystone-three, at: [9, 38] }
+  - { prop: dry-well, at: [12, 24], when: '!well-named' }
+  - { prop: good-well, at: [12, 24], when: well-named }
+  - { prop: tent-green, at: [16, 22] }
+  - { prop: dragon-ribs-warm, at: [25, 15], when: '!ember-bones' }
+  - { prop: dragon-ribs, at: [25, 15], when: ember-bones }
+  - { prop: camel-lying, at: [19, 46], when: '!camel-found' }
+  - { prop: storm-wall, at: [31, 50], when: '!wind-called' }
+  - { prop: storm-wall-two, at: [32, 50], when: '!wind-called' }
+  - { prop: storm-wall, at: [33, 50], when: '!wind-called' }
+  - { prop: storm-wall-two, at: [34, 50], when: '!wind-called' }
+  - { prop: storm-wall, at: [35, 50], when: '!wind-called' }
+  - { prop: storm-wall-two, at: [36, 50], when: '!wind-called' }
+  - { prop: storm-wall, at: [37, 50], when: '!wind-called' }
+  - { prop: storm-wall-two, at: [31, 51], when: '!wind-called' }
+  - { prop: storm-wall, at: [32, 51], when: '!wind-called' }
+  - { prop: storm-wall-two, at: [33, 51], when: '!wind-called' }
+  - { prop: storm-wall, at: [34, 51], when: '!wind-called' }
+  - { prop: storm-wall-two, at: [35, 51], when: '!wind-called' }
+  - { prop: storm-wall, at: [36, 51], when: '!wind-called' }
+  - { prop: storm-wall-two, at: [37, 51], when: '!wind-called' }
+  - { prop: mirage-palm, at: [52, 9] }
+  - { prop: mirage-palm, at: [54, 8] }
+  - { prop: mirage-palm, at: [56, 9] }
+  - { prop: signpost, at: [36, 6] }
+  - { prop: chest, at: [62, 30], when: '!desert-chest-one' }
+  - { prop: chest-open, at: [62, 30], when: desert-chest-one }
+  - { prop: chest, at: [29, 42], when: '!desert-chest-two' }
+  - { prop: chest-open, at: [29, 42], when: desert-chest-two }
+  - { prop: dragon-skull, at: [44, 33] }
+  - { prop: old-bones, at: [22, 30] }
+  - { prop: old-bones, at: [50, 39] }
+  - { prop: old-bones, at: [40, 14] }
+  - { prop: dune-grass, at: [22, 39] }
+  - { prop: dune-grass, at: [27, 28] }
+  - { prop: dune-grass, at: [31, 43] }
+  - { prop: dune-grass, at: [39, 7] }
+  - { prop: dune-grass, at: [58, 32] }
+  - { prop: dune-grass, at: [30, 7] }
+  - { prop: dune-grass, at: [40, 32] }
+  - { prop: dune-grass, at: [38, 17] }
+  - { prop: dune-grass, at: [43, 19] }
+  - { prop: dune-grass, at: [48, 46] }
+  - { prop: dune-grass, at: [56, 30] }
+  - { prop: dune-grass, at: [44, 19] }
+  - { prop: dune-grass, at: [17, 33] }
+  - { prop: dune-grass, at: [38, 24] }
+  - { prop: dune-grass, at: [31, 7] }
+  - { prop: dune-grass, at: [5, 23] }
+people:
+  - { id: baraka, sprite: baraka, at: [13, 26], facing: up, script: baraka, when: '!well-named' }
+  - { id: baraka-rests, sprite: baraka, at: [15, 26], facing: right, script: baraka, when: well-named }
+  - { id: nour-well, sprite: nour, at: [16, 26], facing: left, script: nour-well, when: well-named }
+exits:
+  - { at: [33, 0], to: [dunmarrow, 22, 37, up] }
+  - { at: [34, 0], to: [dunmarrow, 22, 37, up] }
+  - { at: [35, 0], to: [dunmarrow, 23, 37, up] }
+  - { at: [67, 20], to: [oasis, 1, 14, right] }
+  - { at: [67, 21], to: [oasis, 1, 15, right] }
+  - { at: [31, 57], to: [glass-dunes, 23, 1, down] }
+  - { at: [32, 57], to: [glass-dunes, 24, 1, down] }
+  - { at: [33, 57], to: [glass-dunes, 25, 1, down] }
+  - { at: [34, 57], to: [glass-dunes, 26, 1, down] }
+  - { at: [35, 57], to: [glass-dunes, 27, 1, down] }
+  - { at: [36, 57], to: [glass-dunes, 28, 1, down] }
+  - { at: [37, 57], to: [glass-dunes, 29, 1, down] }
+spots:
+  - { id: stone-one, at: [15, 10], on: search, script: stone-one }
+  - { id: stone-two, at: [57, 42], on: search, script: stone-two }
+  - { id: stone-three, at: [9, 38], on: search, script: stone-three }
+  - { id: dry-well, at: [12, 25], on: search, script: dry-well, when: '!well-named' }
+  - { id: good-well-1, at: [12, 25], on: search, script: good-well, when: well-named }
+  - { id: good-well-2, at: [13, 25], on: search, script: good-well, when: well-named }
+  - { id: good-well-3, at: [14, 25], on: search, script: good-well, when: well-named }
+  - { id: well-tent, at: [18, 24], on: search, script: well-tent }
+  - { id: ribs-0, at: [25, 16], on: search, script: warm-ribs }
+  - { id: ribs-1, at: [26, 16], on: search, script: warm-ribs }
+  - { id: ribs-2, at: [27, 16], on: search, script: warm-ribs }
+  - { id: ribs-3, at: [28, 16], on: search, script: warm-ribs }
+  - { id: ribs-4, at: [29, 16], on: search, script: warm-ribs }
+  - { id: ribs-5, at: [30, 16], on: search, script: warm-ribs }
+  - { id: camel-lost, at: [19, 46], on: search, script: camel-lost, when: '!camel-found' }
+  - { id: camel-lost-2, at: [20, 46], on: search, script: camel-lost, when: '!camel-found' }
+  - { id: storm-0, at: [31, 49], on: touch, script: storm, when: [heard-of-wind, stone-one, stone-two, stone-three, '!wind-called'] }
+  - { id: saw-storm-0, at: [31, 48], on: touch, script: saw-storm, when: ['!saw-storm', '!wind-called'] }
+  - { id: storm-wall-0, at: [31, 50], on: search, script: storm-wall, when: '!wind-called' }
+  - { id: storm-1, at: [32, 49], on: touch, script: storm, when: [heard-of-wind, stone-one, stone-two, stone-three, '!wind-called'] }
+  - { id: saw-storm-1, at: [32, 48], on: touch, script: saw-storm, when: ['!saw-storm', '!wind-called'] }
+  - { id: storm-wall-1, at: [32, 50], on: search, script: storm-wall, when: '!wind-called' }
+  - { id: storm-2, at: [33, 49], on: touch, script: storm, when: [heard-of-wind, stone-one, stone-two, stone-three, '!wind-called'] }
+  - { id: saw-storm-2, at: [33, 48], on: touch, script: saw-storm, when: ['!saw-storm', '!wind-called'] }
+  - { id: storm-wall-2, at: [33, 50], on: search, script: storm-wall, when: '!wind-called' }
+  - { id: storm-3, at: [34, 49], on: touch, script: storm, when: [heard-of-wind, stone-one, stone-two, stone-three, '!wind-called'] }
+  - { id: saw-storm-3, at: [34, 48], on: touch, script: saw-storm, when: ['!saw-storm', '!wind-called'] }
+  - { id: storm-wall-3, at: [34, 50], on: search, script: storm-wall, when: '!wind-called' }
+  - { id: storm-4, at: [35, 49], on: touch, script: storm, when: [heard-of-wind, stone-one, stone-two, stone-three, '!wind-called'] }
+  - { id: saw-storm-4, at: [35, 48], on: touch, script: saw-storm, when: ['!saw-storm', '!wind-called'] }
+  - { id: storm-wall-4, at: [35, 50], on: search, script: storm-wall, when: '!wind-called' }
+  - { id: storm-5, at: [36, 49], on: touch, script: storm, when: [heard-of-wind, stone-one, stone-two, stone-three, '!wind-called'] }
+  - { id: saw-storm-5, at: [36, 48], on: touch, script: saw-storm, when: ['!saw-storm', '!wind-called'] }
+  - { id: storm-wall-5, at: [36, 50], on: search, script: storm-wall, when: '!wind-called' }
+  - { id: storm-6, at: [37, 49], on: touch, script: storm, when: [heard-of-wind, stone-one, stone-two, stone-three, '!wind-called'] }
+  - { id: saw-storm-6, at: [37, 48], on: touch, script: saw-storm, when: ['!saw-storm', '!wind-called'] }
+  - { id: storm-wall-6, at: [37, 50], on: search, script: storm-wall, when: '!wind-called' }
+  - { id: first-sand-33, at: [33, 4], on: touch, script: first-sand, when: '!first-sand' }
+  - { id: first-sand-34, at: [34, 4], on: touch, script: first-sand, when: '!first-sand' }
+  - { id: first-sand-35, at: [35, 4], on: touch, script: first-sand, when: '!first-sand' }
+  - { id: mirage-1, at: [58, 9], on: touch, script: mirage-front }
+  - { id: mirage-2, at: [58, 10], on: touch, script: mirage-front }
+  - { id: tenth-palm, at: [54, 8], on: touch, script: tenth-palm }
+  - { id: sand-sign, at: [36, 6], on: search, script: sand-sign }
+  - { id: desert-chest-one, at: [62, 30], on: search, script: desert-chest-one, when: '!desert-chest-one' }
+  - { id: desert-chest-two, at: [29, 42], on: search, script: desert-chest-two, when: '!desert-chest-two' }
+  - { id: skull-1, at: [44, 33], on: search, script: skull }
+  - { id: skull-2, at: [45, 33], on: search, script: skull }
+  - { id: skull-3, at: [46, 33], on: search, script: skull }

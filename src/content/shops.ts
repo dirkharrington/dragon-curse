@@ -52,6 +52,23 @@ export const SHOPS: readonly Shop[] = [
     stock: ['crank-bow', 'pit-crook', 'copper-rod', 'pit-coat', 'oven-door', 'iron-scrap', 'sharp-fang', 'old-steel', 'heartwood'],
   },
   {
+    id: 'qadir-carpet',
+    name: "Qadir's Carpet",
+    stock: [
+      'sun-prism',
+      'dune-cloak',
+      'sand-buckler',
+      'strong-potion',
+      'waking-salts',
+      'mana-tonic',
+      'antidote',
+      'salve',
+      'bitterroot',
+      'old-steel',
+      'heartwood',
+    ],
+  },
+  {
     id: 'nima-stall',
     name: "Nima's Stall",
     stock: ['potion', 'strong-potion', 'waking-salts', 'mana-tonic', 'antidote', 'salve', 'bitterroot'],

@@ -1,0 +1,362 @@
+# Chapter 4: the Sunken Temple of Qasr, where the light has a long way to go
+
+# The Hall of Hours -------------------------------------------------------------------------------
+
+first-hours:
+  - look: up 5
+  - Light falls through the roof, as thick as a tree, and right onto a mirror.
+  - look: hero
+  - Tamsin: "They couldn't burn any oil down here, it would have made the walls black. So they had the sun come in."
+  - Wren: "And the sun does as it's told?"
+  - Tamsin: "If somebody holds the mirror for it."
+  - set: first-hours
+
+mirror-one:
+  - sound: stone
+  - if: mirror-one
+    then:
+      - clear: mirror-one
+    else:
+      - set: mirror-one
+
+mirror-two:
+  - sound: stone
+  - if: mirror-two
+    then:
+      - clear: mirror-two
+    else:
+      - set: mirror-two
+
+mirror-three:
+  - sound: stone
+  - if: mirror-three
+    then:
+      - clear: mirror-three
+    else:
+      - set: mirror-three
+
+mirror-four:
+  - sound: stone
+  - if: mirror-four
+    then:
+      - clear: mirror-four
+    else:
+      - set: mirror-four
+
+mirror-five:
+  - sound: stone
+  - if: mirror-five
+    then:
+      - clear: mirror-five
+    else:
+      - set: mirror-five
+
+mirror-six:
+  - sound: stone
+  - if: mirror-six
+    then:
+      - clear: mirror-six
+    else:
+      - set: mirror-six
+
+mirror-seven:
+  - sound: stone
+  - if: mirror-seven
+    then:
+      - clear: mirror-seven
+    else:
+      - set: mirror-seven
+
+mirror-stuck:
+  - This one doesn't turn any more. It has found its place in life.
+
+sun-stone:
+  - A stone, set into the wall like an eye. Round it is written, "I open for the sun. Please do not knock."
+
+sun-door:
+  - A door with a sun on it. It has no handle, no keyhole, and no hurry.
+
+moon-door:
+  - A door with a moon on it. There's no stone beside it, and no light leads here.
+  - Tamsin: "'I open when the light falls on nothing.' What a stupid thing to write on a door."
+
+light-hole:
+  - if: ['!mirror-one', mirror-two]
+    then:
+      - The light falls into the hole, and nothing comes back. Not even an echo.
+    else:
+      - A hole in the floor, with a golden rim. Somebody went to a lot of trouble over nothing.
+
+sneezing-jackal:
+  - if: [mirror-one, '!mirror-three']
+    then:
+      - The light shines right into its face. You've never seen a stone that would so much like to sneeze.
+    else:
+      - A jackal of stone, with its paws together. It's keeping an eye on the wall.
+
+wall-name:
+  - A mother is holding up a child, and a hundred people are calling out to it.
+  - Tamsin: "'The first thing you are given. It is yours, and everybody else uses it more than you do. Take care of your name.'"
+  - if: '!saw-walls'
+    then:
+      - Wren: "You read that rather quickly."
+      - Tamsin: "It's... large writing."
+      - set: saw-walls
+
+wall-shadow:
+  - A man with a dark man at his feet. In the next picture the dark one is long and thin, and in the last one he's nearly gone.
+  - Tamsin: "'Even the king is followed by a servant whom he cannot send away. At noon it hides beneath his feet: his shadow.'"
+
+wall-fire:
+  - A big red mouth. On one side people are carrying wood to it, and on the other side somebody has a jug.
+  - Tamsin: "'Give the fire food, and it lives. Give it water, and it dies.' That's not a proverb, that's a safety notice."
+
+wall-wind:
+  - Hills with feet. They're all walking in the same direction.
+  - Tamsin: "'It has no hands, and carries the desert from one place to another. Greet the wind, and it will carry you as well.'"
+
+qasr-down:
+  - warp: [qasr-lower, 39, 10, left]
+
+recipe-mirage:
+  - if: '!recipe-mirage'
+    then:
+      - No gods here, and no kings. Only a smith with a hammer, and beside him the same smith, and only one of them has a shadow.
+      - Tamsin: "'Quench it in storm, and quench it in frost, and wipe it with the breath of the desert. Then let them strike at what is not there.'"
+      - sound: secret
+      - set: recipe-mirage
+      - Rowan copies it onto the back of his hand. He has done that ever since he could write.
+    else:
+      - A smith with a hammer, and beside him the same smith. Only one of them has a shadow.
+
+moon-table:
+  - Books. The one on top is open, and somebody has drawn a neat line in the margin with a pencil.
+  - Two cups are standing next to it, and the tea in them dried up years ago.
+  - if: '!saw-cups'
+    then:
+      - Osric: "Two cups."
+      - Tamsin is looking very closely at the ceiling.
+      - set: saw-cups
+
+coffin:
+  - Somebody is painted on the lid. He looks as if he'd been told that it wouldn't take long.
+
+qasr-chest-one:
+  - sound: chest
+  - { give: jackal-plate, once: qasr-chest-one }
+
+qasr-chest-two:
+  - sound: chest
+  - { give: strong-potion, count: 3, once: qasr-chest-two }
+
+qasr-chest-three:
+  - sound: chest
+  - { give: heartwood, count: 3, once: qasr-chest-three }
+
+# The Hall Without Hours ----------------------------------------------------------------------------
+
+qasr-up:
+  - warp: [qasr-upper, 37, 4, left]
+
+coffin-lit:
+  - if: ['!mirror-four', mirror-five, '!mirror-seven']
+    then:
+      - The light lies on the painted face. It's his first morning in two thousand years, and he's sleeping through it.
+    else:
+      - Somebody is painted on the lid. His eyes are open, as if he were expecting something.
+
+wall-promise:
+  - Two people are giving each other their hands. Between the hands there's nothing at all, and both of them are holding on to it.
+  - Tamsin: "'A promise is given away, and has to be kept all the same.'"
+  - She reads the next line only to herself.
+
+wall-silence:
+  - An empty square. It's been left empty with great care.
+  - Tamsin: "'Here is silence. Whoever says its name has broken it.' ...Well, that was that."
+
+wall-glass:
+  - Sand, then flames, then a woman who looks through something and sees the sun.
+  - Tamsin: "'It was sand, and it was fire, and now the eye goes through it.' That's glass! They've got a GLASSBLOWER on the wall!"
+  - She stays there a little longer than she needs to.
+
+wall-hole:
+  - Workmen with baskets. The more they carry away, the bigger it gets, and at the bottom sits a king and is pleased.
+  - Tamsin: "'Take from it, and it grows.' It's a hole. They were very proud of this one."
+
+ember-sundial:
+  - A sundial, two floors below the ground. The pointer throws a shadow, and there's no light here that it could throw it with.
+  - sound: secret
+  - { give: lost-ember, once: ember-sundial }
+  - Osric: "Ten past four."
+  - He looks at his own watch, and gives it a tap.
+
+sundial:
+  - A sundial without a shadow. It's no particular time.
+
+qasr-chest-four:
+  - sound: chest
+  - { give: sirocco-bow, once: qasr-chest-four }
+
+qasr-chest-five:
+  - sound: chest
+  - { give: sunsteel, once: qasr-chest-five }
+
+qasr-chest-six:
+  - sound: chest
+  - { give: hour-staff, once: qasr-chest-six }
+
+qasr-chest-seven:
+  - sound: chest
+  - { give: strong-potion, count: 4, once: qasr-chest-seven }
+
+asking-place:
+  - It's warmer here. Somewhere in front of you somebody very large is breathing, in and out, and isn't asleep.
+  - set: found-asking-place
+
+# The Asking Place ----------------------------------------------------------------------------------
+
+sphinx-greets:
+  - music: none
+  - look: up 6
+  - Something like a hill lies in the middle of the hall. Then the hill opens its eyes.
+  - The Sphinx: "Four of them. No. Three, and one whom I know."
+  - Everybody looks at everybody. Tamsin looks at the floor.
+  - The Sphinx: "Come closer. I am tired. I have been thinking about one question for four years, and I cannot find the end of it."
+  - look: hero
+  - Osric: "What sort of question?"
+  - The Sphinx: "If I told you, you would lie awake as well."
+  - set: met-sphinx
+
+sphinx:
+  - if: '!beat-sphinx'
+    then:
+      - On her forehead, where the gold comes together, there glows a letter.
+      - The Sphinx: "I ask. You answer. In between I shall do my best to kill you. I am sorry. It is an old custom."
+      - ask: "Shall we begin?"
+        by: The Sphinx
+        options:
+          - label: We're ready
+            then:
+              - battle: [sphinx]
+                background: temple-noon
+              - music: none
+              - wait: 700
+              - The letter goes out, and drops onto the floor with a small, cold sound.
+              - The Sphinx lays her head on her paws. It gets so quiet that you can hear the sand.
+              - The Sphinx: "There. It has stopped."
+              - set: beat-sphinx
+              - Wren: "Who asked you?"
+              - The Sphinx: "He was very polite. He asked me two things. I could not answer the one, and he put that there so that I would go on looking."
+              - The Sphinx: "The other was easy. Where is it so cold that a fire goes to sleep? In the north, behind Frostgate. I told him. I tell everybody."
+              - She closes one eye.
+              - The Sphinx: "The third was not a question. A girl was holding the lamp for him, and she asked whether I was in pain."
+              - Nobody looks at Tamsin. That's quite hard work.
+              - wait: 500
+              - sound: door
+              - Behind the Sphinx a door has opened. She closes the other eye.
+          - label: Not yet
+            then:
+              - The Sphinx: "I have time. I have nothing else."
+    else:
+      - if: '!fragment-sphinx'
+        then:
+          - Between her paws lies the letter that glowed on her forehead. It is dragon script. It is an L.
+          - ask: Take the letter along?
+            options:
+              - label: Take it
+                then:
+                  - sound: secret
+                  - { give: name-letter, once: fragment-sphinx }
+                  - In her sleep the Sphinx stops frowning.
+              - label: Leave it
+                then:
+                  - It can't do anything to her there. But it isn't pretty to look at.
+        else:
+          - The Sphinx is asleep. From time to time she murmurs an answer, and it's always right.
+
+questions:
+  - Questions, from the floor up to the ceiling. Next to them people have scratched their answers. Most of the answers stop in the middle.
+
+noon-door:
+  - A door with a sun on it. Someone large is lying in front of it, and she isn't asleep.
+
+# The Noon Forge ------------------------------------------------------------------------------------
+
+noon-anvil:
+  - if: '!saw-soot'
+    then:
+      - An anvil, cut out of a single block. There's no dust on it.
+      - All round it the floor is burnt black, in a ring. The ring is very even. Inside it there isn't one mark.
+      - Wren: "It missed."
+      - Tamsin: "It doesn't miss."
+      - wait: 600
+      - Tamsin: "He'll have told it to melt the anvil. So it breathed. All the way round, and never once in the middle."
+      - Osric: "I thought that it had to do what he says."
+      - Tamsin: "So did he."
+      - set: saw-soot
+  - if: '!noon-struck'
+    then:
+      - Four bars of steel lie on the step, as yellow as butter. They're warm. Up in the roof the sun has nearly reached the opening.
+      - ask: Lay Dawnbrand on the anvil?
+        options:
+          - label: Lay it down
+            then:
+              - music: none
+              - wait: 700
+              - Noon. The light comes down, and stands on the steel like somebody who has an appointment.
+              - sound: hammer
+              - wait: 700
+              - sound: hammer
+              - wait: 700
+              - sound: hammer
+              - flash: 500
+              - wait: 900
+              - reforge: [dawnbrand, dawnbrand-noon]
+              - sound: secret
+              - set: noon-struck
+              - Rowan holds it up. There's a line of light along the edge now. When a cloud goes over the sun, the line stays.
+              - { give: sunsteel, count: 2 }
+              - Osric: "Is it whole?"
+              - Rowan turns it over, and thinks about it, and shakes his head. But he's smiling.
+              - wait: 600
+              - Tamsin: "I've been here before."
+              - Wren: "We had noticed."
+              - Tamsin: "Four years ago. I was his pupil. He read me the walls, and I held the lamp for him."
+              - Tamsin: "He was the best teacher I ever had. That's what's so awful about it."
+              - Tamsin: "Then he asked her his question. And while she was looking for the answer, he looked so HAPPY. That night I took my lamp and left."
+              - Osric: "What did he ask her?"
+              - She turns the lamp round in her hands, once, and then back.
+              - Tamsin: "Ask me in Frostgate. I've got a room there. I've still got the key."
+              - wait: 600
+              - Wren looks at her for quite a while. Then she breaks her bread in two, and holds out the larger half.
+              - set: tamsin-told
+              - A little sand trickles from the wall. Behind it there's a stair, and it goes up into the daylight.
+          - label: Wait a little
+            then:
+              - The sun has all the time in the world.
+    else:
+      - ask: The anvil is warm, and it always will be. Set to work?
+        options:
+          - label: To the forge
+            then:
+              - forge: open
+          - label: Not now
+            then:
+              - You run your hand over the stone. Not one mark.
+
+noon-wall:
+  - A smith is hammering a piece of the sun. He's wearing an apron, and a very calm face.
+  - Tamsin: "'What is made at noon has nothing to hide. Let the smith put his name to it.'"
+
+smiths-shelf:
+  - if: '!smiths-shelf'
+    then:
+      - An apron, a crust of bread that has turned to stone, and two bars of yellow steel.
+      - sound: item
+      - { give: sunsteel, count: 2, once: smiths-shelf }
+    else:
+      - An apron, and a crust of bread that has turned to stone. Somebody meant to come back after lunch.
+
+noon-way-out:
+  - set: noon-way
+  - warp: [glass-dunes, 33, 47, down]

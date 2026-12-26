@@ -217,4 +217,46 @@ export const ZONES: readonly Zone[] = [
       { weight: 1, foes: ['firedamp', 'firedamp'] },
     ],
   },
+  {
+    id: 'long-sand',
+    steps: [22, 34],
+    background: 'long-sand',
+    groups: [
+      { weight: 3, foes: ['sand-skate', 'dust-devil'] },
+      { weight: 2, foes: ['glass-scorpion'] },
+      { weight: 2, foes: ['sand-skate', 'sand-skate'] },
+      { weight: 1, foes: ['dust-devil', 'dust-devil'] },
+    ],
+  },
+  {
+    id: 'glass-sea',
+    steps: [20, 32],
+    background: 'glass-sea',
+    groups: [
+      { weight: 3, foes: ['glass-scorpion', 'dust-devil'] },
+      { weight: 2, foes: ['glass-scorpion', 'sand-skate'] },
+      { weight: 1, foes: ['glass-scorpion', 'glass-scorpion'] },
+    ],
+  },
+  {
+    id: 'qasr-upper',
+    steps: [20, 32],
+    background: 'temple',
+    groups: [
+      { weight: 3, foes: ['hour-scarab', 'unravelled'] },
+      { weight: 2, foes: ['unravelled', 'unravelled'] },
+      { weight: 2, foes: ['stone-jackal'] },
+      { weight: 1, foes: ['hour-scarab', 'hour-scarab'] },
+    ],
+  },
+  {
+    id: 'qasr-lower',
+    steps: [20, 32],
+    background: 'temple',
+    groups: [
+      { weight: 3, foes: ['stone-jackal', 'hour-scarab'] },
+      { weight: 2, foes: ['stone-jackal', 'unravelled'] },
+      { weight: 2, foes: ['unravelled', 'hour-scarab', 'unravelled'] },
+    ],
+  },
 ];

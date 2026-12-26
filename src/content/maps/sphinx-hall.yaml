@@ -1,0 +1,59 @@
+id: sphinx-hall
+name: The Asking Place
+music: qasr
+ground: |2
+  EEEEEEEEEEEEEEEEEEEEEEEEEEE
+  EEEEEEEEEEEEEEEEEEEEEEEEEEE
+  EEEEEEEEEEEEEeEEEEEEEEEEEEE
+  EEEEEEEEEEEEEeEEEEEEEEEEEEE
+  EEEeeeeeeeeeeeeeeeeevvveEEE
+  EEEeeeeeeeeeeeeeeeeevvvvEEE
+  EEEeeeeeeeeeeeeeeeeevvvvEEE
+  EEEeeeeeeeeeeeeeeeeeevvvEEE
+  EEEeeeeeeeeeeeeeeeeeeeeeEEE
+  EEEeeeeeeeeeeeeeeeeeeeeeEEE
+  EEEeeeeeeeeeeeeeeeeeeeeeEEE
+  EEEeeeeeeeeeeeeeeeeeeeeeEEE
+  EEEeeeeeeeeeeeeeeeeeeeeeEEE
+  EEEeeeeeeeeeeeeeeeeeeeeeEEE
+  EEEeeeeeeeeeeeeeeeeeeeeeEEE
+  EEEvvvveeeeeeeeeeeeeeeeeEEE
+  EEEvvvvveeeeeeeeeeeeeeeeEEE
+  EEEvvvvveeeeeeeeeeeeeeeeEEE
+  EEEvvvveeeeeeeeeeeeeeeeeEEE
+  EEEeeeeeeeeeeeeeeeeeeeeeEEE
+  EEEEEEEEEEEEEeEEEEEEEEEEEEE
+  EEEEEEEEEEEEEeEEEEEEEEEEEEE
+place:
+  - { prop: sphinx-awake, at: [10, 9], when: '!beat-sphinx' }
+  - { prop: sphinx-asleep, at: [10, 9], when: beat-sphinx }
+  - { prop: sun-door, at: [13, 3], when: '!beat-sphinx' }
+  - { prop: sun-door-open, at: [13, 3], when: beat-sphinx }
+  - { prop: temple-pillar, at: [6, 7] }
+  - { prop: temple-pillar, at: [20, 7] }
+  - { prop: temple-pillar, at: [6, 12] }
+  - { prop: temple-pillar, at: [20, 12] }
+  - { prop: temple-pillar, at: [6, 17] }
+  - { prop: temple-pillar, at: [20, 17] }
+  - { prop: inscription-0, at: [5, 3] }
+  - { prop: inscription-1, at: [9, 3] }
+  - { prop: inscription-2, at: [17, 3] }
+  - { prop: inscription-3, at: [21, 3] }
+exits:
+  - { at: [13, 21], to: [qasr-lower, 37, 36, up] }
+  - { at: [13, 2], to: [noon-forge, 11, 16, up] }
+spots:
+  - { id: sphinx-0, at: [10, 10], on: search, script: sphinx }
+  - { id: sphinx-1, at: [11, 10], on: search, script: sphinx }
+  - { id: sphinx-2, at: [12, 10], on: search, script: sphinx }
+  - { id: sphinx-3, at: [13, 10], on: search, script: sphinx }
+  - { id: sphinx-4, at: [14, 10], on: search, script: sphinx }
+  - { id: sphinx-5, at: [15, 10], on: search, script: sphinx }
+  - { id: sphinx-greets-1, at: [13, 18], on: touch, script: sphinx-greets, when: '!met-sphinx' }
+  - { id: sphinx-greets-12, at: [12, 18], on: touch, script: sphinx-greets, when: '!met-sphinx' }
+  - { id: sphinx-greets-14, at: [14, 18], on: touch, script: sphinx-greets, when: '!met-sphinx' }
+  - { id: noon-door, at: [13, 3], on: search, script: noon-door, when: '!beat-sphinx' }
+  - { id: questions-0, at: [5, 3], on: search, script: questions }
+  - { id: questions-1, at: [9, 3], on: search, script: questions }
+  - { id: questions-2, at: [17, 3], on: search, script: questions }
+  - { id: questions-3, at: [21, 3], on: search, script: questions }

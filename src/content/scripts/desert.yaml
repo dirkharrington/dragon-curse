@@ -1,0 +1,455 @@
+# Chapter 4: the Long Sand, the camp under the nine palms, and the Sea of Glass
+
+# The Long Sand ---------------------------------------------------------------------------------
+
+first-sand:
+  - The road goes on for forty paces. Then it thinks better of it.
+  - Osric: "And how does anybody find their way out here?"
+  - Tamsin: "They sing it. Every well has a name, and every dune. You sing them in the right order, and then you're there."
+  - Wren: "And if somebody forgets a verse?"
+  - Tamsin: "Then he's IN the next one."
+  - set: first-sand
+
+sand-sign:
+  - '"DUNMARROW." The arrow points back the way you came. On the other side it says "NOT DUNMARROW".'
+
+stone-one:
+  - A stone, taller than Osric, and nobody knows who carried it here. A piece of a word is cut into it. "SE".
+  - if: '!stone-one'
+    then:
+      - Under it there is one line, as if somebody had begun to count.
+      - sound: secret
+      - set: stone-one
+      - if: heard-of-wind
+        then:
+          - Osric: "One down. I'll write it in the back of the book, where nobody looks."
+        else:
+          - Wren: "That isn't a word. That's what's left when you drop one."
+
+stone-two:
+  - A stone, taller than Osric. Lizards use it as a bed. A piece of a word is cut into it. "LI".
+  - if: '!stone-two'
+    then:
+      - Under it there are two lines.
+      - sound: secret
+      - set: stone-two
+      - if: '!heard-of-wind'
+        then:
+          - Osric: "Somebody went to a great deal of trouble for two letters."
+
+stone-three:
+  - A stone, taller than Osric, and warm on the side where the evening will be. A piece of a word is cut into it. "MA".
+  - if: '!stone-three'
+    then:
+      - Under it there are three lines.
+      - sound: secret
+      - set: stone-three
+      - if: '!heard-of-wind'
+        then:
+          - Tamsin: "Pieces of a name. People only cut a name up if they're afraid for it."
+
+saw-storm:
+  - look: down 2
+  - The desert ends here. A wall of sand stands from the ground up to the sky, and goes round and round, and howls.
+  - look: hero
+  - Osric: "Round it?"
+  - Wren: "I can't see any round."
+  - Tamsin: "It wasn't here four... It's not supposed to be here."
+  - if: '!heard-of-wind'
+    then:
+      - Tamsin: "The caravans rest at the Nine Palms, over in the east. If anybody knows what's the matter with it, they will."
+  - set: saw-storm
+
+storm-wall:
+  - The wall of sand howls. Whatever you say to it, it has already got louder than that.
+  - if: heard-of-wind
+    then:
+      - Osric: "It's got a name, and we haven't got all of it. I'd be cross as well."
+
+storm:
+  - music: none
+  - look: down 2
+  - The wall of sand stands there, and goes round and round, and howls.
+  - look: hero
+  - Osric: "SE. LI. MA. I've got all three. Somebody has to say it in one go, that's all."
+  - Wren: "And somebody has to MEAN it."
+  - They all look at the same person.
+  - ask: "What is the wind called?"
+    options:
+      - label: Selima
+        then:
+          - wait: 500
+          - Rowan: "Selima."
+          - He doesn't say it loudly. He says it as one says it to somebody who's got lost in a crowd.
+          - wait: 900
+          - The howling stops, right in the middle, the way people do when they've been called and can't believe it.
+          - sound: secret
+          - flash: 500
+          - set: wind-called
+          - wait: 700
+          - All that sand has to come down first. It takes its time.
+          - Then the wind goes once round your legs, and lies down like a cat.
+          - Wren: "That's the first word he's said all day. And look what it DID."
+          - Osric: "How do you do, Selima. We were beginning to worry."
+          - music: desert
+      - label: Limase
+        then:
+          - The wind throws a hatful of sand into your face. It has been called enough things.
+          - Tamsin: "They're numbered. One line, two lines, three lines."
+      - label: Maseli
+        then:
+          - The wind throws a hatful of sand into your face. It has been called enough things.
+          - Tamsin: "They're numbered. One line, two lines, three lines."
+
+baraka:
+  - if: well-named
+    then:
+      - Baraka: "Do you know what she said? She stood there and looked at it. Then she said, 'It's nice.'"
+      - Baraka: "NICE! Forty years, and it's NICE!"
+      - Nobody has ever been so proud of a word.
+    else:
+      - if: well-word
+        then:
+          - Wren: "Nour sends her love. And she knows what it's called."
+          - The spade stops. It's the first time today.
+          - Osric: "Enough."
+          - Baraka: "Yes, yes, in a minute. What's it called?"
+          - Osric: "Enough."
+          - wait: 700
+          - Baraka: "...Enough."
+          - He says it once more, to hear how it sits. Then he starts to laugh, and has to sit down, and there's a splash.
+          - wait: 500
+          - He's been up to the ankles in water. Since spring, probably. He was always looking up.
+          - sound: secret
+          - Baraka: "Here, take these. They kept getting in the way of the spade. Down there in the dark, and as warm as bread."
+          - { give: sunsteel, count: 2, once: well-named }
+          - if: well-named
+            then:
+              - Baraka: "And now I'm going to get my wife. She's thirsty. She said so."
+        else:
+          - if: '!met-baraka'
+            then:
+              - Sand comes flying out of a hole, one spadeful after the other. Most of it runs straight back in.
+              - Baraka: "Can't stop! If I stop, I'll feel my back!"
+              - Osric: "What's it going to be?"
+              - Baraka: "A well! For my wife! She wished for one!"
+              - Wren: "And how long have you been at it?"
+              - Baraka: "Not long! Forty years, in spring!"
+              - Baraka: "It only wants a name. Samira doesn't sing a well that hasn't got one, and nobody finds a well that isn't in the song."
+              - Baraka: "Nour would know a word. She's at the Nine Palms. She always knows a word."
+              - set: met-baraka
+            else:
+              - Baraka: "Have you asked Nour? No hurry! I've got plenty to do!"
+
+nour-well:
+  - Nour: "It's a little to the left of where I'd have put it."
+  - She has said this very quietly. She's holding his hand.
+
+dry-well:
+  - It goes a very long way down. Round the edge somebody has swept.
+
+good-well:
+  - '"ENOUGH", says a board on the edge. The water is cold, and tastes of iron and of patience.'
+  - ask: Rest here for a while?
+    options:
+      - label: Rest
+        then:
+          - sound: rest
+          - rest: everyone
+          - Baraka has stood beside you the whole time, and watched your faces.
+      - label: Go on
+        then:
+          - It'll still be here. That's the whole idea.
+
+well-tent:
+  - if: well-named
+    then:
+      - Two cups. Both of them are dirty.
+    else:
+      - Two cups. One of them has never been used.
+
+warm-ribs:
+  - if: '!ember-bones'
+    then:
+      - The ribs of a dragon, as high as a gate. They lie in the shade, and they're cold. The sand between them isn't.
+      - sound: secret
+      - { give: lost-ember, once: ember-bones }
+      - Tamsin: "They carry one under the tongue, all their lives. It's how they remember where they come from."
+      - Osric: "From books?"
+      - Tamsin: "From books."
+    else:
+      - The ribs of a dragon. The sand has made itself at home in there.
+
+skull:
+  - A skull, as long as a boat. It's very old, and it's smiling, but that may just be the shape.
+  - if: '!saw-skull'
+    then:
+      - Osric: "There's no ring here. No collar, nothing. This one belonged to nobody."
+      - set: saw-skull
+
+camel-lost:
+  - if: camel-asked
+    then:
+      - A camel lies in the sand and looks past you, like a duke who has been given the wrong table.
+      - ask: "What do you call him?"
+        options:
+          - label: Butterfly
+            then:
+              - One ear turns round.
+              - wait: 600
+              - He gets up, very slowly, so that nobody should think that he'd been waiting for it.
+              - sound: secret
+              - set: camel-found
+              - Then he walks off to the east. He knows the way. He's known it for three days.
+          - label: Thief
+            then:
+              - He chews.
+          - label: Stew
+            then:
+              - He spits. He's got a very good aim.
+              - Osric: "That was my good coat."
+          - label: Number Four
+            then:
+              - Four camels could be lying there. He would be none of them.
+    else:
+      - A camel lies in the sand. It looks at you as if it had been expecting somebody else.
+
+mirage-front:
+  - You walk up to the palms, and there aren't any. They're over there. They're always a little further over there.
+  - warp: [desert, 61, 9, left]
+
+tenth-palm:
+  - if: '!tenth-palm'
+    then:
+      - You come from behind. Nobody seems to have told the palms about that. They're still here.
+      - sound: secret
+      - set: tenth-palm
+  - warp: [tenth-palm, 10, 12, up]
+
+nobody:
+  - if: '!met-nobody'
+    then:
+      - Somebody: "You can see me."
+      - Wren: "Aren't we meant to?"
+      - Somebody: "Most people do, from a long way off. Then they come closer, and I'm further away."
+      - Osric: "And what's your name?"
+      - He thinks about it for so long that a date falls off the tree.
+      - Somebody: "I believe that's what it's about."
+      - Somebody: "But the water's real. Do sit down."
+      - sound: rest
+      - rest: everyone
+      - set: met-nobody
+  - if: '!nobody-gift'
+    then:
+      - Somebody: "Take this along. If I ever ask you for it, then I've remembered something."
+      - { give: date-stone, once: nobody-gift }
+    else:
+      - Somebody: "If anybody's looking for me, tell them to come from behind. From the front I'm no use at all."
+
+still-water:
+  - In the water you count ten palms, upside down. Round about it there are three.
+
+desert-chest-one:
+  - sound: chest
+  - { give: strong-potion, count: 3, once: desert-chest-one }
+
+desert-chest-two:
+  - sound: chest
+  - { give: frost-glass, count: 3, once: desert-chest-two }
+
+# Nine Palms --------------------------------------------------------------------------------------
+
+samira:
+  - if: '!heard-of-wind'
+    then:
+      - Samira: "Sit down first. You've been walking against the wind, and that makes people say silly things."
+      - Osric: "We're on our way to the temple in the south."
+      - Samira: "No, you aren't. There's a wind in the way."
+      - Wren: "Winds go away again."
+      - Samira: "This one always did. My mother sang to it, and it lay down and let us past. You have to call it by its name, that's all."
+      - Tamsin: "And what is it called?"
+      - Samira opens her mouth. Then she closes it again.
+      - wait: 700
+      - Samira: "There was a gentleman who drank tea with me. What a weight that must be, he said. A whole wind, and at my age. He offered to carry it for me."
+      - Samira: "It WAS heavy. And I was tired."
+      - Nobody says anything. Even the camels are looking somewhere else.
+      - Samira: "Since then it's been out there, looking for whoever used to call it."
+      - Samira: "But my grandmother didn't trust anybody, and me least of all. She cut the name into three stones, a piece in each. So that nobody could ever lose all of it."
+      - Osric: "I like your grandmother."
+      - Samira: "One stands in the north-west, one in the west, and one in the south-east. She was a tidy woman. She'll have numbered them."
+      - sound: secret
+      - set: heard-of-wind
+    else:
+      - if: '!wind-called'
+        then:
+          - Samira: "One in the north-west, one in the west, one in the south-east. I used to complain about the walk."
+        else:
+          - if: noon-struck
+            then:
+              - Samira: "So she asked you something, and you came out again. My mother always said, never answer anybody in the doorway. Go in, and sit down first."
+            else:
+              - Samira: "She was here last night. She knocked over the kettle, and then she sat down on my feet. She hasn't done that since I was eight."
+          - if: '!samira-thanked'
+            then:
+              - Samira: "This is for the one who called her. It was my grandmother's. She'd have found something to complain about, but she'd have given it to you."
+              - { give: windbound-robe, once: samira-thanked }
+            else:
+              - if: well-named
+                then:
+                  - Samira: "There's a new verse. Nothing rhymes with 'Enough'. I'm very pleased with it."
+
+qadir:
+  - if: [camel-asked, '!camel-found']
+    then:
+      - Qadir: "The camel? His name's Thief. Ask my sandwiches."
+    else:
+      - Qadir: "Everything on this carpet has crossed the Long Sand eleven times. I don't call it second-hand. I call it experienced."
+  - shop: qadir-carpet
+  - Qadir: "If it breaks, bring it back. I'll be somewhere else, but bring it back."
+
+bes:
+  - if: [camel-asked, '!camel-found']
+    then:
+      - Bes: "Stew. I call him Stew. It's a JOKE. He knows that it's a joke."
+      - Bes looks out into the sand for a while.
+      - Bes: "Do you think he knows that it's a joke?"
+    else:
+      - Bes: "Lentils. Yesterday it was lentils as well, but these are today's."
+  - ask: "There's room in the blue tent. Forty gold, and the lentils are free. Will you stay?"
+    by: Bes
+    options:
+      - label: Stay (40 gold)
+        then:
+          - pay: 40
+            then:
+              - sound: rest
+              - rest: everyone
+              - shrine: here
+              - Bes: "Good morning! It's lentils!"
+            else:
+              - Bes: "That isn't forty. Then have the lentils, at least. You can stand up with those."
+      - label: Not now
+        then:
+          - Bes: "It'll be lentils tomorrow too. I only say it so that you can look forward to it."
+
+lulu:
+  - if: '!camel-asked'
+    then:
+      - Lulu: "Have you seen a camel? He's this big. And he looks at you as if you'd forgotten his birthday."
+      - Lulu: "He ran away. They've been calling him for three days, and everybody calls him something else."
+      - ask: "Will you look for him?"
+        by: Lulu
+        options:
+          - label: We will
+            then:
+              - Lulu: "Then you'll need his REAL name. Come down here. It's a secret."
+              - She whispers it into Rowan's ear. He doesn't laugh, and that takes him a moment.
+              - Lulu: "He thinks that it isn't dignified. But it's what he comes to."
+              - set: camel-asked
+          - label: We can't
+            then:
+              - Lulu nods. She's used to it.
+    else:
+      - if: '!camel-found'
+        then:
+          - Lulu: "He always goes south-west when he's offended. And don't call him what Bes calls him!"
+        else:
+          - if: '!camel-thanked'
+            then:
+              - Lulu: "He's BACK! He came all by himself! Did you say it? Did he look insulted?"
+              - Wren: "Very."
+              - Lulu: "That's how he looks when he's happy!"
+              - { give: camel-bell, once: camel-thanked }
+              - Lulu: "It's his old bell. He's grown out of it. If you ring it, nobody comes, but you feel better."
+            else:
+              - Lulu: "I've told the others that they have to say it now. Papa said it. He went all red."
+
+nour:
+  - if: '!met-baraka'
+    then:
+      - Nour: "If you come past an old man with a spade, out in the west, tell him there's soup."
+    else:
+      - if: '!well-word'
+        then:
+          - Osric: "Your husband's looking for a word. For the well."
+          - Nour: "Oh, that well."
+          - Nour: "We'd been married for an hour. I said, 'It would be nice to have a well out here.' I was THIRSTY. It was something to say."
+          - Nour: "And he got up and fetched a spade. He's been digging for forty years, and he's never asked me whether that'll do."
+          - Wren: "Will it?"
+          - Nour: "Tell him it's enough."
+          - She stops. Then the corners of her mouth begin to move.
+          - Nour: "Wait. No. Yes! Tell him that's what it's CALLED."
+          - sound: secret
+          - set: well-word
+        else:
+          - Nour: "Tell him slowly. He's got sand in his ears."
+
+butterfly:
+  - Butterfly looks over the top of your head. He happens to be lying here because he feels like it.
+
+camels:
+  - A camel. It's thinking about something that you did once. It isn't angry, only disappointed.
+
+stew:
+  - This one carries the pots. He'd like it to be known that he's capable of more.
+
+campfire:
+  - Lentils. The pot is black, and nobody remembers what colour it was.
+
+tent-samira:
+  - Everything in here is packed and tied up, as if she were leaving in the morning. It's been like that since she stopped singing the way.
+  - if: wind-called
+    then:
+      - One bundle has been untied. There are red shoes in it.
+
+tent-qadir:
+  - Eleven carpets, one on top of the other. The one at the bottom has been waiting for a customer for eight years.
+
+tent-guests:
+  - Four mattresses and a jug of water. Somebody has put a flower in the jug. It's a thistle, but it's meant kindly.
+
+oasis-chest:
+  - sound: chest
+  - { give: mana-tonic, count: 4, once: oasis-chest }
+
+# The Sea of Glass --------------------------------------------------------------------------------
+
+new-glass:
+  - The sea doesn't move. It's sand, and it was so hot once that it ran. Then a wave stood still, and it has been standing there for two hundred years.
+  - Through the middle goes a road, black at the edges, and as straight as a ruler.
+  - Wren: "That's not two hundred years old. It's WARM."
+  - Rowan puts his hand on it. It's about as warm as an anvil in the evening.
+  - Osric: "He didn't want to get sand in his shoes."
+  - Tamsin: "He sat up there and pointed. And it had to breathe wherever he pointed."
+  - Wren: "You say that as if you'd seen it."
+  - Tamsin: "...One can imagine it."
+  - set: saw-glass
+
+glass-ribs:
+  - Another dragon. The sand ran together round it and grew hard, and so it's still lying just as it fell, with one wing over its face.
+  - if: '!saw-glass-dragon'
+    then:
+      - Osric: "That was the last war."
+      - Tamsin: "It wasn't a war. Somebody had called them, and they came."
+      - set: saw-glass-dragon
+
+glass-shoes:
+  - A pair of boots is standing in the glass, up to the laces. They're empty. Whoever it was, they were quick.
+
+noon-slab:
+  - A slab of stone with a ring in the middle. It doesn't move. Something has been pushed across it from below.
+
+noon-stairs:
+  - warp: [noon-forge, 18, 6, down]
+
+glass-chest-one:
+  - sound: chest
+  - { give: strong-potion, count: 3, once: glass-chest-one }
+
+glass-chest-two:
+  - sound: chest
+  - { give: noon-shield, once: glass-chest-two }
+
+glass-chest-three:
+  - sound: chest
+  - { give: sunsteel, once: glass-chest-three }

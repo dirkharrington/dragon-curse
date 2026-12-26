@@ -1,0 +1,101 @@
+id: oasis
+name: Nine Palms
+music: oasis
+ground: |2
+  DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+  DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+  DDDDDDDDDDDDDaDaaaaaaaaaaDDDDDDDDDDDDD
+  DDDDDDDDDDaaaaaaaaaaaaaaaaaaDDDDDDDDDD
+  DDDDDDDDaaaaaaaaaaaaaaaaaaaaaaDDDDDDDD
+  DDDDDDDaaaaaaaaaaaaaaaOOaaaaaaaDDDDDDD
+  DDDDDaaaaaaaaaOOOOOOOOOOOOOOaaaaDDDDDD
+  DDDDaaaaaaaaOOOOOOOOOOOOOOOOOOaaaDDDDD
+  DDDDaaaaaaaOOOOOOOOOOOOOOOOOOOOaaaaDDD
+  DDaaaaaaaaOOOOOOOOOOOOOOOOOOOOOOaaaDDD
+  DDaaaaaaaOOOOOOOOO~~~~~~~~OOOOOOOaaaDD
+  DDaaaaaaaOOOOOOOO~~~~~~~~~~OOOOOOOaaDD
+  DDaaaaaaOOOOOOOOO~~~~~~~~~~OOOOOOOaaaD
+  DDaaaaaaOOOOOOOOO~~~~~~~~~~OOOOOOOaaaD
+  aaaaaaaaaaaaaaOOO~~~~~~~~~~OOOOOOOaaaD
+  aaaaaaaaaaaaaaOOOO~~~~~~~~OOOOOOOOaaDD
+  DDaaaaaaOOOOOOOOOOOOOOOOOOOOOOOOOaaaaD
+  DDaaaaaaaOOOOOOOOOOOOOOOOOOOOOOOOaaaDD
+  DDDaaaaaaaOOOOOOOOOOOOOOOOOOOOOOaaaaDD
+  DDDaaaaaaaaOOOOOOOOOOOOOOOOOOOaaaaaDDD
+  DDDDDaaaaaaaOOOOOOOOOOOOOOOOOaaaaDDDDD
+  DDDDDaaaaaaaaaaOOOOOOOOOOOOaaaaaaDDDDD
+  DDDDDDDaaaaaaaaaaaOOOaaOaaaaaaaaDDDDDD
+  DDDDDDDDDaaaaaaaaaaaaaaaaaaaaDDDDDDDDD
+  DDDDDDDDDDDaaaaaaaaaaaaaaaaaDDDDDDDDDD
+  DDDDDDDDDDDDDaDaaaaaaaaaaDDDDDDDDDDDDD
+  DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+  DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+props: |2
+  ......................................
+  ......................................
+  ......................................
+  ......................................
+  ......................................
+  .........................r............
+  .............R...............Z........
+  .............t..........g.............
+  .................tt......Rg....Z......
+  ....................ttg..gt.R.........
+  ..Z............R.............t........
+  ......................................
+  ..............................tR......
+  ......................................
+  ......................................
+  ......................................
+  ..........g.....g.......t....R........
+  .................g...........tg.......
+  .............t..R...t.................
+  ..............t......gg.R.........r...
+  ....................t.................
+  ...........r..........................
+  ......................................
+  ..........Z...........................
+  ......................................
+  ......................................
+  ......................................
+  ......................................
+place:
+  - { prop: tent-red, at: [7, 6] }
+  - { prop: tent-blue, at: [26, 20] }
+  - { prop: tent-green, at: [18, 3] }
+  - { prop: shrine, at: [11, 18] }
+  - { prop: campfire, at: [16, 22] }
+  - { prop: tea-carpet, at: [13, 11] }
+  - { prop: bales, at: [30, 19] }
+  - { prop: bales, at: [10, 10] }
+  - { prop: water-skins, at: [30, 14] }
+  - { prop: camel, at: [6, 19] }
+  - { prop: camel-lying, at: [5, 21] }
+  - { prop: camel, at: [22, 21] }
+  - { prop: camel-lying, at: [8, 12], when: camel-found }
+  - { prop: chest, at: [34, 18], when: '!oasis-chest' }
+  - { prop: chest-open, at: [34, 18], when: oasis-chest }
+people:
+  - { id: samira, sprite: samira, at: [14, 12], script: samira }
+  - { id: qadir, sprite: qadir, at: [12, 9], script: qadir }
+  - { id: bes, sprite: bes, at: [17, 21], script: bes }
+  - { id: lulu, sprite: lulu, at: [8, 18], facing: left, script: lulu }
+  - { id: nour, sprite: nour, at: [31, 16], facing: left, script: nour, when: '!well-named' }
+exits:
+  - { at: [0, 14], to: [desert, 66, 20, left] }
+  - { at: [0, 15], to: [desert, 66, 21, left] }
+spots:
+  - { id: oasis-shrine, at: [11, 18], on: search, script: shrine }
+  - { id: butterfly, at: [8, 12], on: search, script: butterfly, when: camel-found }
+  - { id: butterfly-2, at: [9, 12], on: search, script: butterfly, when: camel-found }
+  - { id: camels-1, at: [6, 19], on: search, script: camels }
+  - { id: camels-2, at: [7, 19], on: search, script: camels }
+  - { id: camels-3, at: [5, 21], on: search, script: camels }
+  - { id: camels-4, at: [6, 21], on: search, script: camels }
+  - { id: stew, at: [22, 21], on: search, script: stew }
+  - { id: stew-2, at: [23, 21], on: search, script: stew }
+  - { id: campfire, at: [16, 22], on: search, script: campfire }
+  - { id: tent-samira, at: [20, 5], on: search, script: tent-samira }
+  - { id: tent-qadir, at: [9, 8], on: search, script: tent-qadir }
+  - { id: tent-guests, at: [28, 22], on: search, script: tent-guests }
+  - { id: oasis-chest, at: [34, 18], on: search, script: oasis-chest, when: '!oasis-chest' }

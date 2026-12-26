@@ -99,8 +99,8 @@ place:
   - { prop: old-tree, at: [21, 17], when: '!miners-home' }
   - { prop: old-tree-tags, at: [21, 17], when: miners-home }
   - { prop: market-stall, at: [17, 21] }
-  - { prop: portcullis, at: [22, 38] }
-  - { prop: portcullis, at: [23, 38] }
+  - { prop: portcullis, at: [22, 38], when: '!sand-open' }
+  - { prop: portcullis, at: [23, 38], when: '!sand-open' }
   - { prop: brass-lamp-ember, at: [4, 35], when: '!ember-lamp' }
   - { prop: brass-lamp, at: [4, 35], when: ember-lamp }
   - { prop: cart, at: [40, 24] }
@@ -127,6 +127,8 @@ people:
   - { id: crowd-5, sprite: clerk, at: [36, 22], facing: right, script: coming-home, when: [lift-runs, '!miners-home'] }
   - { id: crowd-6, sprite: kester, at: [35, 19], facing: right, script: coming-home, when: [lift-runs, '!miners-home'] }
 exits:
+  - { at: [22, 39], to: [desert, 33, 1, down] }
+  - { at: [23, 39], to: [desert, 34, 1, down] }
   - { at: [22, 0], to: [dunmarrow-mole, 14, 17, up] }
   - { at: [23, 0], to: [dunmarrow-mole, 15, 17, up] }
   - { at: [45, 20], to: [pit-head, 1, 13, right] }
@@ -143,8 +145,8 @@ spots:
   - { id: first-numbers-right, at: [23, 5], on: touch, script: first-numbers, when: '!chapter-four' }
   - { id: coming-home-1, at: [43, 20], on: touch, script: coming-home, when: [lift-runs, '!miners-home'] }
   - { id: coming-home-2, at: [43, 21], on: touch, script: coming-home, when: [lift-runs, '!miners-home'] }
-  - { id: sand-gate, at: [22, 38], on: search, script: sand-gate }
-  - { id: sand-gate-right, at: [23, 38], on: search, script: sand-gate }
+  - { id: sand-gate, at: [22, 38], on: search, script: sand-gate, when: '!sand-open' }
+  - { id: sand-gate-right, at: [23, 38], on: search, script: sand-gate, when: '!sand-open' }
   - { id: jar-bo, at: [3, 8], on: search, script: jar-bo }
   - { id: jar-by-side, at: [4, 7], on: search, script: jar-empty }
   - { id: cart-mab, at: [40, 24], on: search, script: cart-mab }

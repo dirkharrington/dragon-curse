@@ -4,9 +4,11 @@ import { house } from './house';
 import { RAMPS, type Colour, type Ramp } from './palette';
 import { limb, sculpt, type Ball, type Part } from './sculpt';
 import { buildTownProps } from './townProps';
+import { buildCaravanProps } from './caravanProps';
 import { buildCoastProps } from './coastProps';
 import { buildDesertProps } from './desertProps';
 import { buildMineProps } from './mineProps';
+import { buildTempleProps } from './templeProps';
 import { buildValeProps } from './valeProps';
 import { buildWoodProps } from './woodProps';
 
@@ -679,6 +681,7 @@ const ROOF_THATCH: Ramp = ['bark1', 'bark2', 'bark3', 'bark4'];
 
 /** Every picture that can stand on a map, by the name of its prop. */
 export function buildProps(): Record<string, Canvas> {
+  const desert = buildDesertProps();
   return {
     oak: oak(),
     pine: pine(),
@@ -741,7 +744,9 @@ export function buildProps(): Record<string, Canvas> {
     ...buildCastleProps(),
     ...buildWoodProps(),
     ...buildCoastProps(),
-    ...buildDesertProps(),
+    ...desert,
     ...buildMineProps(),
+    ...buildCaravanProps(desert['palm'] as Canvas),
+    ...buildTempleProps(),
   };
 }

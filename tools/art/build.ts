@@ -14,6 +14,7 @@ import { drawIcon } from './icon';
 import { fromPng, toPng } from './png';
 import { buildProps } from './props';
 import { buildShip } from './ship';
+import { buildTempleEnemies } from './templeEnemies';
 import { buildTiles } from './tiles';
 import { carve, titleScene } from './title';
 import { buildUi } from './ui';
@@ -29,7 +30,7 @@ export function drawSprites(): Record<string, Canvas> {
   return Object.fromEntries([
     ...named('prop', buildProps()),
     ...named('character', { ...buildCharacters(), ...buildShip() }),
-    ...named('enemy', { ...buildEnemies(), ...buildWoodEnemies(), ...buildCoastEnemies(), ...buildMineEnemies(), ...buildBosses() }),
+    ...named('enemy', { ...buildEnemies(), ...buildWoodEnemies(), ...buildCoastEnemies(), ...buildMineEnemies(), ...buildTempleEnemies(), ...buildBosses() }),
     ...named('backdrop', buildBackdrops()),
     ...Object.entries(buildUi()),
     ['ui/logo', carve(LOGO_TEXT, GLYPHS, 2)],

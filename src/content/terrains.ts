@@ -57,5 +57,14 @@ export const TERRAINS: readonly TerrainEntry[] = [
   { id: 'mine-wall', letter: 'G', kind: 'wall', walkable: false },
   { id: 'rails', letter: 'x', kind: 'blob', walkable: true },
   { id: 'chasm', letter: 'V', kind: 'blob', walkable: false },
+  // The desert, and the temple under it
+  { id: 'long-sand', letter: 'a', kind: 'plain', walkable: true },
+  { id: 'dune', letter: 'D', kind: 'wall', walkable: false },
+  { id: 'glass-sea', letter: 'z', kind: 'blob', walkable: true },
+  { id: 'glass-dune', letter: 'Z', kind: 'wall', walkable: false },
+  { id: 'oasis-grass', letter: 'O', kind: 'blob', walkable: true },
+  { id: 'temple-floor', letter: 'e', kind: 'plain', walkable: true },
+  { id: 'temple-wall', letter: 'E', kind: 'wall', walkable: false },
+  { id: 'sand-drift', letter: 'v', kind: 'blob', walkable: true },
   { id: 'void', letter: ' ', kind: 'plain', walkable: false },
 ];

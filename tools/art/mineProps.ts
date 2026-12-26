@@ -1,7 +1,8 @@
 import { GALLERY_NUMBERS } from '../../src/content/props';
 import { Canvas, dither, noise } from './canvas';
+import { smaller } from './creatureKit';
 import { ironmaw } from './mineEnemies';
-import type { Colour, Ramp } from './palette';
+import type { Ramp } from './palette';
 import { limb, sculpt } from './sculpt';
 
 const SHALE: Ramp = ['ink', 'dusk', 'stone0', 'stone1', 'stone2'];
@@ -131,15 +132,6 @@ const kettle = (): Canvas => {
   const canvas = new Canvas(18, 24).rect(5, 17, 8, 6, 'bark1').rect(6, 18, 6, 4, 'fire3').rect(8, 19, 2, 3, 'fire4').ellipse(9, 12, 6, 5, 'stone1').ellipse(8, 11, 4, 3, 'stone2').line(14, 11, 17, 8, 'stone1').line(4, 8, 9, 4, 'bark1').line(9, 4, 13, 8, 'bark1').rect(8, 6, 2, 2, 'stone3');
   return canvas.outline('ink').set(16, 4, 'stone3').set(15, 2, 'stone4').set(17, 1, 'stone3');
 };
-
-/** What the engine looks like from far enough away: the same, but smaller. */
-const smaller = (big: Canvas, share: number): Canvas =>
-  new Canvas(Math.round(big.width * share), Math.round(big.height * share)).paint((x, y): Colour | null => {
-    const [left, top] = [Math.floor(x / share), Math.floor(y / share)];
-    // Of the pixels that fall together, the brightest line wins over the ground behind it.
-    const near = [big.get(left, top), big.get(left + 1, top), big.get(left, top + 1), big.get(left + 1, top + 1)];
-    return near.filter((colour) => colour !== null && colour !== 'ink').length > 1 ? (near.find((colour) => colour !== null && colour !== 'ink') as Colour) : (near[0] as Colour | null);
-  });
 
 /** A hut for the person who works the winding wheel. */
 const smoke = (canvas: Canvas): Canvas => {

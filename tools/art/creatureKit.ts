@@ -1,4 +1,4 @@
-import type { Canvas } from './canvas';
+import { Canvas } from './canvas';
 import type { Colour, Ramp } from './palette';
 import { limb, type Part } from './sculpt';
 
@@ -17,3 +17,12 @@ export const toes = (ramp: Ramp, x: number, y: number, z: number, count = 3): Pa
     limb([x + index * 3.4, y, z, 1.5], [x + index * 3.4 - 2, y + 1.6, z + 1, 0.8]),
   ).flat(),
 });
+
+/** What something enormous looks like from far enough away: the same, but smaller. */
+export const smaller = (big: Canvas, share: number): Canvas =>
+  new Canvas(Math.round(big.width * share), Math.round(big.height * share)).paint((x, y): Colour | null => {
+    const [left, top] = [Math.floor(x / share), Math.floor(y / share)];
+    // Of the pixels that fall together, the brightest line wins over the ground behind it.
+    const near = [big.get(left, top), big.get(left + 1, top), big.get(left, top + 1), big.get(left + 1, top + 1)];
+    return near.filter((colour) => colour !== null && colour !== 'ink').length > 1 ? (near.find((colour) => colour !== null && colour !== 'ink') as Colour) : (near[0] as Colour | null);
+  });

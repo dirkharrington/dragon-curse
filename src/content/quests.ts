@@ -37,6 +37,8 @@ export const QUESTS: readonly Quest[] = [
       from('saw-dunmarrow', 'You have crossed the Grey Sound. In Dunmarrow he asked for the way to the mines.'),
       from('beat-ironmaw', 'He wanted to see whether people without names do as they are told. They did, for seven days.'),
       from('read-wall', 'The wall below the mines speaks of a temple in the desert. That is where he has gone.'),
+      from('tamsin-told', 'He is looking for a place where fire falls asleep, behind Frostgate. Captain Tarn in Saltwick knows the north.'),
+      from('asked-north', 'The ice has closed the way to Frostgate. In spring the Homeward sails north.'),
     ],
     // It ends with the last chapter.
     done: null,
@@ -149,9 +151,9 @@ export const QUESTS: readonly Quest[] = [
     notes: [
       from('heard-of-sunsteel', 'Dawnbrand is mended, but not finished. It wants sunsteel, from the desert behind Dunmarrow.'),
       from('read-wall', 'Under the temple of the sun lies iron that remembers it. The temple is in the desert, in the south.'),
+      from('noon-struck', 'Dawnbrand keeps the light of noon now. What it still lacks is not steel.'),
     ],
-    // It ends with the sunsteel, in chapter 4.
-    done: null,
+    done: flags('noon-struck'),
   },
   {
     id: 'twenty-three',
@@ -168,6 +170,23 @@ export const QUESTS: readonly Quest[] = [
       from('miners-home', 'All twenty-three are home, and each of them has been called by name.'),
     ],
     done: flags('miners-home'),
+  },
+  {
+    id: 'sea-of-glass',
+    name: 'The Sea of Glass',
+    from: 'Tamsin',
+    notes: [
+      from('sand-open', 'The temple lies far in the south, under the sand. Caravans rest at the Nine Palms, in the east.'),
+      from('heard-of-wind', 'The name of the wind is cut into three stones: one in the north-west, one in the west, one in the south-east.'),
+      { when: flags('heard-of-wind', 'stone-one', 'stone-two', 'stone-three'), text: 'You have all three pieces of the name. Say it to the wind, in the south.' },
+      from('wind-called', 'Selima has lain down. The way south is open.'),
+      from('saw-glass', 'A road of new glass leads through the old. At the end of it stands the gate of Qasr.'),
+      from('first-hours', 'In Qasr doors open where the light falls. The mirrors can be turned.'),
+      from('found-asking-place', 'Two floors down, somebody very large is breathing.'),
+      from('beat-sphinx', 'The Sphinx is asleep. Behind her lies the forge of the temple.'),
+      from('tamsin-told', "Tamsin was Vezarin's pupil. She will tell you the rest in Frostgate."),
+    ],
+    done: flags('tamsin-told'),
   },
   {
     id: 'hide-and-seek',
@@ -196,6 +215,28 @@ export const QUESTS: readonly Quest[] = [
       from('duchess-home', 'Twenty-four came home. Tull has always said so.'),
     ],
     done: flags('duchess-home'),
+  },
+  {
+    id: 'camel',
+    name: 'What He Comes To',
+    from: 'Lulu',
+    notes: [
+      from('camel-asked', 'A camel has run away, to the south-west. He only comes to his real name, and it is not a dignified one.'),
+      from('camel-found', 'The camel has gone home by himself. Lulu will want to hear about it.'),
+      from('camel-thanked', 'He lies at the Nine Palms and looks offended. Lulu says that he is happy.'),
+    ],
+    done: flags('camel-thanked'),
+  },
+  {
+    id: 'enough',
+    name: 'Forty Years in Spring',
+    from: 'Baraka',
+    notes: [
+      from('met-baraka', 'Baraka is digging a well for his wife, in the west. It needs a name. Nour is at the Nine Palms.'),
+      from('well-word', 'Nour has a word for the well. Take it to Baraka.'),
+      from('well-named', 'It is called Enough. There had been water in it for some time.'),
+    ],
+    done: flags('well-named'),
   },
   {
     id: 'three-names',

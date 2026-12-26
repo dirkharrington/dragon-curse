@@ -260,4 +260,56 @@ export const SECRETS: readonly Secret[] = [
       heard('beat-ironmaw', 'The fire of Ironmaw has gone out. What burned in it is still lying there.'),
     ],
   },
+  {
+    id: 'ember-bones',
+    name: 'Under the Tongue',
+    place: 'The Long Sand',
+    about: 'A dragon carried it for a whole life, and then for two hundred years more.',
+    found: 'ember-bones',
+    clues: [
+      rumour('In the desert lie the bones of dragons. At night the lizards all sleep beside the same ones.'),
+      heard('saw-skull', 'One skeleton in the north has no skull. It has kept something else.'),
+    ],
+  },
+  {
+    id: 'tenth-palm',
+    name: 'The Tenth Palm',
+    place: 'The Long Sand',
+    about: 'Three palms, a little water, and somebody who can only be met from behind.',
+    found: 'tenth-palm',
+    clues: [
+      rumour('Lulu counts the palms every evening, and sometimes there are ten.'),
+      heard('first-sand', 'In the north-east stand palms that take a step back when you come. They only watch the front.'),
+    ],
+  },
+  {
+    id: 'recipe-mirage',
+    name: 'The Other Smith',
+    place: 'Qasr',
+    about: 'The recipe for the temper Mirage, behind a door that opens for nothing.',
+    found: 'recipe-mirage',
+    clues: [
+      rumour('One smith of Qasr was never hit in his life. They always hit the other one.'),
+      heard('first-hours', 'There is a door with a moon on it. It opens when the light falls on nothing.'),
+    ],
+  },
+  {
+    id: 'ember-sundial',
+    name: 'Ten Past Four',
+    place: 'Qasr',
+    about: 'A shadow without a sun. Something warm was sitting inside the stone.',
+    found: 'ember-sundial',
+    clues: [rumour('Two floors below the sand it has been the same time for two thousand years.')],
+  },
+  {
+    id: 'letter-five',
+    name: 'The Fifth Letter',
+    place: 'Qasr',
+    about: 'An L, on the forehead of somebody who only wanted to stop thinking.',
+    found: 'fragment-sphinx',
+    clues: [
+      rumour('Somebody in the desert was asked a question, and has not slept since.'),
+      heard('beat-sphinx', 'The Sphinx is asleep. What glowed on her forehead lies between her paws.'),
+    ],
+  },
 ];

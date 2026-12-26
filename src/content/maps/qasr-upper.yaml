@@ -1,0 +1,180 @@
+id: qasr-upper
+name: The Hall of Hours
+music: qasr
+ground: |2
+  EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+  EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+  EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+  EEeeeeeEeeeeeEEEEEEEEEEEEEEEEEEEeeeeeeeeEE
+  EEeeeeeEeeeeeEEEEEEEEEEEEEEEEEEEeeeeeeeeEE
+  EEeeeeeEeeeeeEEEEEEEEEEEEEEEEEEEeeeeeeeeEE
+  EEeeeeeEeeeeeEEEEEEEEEEEEEEEEEEEeeeeeeeeEE
+  EEeeeeeEeeeeeEEEEEEEEEEEEEEEEEEEeeeeeeeeEE
+  EEEEeEEEEEeEEEEEEEEEEEEEEEEEEEEEEEEEEeEEEE
+  EEEEeEEEEEeEEEEEEEEEEEEEEEEEEEEEEEEEEeEEEE
+  EEEeeeeeeeeEEEvvvveeeeeeeeeeEEEeeeevvvvEEE
+  EEEeeeeeeeeEEEvvvvveeeeeeeeeEEEeeevvvvvEEE
+  EEEeeeeeeeeEEEvvvvveeeeeeeeeEEEeeeevvvvEEE
+  EEEeeeeeeeeEEEvvvveeeeeeeeeeEEEeeeevvvvEEE
+  EEEeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeEEE
+  EEEeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeEEE
+  EEEeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeEEE
+  EEEeeeeeeeeEEEeeeeeeeeeeeeeeEEEeeeeeeeeEEE
+  EEEeeeeeeeeEEEeeeeeeeeeeevvvEEEeeeeeeeeEEE
+  EEEeeeevvvvEEEeeeeeeeeeevvvvEEEeeeeeeeeEEE
+  EEEeeeevvvvEEEeeeeeeeeeevvvvEEEeeeeeeeeEEE
+  EEEeeeevvvvEEEeeeeeeeeeeevvvEEEeeeeeeeeEEE
+  EEEeeeevvvvEEEEEEEEEeeeEEEEEEEEeeeeeeeeEEE
+  EEEeeeeeeeeEEEEEEEEEeeeEEEEEEEEeeeeeeeeEEE
+  EEEEEEEEEeEEEEEEEEEEeeeEEEEEEEEEEeEEEEEEEE
+  EEEEEEEEEeEEEEEEEEEEeeeEEEEEEEEEEeEEEEEEEE
+  EEEEEEEEEeEEEEEeeeeeeeeeeeeEEEEEEeEEEEEEEE
+  EEEEeeeeeeeeeEEeeeeeeeeeeeeEEEeeeeeeeeEEEE
+  EEEEeeeeeeeeeEEeeeeeeeeeeeeEEEeeeeeeeeEEEE
+  EEEEvvvveeeeeEEeeeeeeeeeeeeEEEeevvvveeEEEE
+  EEEEvvvvveeeeEEeeeeevvveeeeEEEevvvvvveEEEE
+  EEEEvvvvveeeeEEeevvvvvvvveeEEEevvvvvveEEEE
+  EEEEvvvveeeeeEEevvvvvvvvvveEEEeevvvveeEEEE
+  EEEEEEEEEEEEEEEevvvvvvvvvveEEEEEEEEEEEEEEE
+  EEEEEEEEEEEEEEEeevvvvvvvveeEEEEEEEEEEEEEEE
+  EEEEEEEEEEEEEEEEEEEEEvEEEEEEEEEEEEEEEEEEEE
+  EEEEEEEEEEEEEEEEEEEEEeEEEEEEEEEEEEEEEEEEEE
+zones:
+  temple-floor: qasr-upper
+  sand-drift: qasr-upper
+place:
+  - { prop: sun-shaft, at: [20, 15] }
+  - { prop: mirror-lit, at: [21, 15], when: '!mirror-one' }
+  - { prop: mirror-turned-lit, at: [21, 15], when: mirror-one }
+  - { prop: beam-across, at: [7, 15], when: '!mirror-one' }
+  - { prop: beam-across, at: [8, 15], when: '!mirror-one' }
+  - { prop: beam-across, at: [9, 15], when: '!mirror-one' }
+  - { prop: beam-across, at: [10, 15], when: '!mirror-one' }
+  - { prop: beam-across, at: [11, 15], when: '!mirror-one' }
+  - { prop: beam-across, at: [12, 15], when: '!mirror-one' }
+  - { prop: beam-across, at: [13, 15], when: '!mirror-one' }
+  - { prop: beam-across, at: [14, 15], when: '!mirror-one' }
+  - { prop: beam-across, at: [15, 15], when: '!mirror-one' }
+  - { prop: beam-across, at: [16, 15], when: '!mirror-one' }
+  - { prop: beam-across, at: [17, 15], when: '!mirror-one' }
+  - { prop: beam-across, at: [18, 15], when: '!mirror-one' }
+  - { prop: beam-across, at: [19, 15], when: '!mirror-one' }
+  - { prop: beam-across, at: [20, 15], when: '!mirror-one' }
+  - { prop: beam-across, at: [22, 15], when: mirror-one }
+  - { prop: beam-across, at: [23, 15], when: mirror-one }
+  - { prop: beam-across, at: [24, 15], when: mirror-one }
+  - { prop: beam-across, at: [25, 15], when: mirror-one }
+  - { prop: beam-across, at: [26, 15], when: mirror-one }
+  - { prop: beam-across, at: [27, 15], when: mirror-one }
+  - { prop: beam-across, at: [28, 15], when: mirror-one }
+  - { prop: beam-across, at: [29, 15], when: mirror-one }
+  - { prop: beam-across, at: [30, 15], when: mirror-one }
+  - { prop: beam-across, at: [31, 15], when: mirror-one }
+  - { prop: beam-across, at: [32, 15], when: mirror-one }
+  - { prop: beam-across, at: [33, 15], when: mirror-one }
+  - { prop: beam-across, at: [34, 15], when: mirror-one }
+  - { prop: mirror-lit, at: [6, 15], when: ['!mirror-one', '!mirror-two'] }
+  - { prop: mirror-turned-lit, at: [6, 15], when: ['!mirror-one', mirror-two] }
+  - { prop: mirror, at: [6, 15], when: [mirror-one, '!mirror-two'] }
+  - { prop: mirror-turned, at: [6, 15], when: [mirror-one, mirror-two] }
+  - { prop: mirror-lit, at: [35, 15], when: [mirror-one, '!mirror-three'] }
+  - { prop: mirror-turned-lit, at: [35, 15], when: [mirror-one, mirror-three] }
+  - { prop: mirror, at: [35, 15], when: ['!mirror-one', '!mirror-three'] }
+  - { prop: mirror-turned, at: [35, 15], when: ['!mirror-one', mirror-three] }
+  - { prop: beam-down, at: [6, 10], when: ['!mirror-one', '!mirror-two'] }
+  - { prop: beam-down, at: [6, 11], when: ['!mirror-one', '!mirror-two'] }
+  - { prop: beam-down, at: [6, 12], when: ['!mirror-one', '!mirror-two'] }
+  - { prop: beam-down, at: [6, 13], when: ['!mirror-one', '!mirror-two'] }
+  - { prop: beam-down, at: [6, 14], when: ['!mirror-one', '!mirror-two'] }
+  - { prop: beam-down, at: [6, 16], when: ['!mirror-one', mirror-two] }
+  - { prop: beam-down, at: [6, 17], when: ['!mirror-one', mirror-two] }
+  - { prop: beam-down, at: [6, 18], when: ['!mirror-one', mirror-two] }
+  - { prop: beam-down, at: [6, 19], when: ['!mirror-one', mirror-two] }
+  - { prop: beam-down, at: [6, 20], when: ['!mirror-one', mirror-two] }
+  - { prop: beam-down, at: [6, 21], when: ['!mirror-one', mirror-two] }
+  - { prop: light-well, at: [6, 22] }
+  - { prop: beam-down, at: [35, 10], when: [mirror-one, mirror-three] }
+  - { prop: beam-down, at: [35, 11], when: [mirror-one, mirror-three] }
+  - { prop: beam-down, at: [35, 12], when: [mirror-one, mirror-three] }
+  - { prop: beam-down, at: [35, 13], when: [mirror-one, mirror-three] }
+  - { prop: beam-down, at: [35, 14], when: [mirror-one, mirror-three] }
+  - { prop: beam-down, at: [35, 16], when: [mirror-one, '!mirror-three'] }
+  - { prop: beam-down, at: [35, 17], when: [mirror-one, '!mirror-three'] }
+  - { prop: beam-down, at: [35, 18], when: [mirror-one, '!mirror-three'] }
+  - { prop: beam-down, at: [35, 19], when: [mirror-one, '!mirror-three'] }
+  - { prop: beam-down, at: [35, 20], when: [mirror-one, '!mirror-three'] }
+  - { prop: beam-down, at: [35, 21], when: [mirror-one, '!mirror-three'] }
+  - { prop: beam-down, at: [35, 22], when: [mirror-one, '!mirror-three'] }
+  - { prop: jackal, at: [35, 23] }
+  - { prop: sun-stone-lit, at: [6, 9], when: ['!mirror-one', '!mirror-two'] }
+  - { prop: sun-door-open, at: [4, 9], when: ['!mirror-one', '!mirror-two'] }
+  - { prop: sun-stone, at: [6, 9], when: mirror-one }
+  - { prop: sun-door, at: [4, 9], when: mirror-one }
+  - { prop: sun-stone, at: [6, 9], when: ['!mirror-one', mirror-two] }
+  - { prop: sun-door, at: [4, 9], when: ['!mirror-one', mirror-two] }
+  - { prop: moon-door-open, at: [10, 9], when: ['!mirror-one', mirror-two] }
+  - { prop: moon-door, at: [10, 9], when: mirror-one }
+  - { prop: moon-door, at: [10, 9], when: ['!mirror-one', '!mirror-two'] }
+  - { prop: sun-stone-lit, at: [35, 9], when: [mirror-one, mirror-three] }
+  - { prop: sun-door-open, at: [37, 9], when: [mirror-one, mirror-three] }
+  - { prop: sun-stone, at: [35, 9], when: '!mirror-one' }
+  - { prop: sun-door, at: [37, 9], when: '!mirror-one' }
+  - { prop: sun-stone, at: [35, 9], when: [mirror-one, '!mirror-three'] }
+  - { prop: sun-door, at: [37, 9], when: [mirror-one, '!mirror-three'] }
+  - { prop: stairs-down, at: [38, 4] }
+  - { prop: shrine, at: [17, 29] }
+  - { prop: inscription-0, at: [16, 9] }
+  - { prop: inscription-1, at: [18, 9] }
+  - { prop: inscription-2, at: [24, 9] }
+  - { prop: inscription-3, at: [26, 9] }
+  - { prop: temple-pillar, at: [15, 17] }
+  - { prop: temple-pillar, at: [26, 17] }
+  - { prop: temple-pillar, at: [15, 20] }
+  - { prop: temple-pillar, at: [26, 20] }
+  - { prop: temple-pillar, at: [17, 13] }
+  - { prop: temple-pillar, at: [25, 13] }
+  - { prop: temple-pillar-broken, at: [25, 28] }
+  - { prop: painted-coffin, at: [3, 12] }
+  - { prop: painted-coffin, at: [38, 19] }
+  - { prop: jackal, at: [18, 27] }
+  - { prop: jackal, at: [24, 27] }
+  - { prop: chest, at: [3, 4], when: '!qasr-chest-one' }
+  - { prop: chest-open, at: [3, 4], when: qasr-chest-one }
+  - { prop: chest, at: [5, 31], when: '!qasr-chest-two' }
+  - { prop: chest-open, at: [5, 31], when: qasr-chest-two }
+  - { prop: chest, at: [36, 31], when: '!qasr-chest-three' }
+  - { prop: chest-open, at: [36, 31], when: qasr-chest-three }
+  - { prop: inscription-1, at: [10, 2] }
+  - { prop: book-pile, at: [12, 5] }
+exits:
+  - { at: [21, 36], to: [glass-dunes, 26, 46, down] }
+spots:
+  - { id: mirror-one, at: [21, 15], on: search, script: mirror-one }
+  - { id: mirror-two, at: [6, 15], on: search, script: mirror-two }
+  - { id: mirror-three, at: [35, 15], on: search, script: mirror-three }
+  - { id: light-hole, at: [6, 22], on: search, script: light-hole }
+  - { id: sneezing-jackal, at: [35, 23], on: search, script: sneezing-jackal }
+  - { id: stone-6-9, at: [6, 9], on: search, script: sun-stone }
+  - { id: door-4-9-0, at: [4, 9], on: search, script: sun-door, when: mirror-one }
+  - { id: door-4-9-1, at: [4, 9], on: search, script: sun-door, when: ['!mirror-one', mirror-two] }
+  - { id: door-10-9-0, at: [10, 9], on: search, script: moon-door, when: mirror-one }
+  - { id: door-10-9-1, at: [10, 9], on: search, script: moon-door, when: ['!mirror-one', '!mirror-two'] }
+  - { id: stone-35-9, at: [35, 9], on: search, script: sun-stone }
+  - { id: door-37-9-0, at: [37, 9], on: search, script: sun-door, when: '!mirror-one' }
+  - { id: door-37-9-1, at: [37, 9], on: search, script: sun-door, when: [mirror-one, '!mirror-three'] }
+  - { id: qasr-down, at: [38, 4], on: touch, script: qasr-down }
+  - { id: first-hours-20, at: [20, 23], on: touch, script: first-hours, when: '!first-hours' }
+  - { id: first-hours-21, at: [21, 23], on: touch, script: first-hours, when: '!first-hours' }
+  - { id: first-hours-22, at: [22, 23], on: touch, script: first-hours, when: '!first-hours' }
+  - { id: qasr-shrine, at: [17, 29], on: search, script: shrine }
+  - { id: wall-name, at: [16, 9], on: search, script: wall-name }
+  - { id: wall-shadow, at: [18, 9], on: search, script: wall-shadow }
+  - { id: wall-fire, at: [24, 9], on: search, script: wall-fire }
+  - { id: wall-wind, at: [26, 9], on: search, script: wall-wind }
+  - { id: coffin-one, at: [3, 13], on: search, script: coffin }
+  - { id: coffin-two, at: [38, 20], on: search, script: coffin }
+  - { id: qasr-chest-one, at: [3, 4], on: search, script: qasr-chest-one, when: '!qasr-chest-one' }
+  - { id: qasr-chest-two, at: [5, 31], on: search, script: qasr-chest-two, when: '!qasr-chest-two' }
+  - { id: qasr-chest-three, at: [36, 31], on: search, script: qasr-chest-three, when: '!qasr-chest-three' }
+  - { id: recipe-mirage, at: [10, 2], on: search, script: recipe-mirage }
+  - { id: moon-table, at: [12, 5], on: search, script: moon-table }

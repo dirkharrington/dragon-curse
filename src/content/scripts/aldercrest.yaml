@@ -236,12 +236,36 @@ fenn:
         else:
           - Fenn: "Bring me five of them, at the same time. When five lie in one room, they do something. I would pay well to see it."
     else:
-      - Fenn: "Listen. They do it whenever nobody talks. I have hardly said a word for days."
+      - if: '!fenn-ten'
+        then:
+          - take: lost-ember
+            count: 5
+            then:
+              - Fenn: "Five more. FIVE more! Put them down. Not so close together. No. Closer."
+              - The five on the velvet stop humming, as people do when a door opens.
+              - wait: 700
+              - sound: secret
+              - flash: 400
+              - Then all ten begin at once, and there are two voices.
+              - Fenn: "They were only ever singing HALF of it. All those years, in stoves and in bones, and each of them was humming its half."
+              - set: fenn-ten
+              - Fenn: "I've worn this for thirty years, in case one of them jumped at me. Take it. I want to hear them without it."
+              - give: fenns-waistcoat
+              - Fenn: "Ten to go. If there's a third voice, I shall have to buy a chair."
+            else:
+              - Fenn: "Listen. They do it whenever nobody talks. I have hardly said a word for days."
+              - Fenn: "Five more, all at once, and I believe they will manage a second voice."
+        else:
+          - Fenn: "Ssh. The low one has just come in again."
 
 ember-cases:
   - if: fenn-five
     then:
-      - Five embers glow on velvet and hum to themselves. Fifteen cushions are waiting.
+      - if: fenn-ten
+        then:
+          - Ten embers glow on velvet and hum in two voices. Ten cushions are waiting.
+        else:
+          - Five embers glow on velvet and hum to themselves. Fifteen cushions are waiting.
     else:
       - Twenty velvet cushions, and not one ember. Each cushion has a name on it. Most of the names are his own guesses.
 
