@@ -2,7 +2,7 @@ import type { Command, GameEvent } from '../../core/state/events';
 import { lookup } from '../../core/state/lookup';
 import { isFree, leaderOf, type GameState } from '../../core/state/state';
 import { directionTo, stepFrom, type Direction, type Point } from '../../core/world/direction';
-import { musicOf, personInFront, visibleActors } from '../../core/world/explore';
+import { isSlippery, musicOf, personInFront, visibleActors } from '../../core/world/explore';
 import type { WorldMap } from '../../core/world/map';
 import type { Hero } from '../../core/party/hero';
 import type { GameContent } from '../../content/types';
@@ -13,6 +13,8 @@ import { cameraScroll, isBoxOnTop, TILE_SIZE } from './view';
 
 /** How long one step takes. */
 export const STEP_MS = 160;
+/** How long it takes to slide over one square of ice. */
+export const SLIDE_MS = 100;
 /** How long the screen stays dark while the party rests. */
 export const REST_MS = 900;
 
@@ -109,6 +111,19 @@ const WALK_CYCLE = [1, 0, 2, 0] as const;
 const frameOf = (steps: number, progress: number): Figure['frame'] =>
   WALK_CYCLE[(steps % 2) * 2 + (progress < 0.5 ? 0 : 1)] as Figure['frame'];
 
+/** One square further, on foot or over ice. */
+interface Step {
+  readonly from: Point;
+  readonly to: Point;
+  readonly ms: number;
+  readonly isSlide: boolean;
+  elapsed: number;
+}
+
+/** How much of a step is done. */
+const progressOf = (step: Step | null): number =>
+  step === null ? 1 : Math.min(1, step.elapsed / step.ms);
+
 /** Somebody else who walks because the story says so. */
 interface Stroll {
   readonly actorId: string;
@@ -161,7 +176,11 @@ export class FieldModel {
   /** The map on the screen, which the rules leave a moment before the hero does. */
   #mapId: string;
   #queue: GameEvent[];
-  #step: { readonly from: Point; readonly to: Point; elapsed: number } | null = null;
+  #step: Step | null = null;
+  /** What is left of a moment after the end of a step, for the next one. */
+  #spare = 0;
+  /** Whether the latest step was a slide, which makes a sound only where it begins. */
+  #wasSliding = false;
   /** The squares that the hero has left, the latest one first. The companions stand on them. */
   #trail: readonly Point[] = [];
   #waiting = 0;
@@ -233,7 +252,7 @@ export class FieldModel {
   /** The hero, or the ship at sea, part of the way between two squares while moving. */
   get hero(): Figure {
     const { position, steps } = this.state;
-    const progress = this.#step === null ? 1 : Math.min(1, this.#step.elapsed / STEP_MS);
+    const progress = progressOf(this.#step);
     const { from, to } = this.#step ?? { from: position, to: position };
     return {
       id: 'hero',
@@ -244,7 +263,7 @@ export class FieldModel {
       x: (from.x + (to.x - from.x) * progress) * TILE_SIZE,
       y: (from.y + (to.y - from.y) * progress) * TILE_SIZE,
       facing: position.facing,
-      frame: this.#step === null ? 0 : frameOf(steps, progress),
+      frame: this.#step === null || this.#step.isSlide ? 0 : frameOf(steps, progress),
       ...(this.map.travel === 'ship' ? { isAfloat: true } : {}),
     };
   }
@@ -258,11 +277,11 @@ export class FieldModel {
       return [];
     }
     const { party, position, steps } = this.state;
-    const progress = this.#step === null ? 1 : Math.min(1, this.#step.elapsed / STEP_MS);
+    const progress = progressOf(this.#step);
     return this.#trail.slice(0, party.length - 1).map((to, index) => {
       const from = this.#trail[index + 1] ?? to;
       const front = this.#trail[index - 1] ?? position;
-      const isWalking = this.#step !== null && from !== to;
+      const isWalking = this.#step !== null && from !== to && !this.#isIce(from);
       const { id } = party[index + 1] as Hero;
       return {
         id: `follower-${id}`,
@@ -273,6 +292,11 @@ export class FieldModel {
         frame: isWalking ? frameOf(steps, progress) : 0,
       };
     });
+  }
+
+  /** Whether somebody slides away from a square. */
+  #isIce(at: Point): boolean {
+    return isSlippery(this.session.content, this.map, at);
   }
 
   /** Everyone else on the map. */
@@ -363,7 +387,7 @@ export class FieldModel {
       this.#wish = input.cancel ? 'menu' : 'talk';
     }
     const isPausing = this.#waiting > 0;
-    const spare = this.#walk(ms);
+    this.#walk(ms);
     this.#lead(ms);
     this.#glance = {
       x: approach(this.#glance.x, this.#goal.x, ms * GLANCE_SPEED),
@@ -387,26 +411,27 @@ export class FieldModel {
         this.#isSaveDue = false;
         signals.push({ type: 'saveDue' });
       }
-      this.#act(input, pace.encounterRate, spare, signals);
+      this.#act(input, pace.encounterRate, signals);
     }
     if (this.#step === null) {
       this.#wish = null;
+      this.#wasSliding = false;
     }
+    this.#spare = 0;
     return signals;
   }
 
-  /** Moves the hero along. Returns the time left over after finishing a step. */
-  #walk(ms: number): number {
-    if (this.#step === null) {
-      return 0;
+  /** Moves the hero along. The time left over after a step goes into the next one, so that it stays smooth. */
+  #walk(ms: number): void {
+    const step = this.#step;
+    if (step === null) {
+      return;
     }
-    this.#step.elapsed += ms;
-    if (this.#step.elapsed < STEP_MS) {
-      return 0;
+    step.elapsed += ms;
+    if (step.elapsed >= step.ms) {
+      this.#spare = step.elapsed - step.ms;
+      this.#step = null;
     }
-    const spare = this.#step.elapsed - STEP_MS;
-    this.#step = null;
-    return spare;
   }
 
   /** Moves somebody else along. The script goes on when they have arrived. */
@@ -433,7 +458,7 @@ export class FieldModel {
     this.#goal = AT_HERO;
   }
 
-  #act(input: FieldInput, encounterRate: number, spare: number, signals: FieldSignal[]): void {
+  #act(input: FieldInput, encounterRate: number, signals: FieldSignal[]): void {
     if (input.cancel || this.#wish === 'menu') {
       signals.push({ type: 'menuOpened' });
       return;
@@ -447,10 +472,6 @@ export class FieldModel {
       return;
     }
     this.#play(signals);
-    if (this.#step !== null) {
-      // Carry the spare time over, so that walking on stays smooth.
-      (this.#step as { elapsed: number }).elapsed = Math.min(spare, STEP_MS - 1);
-    }
   }
 
   #talk(
@@ -518,11 +539,19 @@ export class FieldModel {
 
   #show(event: GameEvent, signals: FieldSignal[]): void {
     switch (event.type) {
-      case 'moved':
+      case 'moved': {
+        const { from, to } = event;
+        const isSlide = this.#isIce(from);
+        const ms = isSlide ? SLIDE_MS : STEP_MS;
         this.#bumped = null;
-        this.#trail = [event.from, ...this.#trail].slice(0, this.state.party.length);
-        this.#step = { from: event.from, to: event.to, elapsed: 0 };
+        this.#trail = [from, ...this.#trail].slice(0, this.state.party.length);
+        this.#step = { from, to, ms, isSlide, elapsed: Math.min(this.#spare, ms - 1) };
+        if (isSlide && !this.#wasSliding) {
+          signals.push({ type: 'sound', soundId: 'slide' });
+        }
+        this.#wasSliding = isSlide;
         break;
+      }
       case 'blocked':
         // One bump for each time the player walks into something.
         if (this.#bumped !== event.direction) {

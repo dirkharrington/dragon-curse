@@ -41,6 +41,8 @@ describe('parseMap', () => {
   it('is crossed on foot unless it says otherwise', () => {
     expect(map(BARE).travel).toBe('foot');
     expect(map(`${BARE}travel: ship\n`).travel).toBe('ship');
+    expect(map(BARE).weather).toBeNull();
+    expect(map(`${BARE}weather: snow\n`).weather).toBe('snow');
   });
 
   it('adds props that depend on the story', () => {

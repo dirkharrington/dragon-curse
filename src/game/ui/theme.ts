@@ -20,6 +20,7 @@ export const THEME = {
     accent: tint('fire4'),
     better: tint('leaf4'),
     worse: tint('fire3'),
+    cold: tint('sky3'),
   },
   gauge: {
     height: 2,
@@ -92,9 +93,10 @@ export const THEME = {
     },
     /** How many lines of skills and items fit above the party. */
     lines: 5,
-    /** How far an enemy leaps when it attacks, and shakes when it is hit. */
+    /** How far an enemy leaps when it attacks, shakes when it is hit, and hovers above the ground. */
     leap: 7,
     shake: 4,
+    flight: 14,
     /** How far a number floats up, from an enemy and from a hero, who must not be mistaken for the one above. */
     rise: { foes: 14, party: 5 },
   },
@@ -110,9 +112,15 @@ export const THEME = {
     /** The hero stands in front of the companions when they pass each other. */
     follower: 0.45,
     person: 0.5,
+    weather: 19_000,
     prompt: 20_000,
     hud: 30_000,
     float: 40_000,
+  },
+  /** What falls from the sky: how it looks, and how far it falls and drifts in a second. */
+  weather: {
+    snow: { colours: [tint('stone4'), tint('stone4'), tint('stone3')], fall: 26, drift: 9 },
+    ash: { colours: [tint('stone1'), tint('stone2'), tint('fire2')], fall: 14, drift: 16 },
   },
   /** How dark shadows are, and what lies behind a page or behind a question on it. */
   alpha: { shadow: 0.45, veil: 0.92, dim: 0.6 },

@@ -1,0 +1,27 @@
+import Phaser from 'phaser';
+
+import type { Point } from '../../core/world/direction';
+import type { Weather } from '../../core/world/map';
+import { flakesAt } from '../presenters/weather';
+import { THEME } from './theme';
+
+/** Whatever falls from the sky, in front of everybody on the map. */
+export class WeatherLayer extends Phaser.GameObjects.Graphics {
+  constructor(scene: Phaser.Scene) {
+    super(scene);
+    this.setScrollFactor(0).setDepth(THEME.depth.weather);
+    scene.add.existing(this);
+  }
+
+  /** Draws the sky at a moment, seen from where the camera is. */
+  show(weather: Weather | null, ms: number, scroll: Point): void {
+    this.clear();
+    if (weather === null) {
+      return;
+    }
+    const { colours, ...speed } = THEME.weather[weather];
+    for (const { x, y, size, shade } of flakesAt(ms / 1000, speed, scroll)) {
+      this.fillStyle(colours[Math.floor(shade * colours.length)] as number).fillRect(x, y, size, size);
+    }
+  }
+}

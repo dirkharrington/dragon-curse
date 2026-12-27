@@ -9,7 +9,7 @@ import {
   type Riddle,
 } from '../../src/core/battle/battle';
 import { ATTACK, STATUS_RULES, type Element, type Skill, type Status } from '../../src/core/battle/effects';
-import { traitsOf, type Traits } from '../../src/core/forge/tempers';
+import { getsUp, liftOf, traitsOf, type Traits } from '../../src/core/forge/tempers';
 import { canPay, gearPlaces, missingFor, nextUpgrade, pieceAt, type GearPlace, type Price } from '../../src/core/forge/forge';
 import { countOf, type Gear, type Material, type Potion } from '../../src/core/items/bag';
 import { canWear, worksIn } from '../../src/core/items/use';
@@ -125,18 +125,6 @@ interface Moment {
   readonly isBare: boolean;
 }
 
-/** Whether a part of a skill gets to somebody in the air, and how much it counts up there. */
-const liftOf = (effect: Skill['effects'][number], traits: Traits): number => {
-  if (effect.type !== 'strike' && effect.type !== 'blast') {
-    return 0;
-  }
-  const isStrike = effect.type === 'strike';
-  if ((effect.element ?? (isStrike ? traits.element : null)) === 'storm') {
-    return 2;
-  }
-  return !isStrike || traits.reaches || effect.reaches === true ? 1 : 0;
-};
-
 /** What every part of a skill does to an enemy, as well as a player can guess it, and with what. */
 const harms = (
   skill: Skill,
@@ -146,6 +134,9 @@ const harms = (
   { phase, isBare }: Moment,
 ): readonly { readonly amount: number; readonly element: Element | null }[] => {
   const { steel = 1, magic = 1, high } = phase ?? {};
+  if (high !== undefined && !getsUp(skill.effects, traits)) {
+    return [];
+  }
   return skill.effects.flatMap((effect) => {
     if (effect.type !== 'strike' && effect.type !== 'blast') {
       return [];
@@ -156,8 +147,7 @@ const harms = (
         ? Math.max(1, power.attack / 2 - enemy.defence / 4) * effect.power * steel
         : (effect.amount + effect.perWisdom * power.wisdom) * magic;
     const isOpen = isBare || (effect.type === 'strike' && traits.pierces);
-    const passes =
-      high !== undefined && liftOf(effect, traits) === 0 ? 0 : isOpen ? 1 : (enemy.scales ?? 1);
+    const passes = isOpen ? 1 : (enemy.scales ?? 1);
     const match = (element === null ? undefined : enemy.elements[element]) ?? 1;
     return [{ element, amount: force * passes * match }];
   });

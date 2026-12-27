@@ -63,16 +63,17 @@ export class HeroRow extends Phaser.GameObjects.Container {
 
   /** Shows a hero. The marked one is the one the cursor is on, or whose turn it is. */
   show(card: HeroCard, mark: 'cursor' | 'active' | null): this {
-    const { name, level, hp, maxHp, mp, maxMp, ailments, isShielded } = card;
+    const { name, level, hp, maxHp, mp, maxMp, ailments, isShielded, isFrozen } = card;
+    const plain = isFrozen ? 'cold' : 'normal';
     this.#cursor.setVisible(mark === 'cursor');
     this.#shield.setVisible(isShielded && mark !== 'cursor');
-    this.#name.setText(name).setTone(hp === 0 ? 'quiet' : mark === null ? 'normal' : 'accent');
-    this.#hp.setText(`HP ${hp}/${maxHp}`).setTone(hp === 0 ? 'worse' : 'normal');
-    this.#mp.setText(`MP ${mp}/${maxMp}`);
+    this.#name.setText(name).setTone(hp === 0 ? 'quiet' : mark === null ? plain : 'accent');
+    this.#hp.setText(`HP ${hp}/${maxHp}`).setTone(hp === 0 ? 'worse' : plain);
+    this.#mp.setText(`MP ${mp}/${maxMp}`).setTone(plain);
     this.#hpGauge.show(hp / maxHp);
     this.#mpGauge.show(maxMp === 0 ? 0 : mp / maxMp);
     if (this.layout === 'wide') {
-      this.#end.setText(hp === 0 ? FALLEN : ailments.join(' ')).setTone('worse');
+      this.#end.setText(hp === 0 ? FALLEN : ailments.join(' ')).setTone(isFrozen ? 'cold' : 'worse');
     } else {
       this.#end.setText(`Level ${level}`);
     }

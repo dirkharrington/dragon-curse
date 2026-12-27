@@ -72,11 +72,11 @@ export function surveyIce(content: GameContent, map: WorldMap, starts: readonly 
   // A node is a square at a moment.
   const seen = new Set<number>();
   const queue: number[] = [];
-  const cameFrom = new Map<number, number[]>();
+  const cameFrom = Array.from({ length: moments.length * size }, (): number[] => []);
   const waysOut: number[] = [];
   const add = (node: number, from: number | null): void => {
     if (from !== null) {
-      cameFrom.set(node, [...(cameFrom.get(node) ?? []), from]);
+      (cameFrom[node] as number[]).push(from);
     }
     if (!seen.has(node)) {
       seen.add(node);
@@ -119,7 +119,7 @@ export function surveyIce(content: GameContent, map: WorldMap, starts: readonly 
 
   const saved = new Set(waysOut);
   for (let node = waysOut.pop(); node !== undefined; node = waysOut.pop()) {
-    for (const before of cameFrom.get(node) ?? []) {
+    for (const before of cameFrom[node] as number[]) {
       if (!saved.has(before)) {
         saved.add(before);
         waysOut.push(before);

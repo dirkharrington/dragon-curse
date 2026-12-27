@@ -9,6 +9,7 @@ import {
   FieldModel,
   messageOf,
   REST_MS,
+  SLIDE_MS,
   STEP_MS,
   type FieldInput,
   type FieldSignal,
@@ -90,6 +91,55 @@ describe('walking', () => {
     model.arrive();
     expect(model.isFree).toBe(true);
     expect(model.hero).toMatchObject({ x: 16, y: 16, facing: 'up' });
+  });
+});
+
+describe('ice', () => {
+  const pond = map(`
+id: pond
+name: Pond
+music: calm
+ground: |2
+  ,----,
+  ,,,,,,
+`);
+  const world = makeContent({ maps: { ...makeContent().maps, pond } });
+  const onPond = (x: number, facing: 'left' | 'right' = 'right') => ({
+    position: { mapId: 'pond', x, y: 0, facing },
+    party: ['rowan', 'wren'].map((id) => newHero(world, id)),
+  });
+
+  it('is slid over in one go, faster than on foot and without moving the feet', () => {
+    const { model, run } = start(onPond(0), [], world);
+    run(16, go('right'));
+    // The first step is a step like any other.
+    run(STEP_MS / 4);
+    expect(model.hero.frame).not.toBe(0);
+    expect(sounds(run((STEP_MS * 3) / 4))).toEqual(['slide']);
+    run(SLIDE_MS / 4);
+    expect(model.hero).toMatchObject({ x: 20, frame: 0 });
+    // The first companion still comes over the snow.
+    expect(model.followers[0]?.frame).not.toBe(0);
+    expect(model.isFree).toBe(false);
+    expect(sounds(run(SLIDE_MS))).toEqual([]);
+    expect(model.hero).toMatchObject({ x: 36, frame: 0 });
+    expect(model.followers[0]).toMatchObject({ x: 20, frame: 0 });
+    run(SLIDE_MS);
+    run(SLIDE_MS);
+    run(SLIDE_MS);
+    expect(model.hero.x).toBe(80);
+    expect(model.isFree).toBe(true);
+  });
+
+  it('makes its sound again with the next slide', () => {
+    const { run } = start(onPond(5, 'left'), [], world);
+    run(16, go('left'));
+    expect(sounds(run(STEP_MS))).toEqual(['slide']);
+    for (let square = 0; square < 4; square += 1) {
+      run(SLIDE_MS);
+    }
+    run(16, go('right'));
+    expect(sounds(run(STEP_MS))).toEqual(['slide']);
   });
 });
 

@@ -370,6 +370,18 @@ exits:
       'enemy Rat: names the skill "howl", which does not exist',
     ],
     [
+      'somebody in the air without a picture',
+      wild({ enemies: { ...base.enemies, Rat: { ...rat, phases: { rounds: 2, list: [{ ...night, high: 3 }] } } } }),
+      'enemy Rat: has no picture for when it is in the air',
+    ],
+    [
+      'frost without a warning',
+      wild({
+        skills: { ...base.skills, attack: { ...base.skills['attack'], effects: [{ type: 'afflict', status: 'frozen', chance: 1 }] } as never },
+      }),
+      'enemy Rat: freezes somebody with "attack" and without a warning',
+    ],
+    [
       'goods without a price',
       wild({ shops: { stall: { id: 'stall', name: 'Stall', stock: ['hammer'] } } }),
       'shop stall: sells "hammer", which has no price',

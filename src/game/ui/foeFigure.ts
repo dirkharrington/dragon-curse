@@ -18,6 +18,8 @@ const WORDS_DROP = 8;
 const PLATE_EDGE = 3;
 /** Room for the tallest mark above the head. */
 const MARK_HEIGHT = 18;
+/** How small the shadow of somebody in the air is, compared with one on the ground. */
+const FAR_SHADOW = 0.7;
 
 /** One enemy on the battlefield, with everything that can happen to it. */
 export class FoeFigure extends Phaser.GameObjects.Container {
@@ -28,7 +30,12 @@ export class FoeFigure extends Phaser.GameObjects.Container {
   readonly #ailments: Label;
   /** What lies behind these words, because the enemy itself may be pale. */
   readonly #plate: Phaser.GameObjects.Graphics;
-  readonly #top: number;
+  readonly #shadow: Phaser.GameObjects.Image;
+  /** How wide the enemy is on the ground. */
+  readonly #breadth: number;
+  /** How far above the floor the feet are. */
+  #flight = 0;
+  #top = 0;
 
   /** @param lowest Where the windows below the enemies begin. Words about this one stay above that. */
   constructor(
@@ -43,20 +50,20 @@ export class FoeFigure extends Phaser.GameObjects.Container {
     this.#picture = new Phaser.GameObjects.Image(scene, 0, 0, 'sprites', `enemy/${enemyId}`);
     this.#picture.setOrigin(0.5, 1);
     const { width, height } = this.#picture;
+    this.#breadth = width;
     this.setY(Math.max(LAYOUT.floor, LAYOUT.ceiling + height));
-    // What floats above the head must not end up behind the message.
-    this.#top = Math.max(-height, LAYOUT.ceiling + MARK_HEIGHT - this.y);
     const above = (picture: string): Phaser.GameObjects.Image =>
-      new Phaser.GameObjects.Image(scene, 0, this.#top - HEAD_ROOM, 'sprites', picture).setOrigin(0.5, 1);
+      new Phaser.GameObjects.Image(scene, 0, 0, 'sprites', picture).setOrigin(0.5, 1);
     this.#cursor = above('ui/target');
     this.#warning = above('ui/warning').setX(Math.round(width / 3));
     this.#shield = above('ui/shield').setX(-Math.round(width / 3));
     const drop = Math.min(WORDS_DROP, lowest - WORDS_DROP - this.y);
     this.#ailments = new Label(scene, 0, drop, '', 'worse').setOrigin(0.5, 0.5);
     this.#plate = new Phaser.GameObjects.Graphics(scene, { x: 0, y: drop });
-    const shadow = new Phaser.GameObjects.Image(scene, 0, -1, 'sprites', 'ui/foe-shadow');
-    shadow.setAlpha(THEME.alpha.shadow).setDisplaySize(Math.round(width * SHADOW_SHARE), shadow.height);
-    this.add([shadow, this.#picture, this.#plate, this.#ailments, this.#warning, this.#shield, this.#cursor]);
+    this.#shadow = new Phaser.GameObjects.Image(scene, 0, -1, 'sprites', 'ui/foe-shadow');
+    this.#shadow.setAlpha(THEME.alpha.shadow);
+    this.#rise(0);
+    this.add([this.#shadow, this.#picture, this.#plate, this.#ailments, this.#warning, this.#shield, this.#cursor]);
 
     this.#picture.setInteractive({ useHandCursor: true });
     this.#picture.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => {
@@ -73,9 +80,26 @@ export class FoeFigure extends Phaser.GameObjects.Container {
     return { x: this.x, y: this.y + this.#top / 2 };
   }
 
+  /** Puts the enemy on the ground, or lets it hover there, with all marks above its head. */
+  #rise(flight: number): void {
+    this.#flight = flight;
+    this.#picture.setY(-flight);
+    // What floats above the head must not end up behind the message.
+    this.#top = Math.max(-this.#picture.height - flight, LAYOUT.ceiling + MARK_HEIGHT - this.y);
+    for (const mark of [this.#cursor, this.#warning, this.#shield]) {
+      mark.setY(this.#top - HEAD_ROOM);
+    }
+    const share = SHADOW_SHARE * (flight === 0 ? 1 : FAR_SHADOW);
+    this.#shadow.setDisplaySize(Math.round(this.#breadth * share), this.#shadow.height);
+  }
+
   /** Brings the picture in line with what is known about the enemy. */
-  sync({ picture, isPreparing, isCovered, ailments, isStanding }: FoeView, isPicked: boolean): void {
+  sync({ picture, isPreparing, isCovered, isHigh, ailments, isStanding }: FoeView, isPicked: boolean): void {
     this.#picture.setFrame(`enemy/${picture}`);
+    const flight = isHigh ? LAYOUT.flight : 0;
+    if (flight !== this.#flight) {
+      this.#rise(flight);
+    }
     this.#cursor.setVisible(isPicked);
     this.#warning.setVisible(isPreparing && isStanding);
     this.#shield.setVisible(isCovered && isStanding);
@@ -109,7 +133,7 @@ export class FoeFigure extends Phaser.GameObjects.Container {
     switch (kind) {
       case 'act':
       case 'warn':
-        move({ y: LAYOUT.leap, yoyo: true });
+        move({ y: { from: -this.#flight, to: LAYOUT.leap - this.#flight }, yoyo: true });
         break;
       case 'hurt':
       case 'critical':

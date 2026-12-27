@@ -107,6 +107,8 @@ export interface Enemy {
   /** The share of all harm that its scales let through until a blade has opened them. */
   readonly scales?: number;
   readonly riddles?: Riddler;
+  /** What is told of somebody who gives in where others fall. */
+  readonly yields?: string;
   readonly isBoss: boolean;
   /** Whether the journal has a line for it. */
   readonly isListed: boolean;

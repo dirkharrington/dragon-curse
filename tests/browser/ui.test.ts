@@ -6,7 +6,7 @@ import type { HeroCard } from '../../src/game/presenters/party';
 import { SCENES } from '../../src/game/scenes/keys';
 import { FoeFigure } from '../../src/game/ui/foeFigure';
 import { HeroRow } from '../../src/game/ui/heroRow';
-import type { Label } from '../../src/game/ui/label';
+import { Label } from '../../src/game/ui/label';
 import { THEME } from '../../src/game/ui/theme';
 import { Play } from './play';
 
@@ -37,6 +37,7 @@ const CARD: HeroCard = {
   maxMp: 9,
   ailments: [],
   isShielded: false,
+  isFrozen: false,
 };
 const FOE: FoeView = {
   name: 'Rat',
@@ -45,6 +46,7 @@ const FOE: FoeView = {
   isStanding: true,
   isPreparing: false,
   isCovered: false,
+  isHigh: false,
   ailments: [],
 };
 
@@ -78,6 +80,37 @@ describe('what is wrong with someone', () => {
     // The cursor needs the same place.
     row.show({ ...CARD, isShielded: true }, 'cursor');
     expect(shields()).toHaveLength(0);
+  });
+
+  it('turns the whole line cold when a hero is frozen', () => {
+    const row = new HeroRow(scene, 0, 0, 'wide');
+    const tints = () =>
+      row.list.flatMap((part) => (part instanceof Label && part.text !== '' ? [part.tintTopLeft] : []));
+    row.show({ ...CARD, ailments: ['Frozen'], isFrozen: true }, null);
+    expect(tints()).toEqual([1, 2, 3, 4].map(() => THEME.text.cold));
+    // Whoever is picked can still be told from the others.
+    row.show({ ...CARD, ailments: ['Frozen'], isFrozen: true }, 'cursor');
+    expect(tints()[0]).toBe(THEME.text.accent);
+  });
+
+  it('lifts an enemy off the ground, but not its shadow or its words', () => {
+    const pointing = { onPoint: () => undefined, onTap: () => undefined };
+    const rat = new FoeFigure(scene, 100, 0, 'cellar-rat', pointing);
+    const partOf = (name: string) =>
+      rat.list.find(
+        (part) => part instanceof Phaser.GameObjects.Image && part.frame.name === name,
+      ) as Phaser.GameObjects.Image;
+    rat.sync(FOE, true);
+    const [picture, shadow, cursor] = [partOf('enemy/cellar-rat'), partOf('ui/foe-shadow'), partOf('ui/target')];
+    const before = { picture: picture.y, shadow: shadow.y, width: shadow.displayWidth, cursor: cursor.y };
+    rat.sync({ ...FOE, isHigh: true, ailments: ['In the air'] }, true);
+    expect(picture.y).toBe(before.picture - THEME.battle.flight);
+    expect(cursor.y).toBe(before.cursor - THEME.battle.flight);
+    expect(shadow.y).toBe(before.shadow);
+    expect(shadow.displayWidth).toBeLessThan(before.width);
+    expect(wordsIn(rat)).toEqual(['In the air']);
+    rat.sync(FOE, true);
+    expect([picture.y, cursor.y, shadow.displayWidth]).toEqual([before.picture, before.cursor, before.width]);
   });
 
   it('is written below an enemy', () => {

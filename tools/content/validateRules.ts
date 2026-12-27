@@ -116,7 +116,20 @@ export function findRuleProblems(
       checkBackground(where, background);
       checkText(where, nears + begins);
     });
-    const { plates, riddles } = enemy;
+    const { plates, riddles, phases, yields = '' } = enemy;
+    checkText(where, yields);
+    if (phases?.list.some(({ high }) => high !== undefined) === true && !art.enemyPictures.has(`${enemy.id}-high`)) {
+      report(where, 'has no picture for when it is in the air');
+    }
+    // A hero who loses three turns has to have had the chance to do something about it.
+    moves.forEach(({ skillId }) => {
+      const freezes = skills[skillId]?.effects.some(
+        (effect) => effect.type === 'afflict' && effect.status === 'frozen',
+      );
+      if (freezes === true) {
+        report(where, `freezes somebody with "${skillId}" and without a warning`);
+      }
+    });
     if (plates !== undefined) {
       for (let left = 0; left < plates.count; left += 1) {
         if (!art.enemyPictures.has(`${enemy.id}-${left}`)) {

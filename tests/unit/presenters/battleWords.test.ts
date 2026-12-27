@@ -236,6 +236,22 @@ describe('beatOf', () => {
     expect(line({ type: 'battleLost', gold: 5 })).toContain('5 gold is missing');
   });
 
+  it('does not cheer when somebody gives in', () => {
+    const boss = { ...(content.enemies['Boss'] as Enemy), yields: 'It puts its head down.' };
+    const hear = (event: GameEvent) =>
+      beatOf(content, event, () => 'Boss', ({ side }) => (side === 'foes' ? boss : undefined));
+    expect(hear({ type: 'fell', who: rat })).toMatchObject({
+      lines: ['It puts its head down.'],
+      isNew: true,
+      look: null,
+      soundId: null,
+    });
+    expect(hear({ type: 'fell', who: rowan }).look).toMatchObject({ kind: 'fall' });
+    const won = { type: 'battleWon', xp: 5, gold: 2 } as GameEvent;
+    expect(hear(won)).toMatchObject({ lines: ['It is over.', '5 XP and 2 gold.'], soundId: null });
+    expect(tell(won)).toMatchObject({ lines: ['Victory!', '5 XP and 2 gold.'], soundId: 'victory' });
+  });
+
   it('has nothing to say about what happens elsewhere', () => {
     expect(tell({ type: 'shopOpened', shopId: 'stall' })).toMatchObject({ lines: [], time: 0 });
   });

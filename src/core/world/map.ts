@@ -63,6 +63,9 @@ export interface Spot extends Point {
   readonly when: readonly Condition[];
 }
 
+/** Something that falls from the sky. */
+export type Weather = 'snow' | 'ash';
+
 /** One area of the game, ready to be walked on. */
 export interface WorldMap {
   readonly id: string;
@@ -72,6 +75,8 @@ export interface WorldMap {
   readonly later: readonly { readonly music: string; readonly when: readonly Condition[] }[];
   /** How the party gets around. At sea the water is open, and the land is not. */
   readonly travel: 'foot' | 'ship';
+  /** What falls from the sky here, if anything does. */
+  readonly weather: Weather | null;
   readonly width: number;
   readonly height: number;
   /** The terrain of every square, row by row. */

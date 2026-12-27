@@ -1,4 +1,4 @@
-import type { Traits } from '../forge/tempers';
+import { getsUp, type Traits } from '../forge/tempers';
 import type { Power } from '../party/hero';
 import type { Dice } from '../rng/rng';
 import { stanceIn, type BattleEvent, type Phase, type Phases, type Plates, type Resistance, type Who } from './battle';
@@ -86,6 +86,11 @@ export class Arena {
   use(user: Fighter, effects: readonly Effect[], targets: readonly Fighter[]): boolean {
     let didAnything = false;
     for (const target of targets) {
+      if (target.lift > 0 && !getsUp(effects, user.traits)) {
+        this.events.push({ type: 'outOfReach', who: target.who });
+        didAnything = true;
+        continue;
+      }
       let worked = false;
       for (const effect of effects) {
         // Whoever has fallen, even to the first part of this, can only be revived.
@@ -236,14 +241,10 @@ export class Arena {
     }
   }
 
-  /** One blow with a weapon, if it gets to its target at all. */
+  /** One blow with a weapon. */
   #strike(user: Fighter, effect: Extract<Effect, { type: 'strike' }>, target: Fighter): void {
-    const { critical, opens, pierces, reaches } = user.traits;
+    const { critical, opens, pierces } = user.traits;
     const element = effect.element ?? user.traits.element;
-    if (target.lift > 0 && effect.reaches !== true && !reaches && element !== 'storm') {
-      this.events.push({ type: 'outOfReach', who: target.who });
-      return;
-    }
     if (target.traits.mirage > 0 && this.dice.chance('battle', target.traits.mirage)) {
       this.events.push({ type: 'missed', who: target.who });
       return;

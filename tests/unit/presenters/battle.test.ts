@@ -12,6 +12,9 @@ import {
 import { beatOf } from '../../../src/game/presenters/battleWords';
 import { Session } from '../../../src/game/presenters/session';
 import type { Direction } from '../../../src/core/world/direction';
+import type { Enemy } from '../../../src/core/battle/battle';
+import type { Skill } from '../../../src/core/battle/effects';
+import { newPiece, type Hero } from '../../../src/core/party/hero';
 import { hero } from '../../helpers/battle';
 import { makeContent, makeState } from '../../helpers/world';
 
@@ -587,6 +590,128 @@ describe('the story of a round', () => {
     const told = listen().join('\n');
     expect(told).toContain('Wren gets up again!');
     expect(session.state.party[1]?.hp).toBeGreaterThan(0);
+  });
+});
+
+describe('an enemy that can fly', () => {
+  const base = makeContent();
+  const phase = { background: 'cellar', steel: 1, magic: 1, moves: [{ skillId: 'rear-up', weight: 1 }] };
+  const list = [
+    { ...phase, nears: 'It comes lower.', begins: 'It lands.' },
+    { ...phase, background: 'sky', high: 2, nears: 'It spreads its wings.', begins: 'It takes off!' },
+  ];
+  const attack = base.skills['attack'] as Skill;
+  const flying = (skills: readonly string[] = ['smash', 'bolt', 'mend'], ...others: string[]) => {
+    const content = makeContent({
+      enemies: { ...base.enemies, Bird: { ...base.enemies['Rat'], id: 'Bird', name: 'Bird', hp: 900, agility: 0, phases: { rounds: 2, list } } as Enemy },
+      skills: {
+        ...base.skills,
+        bolt: { ...attack, id: 'bolt', name: 'Bolt', description: 'Lightning.', effects: [{ type: 'blast', amount: 9, perWisdom: 0, element: 'storm' }] },
+      },
+      heroes: {
+        rowan: { ...base.heroes['rowan'], skills: skills.map((skillId) => ({ level: 1, skillId })) } as never,
+        wren: { ...base.heroes['wren'], skills: [] } as never,
+      },
+    });
+    const party = ['rowan', 'wren'].map((id) => hero(content, id, 9, { hp: 90, mp: 20 }));
+    const wren = party[1] as Hero;
+    const archer = { ...wren, gear: { ...wren.gear, weapon: newPiece('bow') } };
+    const game = start({ foes: ['Bird', ...others], content, party: [party[0] as Hero, archer], bag: { 'minor-potion': 1 } });
+    /** Lets everybody stand guard for a round. */
+    const wait = (): string[] => {
+      const told: string[] = [];
+      for (const _hero of party) {
+        game.go('up', 'up', 'ok');
+        told.push(...game.listen());
+      }
+      return told;
+    };
+    game.listen();
+    return { ...game, wait };
+  };
+  const reasons = (model: BattleModel) =>
+    (model.menu?.items ?? []).flatMap(({ label, reason }) => (reason === undefined ? [] : [`${label}: ${reason}`]));
+
+  it('takes off when the story gets there, and looks like it', () => {
+    const { model, wait } = flying();
+    expect(model.foes[0]).toMatchObject({ picture: 'Bird', isHigh: false, ailments: [] });
+    wait();
+    expect(model.foes[0]?.isHigh).toBe(false);
+    wait();
+    expect(model.foes[0]).toMatchObject({ picture: 'Bird-high', isHigh: true });
+    expect(model.foes[0]?.ailments).toContain('In the air');
+    expect(model.background).toBe('sky');
+  });
+
+  it('is out of reach for some, who are told so before they try', () => {
+    const { model, go, wait } = flying();
+    expect(reasons(model)).toEqual([]);
+    wait();
+    wait();
+    expect(reasons(model)).toEqual(['Attack: Rowan cannot reach that high.']);
+    expect(model.lines).toEqual(['Rowan cannot reach that high.']);
+    go('down');
+    expect(model.lines).toEqual(['Whoever can reach the first enemy strikes. The others defend.']);
+    go('down', 'ok');
+    expect(reasons(model)).toEqual(['smash:  It does not get up there.']);
+    go('down', 'ok');
+    expect(model.lines[0]).toBe('Aim at Bird?');
+    expect(model.lines[1]?.toLowerCase()).toContain('in the air');
+    expect(model.words).toContain('in the air');
+  });
+
+  it('can be struck by those who reach it while the others defend', () => {
+    const { session, go, wait } = flying();
+    wait();
+    wait();
+    const orders = vi.spyOn(session, 'do');
+    go('down', 'ok');
+    expect(orders).toHaveBeenCalledWith({
+      type: 'fight',
+      orders: [{ type: 'guard' }, { type: 'skill', skillId: 'attack', target: 0 }],
+    });
+  });
+
+  it('cannot be struck by anybody without a bow', () => {
+    const { model, session, wait } = flying();
+    Object.assign(session.state.party[1]?.gear as object, { weapon: newPiece('sword') });
+    wait();
+    wait();
+    expect(reasons(model)).toContain('All attack: Nobody can reach that high.');
+  });
+
+  it('does not keep anybody from striking those who stay on the ground', () => {
+    const { model, wait } = flying(['smash'], 'Rat');
+    wait();
+    wait();
+    expect(reasons(model)).toEqual([]);
+  });
+
+  it('comes down early when it is hit often enough, and the light changes with it', () => {
+    const { model, go, listen, wait } = flying();
+    wait();
+    wait();
+    // A bolt counts twice, which is all it takes.
+    go('down', 'down', 'ok', 'down', 'ok', 'ok');
+    listen();
+    go('up', 'up', 'ok');
+    expect(listen().join()).toContain('Bird is brought down');
+    expect(model.foes[0]).toMatchObject({ picture: 'Bird', isHigh: false, isPreparing: false });
+    expect(model.background).toBe('cellar');
+  });
+});
+
+describe('a frozen hero', () => {
+  it('is shown in the cold, and not asked for orders', () => {
+    const base = makeContent();
+    const content = calm({ moves: [{ skillId: 'freeze', weight: 1 }] });
+    const freeze = { ...(base.skills['attack'] as Skill), id: 'freeze', effects: [{ type: 'afflict', status: 'frozen', chance: 1 }] };
+    const { model, go, listen } = start({ content: { ...content, skills: { ...content.skills, freeze } as never } });
+    listen();
+    expect(model.heroes[0]).toMatchObject({ ailments: [], isFrozen: false });
+    go('ok', 'ok');
+    listen();
+    expect(model.heroes[0]).toMatchObject({ ailments: ['Frozen'], isFrozen: true });
   });
 });
 

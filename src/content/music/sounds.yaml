@@ -12,6 +12,9 @@ cancel:
 speak:
   tempo: 900
   voices: [{ wave: soft, volume: 0.16, notes: 'C5:1' }]
+slide:
+  tempo: 420
+  voices: [{ wave: noise, volume: 0.14, notes: 'C6:1 B5:1 A5:1 G5:2' }]
 bump:
   tempo: 480
   voices: [{ wave: triangle, volume: 0.5, notes: 'C3:1 A2:1' }]

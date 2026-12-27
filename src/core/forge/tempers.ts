@@ -1,4 +1,4 @@
-import type { Element } from '../battle/effects';
+import type { Effect, Element } from '../battle/effects';
 import { gearOf, type GearSlot, type HeroContent, type Outfit } from '../party/hero';
 
 /** What a finished piece can be tempered with, once it is good enough. */
@@ -107,6 +107,23 @@ export const NO_TRAITS: Traits = {
   sheds: 0,
   spring: 0,
 };
+
+/** How much a part of a skill does to keep somebody from flying: lightning counts twice, steel not at all. */
+export function liftOf(effect: Effect, { element, reaches }: Traits): number {
+  if (effect.type !== 'strike' && effect.type !== 'blast') {
+    return 0;
+  }
+  const isStrike = effect.type === 'strike';
+  if ((effect.element ?? (isStrike ? element : null)) === 'storm') {
+    return 2;
+  }
+  return !isStrike || reaches || effect.reaches === true ? 1 : 0;
+}
+
+/** Whether something gets to somebody in the air. Only a blow can be too short for that. */
+export function getsUp(effects: readonly Effect[], traits: Traits): boolean {
+  return !effects.some(({ type }) => type === 'strike') || effects.some((effect) => liftOf(effect, traits) > 0);
+}
 
 const ELEMENT_OF: Partial<Readonly<Record<TemperId, Element>>> = {
   ember: 'fire',

@@ -1,5 +1,5 @@
 import type { GameContent } from '../../content/types';
-import type { Phase, Riddle, Riddler, Who } from '../../core/battle/battle';
+import type { Enemy, Phase, Riddle, Riddler, Who } from '../../core/battle/battle';
 import type { Skill, Status } from '../../core/battle/effects';
 import type { Power, Stats } from '../../core/party/hero';
 import type { GameEvent } from '../../core/state/events';
@@ -121,11 +121,13 @@ const soundOf = ({ effects }: Skill): string | null => {
  * Tells an event of a battle in words, sounds and pictures.
  *
  * @param nameOf Finds the name of a fighter.
+ * @param enemyOf Finds out what somebody is, if that is an enemy.
  */
 export function beatOf(
   content: GameContent,
   event: GameEvent,
   nameOf: (who: Who) => string,
+  enemyOf: (who: Who) => Enemy | undefined = () => undefined,
 ): Beat {
   const at = (who: Who, kind: Look['kind'], amount?: number): Look =>
     amount === undefined ? { who, kind } : { who, kind, amount };
@@ -401,7 +403,11 @@ export function beatOf(
         time: 1.5,
       };
     }
-    case 'fell':
+    case 'fell': {
+      const yields = enemyOf(event.who)?.yields;
+      if (yields !== undefined) {
+        return { ...QUIET, lines: [yields], isNew: true, time: 2.5 };
+      }
       return {
         lines: [`${nameOf(event.who)} ${event.who.side === 'foes' ? 'is beaten!' : 'falls!'}`],
         isNew: false,
@@ -409,16 +415,20 @@ export function beatOf(
         look: at(event.who, 'fall'),
         time: 1,
       };
+    }
     case 'fleeFailed':
       return { ...QUIET, lines: ['There is no way past!'], isNew: true, soundId: 'no-effect', time: 1 };
-    case 'battleWon':
+    case 'battleWon': {
+      // Nobody cheers when somebody has given in.
+      const isQuiet = enemyOf({ side: 'foes', index: 0 })?.yields !== undefined;
       return {
         ...QUIET,
-        lines: ['Victory!', `${event.xp} XP and ${event.gold} gold.`],
+        lines: [isQuiet ? 'It is over.' : 'Victory!', `${event.xp} XP and ${event.gold} gold.`],
         isNew: true,
-        soundId: 'victory',
+        soundId: isQuiet ? null : 'victory',
         time: 'press',
       };
+    }
     case 'levelGained': {
       const { gain } = event;
       const gains = (Object.keys(ADDS_TO) as (keyof Stats)[])

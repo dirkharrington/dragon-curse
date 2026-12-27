@@ -13,6 +13,7 @@ import { planGround, type AnimatedTile } from '../presenters/tiles';
 import { TILE_SIZE, VIEW } from '../presenters/view';
 import type { AnyPageId, Services } from '../services';
 import { THEME } from '../ui/theme';
+import { WeatherLayer } from '../ui/weatherLayer';
 import { SCENES } from './keys';
 import type { PageOpening } from './pageScene';
 
@@ -34,6 +35,7 @@ export class FieldScene extends Phaser.Scene {
   #props: Phaser.GameObjects.Image[] = [];
   #bodies = new Map<string, Body>();
   #prompt!: Phaser.GameObjects.Image;
+  #weather!: WeatherLayer;
 
   constructor(private readonly services: Services) {
     super(SCENES.field);
@@ -53,6 +55,7 @@ export class FieldScene extends Phaser.Scene {
       .setOrigin(0.5, 1)
       .setDepth(THEME.depth.prompt)
       .setVisible(false);
+    this.#weather = new WeatherLayer(this);
     this.input.on(Phaser.Input.Events.POINTER_UP, () => {
       // A question is answered by tapping one of its answers.
       if (this.#model.dialogue.menu === null) {
@@ -289,6 +292,7 @@ export class FieldScene extends Phaser.Scene {
     }
 
     this.cameras.main.setScroll(scroll.x, scroll.y);
+    this.#weather.show(this.#model.map.weather, this.services.isGentle ? 0 : time, scroll);
   }
 
   #place(figure: Figure, depth: number): void {

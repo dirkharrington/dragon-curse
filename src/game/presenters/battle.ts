@@ -1,13 +1,16 @@
 import type {
   Battle,
   Conditions,
+  Foe,
+  Enemy,
   OpenRiddle,
   Order,
-  Phase,
+  Phases,
   Riddle,
   Who,
 } from '../../core/battle/battle';
-import { ATTACK, STATUS_RULES, type Status, type Target } from '../../core/battle/effects';
+import { ATTACK, STATUS_RULES, type Skill, type Status, type Target } from '../../core/battle/effects';
+import { getsUp, traitsOf } from '../../core/forge/tempers';
 import { countOf, type Potion } from '../../core/items/bag';
 import { worksIn } from '../../core/items/use';
 import { skillsOf, type Hero } from '../../core/party/hero';
@@ -40,13 +43,15 @@ export type BattleSignal =
 export interface FoeView {
   readonly name: string;
   readonly enemyId: string;
-  /** Its picture. There is another one for every plate of armour that has come off. */
+  /** Its picture. There is another one for every plate that has come off, and one for the air. */
   readonly picture: string;
   readonly isStanding: boolean;
   /** Whether it is about to do something terrible. */
   readonly isPreparing: boolean;
   /** Whether it has raised a shield. */
   readonly isCovered: boolean;
+  /** Whether it is in the air. */
+  readonly isHigh: boolean;
   readonly ailments: readonly string[];
 }
 
@@ -60,6 +65,9 @@ type MenuKind = 'root' | 'skills' | 'items' | 'answers';
 
 /** The line of the menu with which the whole party strikes at once. */
 const ALL_ATTACK = 'all-attack';
+
+/** What stands next to an enemy that has left the ground. */
+const IN_THE_AIR = 'In the air';
 
 interface OpenMenu {
   readonly kind: MenuKind;
@@ -86,6 +94,9 @@ interface Told {
   /** The plates that are left of its armour, and whether any have come off. */
   plates: number;
   isBattered: boolean;
+  /** Its way of fighting, if there are several, and whether that is one in the air. */
+  phase: number;
+  isHigh: boolean;
   readonly ailments: Set<Status>;
 }
 
@@ -93,10 +104,12 @@ const untold = ({
   name,
   hp,
   plates = 0,
+  phase = -1,
 }: {
   readonly name: string;
   readonly hp: number;
   readonly plates?: number;
+  readonly phase?: number;
 }): Told => ({
   name,
   isStanding: hp > 0,
@@ -104,11 +117,14 @@ const untold = ({
   isCovered: false,
   plates,
   isBattered: false,
+  phase,
+  isHigh: false,
   ailments: new Set(),
 });
 
 /** What can be said of an enemy that is up to something. */
-const stance = ({ isCovered, isPreparing, plates }: Told): readonly string[] => [
+const stance = ({ isCovered, isPreparing, isHigh, plates }: Told): readonly string[] => [
+  ...(isHigh ? ['in the air'] : []),
   ...(isCovered ? ['behind a shield'] : []),
   ...(plates > 0 ? [plates === 1 ? 'behind its last plate' : `behind ${plates} plates`] : []),
   ...(isPreparing ? ['getting ready for something terrible'] : []),
@@ -154,10 +170,10 @@ export class BattleModel {
     this.#cards = state.party.map((hero) => cardOf(content, hero));
     this.#foes = battle.foes.map(untold);
     this.#heroes = this.#cards.map(untold);
-    this.#background =
-      battle.foes
-        .map(({ enemyId, phase }) => this.#phaseOf(enemyId, phase))
-        .find((phase) => phase !== undefined)?.background ?? battle.formation.background;
+    this.#background = battle.formation.background;
+    battle.foes.forEach(({ phase }, index) => {
+      this.#enter(index, phase);
+    });
     this.#queue = [start];
   }
 
@@ -234,11 +250,12 @@ export class BattleModel {
     return this.#foes.map((foe, index) => ({
       name: foe.name,
       enemyId: this.#enemyIds[index] as string,
-      picture: `${this.#enemyIds[index] as string}${foe.isBattered ? `-${foe.plates}` : ''}`,
+      picture: `${this.#enemyIds[index] as string}${foe.isBattered ? `-${foe.plates}` : ''}${foe.isHigh ? '-high' : ''}`,
       isStanding: foe.isStanding,
       isPreparing: foe.isPreparing,
       isCovered: foe.isCovered,
-      ailments: words(foe),
+      isHigh: foe.isHigh,
+      ailments: [...(foe.isHigh ? [IN_THE_AIR] : []), ...words(foe)],
     }));
   }
 
@@ -318,8 +335,19 @@ export class BattleModel {
     return battle;
   }
 
-  #phaseOf(enemyId: string, index: number): Phase | undefined {
-    return lookup(this.session.content.enemies, enemyId, 'enemy').phases?.list[index];
+  /** What somebody is, if that is an enemy. */
+  readonly #enemyOf = ({ side, index }: Who): Enemy | undefined =>
+    side === 'foes'
+      ? lookup(this.session.content.enemies, this.#enemyIds[index] as string, 'enemy')
+      : undefined;
+
+  /** Shows an enemy in one of its ways of fighting, and the light that belongs to it. */
+  #enter(index: number, phase: number): void {
+    const foe = this.#foes[index] as Told;
+    const { background, high } = this.#enemyOf({ side: 'foes', index })?.phases?.list[phase] ?? {};
+    foe.phase = phase;
+    foe.isHigh = high !== undefined;
+    this.#background = background ?? this.#background;
   }
 
   get #pickedName(): string {
@@ -361,7 +389,7 @@ export class BattleModel {
 
   #show(event: GameEvent, signals: BattleSignal[], beatMs: number): void {
     this.#apply(event);
-    const beat = beatOf(this.session.content, event, (who) => this.#told(who).name);
+    const beat = beatOf(this.session.content, event, (who) => this.#told(who).name, this.#enemyOf);
     if (beat.isNew) {
       this.#lines = beat.lines;
     } else if (beat.lines.length > 0) {
@@ -433,8 +461,19 @@ export class BattleModel {
         ).effects.some(({ type }) => type === 'windUp');
         break;
       case 'phaseBegan':
-        this.#background = (this.#phaseOf(event.enemyId, event.phase) as Phase).background;
+        this.#enemyIds.forEach((id, index) => {
+          if (id === event.enemyId) {
+            this.#enter(index, event.phase);
+          }
+        });
         break;
+      case 'broughtDown': {
+        const { index } = event.who;
+        const { list } = this.#enemyOf(event.who)?.phases as Phases;
+        this.#enter(index, ((this.#foes[index] as Told).phase + 1) % list.length);
+        this.#told(event.who).isPreparing = false;
+        break;
+      }
       case 'levelGained': {
         const hero = this.session.state.party[event.index] as Hero;
         this.#cards[event.index] = cardOf(this.session.content, hero);
@@ -450,7 +489,13 @@ export class BattleModel {
       const card = this.#cards[index] as HeroCard;
       const told = this.#heroes[index] as Told;
       const ailments = words(told).filter((word) => word !== STATUS_WORDS.shielded);
-      this.#cards[index] = { ...card, ailments, isShielded: told.ailments.has('shielded'), ...changes };
+      this.#cards[index] = {
+        ...card,
+        ailments,
+        isShielded: told.ailments.has('shielded'),
+        isFrozen: told.ailments.has('frozen'),
+        ...changes,
+      };
     }
   }
 
@@ -503,10 +548,29 @@ export class BattleModel {
     const { canFlee } = this.#battle.formation;
     const awake = this.session.state.party.filter((_hero, index) => this.#isAwake(index));
     const canAllAttack = this.#before < 0 && awake.length > 1;
+    const blow = lookup(this.session.content.skills, ATTACK, 'skill');
+    const isFirstHigh = this.#firstFoe.lift > 0;
+    const canAnyReach = this.#battle.conditions.some(
+      (_conditions, index) => this.#isAwake(index) && this.#canReach(index, blow),
+    );
     return [
-      { id: ATTACK, label: 'Attack', detail },
+      {
+        id: ATTACK,
+        label: 'Attack',
+        detail,
+        reason: this.#canReach(this.#hero, blow) ? undefined : `${name} cannot reach that high.`,
+      },
       ...(canAllAttack
-        ? [{ id: ALL_ATTACK, label: 'All attack', detail: 'Everyone strikes the first enemy still standing.' }]
+        ? [
+            {
+              id: ALL_ATTACK,
+              label: 'All attack',
+              detail: isFirstHigh
+                ? 'Whoever can reach the first enemy strikes. The others defend.'
+                : 'Everyone strikes the first enemy still standing.',
+              reason: canAnyReach ? undefined : 'Nobody can reach that high.',
+            },
+          ]
         : []),
       {
         id: 'skills',
@@ -537,17 +601,35 @@ export class BattleModel {
     return skillsOf(content, hero)
       .map((id) => lookup(content.skills, id, 'skill'))
       .filter((skill) => worksIn(skill, 'battle'))
-      .map(({ id, name, description, cost }) => ({
-        id,
-        label: name,
-        value: `${cost} MP`,
-        detail: description,
+      .map((skill) => ({
+        id: skill.id,
+        label: skill.name,
+        value: `${skill.cost} MP`,
+        detail: skill.description,
         reason: isSilenced
-          ? `${description} Silenced: skills do not work.`
-          : cost > hero.mp
-            ? `${description} Not enough MP.`
-            : undefined,
+          ? `${skill.description} Silenced: skills do not work.`
+          : skill.cost > hero.mp
+            ? `${skill.description} Not enough MP.`
+            : this.#canReach(this.#hero, skill)
+              ? undefined
+              : `${skill.description} It does not get up there.`,
       }));
+  }
+
+  /** The first enemy that still stands. */
+  get #firstFoe(): Foe {
+    return this.#battle.foes.find(({ hp }) => hp > 0) as Foe;
+  }
+
+  /** Whether a skill of a hero gets to any of the enemies, or is not meant for them. */
+  #canReach(index: number, { target, effects }: Skill, foes = this.#battle.foes): boolean {
+    const { content, state } = this.session;
+    const isForFoes = target === 'one-foe' || target === 'all-foes';
+    return (
+      !isForFoes ||
+      foes.some(({ hp, lift }) => hp > 0 && lift === 0) ||
+      getsUp(effects, traitsOf(content.items, (state.party[index] as Hero).gear))
+    );
   }
 
   /** How many of an item are left after what the others have been told to use. */
@@ -608,8 +690,13 @@ export class BattleModel {
       this.#queue.push(...this.session.do({ type: 'flee' }));
     } else if (id === ALL_ATTACK) {
       const target = this.#foes.findIndex(({ isStanding }) => isStanding);
-      this.#orders = this.#orders.map((_order, index) =>
-        this.#isAwake(index) ? { type: 'skill', skillId: ATTACK, target } : null,
+      const blow = lookup(content.skills, ATTACK, 'skill');
+      this.#orders = this.#orders.map((_order, index): Order | null =>
+        !this.#isAwake(index)
+          ? null
+          : this.#canReach(index, blow, [this.#firstFoe])
+            ? { type: 'skill', skillId: ATTACK, target }
+            : { type: 'guard' },
       );
       this.#next(this.#orders.length);
     } else if (id === 'guard') {

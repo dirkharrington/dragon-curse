@@ -16,6 +16,8 @@ export interface HeroCard {
   readonly ailments: readonly string[];
   /** Whether something takes the edge off every blow. */
   readonly isShielded: boolean;
+  /** Whether the hero is stuck in ice. */
+  readonly isFrozen: boolean;
 }
 
 /** One word for each status, because a colour alone does not reach everyone. */
@@ -63,6 +65,7 @@ export function cardOf(
     maxMp,
     ailments,
     isShielded,
+    isFrozen: false,
   };
 }
 
