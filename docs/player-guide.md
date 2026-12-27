@@ -37,6 +37,8 @@ Wild creatures turn up in cellars, caves and open country. You are safe on a roa
 
 **When an enemy asks you something, think.** It waits for as long as you like. A right answer leaves it open to your blows for two rounds, a wrong one makes it stronger for a while. Whoever has looked at the walls on the way there knows the answers.
 
+**When somebody is frozen, warm them up.** Frost takes three turns, and it is always announced a round before. Whoever defends in that round cannot be frozen. A Hot Stone, a Salve, some skills and any fire end it at once.
+
 Some creatures cannot stand fire, frost or storm, and some hardly notice them. The game says so when you try.
 
 | Status | What it does |
@@ -46,6 +48,7 @@ Some creatures cannot stand fire, frost or storm, and some hardly notice them. T
 | Sleep | You miss your turns until it passes or something hits you |
 | Silence | No skills that cost MP |
 | Stun | You miss one turn |
+| Frozen | You miss three turns, but only half of all harm gets through to you |
 | Weaker | You deal a quarter less harm |
 | Shielded | You take a quarter less harm. This one is good news |
 
@@ -64,6 +67,12 @@ Others join you on the way, and stay. They walk behind Rowan and never block a p
 ## At sea
 
 Later on you will have a ship. Search the gangway where she lies to set sail. At sea the water is open and the land is not, so to go ashore, sail onto a landing stage. The ship waits there until you come back.
+
+## On the ice
+
+Snow is safe to walk on. On bare, blue ice you slide until something stops you: a wall, a block, or the edge of the ice. So look for what will stop you before you push off. Nothing lives on the ice, you have as long as you like, and there is a way out of every corner.
+
+A brazier melts a door somewhere else. The text says where, if you listen.
 
 ## From shrine to shrine
 

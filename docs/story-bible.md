@@ -96,16 +96,45 @@ Rowan, a blacksmith's apprentice of eighteen, carries a sword to the castle for 
 
 **Tamsin** says things too quickly and then nothing at all. She knows how Vezarin thinks, and lets it slip more often as the chapter goes on. Nobody asks. At the Noon Forge she tells them. She was his pupil, and held the lamp for him when he questioned the Sphinx four years ago. He looked so happy while the Sphinx was suffering that she left him that night. She has not said what he asked. "Ask me in Frostgate. I've got a room there. I've still got the key."
 
+## The people of chapter 5
+
+| Name | Wants | Hides |
+|---|---|---|
+| Isvarra | That nobody dies | That she stopped looking for a cure many years ago. Looking would mean that she might not find one |
+| Signe | To go out and play | Nothing. She is nine, and has been for forty years |
+| Dagny | To keep the list in order | That nobody has ever asked her who is looking for the cure |
+| Hjalmar | A hinge that his father would nod at | That his father is up there. He has oiled it every Sunday |
+| Runa | To have learned from Isvarra how to set an arm | That she knew Signe. They were the same age |
+| Inge and Ulf | He a week in the snow, she a brother | That they cough into pillows |
+| Torvald | To give his wife her mittens | That he dropped a stitch in the first pair, and thinks of it every winter |
+| Liv | To finish her sentence | Nothing |
+| Birna, Gyda | Guests who are hungry, and work that is plain | That Gyda hammers slowly because of those up there, her teacher among them |
+| Olaf | Somebody who asks him for honey | That he has been waiting for it for twenty years |
+
+**What Vezarin did there.** Twice something. Long ago he kept a school in Frostgate, and asked for the children who asked questions. This spring he came back, wiped his boots, and asked Isvarra whether he could do anything for her. Nobody had asked her that in forty years. She said that she was afraid of being too late for somebody, and he took her hand. Then the letter I was on her apron, and she has been afraid all the time. Since then she has been sending for everybody who sneezes.
+
+**The white fever** has had a cure for twenty years. It is bitterroot, boiled until it is brown. A ship's doctor found it, and every infirmary on the coast knows it. Nobody told Isvarra, because nobody in Frostgate asked. This is what forty years behind a gate of ice cost.
+
+**Tamsin's secret.** She was fourteen, and the question on the blackboard was his old one. The others thought about the dragon. She thought about how to take the name away: it is too heavy for anything to hold, so it must be taken apart into seven letters, and each has to be kept in something that lives or that somebody loves. He put his hand on her head and said "Good". She thought that it was homework. She found out at the Sphinx that it was not. Wren is angry with her for as long as it takes to walk round the house, and then brings her gloves. Rowan says the thing that turns the secret into a tool: "Then you know how it goes back together."
+
+**What the dragon did there.** Vezarin had it break the ice of the bay from behind, so as not to have to wait for spring. It turned off four times. It could not sleep, and he wanted to know whether the glacier was cold enough for that. Isvarra sang to it, and it sang back: one line, over and over, with one wrong note. It knew that the note was wrong. In the morning he took it away over the pass, to the mountain that smokes.
+
+**The king.** A crown of the ice that never melts lies at his feet now. His heart beat about once an hour, then less often than anyone could count. Now it beats sixty times a minute. The stone has not gone. It is only waiting.
+
+**Captain Morrow** rode out two nights before. He asked the queen every evening where the party was, and she thought that it was kind of him. He left his keys on the table, all of them, in a row.
+
 ## What has happened before
 
 1. **Two hundred years ago** Dawnbrand broke in the last dragon war. Sir Halvard carried it. He was buried with the heart of the steel, and the rest went into the vault.
 2. **Seventy years ago** the dragon Aurelis crossed the valley, singing. Maud was six.
 3. **Fifty years ago** Sefa, Maud's elder sister, was the last of the dragonkeepers. She taught a clever boy called Vezarin too much. When he used it, the village scratched her name from her stone.
 4. **Thirty years ago** Vezarin asked his question at court. King Aldric, young and new to the crown, banished him instead of asking how he knew the answer.
-5. **Four years ago** he asked the Sphinx the same question. His pupil Tamsin held the lamp, and left him that night.
-6. **This spring** Vezarin took the name of Aurelis and called what was left Cindermaw.
+5. **Forty years ago** the white winter came to Frostgate, and Isvarra carried her daughter Signe into the ice.
+6. **Eight years ago** Vezarin opened his school in Frostgate. Tamsin was one of six pupils, and the only one who stayed.
+7. **Four years ago** he asked the Sphinx his question. Tamsin held the lamp, and left him that night.
+8. **This spring** Vezarin took the name of Aurelis and called what was left Cindermaw.
 
-The name has seven letters, and so there are seven fragments: A, U, R, E, L, I, S. The A was on Gnawbrand, the U in Mother Bramble, the R in the lamp of Saltwick, the E in the fire of Ironmaw, the L on the forehead of the Sphinx.
+The name has seven letters, and so there are seven fragments: A, U, R, E, L, I, S. The A was on Gnawbrand, the U in Mother Bramble, the R in the lamp of Saltwick, the E in the fire of Ironmaw, the L on the forehead of the Sphinx, the I on the apron of Isvarra.
 
 ## Chapter by chapter
 
@@ -115,7 +144,7 @@ The name has seven letters, and so there are seven fragments: A, U, R, E, L, I, 
 | 2 | Thornhollow | The forest forgets its paths. Wren joins | Somebody is stealing names |
 | 3 | Saltwick | The lighthouse is dark. Osric joins, and the party earns a ship | The brands are letters of one word |
 | 4 | Dunmarrow, the Sea of Glass | A city has given up its names. Tamsin joins. Sunsteel for the sword | Vezarin does all this to find something out. Tamsin was his pupil. The dragon can still disobey |
-| 5 | Frostgate | Ice that slows the curse | Why Tamsin left him |
+| 5 | Frostgate | A healer keeps the sick in the ice, and will not let them go. Ice that slows the curse | Why Tamsin left him: taking the name apart was her idea |
 | 6 | Ashen Peak | The dragon is fought, and spared | It has been singing one wrong note, over and over, trying to remember |
 | 7 | The Wizard's Spire | Morrow, then Vezarin | What the question was |
 

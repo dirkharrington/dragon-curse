@@ -39,11 +39,13 @@ const GOALS: Readonly<Record<string, (robot: Robot) => void>> = {
       'light-burns': true,
       'miners-home': true,
       'noon-struck': true,
-      'asked-north': true,
+      'has-ever-ice': true,
+      'king-steady': true,
+      'asked-pass': true,
     });
     expect(state.party.map(({ id }) => id)).toEqual(['rowan', 'wren', 'osric', 'tamsin']);
-    expect(state.position.mapId).toBe('saltwick');
-    expect(state.chapter).toBe(4);
+    expect(state.position.mapId).toBe('snowfield');
+    expect(state.chapter).toBe(5);
   },
   secrets: ({ state }) => {
     expect(Object.keys(state.flags)).toEqual(expect.arrayContaining([...flagsOfTheGame()]));

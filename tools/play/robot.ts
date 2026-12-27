@@ -56,7 +56,7 @@ const TIME = { step: 0.16, door: 0.5, page: 0.6, letter: 1 / 25, order: 2.5, pre
 /** It goes by shrine if that saves more steps than this. */
 const SHORTCUT = 60;
 /** After so many defeats on the way to one thing it gets stronger before it tries again. */
-const TRIES = 2;
+const TRIES = 1;
 /** More of anything than this means that the robot is going round in circles. */
 const PATIENCE = 60_000;
 

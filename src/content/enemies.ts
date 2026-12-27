@@ -927,7 +927,7 @@ export const ENEMIES: readonly Enemy[] = [
     elements: { storm: 1.5, frost: 0.5 },
     immune: ['sleep'],
     xp: 195,
-    gold: 190,
+    gold: 240,
     drop: { itemId: 'strong-potion', chance: 1 / 5 },
     moves: [
       { skillId: ATTACK, weight: 3 },
@@ -946,7 +946,7 @@ export const ENEMIES: readonly Enemy[] = [
     agility: 66,
     elements: { fire: 1.5, frost: 0.5 },
     xp: 160,
-    gold: 155,
+    gold: 195,
     drop: { itemId: 'sharp-fang', chance: 1 / 2 },
     moves: [
       { skillId: ATTACK, weight: 3 },
@@ -967,7 +967,7 @@ export const ENEMIES: readonly Enemy[] = [
     elements: { fire: 1.5, frost: 0.5 },
     immune: ['poison', 'sleep', 'stun'],
     xp: 175,
-    gold: 180,
+    gold: 225,
     drop: { itemId: 'frost-glass', chance: 1 / 3 },
     moves: [
       { skillId: ATTACK, weight: 3 },
@@ -987,7 +987,7 @@ export const ENEMIES: readonly Enemy[] = [
     elements: { storm: 1.5, frost: 0.5 },
     immune: ['sleep'],
     xp: 165,
-    gold: 170,
+    gold: 215,
     drop: { itemId: 'mana-tonic', chance: 1 / 6 },
     moves: [
       { skillId: ATTACK, weight: 2 },
@@ -1007,7 +1007,7 @@ export const ENEMIES: readonly Enemy[] = [
     elements: { fire: 1.5, frost: 0.5 },
     immune: ['poison', 'burn', 'sleep'],
     xp: 185,
-    gold: 205,
+    gold: 260,
     drop: { itemId: 'hot-stone', chance: 1 / 3 },
     moves: [
       { skillId: ATTACK, weight: 1 },
@@ -1027,7 +1027,7 @@ export const ENEMIES: readonly Enemy[] = [
     elements: { fire: 1.5, frost: 0.5 },
     immune: ['poison', 'sleep', 'silence'],
     xp: 235,
-    gold: 250,
+    gold: 315,
     drop: { itemId: 'heartwood', chance: 1 / 3 },
     moves: [
       { skillId: ATTACK, weight: 3 },
@@ -1039,7 +1039,7 @@ export const ENEMIES: readonly Enemy[] = [
     id: 'isvarra',
     name: 'Isvarra',
     about: 'The healer of Frostgate. She could not bear to lose anybody, and so she has never let anybody go.',
-    hp: 4200,
+    hp: 4050,
     attack: 375,
     defence: 150,
     // Slow enough that whoever she freezes loses all three rounds.

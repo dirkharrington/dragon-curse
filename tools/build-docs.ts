@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 
 import { Application } from 'typedoc';
 
+import { weighElsewhere } from './build-balance';
 import { playElsewhere, seedsUpTo } from './build-journeys';
 import { buildContent } from './content/build';
 import { findBrokenLinks } from './docs/links';
@@ -11,7 +12,6 @@ import { balancePage } from './docs/balance';
 import { buildReference } from './docs/reference';
 import { GAMES, type Journey } from './play/journeys';
 import { ROUTES } from './play/routes';
-import { FIGHTS, weigh } from './play/trials';
 
 const root = join(import.meta.dirname, '..');
 const folder = join(root, 'docs/reference');
@@ -39,7 +39,7 @@ const apiPages = async (): Promise<readonly (readonly [name: string, text: strin
 
 mkdirSync(folder, { recursive: true });
 const content = buildContent();
-// The games are played in processes of their own while the fights are fought in this one.
+// The games are played in processes of their own while the other pages are written.
 const journeys: Journey[] = [];
 const playing = Promise.all(
   ROUTES.map(({ id }) =>
@@ -49,8 +49,8 @@ const playing = Promise.all(
   ),
 );
 const generated = new Map([...buildReference(content), ...(await apiPages())]);
-const balance = weigh(content, FIGHTS);
 await playing;
+const balance = await weighElsewhere();
 generated.set('balance.md', balancePage(content, balance, journeys));
 for (const [name, text] of generated) {
   const path = join(folder, name);

@@ -256,14 +256,39 @@ fenn:
               - Fenn: "Listen. They do it whenever nobody talks. I have hardly said a word for days."
               - Fenn: "Five more, all at once, and I believe they will manage a second voice."
         else:
-          - Fenn: "Ssh. The low one has just come in again."
+          - if: '!fenn-fifteen'
+            then:
+              - take: lost-ember
+                count: 5
+                then:
+                  - Fenn: "Don't say anything. I can hear that you've got them. So can THEY."
+                  - He opens the case without looking. All ten have stopped humming, in the middle of a bar.
+                  - wait: 900
+                  - sound: secret
+                  - flash: 400
+                  - Then they go on, exactly where they were. Only now it doesn't sound like two voices and one more. It sounds like a room with the door open.
+                  - Fenn feels behind him for a chair. There isn't one.
+                  - Fenn: "I forgot to buy it. I was listening."
+                  - set: fenn-fifteen
+                  - Fenn: "Take the screen from the hearth. I only had it because I was afraid of sparks. One doesn't put a screen in front of a choir."
+                  - give: fenns-firescreen
+                  - Fenn: "Five more. And there's a hole in the tune, have you noticed? As if somebody ought to be singing on TOP."
+                else:
+                  - Fenn: "Ssh. The low one has just come in again."
+                  - Fenn: "They both stop at the same place, every time. I think that they're waiting for a third."
+            else:
+              - Fenn: "I've got a chair now. I sit on it with my back to the door, and if anybody comes in, I don't notice. It's a dreadful way to run a shop."
 
 ember-cases:
   - if: fenn-five
     then:
       - if: fenn-ten
         then:
-          - Ten embers glow on velvet and hum in two voices. Ten cushions are waiting.
+          - if: fenn-fifteen
+            then:
+              - Fifteen embers glow on velvet and hum in three voices. Five cushions are waiting.
+            else:
+              - Ten embers glow on velvet and hum in two voices. Ten cushions are waiting.
         else:
           - Five embers glow on velvet and hum to themselves. Fifteen cushions are waiting.
     else:

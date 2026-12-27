@@ -67,7 +67,46 @@
 | 59 | The shrine in the south-east | Travel to Works No. 5, upgrade everything three times, and come back |
 | 60 | The Asking Place | Beat the Sphinx at about level 32 |
 | 61 | The Noon Forge | Lay Dawnbrand on the anvil. **Take the Sunsteel from the shelf in the north-west.** You can work on this anvil as well |
-| 62 | Saltwick | Go up the new stairs, travel to Saltwick, and talk to Captain Tarn. The way to the north opens in the next version |
+| 62 | Saltwick | Go up the new stairs, travel to Saltwick, and talk to Captain Tarn twice. **Chapter 5** begins, and there is a purse from the queen |
+| 63 | The North Sea | Sail north through the longest lane, to the jetty |
+| 64 | Frostgate | Touch the shrine. Go to the house with the lantern beside the door, and talk to Dagny. Now you are on the list |
+| 65 | Frostgate, the stone house in the west | Open it with Tamsin's key, and listen to her |
+| 66 | Frostgate, inn and forge | Buy a Hot Stone for everyone from Birna. Then buy from Gyda: a Reindeer Coat for everyone but Rowan, a Floe Shield for everyone, the Rimewood Bow and the Narwhal Staff |
+| 67 | Frostgate, the gate in the north | Talk to Hjalmar, and he opens it |
+| 68 | The Snowfield | Follow the cairns north. The shrine stands at the entrance to the glacier |
+| 69 | The Glacier | Light the brazier in the west and the one in the east. Each of them melts a door. [This is how to slide](#the-ice-room-by-room) |
+| 70 | Deeper in the Ice | Light the first brazier, and touch the shrine behind the door it melts. The Aurora Rod lies in the ice hall in the west. Light the second brazier in the north, go round, and take the stairs in the south-east |
+| 71 | The Quiet Floor | The Rime Mail lies in the west. Light the brazier behind it, then the one in the middle, then the one in the north. Touch the shrine |
+| 72 | Frostgate | Go back by shrine, and upgrade everything three times |
+| 73 | Isvarra's Hall | Beat Isvarra at about level 36. Talk to her, then take the ice that never melts |
+| 74 | Aldercrest, great hall | Go up the stairs behind the last bed, travel to Aldercrest, and talk to the queen |
+| 75 | The Snowfield | The path in the north-east leads up to the pass. It opens in the next version |
+
+## The ice, room by room
+
+On bare ice you slide until something stops you. The arrows say which way to push off, in this order. Where a line does not begin on the ice, walk to its edge first.
+
+| Floor | From | To | Slide |
+|---|---|---|---|
+| 1 | Entrance | Hall in the west | ↑ → ↓ ← ↑ |
+| 1 | Second room in the west | Brazier in the west | ← ↓ ← ↑ → ↓ ← ← |
+| 1 | Brazier in the west | Entrance | → → ↓ |
+| 1 | First ice in the east | Brazier in the east | → ↓ → ↑ ← ↓ → ↑ |
+| 1 | Brazier in the east | Chest in the middle | ← ↓ ← ↑ |
+| 1 | Chest in the middle | Stairs down | ← ↑ → ↓ ← ↓ ← ↑ |
+| 2 | South | First brazier | ↑ ← ↓ ← ↓ |
+| 2 | First brazier | Shrine | → ↑ ↑ → ↓ ← ↑ |
+| 2 | Ice hall in the west | Aurora Rod | ← ↑ ← ↓ → ↑ → ↓ ← |
+| 2 | Aurora Rod | Second brazier | ↑ ← |
+| 2 | Second brazier | Long hall | ↓ → ↓ ← ↓ → ↑ |
+| 2 | Long hall | Chest in the north-east | → ↑ ← ↑ → |
+| 3 | Stairs | Middle | ← ↑ → ↓ → ↑ ← ↑, then ← |
+| 3 | Middle | Rime Mail | ← ↑ → ↓ → ↑ |
+| 3 | Rime Mail | Brazier in the west | ← ↑ ← ↓ → ↑ |
+| 3 | Brazier in the west | Great hall | ↓ → ↑ → ↓ ← ↑ → ↓ |
+| 3 | Great hall | Brazier in the middle | ↑ ← ↓ ← ↑ |
+| 3 | Brazier in the middle | Brazier in the north | → ↑ ← ↑ |
+| 3 | Brazier in the north | Shrine | → ↑ → ↓ ← ↓ → ↑ |
 
 ## Side quests
 
@@ -84,11 +123,13 @@
 | The Twenty-Fourth | Ask Grandfather Tull in Dunmarrow about the empty cage. His canary sits in the gallery where the third cart in Galleries 7 to 14 ends as long as the lever by the kettle has not been pulled. Give her the seed, and take her home | Canary Feather, a charm |
 | What He Comes To | Promise Lulu at the Nine Palms to look for the camel. He lies in the south-west of the Long Sand. Call him **Butterfly**, and go back to Lulu | Camel Bell, a charm |
 | Forty Years in Spring | Talk to Baraka, who is digging in the west of the Long Sand, then to Nour at the Nine Palms, and to Baraka again | Two Sunsteel, and a well where you can rest for nothing |
+| A Cough | Talk to Inge in Frostgate, then to Ulf in his house. Ask Olaf, who keeps bees in the east of the Snowfield, for honey, and bring it to Ulf together with a Bitterroot | Snow Goggles, a charm |
+| A Dropped Stitch | Take a pair of mittens from Torvald in Frostgate. Hang them on Liv's board, on the second floor of the glacier. When the king's heart is steady, look for the two of them in Frostgate | The Eleventh Pair, a charm |
 | Flowers for Nobody | After Gnawbrand, talk to Elder Maud. Pick the dawnbells in the northern hills of the Vale, lay them on the stone without a name in the Old Barrow, and tell her | Silver Bell, a charm |
 
 ## Secrets
 
-The Journal counts 50, which is how many the finished game will have. Thirty of them can be found now.
+The Journal counts 50, which is how many the finished game will have. Thirty-five of them can be found now.
 
 | Secret | Where | Clue |
 |---|---|---|
@@ -122,8 +163,13 @@ The Journal counts 50, which is how many the finished game will have. Thirty of 
 | The Other Smith | In the Hall of Hours, let the light fall into the hole: leave the mirror in the middle as you found it, and turn the one in the west. The door with the moon opens. It holds the recipe for the temper Mirage | "I open when the light falls on nothing" |
 | Ten Past Four | In the Hall Without Hours, search the sundial in the room in the north | It has a shadow, and there is no light |
 | The Fifth Letter | After the fight, search the Sphinx, and take the letter | What glowed on her forehead |
+| The Warmest Rock | In the North Sea, one lane leads east to an islet. Wait for the seal who lies on bare rock | Seals lie on snow |
+| The Middle Button | In the Snowfield, a path goes north-west and stops. Look at the snowman | He is melting from the inside |
+| The Listening Room | On the second floor of the glacier, read the last board in the north-west. Then knock on the ice to the right of it | One echo too many |
+| What Comes Back | On the pillar in the Listening Room. It holds the recipe for the temper Echo | Gyda, if you ask her for secrets |
+| The Sixth Letter | After the fight, talk to Isvarra again, and take the letter | What glowed on her apron |
 
-Fenn in Aldercrest collects Lost Embers. **Five at once earn you the Ember Brooch**, a charm, and **five more his waistcoat**, which anyone can wear. There are thirteen so far.
+Fenn in Aldercrest collects Lost Embers. **Five at once earn you the Ember Brooch**, a charm, **five more his waistcoat**, and **another five his firescreen**, which anyone can use. There are fifteen so far.
 
 ## Bosses
 
@@ -211,6 +257,21 @@ Every three rounds she asks a riddle, and waits until you have answered. **After
 | The more you take away from it | A hole |
 
 Every fourth round she lifts a paw, and in the round after that it comes down on everyone. Defend with all four. When she spreads her wings, the wind goes straight through armour, so do not let anyone go into a round with less than half of their health.
+
+### Isvarra
+
+| | |
+|---|---|
+| **Where** | Isvarra's Hall, at the end of the glacier |
+| **Ready at** | Level 36. Rowan with Dawnbrand and the Rime Mail, Wren with the Rimewood Bow, Osric with the Narwhal Staff, Tamsin with the Aurora Rod, the last three in Reindeer Coats, all with Floe Shields, everything upgraded three times. Four Great Potions, four Strong Potions, five Hot Stones and two Waking Salts |
+| **Weak to** | Fire |
+| **Resists** | Frost |
+
+Every fourth round she sings a lullaby, and some of you fall asleep. **In the round after that she freezes everyone who is not defending**, and whoever is frozen loses three turns. So defend with everyone who is awake, before you do anything else.
+
+Whoever was asleep is caught. Thaw them at once: a Hot Stone or a Salve does it for one of them, and Rowan's Round the Forge, which he learns at level 34, for everybody. A frozen hero only takes half the harm, so do not be frightened if it takes you a round.
+
+Every third round she heals herself. She does that with everybody, and cannot help it. Save your strongest skills for the rounds after she has done it, and burn her: fire does half as much again.
 
 ### The Tallow Ghost
 

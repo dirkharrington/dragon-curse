@@ -240,7 +240,7 @@ const GEARS: readonly Gear[] = [
     reaches: true,
     wearers: ['wren'],
     bonus: { attack: 74 },
-    price: 2300,
+    price: 1900,
   },
   {
     ...GEAR,
@@ -300,7 +300,7 @@ const GEARS: readonly Gear[] = [
     slot: 'weapon',
     wearers: ['osric'],
     bonus: { attack: 56, wisdom: 48 },
-    price: 2300,
+    price: 1900,
   },
   {
     ...GEAR,
@@ -476,7 +476,7 @@ const GEARS: readonly Gear[] = [
     description: 'So warm that you can sleep in the snow. The reindeer did, every night.',
     slot: 'armour',
     bonus: { defence: 62 },
-    price: 2100,
+    price: 1500,
   },
   {
     ...GEAR,
@@ -584,7 +584,16 @@ const GEARS: readonly Gear[] = [
     description: 'A piece of the sea, taught to stand upright. It still leans a little with the tide.',
     slot: 'shield',
     bonus: { defence: 44 },
-    price: 1900,
+    price: 1350,
+  },
+  {
+    ...GEAR,
+    id: 'fenns-firescreen',
+    name: "Fenn's Firescreen",
+    description: 'It stood between him and his own hearth for thirty years. It is used to heat.',
+    slot: 'shield',
+    bonus: { defence: 47, wisdom: 10 },
+    price: null,
   },
   {
     ...GEAR,
@@ -674,7 +683,7 @@ const GEARS: readonly Gear[] = [
     description: 'The bear has others. He came back twice to say so.',
     slot: 'charm',
     bonus: { attack: 16, defence: 6 },
-    price: 1200,
+    price: 1000,
   },
   {
     ...GEAR,

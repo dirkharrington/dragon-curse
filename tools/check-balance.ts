@@ -1,9 +1,10 @@
+import { weighElsewhere } from './build-balance';
 import { buildContent } from './content/build';
 import { balancePage } from './docs/balance';
-import { complaints, FIGHTS, weigh } from './play/trials';
+import { complaints } from './play/trials';
 
 const content = buildContent();
-const balance = weigh(content, FIGHTS);
+const balance = await weighElsewhere();
 const lines = balancePage(content, balance, []).split('\n');
 console.log(lines.filter((line) => /^(#|\|)/.test(line)).join('\n'));
 

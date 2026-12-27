@@ -606,6 +606,17 @@ describe('shopping', () => {
     expect(buying({ gold: 55, party: four, bag: { emberwake: 1 } }, ['emberwake'])).not.toBeNull();
   });
 
+  it('buys something warm for everybody, where there is frost', () => {
+    const stone = { ...content.items['antidote'], id: 'stone', effects: [{ type: 'cure', statuses: ['frozen'] }] };
+    const cold = makeContent({ items: { ...content.items, stone: stone as never } });
+    const party = [hero(cold, 'rowan'), hero(cold, 'wren')];
+    const buyingWith = (stones: number) =>
+      shopping(cold, makeState(cold, { gold: 500, party, bag: { stone: stones } }), { ...shop, stock: ['antidote', 'stone'] });
+    expect(buyingWith(0)).toMatchObject({ itemId: 'stone' });
+    expect(buyingWith(1)).toMatchObject({ itemId: 'stone' });
+    expect(buyingWith(2)).toBeNull();
+  });
+
   it('buys what the next step at the forge still lacks', () => {
     const stock = ['fang', 'scrap'];
     expect(buying({ gold: 55 }, stock)).toMatchObject({ itemId: 'scrap' });

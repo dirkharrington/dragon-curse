@@ -45,12 +45,14 @@ spots:
 | `spots` | Squares that run a script when stepped on (`touch`) or searched (`search`) |
 | `zones` | Optional. Which wild creatures live on which ground, such as `earth: old-barrow` |
 | `travel` | Optional. `ship` turns things round: the sea is open, and the land is not. The exits are the landing stages |
+| `weather` | Optional. `snow` or `ash` falls on the map. It stands still when somebody has asked for less movement |
 | `later` | Optional. Other music once something has happened: `{ music: silence, when: king-cursed }`. The last one that holds is played |
 
 - Squares are counted from 0, from the top left.
 - An exit must not arrive on top of another exit.
 - The `|2` keeps the spaces at the start of a grid.
 - Props with `hangs` in `src/content/props.ts`, such as banners, belong on a wall. All others need ground below them. Those that float, such as lily pads, belong on water.
+- **Ice is slippery** (`slippery` in `src/content/terrains.ts`). Whoever steps onto it slides on until something is in the way or the ice ends. No creatures live on it. The content check works out every square on which somebody can come to a stop, and complains if one of them has no way out.
 - A path that leads back to itself is a spot with `on: touch` whose script ends in a `warp`. `paths-stones` shows how.
 
 ## Conditions
@@ -116,7 +118,7 @@ Each of them is a spot to search that sets or clears a flag of its own. Everythi
 
 ## Items and gear
 
-Add an entry to `src/content/items.ts`. Potions have `effects`, and `limit` is the most the party can carry. Gear has a `slot`, a `bonus` and `wearers`, where `null` means everyone. Then run `npm run docs:build`, so that the [list of items](reference/items.md) knows it too.
+Add an entry to `src/content/items.ts`. Potions have `effects`, and `limit` is the most the party can carry. Gear has a `slot`, a `bonus` and `wearers`, where `null` means everyone. A weapon that `reaches` hits enemies in the air, and one that `pierces` opens scales. Then run `npm run docs:build`, so that the [list of items](reference/items.md) knows it too.
 
 To sell something, add it to the `stock` of a shop in `src/content/shops.ts`.
 
@@ -195,11 +197,13 @@ These belong to the enemy itself, and suit a boss:
 | `regrowth` | The share of its health that it gets back in every round, unless fire has touched it |
 | `plates` | Armour that comes off. `count` plates, each of which takes `blows` blows and `blocks` a share of the damage. `hastens` says how much of a further turn every lost plate brings. Each stage needs a picture of its own: `ironmaw` for the full number, then `ironmaw-3` down to `ironmaw-0` |
 | `riddles` | Questions in the middle of the fight, `every` so many rounds. Each has a `question`, three `answers`, and the place of the one that is `right`, counted from 0. What the enemy `says` and `gives` itself after a right and a wrong answer stands beside the list. Let the world teach every answer before the fight, and put the right one in a different place each time |
-| `phases` | States that take turns, such as a lamp that is lit and dark. Each has its own `moves`, its own picture behind the battle, and how much `steel` and `magic` get through. `nears` is said a round before |
+| `phases` | States that take turns, such as a lamp that is lit and dark. Each has its own `moves`, its own picture behind the battle, and how much `steel` and `magic` get through. `nears` is said a round before. A phase with `high` puts the enemy in the air, where only magic and weapons with `reaches` get to it. `high` is how many such blows bring it down early. It needs a picture of its own, such as `cindermaw-high` |
+| `scales` | The share of all harm that they let through. A blow with gear that `pierces` opens them for everyone, until the end of the next round |
+| `yields` | What stands there after the fight, for somebody who gives up and does not die |
 
 The journal lists every creature. An enemy that nobody can beat yet needs `isListed: false`, or the list could never be completed.
 
-New moves go into `src/content/skills.ts`. A move that hurts a lot needs a warning: give it a `windUp` that names the real blow as `next`. The content check insists on one for every boss.
+New moves go into `src/content/skills.ts`. A move that hurts a lot needs a warning: give it a `windUp` that names the real blow as `next`. The content check insists on one for every boss, and forbids freezing somebody without one, because frost takes three turns.
 
 A battle has room for two words about what is wrong with a hero, such as "Poisoned Asleep". A test fails when the enemies of one group can cause more than that.
 

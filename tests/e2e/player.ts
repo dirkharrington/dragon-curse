@@ -17,7 +17,7 @@ import { currentMap } from '../../src/core/world/explore';
 import { isHere, isTravelOpen, travelPlaces } from '../../src/core/world/travel';
 import { beatOf } from '../../src/game/presenters/battleWords';
 import { LINES_PER_PAGE, type Message } from '../../src/game/presenters/dialogue';
-import { messageOf, REST_MS, STEP_MS } from '../../src/game/presenters/field';
+import { messageOf, REST_MS, SLIDE_MS, STEP_MS } from '../../src/game/presenters/field';
 import { pieceName } from '../../src/game/presenters/gear';
 import { paginate, wrap } from '../../src/game/presenters/text';
 import { DIALOGUE_LINE_WIDTH, THEME } from '../../src/game/ui/theme';
@@ -185,6 +185,9 @@ export class Player {
     await this.page.keyboard.press(KEYS[direction], { delay: 40 });
     await this.page.waitForTimeout(170);
     const events = this.do({ type: 'move', direction });
+    // On ice there may be more of the way still to come.
+    const slides = events.filter(({ type }) => type === 'moved').length - 1;
+    await this.page.waitForTimeout(Math.max(0, slides) * SLIDE_MS);
     if (events.some(({ type }) => type === 'mapChanged')) {
       await expect(this.spoken).toHaveText(currentMap(content, this.#state).name);
     }

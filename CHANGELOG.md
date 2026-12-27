@@ -2,6 +2,21 @@
 
 Milestones are listed newest first.
 
+## Milestone 6, first half: chapter 5, Where Fire Sleeps
+
+- The ice in the north has broken, and the Homeward sails: a sea of ice floes, the small town of Frostgate, a snowfield, and a glacier with three floors behind it. Fourteen new places, and it snows in some of them.
+- Ice that you slide on until something stops you. There is a way out of every corner.
+- Braziers that melt doors.
+- Isvarra, the eighth boss. She freezes heroes, and somebody has to thaw them.
+- Tamsin tells the rest.
+- Ice that never melts, for the king.
+- Two more skills for everybody, at about level 34 and 39.
+- Six new wild creatures, ten new pieces of gear, a potion for large wounds, a Hot Stone against frost, and the hidden temper Echo.
+- Fenn has a third reward, for fifteen Lost Embers.
+- Two side quests and five secrets, so fourteen and thirty-five in all.
+- Three new songs.
+- Saves from chapter 4 sail north.
+
 ## Milestone 5, second half: chapter 4, The Sea of Glass
 
 - The south gate of Dunmarrow opens: a desert to get lost in, a camp under nine palms, a sea of glass, and the Sunken Temple of Qasr below it. Eight new places.
