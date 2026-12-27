@@ -18,6 +18,7 @@ export class BootScene extends Phaser.Scene {
     this.load.setPath(this.folder);
     this.load.image('tiles', 'tiles.png');
     this.load.image('title', 'title.png');
+    this.load.image('title-free', 'title-free.png');
     this.load.atlas('sprites', 'sprites.png', 'sprites.json');
     this.load.bitmapFont('font', 'font.png', 'font.xml');
     this.load.json('sheet', 'tiles.json');

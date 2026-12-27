@@ -435,6 +435,12 @@ exits:
       wild({ shops: { stall: { id: 'stall', name: 'Stall', stock: ['hammer'] } } }),
       'shop stall: sells "hammer", which has no price',
     ],
+    [
+      'an ending nobody can see',
+      { endings: [{ id: 'bad', name: 'Bad', about: 'Oh%', clue: 'No.', seen: 'moon', now: 'found' }] },
+      'ending bad: uses letters the font does not have: %\nending bad: asks for the flag "moon"',
+    ],
+    ['credits nobody can read', { credits: [{ title: 'By', lines: [{ label: 'Pip' }, { label: 'a', value: '%' }] }] }, 'credits: uses letters'],
     ['a quest that never begins', { quests: [quest('moon', 'Go.')] }, 'quest tea: asks for the flag "moon"'],
     ['a quest nobody can read', { quests: [quest('found', 'Go%')] }, 'quest tea: uses letters'],
     ['a secret nobody can find', { secrets: [secret('moon')] }, 'secret nook: asks for the flag "moon"'],

@@ -62,6 +62,11 @@ export const THEME = {
     crowdedHeight: 25,
     /** From one column of a small table to the next. */
     column: 60,
+    /**
+     * The places for the letters of a word, from one to the next. A letter hangs above the
+     * line of its place, and a high note that much higher than a low one.
+     */
+    word: { spacing: 23, line: 17, bottom: 14, lift: 3, rise: 36 },
   },
   battle: {
     message: { x: 8, y: 8, width: 368 },
@@ -100,9 +105,12 @@ export const THEME = {
     /** How far a number floats up, from an enemy and from a hero, who must not be mistaken for the one above. */
     rise: { foes: 14, party: 5 },
   },
-  title: { logoY: 27, logoDrop: 60, menuX: 150, menuY: 170 },
+  /** The note says how much of the story has been seen. */
+  title: { logoY: 27, logoDrop: 60, menuX: 150, menuY: 170, noteX: 376, noteY: 198 },
   /** The two lines on the card between chapters. */
   chapter: { numberY: 84, nameY: 100 },
+  /** The title of a screen of credits, its lines, how wide they are, and where the party walks. */
+  credits: { titleY: 34, linesY: 70, width: 270, partyY: 178, partyGap: 24 },
   /** What lies in front of what. Things on the map use their lower edge instead. */
   depth: {
     ground: -20_000,
@@ -132,6 +140,8 @@ export const THEME = {
     bannerSlide: 220,
     logoDrop: 700,
     chapter: 500,
+    /** From one step to the next, for people who walk on the spot. */
+    stride: 180,
     water: 420,
     bob: 220,
     /** Half of the time that something which blinks takes for a round. */

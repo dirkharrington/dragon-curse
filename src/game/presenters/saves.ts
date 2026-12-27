@@ -56,14 +56,24 @@ export class SaveSlots {
     return SLOTS.every((slot) => this.read(slot) === null);
   }
 
+  /** Whether a story flag is set in any of the games. */
+  hasEver(flag: string): boolean {
+    return this.#games.some(({ state }) => state.flags[flag] === true);
+  }
+
   /** The game that was saved last, or null when there is none that can be read. */
   get newest(): Save | null {
-    return SLOTS.map((slot) => this.read(slot))
-      .flatMap((reading) => (reading?.isOk === true ? [reading.save] : []))
-      .reduce<Save | null>(
-        (best, save) => (best === null || save.savedAt > best.savedAt ? save : best),
-        null,
-      );
+    return this.#games.reduce<Save | null>(
+      (best, save) => (best === null || save.savedAt > best.savedAt ? save : best),
+      null,
+    );
+  }
+
+  /** Every game that can be read. */
+  get #games(): readonly Save[] {
+    return SLOTS.map((slot) => this.read(slot)).flatMap((reading) =>
+      reading?.isOk === true ? [reading.save] : [],
+    );
   }
 }
 

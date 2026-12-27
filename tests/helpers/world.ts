@@ -320,6 +320,12 @@ anvil:
 journey:
   - travel: open
   - You stay.
+riddle-me:
+  - { spell: REX, notes: [door, door, door], hints: [Three letters.] }
+  - It looks up.
+the-end:
+  - credits: roll
+  - Once more.
 mending:
   - take: relic
     then:
@@ -388,6 +394,8 @@ export function makeContent(changes: Partial<GameContent> = {}): GameContent {
     quests: [],
     secrets: [],
     chapters: { 2: 'Further On' },
+    endings: [],
+    credits: [],
     shops: { stall: { id: 'stall', name: 'Stall', stock: ['minor-potion', 'sword', 'hammer'] } },
     travel: [
       {

@@ -68,6 +68,7 @@ export function buildArt(overrides: string): ReadonlyMap<string, Buffer | string
     ['font.xml', font.xml],
     ['font-widths.json', JSON.stringify(fontWidths(GLYPHS))],
     ['title.png', toPng(titleScene())],
+    ['title-free.png', toPng(titleScene(true))],
     ['icon-64.png', toPng(drawIcon(64))],
     ['icon-180.png', toPng(drawIcon(60), 3)],
     ['icon-192.png', toPng(drawIcon(64), 3)],

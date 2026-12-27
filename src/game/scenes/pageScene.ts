@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 
+import type { GameEvent } from '../../core/state/events';
 import { ACTIONS } from '../../platform/input/actions';
 import { PageNarrator, type Page, type PageSignal } from '../presenters/pages/page';
 import { VIEW } from '../presenters/view';
@@ -12,6 +13,11 @@ import { SCENES } from './keys';
 export interface PageOpening {
   readonly page: AnyPageId;
   readonly from: string;
+}
+
+/** What the last page leaves behind for the screen below it. */
+export interface PageClosing {
+  readonly events: readonly GameEvent[] | undefined;
 }
 
 /** The pages of the menu, each on top of the one it was opened from. */
@@ -73,7 +79,7 @@ export class PageScene extends Phaser.Scene {
     this.#board = new PageBoard(this, view, this.services.art.widths, {
       onPoint: (part, index) => {
         if (this.#page.point(part, index)) {
-          this.services.playSound('cursor');
+          this.services.playSound(this.#page.cursorSound);
           this.#draw();
         }
       },
@@ -100,7 +106,7 @@ export class PageScene extends Phaser.Scene {
         case 'closed':
           this.#pages.pop();
           if (this.#pages.length === 0) {
-            this.scene.resume(this.#opening.from);
+            this.scene.resume(this.#opening.from, { events: signal.events } satisfies PageClosing);
             this.scene.stop();
           }
           break;

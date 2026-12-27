@@ -26,19 +26,54 @@ const tower = (canvas: Canvas, x: number, top: number, width: number, bottom: nu
   }
 };
 
-/** Dusk over Castle Aldercrest, with the dragon above it. */
-export function titleScene(): Canvas {
+/** Morning, for the sky after everything is over. */
+const MORNING: readonly Colour[] = ['sky1', 'sky2', 'sky2', 'sky3', 'sky3', 'fire4', 'fire4', 'stone4'];
+
+/** The friends who stand next to Rowan when he is not alone any more. */
+const FRIENDS: readonly { readonly x: number; readonly y: number; readonly hair: Colour; readonly skin: Colour; readonly coat: Colour; readonly trim: Colour }[] = [
+  { x: 62, y: 162, hair: 'fire0', skin: 'skin1', coat: 'leaf1', trim: 'leaf2' },
+  { x: 78, y: 163, hair: 'bark0', skin: 'bark2', coat: 'stone4', trim: 'sky2' },
+  { x: 30, y: 159, hair: 'plum0', skin: 'bark3', coat: 'bark2', trim: 'fire4' },
+];
+
+const FRIEND = [
+  '...kkkk..',
+  '..khhhhk.',
+  '..khhhhk.',
+  '..khhssk.',
+  '...ksssk.',
+  '...kkkk..',
+  '..kccctk.',
+  '.kcccctck',
+  '.kccctcck',
+  '.kccctcck',
+  '.kskcccks',
+  '..kccctk.',
+  '..kccctk.',
+  '..kppppk.',
+  '..kppppk.',
+  '..kpkkpk.',
+  '..kbkkbk.',
+  '.kbbkkbbk',
+];
+
+/**
+ * Castle Aldercrest with the dragon above it: at dusk, with Rowan looking on, or in the
+ * morning, with everybody there and a dragon that belongs to nobody.
+ */
+export function titleScene(isFree = false): Canvas {
+  const sky = isFree ? MORNING : SKY;
   const { width, height } = SCREEN;
   const canvas = new Canvas(width, height);
   const horizon = 168;
   canvas.paint((x, y) => {
-    const t = Math.min(1, y / horizon) ** 1.25 * (SKY.length - 1);
+    const t = Math.min(1, y / horizon) ** 1.25 * (sky.length - 1);
     const step = Math.floor(t + dither(x, y));
-    return SKY[Math.min(SKY.length - 1, step)] as Colour;
+    return sky[Math.min(sky.length - 1, step)] as Colour;
   });
 
   // Stars, then a low sun
-  for (let index = 0; index < 70; index += 1) {
+  for (let index = 0; index < (isFree ? 0 : 70); index += 1) {
     const x = Math.floor(noise(index, 0, 200) * width);
     const y = Math.floor(noise(index, 1, 200) ** 1.6 * 80);
     canvas.set(x, y, noise(index, 2, 200) > 0.7 ? 'stone4' : 'stone2');
@@ -57,6 +92,7 @@ export function titleScene(): Canvas {
       const lift = (noise(x >> 3, cy, 210) + noise(x >> 2, cy, 211)) * 3;
       const top = cy - (1 - across ** 2) * 4 - lift * (1 - across);
       if (across > 1 || y < top || y > cy + 2) return current;
+      if (isFree) return y < top + 1.5 ? 'stone4' : 'sky3';
       return y < top + 1.5 ? 'fire3' : 'plum1';
     });
   }
@@ -65,8 +101,8 @@ export function titleScene(): Canvas {
   canvas.paint((x, y, current) => {
     const far = 138 - ridge(x, 1.3, 3);
     const near = 158 - ridge(x, 4.1, 4) * 0.8;
-    if (y > near) return y < near + 1.5 ? 'plum1' : 'plum0';
-    if (y > far) return y < far + 1.5 ? 'fire2' : dither(x, y) > 0.8 ? 'plum0' : 'plum1';
+    if (y > near) return y < near + 1.5 ? (isFree ? 'leaf1' : 'plum1') : isFree ? 'sky0' : 'plum0';
+    if (y > far) return y < far + 1.5 ? (isFree ? 'fire4' : 'fire2') : dither(x, y) > 0.8 ? (isFree ? 'sky0' : 'plum0') : isFree ? 'sky1' : 'plum1';
     return current;
   });
 
@@ -122,6 +158,10 @@ export function titleScene(): Canvas {
       160,
     );
 
+  for (const { x, y, hair, skin, coat, trim } of isFree ? FRIENDS : []) {
+    canvas.letters(FRIEND, { k: 'ink', h: hair, s: skin, c: coat, t: trim, p: 'bark1', b: 'bark0' }, x, y);
+  }
+
   // The dragon
   const dragon: readonly (readonly (readonly [number, number])[])[] = [
     [[150, 92], [164, 86], [178, 88], [196, 94], [214, 92], [232, 96], [246, 90], [234, 101], [214, 100], [196, 103], [178, 100], [166, 96], [156, 98], [147, 96]],
@@ -133,6 +173,14 @@ export function titleScene(): Canvas {
     [[206, 100], [204, 110], [212, 102]],
   ];
   for (const corners of dragon) canvas.polygon(corners, 'ink');
+  if (isFree) {
+    // The sun behind it shines through its wings, and along its back.
+    canvas.paint((x, y, current) => {
+      const isBody = current === 'ink' && y < 112 && x > 140 && x < 256;
+      if (!isBody) return current;
+      return y < 86 ? (dither(x, y) > 0.55 ? 'fire3' : 'fire2') : y > 98 ? 'fire4' : dither(x, y) > 0.7 ? 'fire2' : 'fire1';
+    });
+  }
   canvas.line(178, 62, 180, 88, 'fire0').line(196, 54, 188, 90, 'fire0').line(220, 62, 200, 90, 'fire0');
   canvas.set(152, 93, 'fire4').set(153, 93, 'fire4');
   return canvas;

@@ -151,12 +151,33 @@ export class PageBoard extends Phaser.GameObjects.Container {
       return;
     }
     window.add(new Label(this.scene, padding, padding, side.title, 'accent'));
+    if (side.kind === 'word') {
+      this.#addWord(window, side.places);
+      return;
+    }
     side.facts.forEach((fact, index) => {
       this.#addFact(window, fact, padding + (index + 1) * lineHeight);
     });
     if (side.table !== undefined) {
       this.#addTable(window, side.table, padding + (side.facts.length + 1) * lineHeight);
     }
+  }
+
+  /** The places for the letters of a word. The letters hang as high as they sound, like notes. */
+  #addWord(window: Window, places: Extract<SideView, { kind: 'word' }>['places']): void {
+    const { spacing, line, bottom, lift, rise } = THEME.page.word;
+    const y = window.height - bottom;
+    const left = (window.width - (places.length - 1) * spacing) / 2;
+    const lines = new Phaser.GameObjects.Graphics(this.scene).fillStyle(THEME.text.quiet);
+    window.add(lines);
+    places.forEach((place, index) => {
+      const x = Math.round(left + index * spacing);
+      lines.fillRect(x - Math.floor(line / 2), y, line, 1);
+      if (place !== null) {
+        const label = new Label(this.scene, x, y - lift - place.height * rise, place.letter);
+        window.add(label.setFontSize(THEME.font.large).setOrigin(0.5, 1));
+      }
+    });
   }
 
   #addFact(window: Window, { label, ...value }: Fact, y: number): void {

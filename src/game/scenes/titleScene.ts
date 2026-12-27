@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
 
+import { titleLook } from '../presenters/endings';
 import { MenuModel, type MenuItem } from '../presenters/menu';
 import { VIEW } from '../presenters/view';
 import type { Services } from '../services';
+import { Label } from '../ui/label';
 import { MenuList, menuSize } from '../ui/menuList';
 import { THEME } from '../ui/theme';
 import { Window } from '../ui/window';
@@ -25,8 +27,10 @@ export class TitleScene extends Phaser.Scene {
     this.services.game = null;
     this.services.playMusic('title');
 
-    this.add.image(0, 0, 'title').setOrigin(0, 0);
-    const { logoY, logoDrop } = THEME.title;
+    const { picture, note } = titleLook(this.services.content, this.services.slots);
+    this.add.image(0, 0, picture).setOrigin(0, 0);
+    const { logoY, logoDrop, noteX, noteY } = THEME.title;
+    new Label(this, noteX, noteY, note, 'quiet').setOrigin(1, 0);
     const logo = this.add.image(VIEW.width / 2, logoY, 'sprites', 'ui/logo');
     if (!this.services.isCalm) {
       this.tweens.add({

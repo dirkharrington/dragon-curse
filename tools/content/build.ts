@@ -2,6 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { CHAPTERS } from '../../src/content/chapters';
+import { CREDITS } from '../../src/content/credits';
+import { ENDINGS } from '../../src/content/endings';
 import { ENEMIES } from '../../src/content/enemies';
 import { FORGE } from '../../src/content/forge';
 import { HEROES, STARTING_PARTY } from '../../src/content/heroes';
@@ -83,6 +85,8 @@ export function buildContent(dir: string = CONTENT_DIR): GameContent {
     quests: Object.values(indexById(QUESTS, 'quests')),
     secrets: Object.values(indexById(SECRETS, 'secrets')),
     chapters: CHAPTERS,
+    endings: ENDINGS,
+    credits: CREDITS,
     maps: indexById(maps, 'maps'),
     scripts: mergeTables(scripts, 'scripts'),
     songs: parseSongs('songs.yaml', read('songs.yaml')),

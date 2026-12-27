@@ -15,7 +15,7 @@ import type { AnyPageId, Services } from '../services';
 import { THEME } from '../ui/theme';
 import { WeatherLayer } from '../ui/weatherLayer';
 import { SCENES } from './keys';
-import type { PageOpening } from './pageScene';
+import type { PageClosing, PageOpening } from './pageScene';
 
 /** Characters stand a little above the lower edge of their square. */
 const FOOT_LIFT = 2;
@@ -114,9 +114,9 @@ export class FieldScene extends Phaser.Scene {
         this.#openPage('menu');
         break;
       case 'pageOpened':
-        this.events.once(Phaser.Scenes.Events.RESUME, () => {
+        this.events.once(Phaser.Scenes.Events.RESUME, (_: unknown, closing?: PageClosing) => {
           const { map } = this.#model;
-          this.#model.comeBack();
+          this.#model.comeBack(closing?.events);
           if (this.#model.map !== map) {
             // One shrine has led to another.
             this.#drawMap();
@@ -124,8 +124,8 @@ export class FieldScene extends Phaser.Scene {
             this.cameras.main.fadeIn(THEME.time.fade * 2);
           }
         });
-        if (signal.page === 'chapter') {
-          this.#fadeTo(SCENES.chapter);
+        if (signal.page === 'chapter' || signal.page === 'credits') {
+          this.#fadeTo(SCENES[signal.page]);
         } else {
           this.#openPage(signal.page);
         }

@@ -346,6 +346,25 @@ describe('going somewhere else', () => {
     expect(model.isFree).toBe(true);
   });
 
+  it('waits for a name, and then shows what the name has done', () => {
+    const { model, run, session, signals } = scripted('riddle-me');
+    expect(signals).toEqual([{ type: 'pageOpened', page: 'spell' }]);
+    model.comeBack(session.do({ type: 'spell', word: 'REX' }));
+    run(16);
+    expect(model.dialogue.pageText).toBe('It looks up.');
+    run(16, OK);
+    run(16);
+    expect(model.isFree).toBe(true);
+  });
+
+  it('waits while the credits roll', () => {
+    const { model, run, signals } = scripted('the-end');
+    expect(signals).toEqual([{ type: 'pageOpened', page: 'credits' }]);
+    model.comeBack();
+    run(16);
+    expect(model.dialogue.pageText).toBe('Once more.');
+  });
+
   it('reads on when nobody wants to go anywhere', () => {
     const { model, run } = scripted('journey');
     model.comeBack();

@@ -14,7 +14,7 @@ export interface Checks {
 /** Checks what the journal and the forge say, and the people who walk in scenes. */
 export function checkStory(content: GameContent, checks: Checks): void {
   const { report, checkText, checkConditions, isEverOpen } = checks;
-  const { quests, secrets, chapters, forge, maps, scripts, songs } = content;
+  const { quests, secrets, chapters, endings, credits, forge, maps, scripts, songs } = content;
 
   for (const { id, name, from, notes, done } of quests) {
     const where = `quest ${id}`;
@@ -31,6 +31,13 @@ export function checkStory(content: GameContent, checks: Checks): void {
   }
   for (const [number, name] of Object.entries(chapters)) {
     checkText(`chapter ${number}`, name);
+  }
+  for (const { id, name, about, clue, seen, now } of endings) {
+    checkText(`ending ${id}`, [name, about, clue].join(' '));
+    checkConditions(`ending ${id}`, [seen, now].map((flag) => ({ flag, isSet: true })));
+  }
+  for (const { title, lines } of credits) {
+    checkText('credits', [title, ...lines.flatMap(({ label, value = '' }) => [label, value])].join(' '));
   }
   for (const { id, name, description, recipe } of forge.tempers) {
     checkText(`temper ${id}`, name + description);

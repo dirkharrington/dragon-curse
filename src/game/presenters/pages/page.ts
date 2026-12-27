@@ -1,4 +1,5 @@
 import type { Save } from '../../../core/save/save';
+import type { GameEvent } from '../../../core/state/events';
 import type { Action } from '../../../platform/input/actions';
 import { MenuModel, wrapAround, type MenuItem } from '../menu';
 import { cardWords, type HeroCard } from '../party';
@@ -10,7 +11,8 @@ export type PageId = 'items' | 'equipment' | 'skills' | 'journal' | 'save' | 'lo
 export type PageSignal =
   | { readonly type: 'sound'; readonly soundId: string }
   | { readonly type: 'opened'; readonly page: PageId }
-  | { readonly type: 'closed' }
+  /** The page is done. `events` have happened on it and still have to be shown. */
+  | { readonly type: 'closed'; readonly events?: readonly GameEvent[] }
   /** Back to the title screen. */
   | { readonly type: 'quit' }
   /** Goes on with a saved game. */
@@ -58,7 +60,20 @@ export type SideView =
       readonly facts: readonly Fact[];
       /** Goes below the facts. */
       readonly table?: Table;
+    }
+  | {
+      readonly kind: 'word';
+      readonly title: string;
+      /** One place for each letter, from left to right. */
+      readonly places: readonly (PlacedLetter | null)[];
     };
+
+/** A letter of a word that is being put together. */
+export interface PlacedLetter {
+  readonly letter: string;
+  /** How high it sounds, from 0 to 1. It is drawn as high as that. */
+  readonly height: number;
+}
 
 /** A line of a list, with what the page says about it at the bottom. */
 export interface PageRow extends MenuItem {
@@ -200,6 +215,11 @@ export abstract class Page {
       stepper:
         stepper === null ? null : { ...stepper, total: `${stepper.count * stepper.price} gold` },
     };
+  }
+
+  /** What it sounds like when the cursor has moved. */
+  get cursorSound(): string {
+    return 'cursor';
   }
 
   /** Reacts to a button. */
@@ -358,7 +378,7 @@ export abstract class Page {
           return [];
         }
         this.#note = null;
-        return [sound('cursor')];
+        return [sound(this.cursorSound)];
       case 'left':
       case 'right': {
         const by = action === 'left' ? -1 : 1;
@@ -482,6 +502,10 @@ const sideOf = ({ side, list, question, stepper }: PageView): string | null => {
     return side.cursor === null ? side.heroes.map((hero) => cardWords(hero, true)).join('. ') : null;
   }
   const { title } = side;
+  if (side.kind === 'word') {
+    const letters = side.places.flatMap((place) => (place === null ? [] : [place.letter]));
+    return [title, ...letters, `${side.places.length - letters.length} to go`].join(', ');
+  }
   const facts = allFacts(side);
   if (facts.some(({ next }) => next !== undefined)) {
     return null;

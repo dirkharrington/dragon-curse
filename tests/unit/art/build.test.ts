@@ -60,6 +60,7 @@ describe('buildArt', () => {
       'font.xml',
       'font-widths.json',
       'title.png',
+      'title-free.png',
       'icon-64.png',
       'icon-180.png',
       'icon-192.png',

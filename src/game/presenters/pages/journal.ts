@@ -3,6 +3,7 @@ import type { Enemy } from '../../../core/battle/battle';
 import { ELEMENTS, type Element } from '../../../core/battle/effects';
 import { countFound, knownQuests, lastNote } from '../../../core/journal/journal';
 import { lookup } from '../../../core/state/lookup';
+import { seenEndings } from '../endings';
 import { STAT_WORDS } from '../party';
 import type { Session } from '../session';
 import { Page, sound, UNKNOWN, type Fact, type PageRow, type PageSignal, type SideView } from './page';
@@ -28,7 +29,8 @@ export class JournalPage extends Page {
   }
 
   protected override tabs(): readonly string[] {
-    return ['Quests', 'Creatures', 'Secrets'];
+    const isOver = seenEndings(this.session.content, this.session.state.flags).length > 0;
+    return ['Quests', 'Creatures', 'Secrets', ...(isOver ? ['Endings'] : [])];
   }
 
   protected override corner(): string {
@@ -43,8 +45,10 @@ export class JournalPage extends Page {
         const enemies = this.#listed;
         return `${enemies.filter((enemy) => this.#timesBeaten(enemy) > 0).length} of ${enemies.length}`;
       }
-      default:
+      case 2:
         return `${countFound(state.flags, content.secrets)} of ${SECRETS_PLANNED}`;
+      default:
+        return `${seenEndings(content, state.flags).length} of ${content.endings.length}`;
     }
   }
 
@@ -74,9 +78,22 @@ export class JournalPage extends Page {
         return this.#quests();
       case 1:
         return this.#creatures();
-      default:
+      case 2:
         return this.#secrets();
+      default:
+        return this.#endings();
     }
+  }
+
+  #endings(): readonly Entry[] {
+    const { content, state } = this.session;
+    return content.endings.map(({ id, name, about, clue, seen }) => ({
+      row:
+        state.flags[seen] === true
+          ? { id, label: name, value: 'Seen', detail: about }
+          : { id, label: UNKNOWN, detail: clue },
+      facts: [],
+    }));
   }
 
   #quests(): readonly Entry[] {

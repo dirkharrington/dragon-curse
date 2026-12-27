@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest';
+
+import type { Ending } from '../../../src/core/journal/journal';
+import { writeSave } from '../../../src/core/save/save';
+import type { GameState } from '../../../src/core/state/state';
+import { creditsOf, creditsWords } from '../../../src/game/presenters/credits';
+import { titleLook } from '../../../src/game/presenters/endings';
+import { JournalPage } from '../../../src/game/presenters/pages/journal';
+import { SaveSlots } from '../../../src/game/presenters/saves';
+import { Session } from '../../../src/game/presenters/session';
+import { press, rows } from '../../helpers/pages';
+import { makeContent, makeState } from '../../helpers/world';
+
+const ending = (id: string, more: Partial<Ending> = {}): Ending => ({
+  id,
+  name: `The ${id}`,
+  about: `It went ${id}.`,
+  clue: `It could go ${id}.`,
+  seen: `seen-${id}`,
+  now: `now-${id}`,
+  ...more,
+});
+
+const isSet = (flag: string) => ({ flag, isSet: true });
+const content = makeContent({
+  endings: [ending('well', { picture: 'morning' }), ending('badly')],
+  credits: [{ title: 'Thanks to', lines: [{ label: 'Pip', value: 'the tea' }, { label: 'And you.' }] }],
+  quests: ['tea', 'goose'].map((id) => ({
+    id,
+    name: id,
+    from: 'Pip',
+    notes: [{ when: [], text: 'Go.' }],
+    done: [isSet(id)],
+  })),
+});
+
+const slotsWith = (...games: GameState['flags'][]): SaveSlots => {
+  const kept = games.map((flags, index) =>
+    writeSave({ state: makeState(content, { flags }), seconds: 0, savedAt: index }),
+  );
+  const names = ['save-1', 'autosave', 'save-2'];
+  return new SaveSlots(content, { read: (name) => kept[names.indexOf(name)] ?? null, write: () => true });
+};
+
+describe('the title', () => {
+  it('stays as it is until somebody has seen an ending', () => {
+    expect(titleLook(content, slotsWith())).toEqual({ picture: 'title', note: '' });
+    expect(titleLook(content, slotsWith({ tea: true }))).toEqual({ picture: 'title', note: '' });
+  });
+
+  it('changes for good after some endings, and not after others', () => {
+    expect(titleLook(content, slotsWith({ 'seen-badly': true }))).toEqual({
+      picture: 'title',
+      note: 'Endings: 1 of 2',
+    });
+    // A new game does not make it forget.
+    expect(titleLook(content, slotsWith({ 'seen-well': true }, {}, { 'seen-badly': true }))).toEqual({
+      picture: 'morning',
+      note: 'Endings: 2 of 2',
+    });
+  });
+});
+
+describe('the journal after an ending', () => {
+  const open = (flags: GameState['flags']) =>
+    new JournalPage(new Session(content, makeState(content, { flags })));
+
+  it('has a page for the endings, and says nothing of it before', () => {
+    expect(open({}).view.tabs).toEqual(['Quests', 'Creatures', 'Secrets']);
+    const page = open({ 'seen-badly': true });
+    expect(page.view.tabs).toEqual(['Quests', 'Creatures', 'Secrets', 'Endings']);
+    press(page, 'left');
+    expect(page.view).toMatchObject({ corner: '1 of 2', detail: 'It could go well.' });
+    expect(rows(page.view)).toEqual([
+      ['???', undefined],
+      ['The badly', 'Seen'],
+    ]);
+    press(page, 'down');
+    expect(page.view).toMatchObject({ detail: 'It went badly.', side: { title: 'The badly', facts: [] } });
+  });
+});
+
+describe('the credits', () => {
+  it('say how it ended, what the player did, and who made it', () => {
+    const state = makeState(content, {
+      flags: { 'now-badly': true, 'seen-well': true, tea: true },
+      beaten: { Rat: 3, Moth: 2 },
+    });
+    const cards = creditsOf(new Session(content, state, 3720));
+    expect(cards.map(creditsWords)).toEqual([
+      'The badly. It went badly.',
+      'Your journey. Time played: 1:02. Level: 1. Secrets: 0 of 50. Quests: 1 of 2. Creatures beaten: 5.',
+      'Thanks to. Pip: the tea. And you.',
+    ]);
+  });
+});

@@ -31,6 +31,22 @@ export interface Secret {
   readonly clues: readonly Note[];
 }
 
+/** One of the ways in which the story can end. */
+export interface Ending {
+  readonly id: string;
+  readonly name: string;
+  /** What happened, once it has been seen. */
+  readonly about: string;
+  /** What to say about it while only the other one has been seen. */
+  readonly clue: string;
+  /** The story flag that is set for good when it has been seen. */
+  readonly seen: string;
+  /** The story flag that is set from its last battle until the credits are over. */
+  readonly now: string;
+  /** What the title screen looks like once it has been seen, if it changes. */
+  readonly picture?: string;
+}
+
 /** The last note that fits, or null if there is none yet. */
 export function lastNote(flags: Flags, notes: readonly Note[]): string | null {
   return notes.findLast(({ when }) => meets(flags, when))?.text ?? null;

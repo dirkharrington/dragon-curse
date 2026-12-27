@@ -7,4 +7,5 @@ export const SCENES = {
   battle: 'battle',
   page: 'page',
   chapter: 'chapter',
+  credits: 'credits',
 } as const;

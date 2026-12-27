@@ -51,7 +51,7 @@ export type FieldSignal =
   /** A battle begins. Nothing moves until `comeBack`. */
   | { readonly type: 'battleOpened'; readonly start: BattleStart }
   /** Another page opens. Nothing moves until `comeBack`. */
-  | { readonly type: 'pageOpened'; readonly page: 'shop' | 'forge' | 'travel' | 'chapter' }
+  | { readonly type: 'pageOpened'; readonly page: (typeof PAGES)[keyof typeof PAGES] }
   /** Another song may have to be played. */
   | { readonly type: 'musicChanged' }
   /** The ground shakes. */
@@ -149,7 +149,9 @@ const PAGES = {
   shopOpened: 'shop',
   forgeOpened: 'forge',
   travelOpened: 'travel',
+  spellOpened: 'spell',
   chapterBegan: 'chapter',
+  creditsBegan: 'credits',
 } as const;
 
 /** Where somebody is on a walk. */
@@ -359,7 +361,8 @@ export class FieldModel {
 
   /**
    * Goes on after a battle or another page. The party may be somewhere else now, because a
-   * lost battle ends at the last shrine, and one shrine leads to another.
+   * lost battle ends at the last shrine, and one shrine leads to another. A word that was
+   * spelled has already led the story on, so that only the rest of it is left to show.
    *
    * @param events What is left to show.
    */
@@ -373,7 +376,9 @@ export class FieldModel {
     }
     this.#queue.push(...events.filter(({ type }) => type !== 'mapChanged'));
     this.#isSaveDue = true;
-    this.#do({ type: 'continue' });
+    if (!events.some(({ type }) => type === 'spelled')) {
+      this.#do({ type: 'continue' });
+    }
   }
 
   /** Lets time pass and reacts to the player. */
@@ -630,7 +635,9 @@ export class FieldModel {
       case 'shopOpened':
       case 'forgeOpened':
       case 'travelOpened':
+      case 'spellOpened':
       case 'chapterBegan':
+      case 'creditsBegan':
         this.dialogue.close();
         this.#isAway = true;
         signals.push({ type: 'pageOpened', page: PAGES[event.type] });
