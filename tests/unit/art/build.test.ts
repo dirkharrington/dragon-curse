@@ -41,8 +41,8 @@ describe('pictures', () => {
 
 describe('buildTiles', () => {
   it('refuses a terrain that nobody has drawn', () => {
-    expect(() => buildTiles([{ id: 'lava', kind: 'blob', walkable: false }])).toThrow(
-      'Nobody has drawn the terrain "lava"',
+    expect(() => buildTiles([{ id: 'jelly', kind: 'blob', walkable: false }])).toThrow(
+      'Nobody has drawn the terrain "jelly"',
     );
   });
 });

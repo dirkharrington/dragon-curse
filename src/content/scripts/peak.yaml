@@ -88,7 +88,8 @@ peak-chest-one:
 
 peak-chest-two:
   - sound: chest
-  - { give: great-potion, count: 3, once: peak-chest-two }
+  - set: peak-chest-two
+  - gold: 1100
 
 stair-up:
   - warp: [peak-two, 4, 37, down]
@@ -267,7 +268,7 @@ peak-chest-five:
 
 peak-chest-six:
   - sound: chest
-  - { give: great-potion, count: 3, once: peak-chest-six }
+  - { give: ember-glass, count: 6, once: peak-chest-six }
 
 peak-chest-seven:
   - 'On the lid it says, in very old chalk: "FOR AFTERWARDS." Somebody has thought of everybody who comes back down from there.'

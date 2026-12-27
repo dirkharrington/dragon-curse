@@ -203,7 +203,12 @@ spots:
   - { id: slopes-first-2, at: [27, 48], on: touch, script: slopes-first, when: '!saw-slopes' }
   - { id: slopes-first-3, at: [26, 48], on: touch, script: slopes-first, when: '!saw-slopes' }
   - { id: slopes-first-4, at: [30, 48], on: touch, script: slopes-first, when: '!saw-slopes' }
-  - { id: gate-first-0, at: [27, 11], on: touch, script: gate-first, when: '!saw-gate' }
-  - { id: gate-first-1, at: [28, 11], on: touch, script: gate-first, when: '!saw-gate' }
-  - { id: gate-first-2, at: [26, 11], on: touch, script: gate-first, when: '!saw-gate' }
-  - { id: gate-first-3, at: [29, 11], on: touch, script: gate-first, when: '!saw-gate' }
+  - { id: gate-first-0, at: [24, 8], on: touch, script: gate-first, when: '!saw-gate' }
+  - { id: gate-first-1, at: [24, 9], on: touch, script: gate-first, when: '!saw-gate' }
+  - { id: gate-first-2, at: [24, 10], on: touch, script: gate-first, when: '!saw-gate' }
+  - { id: gate-first-3, at: [24, 11], on: touch, script: gate-first, when: '!saw-gate' }
+  - { id: gate-first-4, at: [24, 12], on: touch, script: gate-first, when: '!saw-gate' }
+  - { id: gate-first-5, at: [24, 13], on: touch, script: gate-first, when: '!saw-gate' }
+  - { id: gate-first-6, at: [24, 14], on: touch, script: gate-first, when: '!saw-gate' }
+  - { id: gate-first-7, at: [24, 15], on: touch, script: gate-first, when: '!saw-gate' }
+  - { id: gate-first-8, at: [24, 16], on: touch, script: gate-first, when: '!saw-gate' }

@@ -294,7 +294,7 @@ export const ROUTES: readonly Route[] = [
       ...forgeWith('hadda'),
       { travel: 'peak-three' },
       ...visit('fire-moor', 'fire-fern', 'fire-amber', 'fire-rose', 'fire-amber', 'fire-salt', 'fire-moor'),
-      ...visit('peak-chest-seven', 'last-shrine', 'dragon-near-1', 'shed-scales'),
+      ...visit('last-shrine', 'dragon-near-1', 'shed-scales', 'peak-chest-seven'),
     ],
   },
 ];

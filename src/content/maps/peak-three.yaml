@@ -194,8 +194,8 @@ spots:
   - { id: statue-last-1, at: [30, 7], on: search, script: keeper-statue-last }
   - { id: peak-chest-seven, at: [21, 10], on: search, script: peak-chest-seven, when: '!peak-chest-seven' }
   - { id: last-shrine, at: [23, 8], on: search, script: shrine }
-  - { id: before-1, at: [26, 6], on: touch, script: before-crater, when: '!found-dragon' }
-  - { id: before-2, at: [27, 6], on: touch, script: before-crater, when: '!found-dragon' }
+  - { id: before-1, at: [26, 4], on: touch, script: before-crater, when: '!found-dragon' }
+  - { id: before-2, at: [27, 4], on: touch, script: before-crater, when: '!found-dragon' }
   - { id: fire-first-1, at: [49, 41], on: touch, script: fire-first, when: '!saw-fire' }
   - { id: fire-first-2, at: [50, 40], on: touch, script: fire-first, when: '!saw-fire' }
   - { id: fire-first-3, at: [51, 41], on: touch, script: fire-first, when: '!saw-fire' }

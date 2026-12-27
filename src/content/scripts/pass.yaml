@@ -268,11 +268,12 @@ sluice-three:
 
 slopes-chest-one:
   - sound: chest
-  - { give: great-potion, count: 2, once: slopes-chest-one }
+  - { give: storm-glass, count: 6, once: slopes-chest-one }
 
 slopes-chest-two:
   - sound: chest
-  - { give: mana-tonic, count: 3, once: slopes-chest-two }
+  - set: slopes-chest-two
+  - gold: 900
 
 slopes-chest-three:
   - sound: chest

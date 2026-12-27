@@ -388,7 +388,7 @@ export const SECRETS: readonly Secret[] = [
   },
   {
     id: 'warm-valley',
-    name: 'The Valley Behind the Mountain',
+    name: 'Behind the Mountain',
     place: 'The Slopes',
     about: 'Four houses, a brook, a goat, and more cabbage than anybody can bear.',
     found: 'warm-valley',

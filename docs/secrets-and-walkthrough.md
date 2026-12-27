@@ -196,7 +196,7 @@ The Journal counts 50, which is how many the finished game will have. Forty of t
 | The Sixth Letter | After the fight, talk to Isvarra again, and take the letter | What glowed on her apron |
 | The Tidy Hearth | On the Pass, take the path to the north, to what is left of a hut, and search the hearth | It is swept |
 | The Truce | On the slopes, search the steaming water in the west, behind the second wheel. You can rest there for nothing | Some of the steam smells of a Saturday evening |
-| The Valley Behind the Mountain | On the slopes, turn the third wheel in the north, cross the river, and search the crack in the north-east | A cabbage leaf, a bell with a crack in it, and a goat |
+| Behind the Mountain | On the slopes, turn the third wheel in the north, cross the river, and search the crack in the north-east | A cabbage leaf, a bell with a crack in it, and a goat |
 | The Left Slipper | On the Keepers' Stair, search the third pair of felt slippers | Hadda, if you ask her for secrets |
 | Forty Loaves | On the Keepers' Stair, look into the oven in the north-west. It holds the recipe for the temper Hearth | Hadda, if you ask her for secrets |
 

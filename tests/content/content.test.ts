@@ -101,7 +101,10 @@ describe('the content of the game', () => {
 
   it('has a loop for every song and an end for every sound', () => {
     expect(Object.values(content.songs).every(({ loop }) => loop)).toBe(true);
-    expect(Object.values(content.sounds).every(({ loop, seconds }) => !loop && seconds < 3)).toBe(true);
+    expect(Object.values(content.sounds).every(({ loop }) => !loop)).toBe(true);
+    // Only the dragon takes its time.
+    const long = Object.entries(content.sounds).filter(([, { seconds }]) => seconds >= 3);
+    expect(long.map(([id]) => id).sort()).toEqual(['dragon-line', 'dragon-line-right']);
   });
 });
 

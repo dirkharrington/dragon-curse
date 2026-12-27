@@ -112,14 +112,19 @@ spots:
   - { id: ash-chest-one, at: [4, 11], on: search, script: ash-chest-one, when: '!ash-chest-one' }
   - { id: ash-chest-two, at: [23, 34], on: search, script: ash-chest-two, when: '!ash-chest-two' }
   - { id: pass-stone, at: [17, 13], on: search, script: pass-stone }
-  - { id: first-ash-0, at: [12, 24], on: touch, script: first-ash, when: '!saw-ash' }
-  - { id: first-ash-1, at: [13, 24], on: touch, script: first-ash, when: '!saw-ash' }
-  - { id: first-ash-2, at: [11, 24], on: touch, script: first-ash, when: '!saw-ash' }
-  - { id: first-ash-3, at: [14, 24], on: touch, script: first-ash, when: '!saw-ash' }
-  - { id: first-song-0, at: [28, 28], on: touch, script: first-song, when: '!heard-dragon' }
-  - { id: first-song-1, at: [29, 28], on: touch, script: first-song, when: '!heard-dragon' }
-  - { id: first-song-2, at: [27, 28], on: touch, script: first-song, when: '!heard-dragon' }
-  - { id: first-song-3, at: [30, 28], on: touch, script: first-song, when: '!heard-dragon' }
-  - { id: first-song-4, at: [26, 28], on: touch, script: first-song, when: '!heard-dragon' }
-  - { id: first-song-5, at: [31, 28], on: touch, script: first-song, when: '!heard-dragon' }
-  - { id: first-song-6, at: [25, 28], on: touch, script: first-song, when: '!heard-dragon' }
+  - { id: first-ash-0, at: [9, 23], on: touch, script: first-ash, when: '!saw-ash' }
+  - { id: first-ash-1, at: [10, 23], on: touch, script: first-ash, when: '!saw-ash' }
+  - { id: first-ash-2, at: [11, 23], on: touch, script: first-ash, when: '!saw-ash' }
+  - { id: first-ash-3, at: [12, 23], on: touch, script: first-ash, when: '!saw-ash' }
+  - { id: first-ash-4, at: [13, 23], on: touch, script: first-ash, when: '!saw-ash' }
+  - { id: first-ash-5, at: [14, 23], on: touch, script: first-ash, when: '!saw-ash' }
+  - { id: first-ash-6, at: [15, 23], on: touch, script: first-ash, when: '!saw-ash' }
+  - { id: first-ash-7, at: [16, 23], on: touch, script: first-ash, when: '!saw-ash' }
+  - { id: first-song-0, at: [21, 9], on: touch, script: first-song, when: '!heard-dragon' }
+  - { id: first-song-1, at: [21, 10], on: touch, script: first-song, when: '!heard-dragon' }
+  - { id: first-song-2, at: [21, 11], on: touch, script: first-song, when: '!heard-dragon' }
+  - { id: first-song-3, at: [21, 12], on: touch, script: first-song, when: '!heard-dragon' }
+  - { id: first-song-4, at: [21, 13], on: touch, script: first-song, when: '!heard-dragon' }
+  - { id: first-song-5, at: [21, 14], on: touch, script: first-song, when: '!heard-dragon' }
+  - { id: first-song-6, at: [21, 15], on: touch, script: first-song, when: '!heard-dragon' }
+  - { id: first-song-7, at: [21, 16], on: touch, script: first-song, when: '!heard-dragon' }

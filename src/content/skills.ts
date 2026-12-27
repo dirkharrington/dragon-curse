@@ -1242,7 +1242,7 @@ const ENEMY_SKILLS: readonly Skill[] = [
     name: 'Soot Cloud',
     target: 'all-foes',
     effects: [{ type: 'blast', amount: 24, perWisdom: 0.4, element: null }, { type: 'afflict', status: 'silence', chance: 0.25 }],
-    says: '{name} bursts, and is all over everybody. Nobody can get a word out!',
+    says: '{name} bursts, and is all over everybody!',
   },
   {
     ...ENEMY,
@@ -1302,7 +1302,7 @@ const ENEMY_SKILLS: readonly Skill[] = [
     id: 'finger-to-lips',
     name: 'Finger to the Lips',
     target: 'all-foes',
-    effects: [{ type: 'afflict', status: 'silence', chance: 0.6 }, { type: 'afflict', status: 'weakened', chance: 0.4 }],
+    effects: [{ type: 'afflict', status: 'silence', chance: 0.7 }],
     says: '{name} puts a finger to where its lips would be. "Ssh!"',
   },
   {
