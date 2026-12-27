@@ -39,7 +39,7 @@ Wild creatures turn up in cellars, caves and open country. You are safe on a roa
 
 **When an enemy flies, bring it down.** Swords and hammers do not reach it. Bows, lightning and spells do, and enough of them end the flight early. An order that cannot reach it says so before you give it.
 
-**When an enemy has scales, open them.** There is one sword that cuts through. As long as "Its scales are open" stands above the enemy, everybody else gets through as well.
+**When an enemy has scales, open them.** There is one sword that cuts through. As long as "Scales open" stands below the enemy, everybody else gets through as well.
 
 **When somebody is frozen, warm them up.** Frost takes three turns, and it is always announced a round before. Whoever defends in that round cannot be frozen. A Hot Stone, a Salve, some skills and any fire end it at once.
 
@@ -153,7 +153,7 @@ You can also keep it like an app:
 |---|---|
 | Text speed | How quickly people speak and battles go by |
 | Battles | Fewer or more wild creatures |
-| Effects | Gentle keeps the screen from shaking and flashing |
+| Effects | Gentle keeps the screen from shaking and flashing, and snow and ash from falling |
 | Music, Sounds | How loud they are, from off to 10 |
 
-The game reads out what it shows to screen readers. If your device asks for less motion, water and arrows stand still.
+The game reads out what it shows to screen readers. If your device asks for less motion, water, arrows, snow and ash stand still, and nothing shakes or flashes.

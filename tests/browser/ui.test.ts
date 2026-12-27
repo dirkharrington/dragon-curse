@@ -91,6 +91,12 @@ describe('what is wrong with someone', () => {
     // Whoever is picked can still be told from the others.
     row.show({ ...CARD, ailments: ['Frozen'], isFrozen: true }, 'cursor');
     expect(tints()[0]).toBe(THEME.text.accent);
+    // Whoever has fallen looks like all the others who have.
+    const fallen = { ...CARD, hp: 0, ailments: ['Frozen'] };
+    row.show(fallen, null);
+    const before = tints();
+    row.show({ ...fallen, isFrozen: true }, null);
+    expect(tints()).toEqual(before);
   });
 
   it('lifts an enemy off the ground, but not its shadow or its words', () => {
@@ -120,6 +126,8 @@ describe('what is wrong with someone', () => {
     expect(wordsIn(rat)).toEqual([]);
     rat.sync({ ...FOE, ailments: ['Stunned'] }, false);
     expect(wordsIn(rat)).toEqual(['Stunned']);
+    rat.sync({ ...FOE, ailments: ['In the air', 'Scales open'] }, false);
+    expect(wordsIn(rat)).toEqual(['In the air, Scales open']);
   });
 
   it('does not begin behind the orders, but stays with its enemy', () => {

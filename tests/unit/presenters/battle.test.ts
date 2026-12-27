@@ -689,6 +689,26 @@ describe('an enemy that can fly', () => {
     expect(reasons(model)).toEqual([]);
   });
 
+  it('stands in the way of everybody at once when nobody reaches it, whoever is behind it', () => {
+    const { model, session, wait } = flying(['smash'], 'Rat');
+    Object.assign(session.state.party[1]?.gear as object, { weapon: newPiece('sword') });
+    wait();
+    wait();
+    expect(reasons(model)).toEqual(['All attack: Nobody can reach that high.']);
+  });
+
+  it('is on the ground again when it is beaten up there', () => {
+    const { model, session, go, listen, wait } = flying();
+    wait();
+    wait();
+    Object.assign(session.state.battle?.foes[0] as object, { hp: 1 });
+    go('down', 'down', 'ok', 'down', 'ok', 'ok');
+    listen();
+    go('up', 'up', 'ok');
+    listen();
+    expect(model.foes[0]).toMatchObject({ picture: 'Bird', isHigh: false, isStanding: false, ailments: [] });
+  });
+
   it('comes down early when it is hit often enough, and the light changes with it', () => {
     const { model, go, listen, wait } = flying();
     wait();

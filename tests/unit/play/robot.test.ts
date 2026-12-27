@@ -300,6 +300,25 @@ trade:
     expect(robot.state.bag).toEqual({ relic: 2 });
   });
 
+  it('remembers what it had to leave behind because the bag was full', () => {
+    const gift = (count: number) => ({
+      ...world,
+      items: { ...world.items, relic: { ...world.items['relic'], limit: 3 } as never },
+      maps: { ...world.maps, field: { ...world.maps['field'], zones: {} } as never },
+      scripts: {
+        ...world.scripts,
+        ...parseScripts('gift.yaml', `trade:\n  - { give: relic, count: ${count}, once: gift }`),
+      },
+    });
+    const lucky = new Robot(gift(3), 1);
+    lucky.visit('trader');
+    expect([...lucky.leftBehind]).toEqual([]);
+    const loaded = new Robot(gift(4), 1);
+    loaded.visit('trader');
+    expect([...loaded.leftBehind]).toEqual(['trade']);
+    expect(loaded.state.flags).toEqual({});
+  });
+
   it('knows the answer to a riddle', () => {
     const riddles: Enemy['riddles'] = {
       every: 2,

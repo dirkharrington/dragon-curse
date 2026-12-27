@@ -439,6 +439,8 @@ export class BattleModel {
         this.#told(event.who).isStanding = false;
         this.#told(event.who).isPreparing = false;
         this.#told(event.who).isCovered = false;
+        // Nobody stays up there who is beaten.
+        this.#told(event.who).isHigh = false;
         this.#refreshCard(event.who, {});
         break;
       case 'coverRaised':
@@ -551,7 +553,7 @@ export class BattleModel {
     const blow = lookup(this.session.content.skills, ATTACK, 'skill');
     const isFirstHigh = this.#firstFoe.lift > 0;
     const canAnyReach = this.#battle.conditions.some(
-      (_conditions, index) => this.#isAwake(index) && this.#canReach(index, blow),
+      (_conditions, index) => this.#isAwake(index) && this.#canReach(index, blow, [this.#firstFoe]),
     );
     return [
       {

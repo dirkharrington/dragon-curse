@@ -141,16 +141,19 @@ export function cindermaw(isBowed = false): Canvas {
   return canvas.draw(front.outline('ink'), 0, 0).draw(arm.outline('ink'), 0, 0);
 }
 
+/** How much sky above the wings is cut off, so that the message in a battle does not hide their tips. */
+const SKY = 18;
+
 /** Cindermaw in the air, with everything it has got spread out. */
 function cindermawHigh(): Canvas {
   const [width, height] = [172, 116] as const;
   const canvas = new Canvas(width, height);
   const wings = new Canvas(width, height);
-  wing(wings, [76, 52], [44, 9], [[2, 26], [6, 52], [24, 68], [52, 70]], false);
-  wing(wings, [98, 52], [128, 9], [[170, 24], [167, 52], [150, 68], [120, 70]], false);
+  wing(wings, [76, 52], [40, 27], [[1, 38], [6, 60], [24, 73], [52, 73]], false);
+  wing(wings, [98, 52], [132, 27], [[171, 36], [167, 60], [150, 73], [120, 73]], false);
   const bones = sculpt(width, height, [
-    { ramp: HIDE, balls: [...limb([78, 52, 0, 5.4], [62, 34, 2, 3.8], [44, 9, 2, 2.4]), ...limb([96, 52, 0, 5.4], [111, 34, 2, 3.8], [128, 9, 2, 2.4])], rough: 0.05 },
-    { ramp: HORN, balls: [...limb([44, 9, 3, 2.4], [47, 0, 3, 0.8]), ...limb([128, 9, 3, 2.4], [125, 0, 3, 0.8])] },
+    { ramp: HIDE, balls: [...limb([78, 52, 0, 5.4], [60, 42, 2, 3.8], [40, 27, 2, 2.4]), ...limb([96, 52, 0, 5.4], [113, 42, 2, 3.8], [132, 27, 2, 2.4])], rough: 0.05 },
+    { ramp: HORN, balls: [...limb([40, 27, 3, 2.4], [44, 20, 3, 0.8]), ...limb([132, 27, 3, 2.4], [128, 20, 3, 0.8])] },
   ]);
   const claws = (x: number, y: number): Part => ({ ramp: HORN, balls: [-4, 0, 4].flatMap((dx) => limb([x + dx, y, 26, 1.8], [x + dx - 1, y + 5, 28, 0.8])) });
   const body = sculpt(width, height, [
@@ -168,8 +171,8 @@ function cindermawHigh(): Canvas {
     { ramp: HIDE, balls: limb([86, 44, 6, 11], [80, 34, 12, 8.6], [71, 32, 18, 7.6], [64, 38, 24, 7.6]), rough: 0.09 },
     { ramp: HIDE, balls: [...limb([62, 40, 28, 9], [54, 46, 34, 7.4], [47, 53, 38, 5.6]), ...limb([60, 33, 34, 3.6], [52, 40, 38, 3])], rough: 0.08, glow: 0.06 },
     { ramp: HIDE, balls: limb([65, 50, 26, 5], [58, 58, 30, 3.8], [52, 63, 33, 2.8]), rough: 0.12 },
-    { ramp: HORN, balls: limb([66, 31, 32, 3.6], [76, 22, 28, 2.8], [86, 17, 24, 1]) },
-    { ramp: HORN, balls: limb([59, 29, 30, 3], [64, 18, 26, 2.2], [71, 10, 22, 0.9]) },
+    { ramp: HORN, balls: limb([66, 32, 32, 3.6], [77, 26, 28, 2.8], [88, 23, 24, 1]) },
+    { ramp: HORN, balls: limb([59, 30, 30, 3], [66, 24, 26, 2.2], [75, 20, 22, 0.9]) },
     { ramp: IRON, balls: Array.from({ length: 13 }, (_, index) => {
         const t = index / 12;
         return { x: 76 + t * 21, y: 41 + Math.sin(t * Math.PI) * 6 - t * 1, z: 26 + Math.sin(t * Math.PI) * 4, r: 2.8 };
@@ -184,7 +187,8 @@ function cindermawHigh(): Canvas {
   for (const [x, y] of [[46, 57], [49, 55], [52, 52], [55, 50]] as const) canvas.rect(x, y, 2, 3, 'stone4');
   for (const [x, y] of [[54, 60], [58, 57]] as const) canvas.rect(x, y, 1, 2, 'stone4');
   canvas.rect(55, 37, 5, 3, 'ink').rect(56, 37, 3, 2, 'fire4').set(57, 38, 'ink').line(53, 36, 61, 34, 'ink').rect(45, 49, 2, 1, 'ink');
-  return canvas.box(83, 44, 8, 8, 'plum1', 'ink').rect(85, 46, 4, 4, 'plum2').set(86, 47, 'stone4').set(87, 48, 'stone4');
+  canvas.box(83, 44, 8, 8, 'plum1', 'ink').rect(85, 46, 4, 4, 'plum2').set(86, 47, 'stone4').set(87, 48, 'stone4');
+  return new Canvas(width, height - SKY).draw(canvas, 0, -SKY);
 }
 
 /** Every boss, by name. */

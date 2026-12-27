@@ -380,6 +380,19 @@ describe('the enemies', () => {
       expect(width + gap * (foes.length - 1), foes.join()).toBeLessThanOrEqual(room);
     }
   });
+
+  it('stay below the message, even in the air', () => {
+    const { floor, ceiling, flight } = THEME.battle;
+    const flyers = Object.values(content.enemies).filter(({ phases }) =>
+      phases?.list.some(({ high }) => high !== undefined),
+    );
+    expect(flyers.length).toBeGreaterThan(0);
+    for (const { id } of flyers) {
+      const [low, high] = [id, `${id}-high`].map((name) => sprites[`enemy/${name}`]?.height ?? Infinity);
+      const feet = Math.max(floor, ceiling + (low as number));
+      expect(feet - flight - (high as number), id).toBeGreaterThanOrEqual(ceiling);
+    }
+  });
 });
 
 describe('the people', () => {

@@ -103,7 +103,7 @@ export class FoeFigure extends Phaser.GameObjects.Container {
     this.#cursor.setVisible(isPicked);
     this.#warning.setVisible(isPreparing && isStanding);
     this.#shield.setVisible(isCovered && isStanding);
-    this.#name(ailments.join(' '));
+    this.#name(ailments.join(', '));
   }
 
   /** Writes what is wrong with the enemy, with a dark plate behind it. */

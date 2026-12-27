@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { gainItem } from '../../src/core/items/gain';
 import { buildContent } from '../../tools/content/build';
 import { play } from '../../tools/play/journeys';
 import type { Robot } from '../../tools/play/robot';
@@ -31,14 +30,14 @@ const flagsOfTheGame = (): readonly string[] => {
   return [...new Set(flags)].filter((flag) => !SWITCHES.has(flag)).sort();
 };
 
-/** Potions that are still in their chest, because nobody can carry any more of them. */
-const potionsLeft = ({ state }: Robot): readonly string[] =>
-  Object.values(content.scripts).flatMap((script) =>
+/** Potions that are still in their chest, because the robot stood before it with a full bag. */
+const potionsLeft = ({ leftBehind }: Robot): readonly string[] =>
+  Object.entries(content.scripts).flatMap(([scriptId, script]) =>
     script.flatMap((line) =>
       line.op === 'give' &&
       line.once !== null &&
       content.items[line.itemId]?.kind === 'potion' &&
-      gainItem(content, state, line.itemId, line.count) === null
+      leftBehind.has(scriptId)
         ? [line.once]
         : [],
     ),

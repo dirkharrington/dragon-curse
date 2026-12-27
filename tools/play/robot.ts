@@ -67,6 +67,8 @@ const PATIENCE = 60_000;
  */
 export class Robot {
   readonly diary: Diary = { ...NOTHING, steps: 0, rests: 0, chapters: [] };
+  /** The scripts that had something for it when its bag was full. It is still there. */
+  readonly leftBehind = new Set<string>();
   #state: GameState;
   /** Whether it is on its way to a bed or a shop, and must not look for another one. */
   #isRetreating = false;
@@ -172,6 +174,10 @@ export class Robot {
     }
     const { state, events } = perform(this.content, this.#state, command);
     const change = state.gold - this.#state.gold;
+    // What does not fit after a battle is gone, so there is nothing to remember.
+    if (this.#state.battle === null && state.script !== null && events.some(({ type }) => type === 'bagFull')) {
+      this.leftBehind.add(state.script.scriptId);
+    }
     this.#state = state;
     if (change > 0) {
       this.diary.earned += change;

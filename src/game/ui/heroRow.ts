@@ -64,7 +64,9 @@ export class HeroRow extends Phaser.GameObjects.Container {
   /** Shows a hero. The marked one is the one the cursor is on, or whose turn it is. */
   show(card: HeroCard, mark: 'cursor' | 'active' | null): this {
     const { name, level, hp, maxHp, mp, maxMp, ailments, isShielded, isFrozen } = card;
-    const plain = isFrozen ? 'cold' : 'normal';
+    // Whoever has fallen looks like it, whatever else is wrong.
+    const isCold = isFrozen && hp > 0;
+    const plain = isCold ? 'cold' : 'normal';
     this.#cursor.setVisible(mark === 'cursor');
     this.#shield.setVisible(isShielded && mark !== 'cursor');
     this.#name.setText(name).setTone(hp === 0 ? 'quiet' : mark === null ? plain : 'accent');
@@ -73,7 +75,7 @@ export class HeroRow extends Phaser.GameObjects.Container {
     this.#hpGauge.show(hp / maxHp);
     this.#mpGauge.show(maxMp === 0 ? 0 : mp / maxMp);
     if (this.layout === 'wide') {
-      this.#end.setText(hp === 0 ? FALLEN : ailments.join(' ')).setTone(isFrozen ? 'cold' : 'worse');
+      this.#end.setText(hp === 0 ? FALLEN : ailments.join(' ')).setTone(isCold ? 'cold' : 'worse');
     } else {
       this.#end.setText(`Level ${level}`);
     }

@@ -9,6 +9,12 @@ Milestones are listed newest first.
 - Two Frost Lanterns together beat as many parties as the boss of their chapter. They now strike everybody at once less often.
 - The table of whole games in the docs shows twelve games on each route instead of three, and how far they are apart.
 - Checking the game takes less time: whole games are played three times as fast, move for move the same.
+- A second look at the new screens found a few things:
+  - The wings of a dragon in the air no longer end behind the message, and it does not stay up there once it is beaten.
+  - Two states of an enemy are written with a comma between them, "In the air, Scales open".
+  - "All attack" is grey when nobody can reach the first enemy, even if somebody else stands behind it.
+  - Whoever falls while frozen turns grey at once.
+  - The settings and the player guide say that gentle effects keep snow and ash from falling, too.
 
 ## Milestone 6, second half: chapter 6, The Wrong Note
 
