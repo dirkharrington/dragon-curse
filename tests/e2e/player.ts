@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
-import type { Battle, Conditions, Order } from '../../src/core/battle/battle';
+import type { Battle, Conditions, Enemy, Foe, Order, Riddle } from '../../src/core/battle/battle';
 import { ATTACK, STATUS_RULES, type Status } from '../../src/core/battle/effects';
 import { beginGame, perform } from '../../src/core/engine';
 import { gearPlaces, isForgeOpen, pieceAt } from '../../src/core/forge/forge';
@@ -49,6 +49,8 @@ export class Player {
   /** What everyone does in a round. A test may have other plans, and look around first. */
   plan: (state: GameState) => readonly Order[] | Promise<readonly Order[]> = (state) =>
     ordersFor(content, state);
+  /** Which answer to give to a riddle. A test may get it wrong on purpose. */
+  solve: (riddle: Riddle) => number = ({ right }) => right;
   /** Where to go from a shrine, when the list of places opens. */
   destination = '';
   #state: GameState;
@@ -332,6 +334,10 @@ export class Player {
     await expect(this.spoken).toHaveText(/((appears?|blocks the way)!|\. Attack)$/);
     let after: readonly GameEvent[] = [];
     while (this.#state.battle !== null) {
+      if (this.#state.battle.riddle !== null) {
+        await this.#answer(this.#state.battle);
+        continue;
+      }
       const orders = await this.plan(this.#state);
       const awake = orders.flatMap((_order, index) => (this.#isAwake(index) ? [index] : []));
       if (awake.length > 1 && this.#isPlain(orders)) {
@@ -350,6 +356,24 @@ export class Player {
     }
     await this.page.waitForTimeout(CURTAIN_MS);
     await this.#listen(after, answer);
+  }
+
+  /** Answers what somebody has asked in the middle of a battle. */
+  async #answer({ foes, riddle }: Battle): Promise<void> {
+    const { foe, index } = riddle as NonNullable<Battle['riddle']>;
+    const asker = lookup(content.enemies, (foes[foe] as Foe).enemyId, 'enemy').riddles as NonNullable<Enemy['riddles']>;
+    const { question, answers, ...rest } = asker.list[index] as Riddle;
+    const option = this.solve({ question, answers, ...rest });
+    await expect(this.spoken).toHaveText(`${question} ${answers[0] as string}`, { timeout: 20_000 });
+    for (let step = 1; step <= option; step += 1) {
+      await this.press('ArrowDown');
+      await expect(this.spoken).toHaveText(answers[step] as string);
+    }
+    const before = (await this.heard()).length;
+    await this.press('Enter');
+    this.do({ type: 'answer', option });
+    const { says } = option === rest.right ? asker.right : asker.wrong;
+    await expect.poll(async () => (await this.heard(before)).join(' ')).toContain(says);
   }
 
   /** Checks all damage that is done, and reads everything that waits for a button. */

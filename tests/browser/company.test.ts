@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
+import type { Riddle } from '../../src/core/battle/battle';
 import { newPiece, type Hero } from '../../src/core/party/hero';
 import type { GameState } from '../../src/core/state/state';
 import { SCENES } from '../../src/game/scenes/keys';
@@ -112,5 +113,29 @@ describe('a party of four', () => {
     }
     await play.until(() => play.spoken.some((text) => text.includes('A plate breaks off Ironmaw!')));
     expect(now().battle?.foes[0]?.plates).toBe(3);
+  });
+
+  it('answers a riddle with a tap, and cannot step around it', async () => {
+    await open({ mapId: 'sphinx-hall', x: 13, y: 12, facing: 'up' }, false);
+    await play.walk('up', 1);
+    await readTo('Shall we begin?');
+    await play.press('confirm');
+    await play.until(() => play.isActive(SCENES.battle));
+    while (now().battle?.riddle === null) {
+      await play.until(() => (play.spoken.at(-1) ?? '').endsWith('Attack'));
+      await play.press('down', 'confirm');
+      const { round } = now().battle as NonNullable<GameState['battle']>;
+      expect(round).toBeLessThan(5);
+    }
+    const { index } = now().battle?.riddle as { index: number };
+    const { question, answers, right } = play.game.session.content.enemies['sphinx']?.riddles?.list[index] as Riddle;
+    await play.hears(`${question} ${answers[0] as string}`);
+    await play.press('cancel');
+    expect(now().battle?.riddle).not.toBeNull();
+    // The answers stand where the skills do, one below the other.
+    await play.click(130, 93 + 14 * right);
+    await play.hears('She likes that answer!');
+    expect(now().battle?.riddle).toBeNull();
+    expect(now().battle?.foes[0]?.conditions).toHaveProperty('exposed');
   });
 });
