@@ -5,11 +5,13 @@ import type {
   Enemy,
   OpenRiddle,
   Order,
+  OrderWord,
   Phases,
   Riddle,
   Who,
 } from '../../core/battle/battle';
-import { ATTACK, STATUS_RULES, type Skill, type Status, type Target } from '../../core/battle/effects';
+import { outfitIn, sleeps } from '../../core/battle/fight';
+import { ATTACK, type Skill, type Status, type Target } from '../../core/battle/effects';
 import { getsUp, traitsOf } from '../../core/forge/tempers';
 import { countOf, type Potion } from '../../core/items/bag';
 import { worksIn } from '../../core/items/use';
@@ -17,7 +19,7 @@ import { skillsOf, type Hero } from '../../core/party/hero';
 import type { GameEvent } from '../../core/state/events';
 import { lookup } from '../../core/state/lookup';
 import type { Direction } from '../../core/world/direction';
-import { amid, beatOf, type Look } from './battleWords';
+import { amid, beatOf, ORDER_LABELS, temperName, type Look } from './battleWords';
 import { MenuModel, wrapAround, type MenuItem } from './menu';
 import { cardOf, cardWords, STATUS_WORDS, type HeroCard } from './party';
 import type { Session } from './session';
@@ -97,6 +99,8 @@ interface Told {
   /** Its way of fighting, if there are several, and whether that is one in the air. */
   phase: number;
   isHigh: boolean;
+  /** What it has taken from the heroes, or is about to take. */
+  holds: string | null;
   readonly ailments: Set<Status>;
 }
 
@@ -119,6 +123,7 @@ const untold = ({
   isBattered: false,
   phase,
   isHigh: false,
+  holds: null,
   ailments: new Set(),
 });
 
@@ -130,8 +135,10 @@ const stance = ({ isCovered, isPreparing, isHigh, plates }: Told): readonly stri
   ...(isPreparing ? ['getting ready for something terrible'] : []),
 ];
 
-const words = ({ ailments }: Told): readonly string[] =>
-  [...ailments].map((status) => STATUS_WORDS[status]);
+const words = ({ ailments, holds }: Told): readonly string[] => [
+  ...[...ailments].map((status) => STATUS_WORDS[status]),
+  ...(holds === null ? [] : [holds]),
+];
 
 /**
  * Tells a battle moment by moment, and collects the orders for the next round
@@ -250,7 +257,7 @@ export class BattleModel {
     return this.#foes.map((foe, index) => ({
       name: foe.name,
       enemyId: this.#enemyIds[index] as string,
-      picture: `${this.#enemyIds[index] as string}${foe.isBattered ? `-${foe.plates}` : ''}${foe.isHigh ? '-high' : ''}`,
+      picture: `${this.#lookOf(index)}${foe.isBattered ? `-${foe.plates}` : ''}${foe.isHigh ? '-high' : ''}`,
       isStanding: foe.isStanding,
       isPreparing: foe.isPreparing,
       isCovered: foe.isCovered,
@@ -340,6 +347,13 @@ export class BattleModel {
     side === 'foes'
       ? lookup(this.session.content.enemies, this.#enemyIds[index] as string, 'enemy')
       : undefined;
+
+  /** The picture of an enemy, as long as nothing has happened to it. */
+  #lookOf(index: number): string {
+    const { phase } = this.#foes[index] as Told;
+    const { picture } = this.#enemyOf({ side: 'foes', index })?.phases?.list[phase] ?? {};
+    return picture ?? (this.#enemyIds[index] as string);
+  }
 
   /** Shows an enemy in one of its ways of fighting, and the light that belongs to it. */
   #enter(index: number, phase: number): void {
@@ -450,6 +464,7 @@ export class BattleModel {
         // What was planned behind the shield is off as well.
         this.#told(event.who).isCovered = false;
         this.#told(event.who).isPreparing = false;
+        this.#told(event.who).ailments.add('stun');
         break;
       case 'plateLost':
         this.#told(event.who).plates = event.left;
@@ -474,8 +489,22 @@ export class BattleModel {
         const { list } = this.#enemyOf(event.who)?.phases as Phases;
         this.#enter(index, ((this.#foes[index] as Told).phase + 1) % list.length);
         this.#told(event.who).isPreparing = false;
+        this.#told(event.who).ailments.add('stun');
         break;
       }
+      case 'wordNears':
+      case 'wordTaken':
+        this.#hold(event.enemyId, `${event.type === 'wordNears' ? 'Next' : 'Has'}: ${ORDER_LABELS[event.word]}`);
+        break;
+      case 'wordReturned':
+        this.#hold(event.enemyId, null);
+        break;
+      case 'borrowed':
+        this.#told(event.who).holds = `Has: ${temperName(this.session.content, event.temper)}`;
+        break;
+      case 'gaveBack':
+        this.#told(event.who).holds = null;
+        break;
       case 'levelGained': {
         const hero = this.session.state.party[event.index] as Hero;
         this.#cards[event.index] = cardOf(this.session.content, hero);
@@ -484,6 +513,13 @@ export class BattleModel {
       default:
         break;
     }
+  }
+
+  /** Shows what somebody has taken, on whoever of that kind is there. */
+  #hold(enemyId: string, holds: string | null): void {
+    this.#foes.forEach((foe, index) => {
+      foe.holds = this.#enemyIds[index] === enemyId ? holds : foe.holds;
+    });
   }
 
   #refreshCard({ side, index }: Who, changes: Partial<HeroCard>): void {
@@ -506,8 +542,7 @@ export class BattleModel {
   /** Whether a hero can do anything this round. */
   #isAwake(index: number): boolean {
     const hero = this.session.state.party[index] as Hero;
-    const conditions = Object.keys(this.#battle.conditions[index] as Conditions) as Status[];
-    return hero.hp > 0 && !conditions.some((status) => STATUS_RULES[status].skipsTurn);
+    return hero.hp > 0 && !sleeps(this.#battle.conditions[index] as Conditions);
   }
 
   /** Lets the player answer what somebody has asked. The question stands above the answers. */
@@ -544,6 +579,14 @@ export class BattleModel {
     this.#menus = [{ kind: 'root', model: new MenuModel(this.#rootItems()) }];
   }
 
+  /** Why an order cannot be given while somebody has the word for it. */
+  #missing(word: OrderWord): string | undefined {
+    const { gone, left } = this.#battle.words;
+    return gone === word
+      ? `The word for that is gone, for ${left === 1 ? 'one more round' : `${left} more rounds`}.`
+      : undefined;
+  }
+
   #rootItems(): readonly BattleItem[] {
     const { name } = this.#cards[this.#hero] as HeroCard;
     const detail = `What will ${name} do?`;
@@ -558,9 +601,11 @@ export class BattleModel {
     return [
       {
         id: ATTACK,
-        label: 'Attack',
+        label: ORDER_LABELS.attack,
         detail,
-        reason: this.#canReach(this.#hero, blow) ? undefined : `${name} cannot reach that high.`,
+        reason:
+          this.#missing('attack') ??
+          (this.#canReach(this.#hero, blow) ? undefined : `${name} cannot reach that high.`),
       },
       ...(canAllAttack
         ? [
@@ -570,23 +615,27 @@ export class BattleModel {
               detail: isFirstHigh
                 ? 'Whoever can reach the first enemy strikes. The others defend.'
                 : 'Everyone strikes the first enemy still standing.',
-              reason: canAnyReach ? undefined : 'Nobody can reach that high.',
+              reason: this.#missing('attack') ?? (canAnyReach ? undefined : 'Nobody can reach that high.'),
             },
           ]
         : []),
       {
         id: 'skills',
-        label: 'Skills',
+        label: ORDER_LABELS.skills,
         detail,
-        reason: this.#skillItems().length === 0 ? `${name} has not learned any skills yet.` : undefined,
+        reason:
+          this.#missing('skills') ??
+          (this.#skillItems().length === 0 ? `${name} has not learned any skills yet.` : undefined),
       },
       {
         id: 'items',
-        label: 'Items',
+        label: ORDER_LABELS.items,
         detail,
-        reason: this.#bagItems().length === 0 ? 'Nothing in the bag would help here.' : undefined,
+        reason:
+          this.#missing('items') ??
+          (this.#bagItems().length === 0 ? 'Nothing in the bag would help here.' : undefined),
       },
-      { id: 'guard', label: 'Defend', detail },
+      { id: 'guard', label: ORDER_LABELS.guard, detail, reason: this.#missing('guard') },
       {
         id: 'flee',
         label: 'Flee',
@@ -630,7 +679,7 @@ export class BattleModel {
     return (
       !isForFoes ||
       foes.some(({ hp, lift }) => hp > 0 && lift === 0) ||
-      getsUp(effects, traitsOf(content.items, (state.party[index] as Hero).gear))
+      getsUp(effects, traitsOf(content.items, outfitIn(this.#battle, state.party[index] as Hero, index)))
     );
   }
 
@@ -696,7 +745,7 @@ export class BattleModel {
       this.#orders = this.#orders.map((_order, index): Order | null =>
         !this.#isAwake(index)
           ? null
-          : this.#canReach(index, blow, [this.#firstFoe])
+          : this.#canReach(index, blow, [this.#firstFoe]) || this.#missing('guard') !== undefined
             ? { type: 'skill', skillId: ATTACK, target }
             : { type: 'guard' },
       );

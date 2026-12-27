@@ -10,7 +10,7 @@ import { conditions, position, problemsOf } from './shapes';
 const KEYWORDS = [
   ...['ask', 'if', 'set', 'clear', 'give', 'warp', 'sound', 'wait', 'face'],
   ...['gold', 'pay', 'take', 'rest', 'shrine', 'shop', 'forge', 'reforge', 'battle', 'join'],
-  ...['chapter', 'music', 'walk', 'look', 'shake', 'flash', 'travel'],
+  ...['chapter', 'music', 'walk', 'look', 'shake', 'flash', 'travel', 'spell', 'credits'],
 ] as const;
 
 const id = z.string().min(1);
@@ -51,14 +51,18 @@ const stepShape: z.ZodType<Step> = z.union([
     .strictObject({
       ask: z.string().min(1),
       by: id.optional(),
-      options: z.array(z.strictObject({ label: id, then: nested })).min(2),
+      options: z.array(z.strictObject({ label: id, when: conditions.optional(), then: nested })).min(2),
     })
     .transform(
       ({ ask, by, options }): Step => ({
         kind: 'ask',
         speaker: by ?? null,
         text: ask,
-        options: options.map(({ label, then }) => ({ label, steps: then })),
+        options: options.map(({ label, when, then }) => ({
+          label,
+          ...(when === undefined ? {} : { when }),
+          steps: then,
+        })),
       }),
     ),
   z
@@ -108,6 +112,15 @@ const stepShape: z.ZodType<Step> = z.union([
   z.strictObject({ forge: z.literal('open') }).transform(() => plain({ op: 'forge' })),
   z.strictObject({ travel: z.literal('open') }).transform(() => plain({ op: 'travel' })),
   z
+    .strictObject({
+      spell: z.string().regex(/^[A-Z]{2,}$/, 'must be a word in capital letters'),
+      notes: z.array(id),
+      hints: z.array(id).min(1),
+    })
+    .refine(({ spell, notes }) => spell.length === notes.length, { error: 'needs one note for every letter' })
+    .transform(({ spell, notes, hints }) => plain({ op: 'spell', word: spell, notes, hints })),
+  z.strictObject({ credits: z.literal('roll') }).transform(() => plain({ op: 'credits' })),
+  z
     .strictObject({ reforge: z.tuple([id, id]) })
     .transform(({ reforge: [from, to] }) => plain({ op: 'reforge', from, to })),
   z.strictObject({ join: id }).transform(({ join }) => plain({ op: 'join', heroId: join })),
@@ -133,13 +146,20 @@ const stepShape: z.ZodType<Step> = z.union([
       battle: z.array(id).min(1).max(6),
       background: id,
       rounds: z.int().min(1).optional(),
+      music: id.optional(),
+      helper: z
+        .strictObject({ enemy: id, side: z.enum(['party', 'foes']), every: z.int().min(1), nears: id })
+        .transform(({ enemy, ...helper }) => ({ enemyId: enemy, ...helper }))
+        .optional(),
     })
     .transform(
-      (step): Step => ({
+      ({ battle, background, rounds, music, helper }): Step => ({
         kind: 'battle',
-        foes: step.battle,
-        background: step.background,
-        rounds: step.rounds ?? null,
+        foes: battle,
+        background,
+        rounds: rounds ?? null,
+        ...(music === undefined ? {} : { music }),
+        ...(helper === undefined ? {} : { helper }),
       }),
     ),
   speech,

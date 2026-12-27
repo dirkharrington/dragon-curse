@@ -75,7 +75,7 @@ export interface HeroContent {
 }
 
 /** The highest level there is. */
-export const MAX_LEVEL = 50;
+export const MAX_LEVEL = 60;
 
 /** All the experience it takes to reach a level. */
 export function xpForLevel(level: number): number {

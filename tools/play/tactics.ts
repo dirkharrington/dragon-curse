@@ -1,5 +1,6 @@
 import {
   movesOf,
+  wordOf,
   type Battle,
   type Conditions,
   type Enemy,
@@ -176,7 +177,7 @@ const attackWith = (
   const isCrowd = standing.length >= CROWD;
   const raisesShield = standing.some(({ enemy }) =>
     movesOf(enemy).some(({ skillId }) =>
-      lookup(content.skills, skillId, 'skill').effects.some(({ type }) => type === 'cover'),
+      lookup(content.skills, skillId, 'skill').effects.some(({ type }) => type === 'cover' || type === 'borrow'),
     ),
   );
   const skills = canCast ? skillsWith(content, hero) : [];
@@ -249,9 +250,9 @@ const breakingOrder = (content: Content, hero: Hero, battle: Battle, canCast: bo
   return breaker === undefined ? null : { type: 'skill', skillId: breaker.id, target };
 };
 
-/** How to take a plate off somebody's armour at once, if there is any left. */
+/** How to take a plate off somebody's armour at once, if there is any left, or to get back what was borrowed. */
 const platingOrder = (content: Content, hero: Hero, battle: Battle, canCast: boolean): Order | undefined => {
-  const target = battle.foes.findIndex(({ hp, plates }) => hp > 0 && plates > 0);
+  const target = battle.foes.findIndex(({ hp, plates, loan }) => hp > 0 && (plates > 0 || loan !== null));
   const breaker = (canCast ? skillsWith(content, hero) : []).find(breaks);
   return target < 0 || breaker === undefined ? undefined : { type: 'skill', skillId: breaker.id, target };
 };
@@ -272,6 +273,29 @@ const skyOrder = (content: Content, hero: Hero, battle: Battle, canCast: boolean
     .filter((skill) => strengthOf(skill) > 0)
     .sort((a, b) => strengthOf(b) - strengthOf(a) || a.cost - b.cost);
   return best && { type: 'skill', skillId: best.id, target };
+};
+
+/** What to do without the word for a blow, or for a guard. */
+const instead = (content: Content, hero: Hero, battle: Battle, order: Order, canCast: boolean): Order => {
+  const target = battle.foes.findIndex(({ hp }) => hp > 0);
+  if (order.type === 'guard') {
+    return { type: 'skill', skillId: ATTACK, target };
+  }
+  const power = powerOf(content, hero);
+  const strengthOf = ({ effects }: Skill): number =>
+    effects.reduce(
+      (sum, effect) =>
+        effect.type === 'strike'
+          ? sum + (power.attack / 2) * effect.power
+          : effect.type === 'blast'
+            ? sum + effect.amount + effect.perWisdom * power.wisdom
+            : sum,
+      0,
+    );
+  const [best] = (canCast ? skillsWith(content, hero) : [])
+    .filter((skill) => strengthOf(skill) > 0)
+    .sort((a, b) => strengthOf(b) - strengthOf(a));
+  return best === undefined ? { type: 'guard' } : { type: 'skill', skillId: best.id, target };
 };
 
 /** Whether something ends frost. */
@@ -329,7 +353,8 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
   const orders: Order[] = [];
   const planned = (itemId: string): number =>
     orders.filter((order) => order.type === 'item' && order.itemId === itemId).length;
-  const isLeft = (itemId: string): boolean => countOf(bag, itemId) > planned(itemId);
+  const { gone } = battle.words;
+  const isLeft = (itemId: string): boolean => gone !== 'items' && countOf(bag, itemId) > planned(itemId);
   const isHelped = (index: number): boolean =>
     orders.some(
       (order) =>
@@ -355,9 +380,12 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
       orders.push({ type: 'guard' });
       return;
     }
-    const canCast = !suffersFrom(conditions, 'mutes');
+    const canCast = gone !== 'skills' && !suffersFrom(conditions, 'mutes');
+    const say = (order: Order): void => {
+      orders.push(wordOf(order) === gone ? instead(content, hero, battle, order, canCast) : order);
+    };
     if (isWarned) {
-      orders.push(breakingOrder(content, hero, battle, canCast) ?? { type: 'guard' });
+      say(breakingOrder(content, hero, battle, canCast) ?? { type: 'guard' });
       return;
     }
     const fallen = party.findIndex((one, at) => one.hp === 0 && !isHelped(at));
@@ -404,7 +432,7 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
       platingOrder(content, hero, battle, canCast) ??
       skyOrder(content, hero, battle, canCast);
     if (urgent !== undefined) {
-      orders.push(urgent);
+      say(urgent);
       return;
     }
     const { order, isInVain } = attackWith(
@@ -415,7 +443,7 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
       orders.some((one, at) => burns(content, party[at] as Hero, one)),
       party.some(({ hp, gear }) => hp > 0 && traitsOf(content.items, gear).pierces),
     );
-    orders.push((isInVain ? helpBelow(TEND_BELOW) : undefined) ?? order);
+    say((isInVain ? helpBelow(TEND_BELOW) : undefined) ?? order);
   });
   return orders;
 }

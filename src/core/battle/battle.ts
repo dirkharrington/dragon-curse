@@ -1,5 +1,6 @@
-import type { LevelGain } from '../party/hero';
-import type { Element, Status } from './effects';
+import type { TemperId } from '../forge/tempers';
+import type { GearSlot, LevelGain } from '../party/hero';
+import { ATTACK, type Element, type Status } from './effects';
 
 /** What a fighter suffers from, with the rounds that are left. */
 export type Conditions = Readonly<Partial<Record<Status, number>>>;
@@ -28,6 +29,8 @@ export interface Move {
 export interface Phase {
   /** What is seen behind the fighters meanwhile. */
   readonly background: string;
+  /** What the enemy looks like meanwhile, if that is not the same as ever. */
+  readonly picture?: string;
   readonly moves: readonly Move[];
   /** The share of a blow with a weapon that gets through. */
   readonly steel: number;
@@ -83,6 +86,24 @@ export interface Riddler {
   readonly wrong: Verdict;
 }
 
+/** The four words that orders are given with. */
+export const ORDER_WORDS = ['attack', 'skills', 'items', 'guard'] as const;
+
+/** One of the words. */
+export type OrderWord = (typeof ORDER_WORDS)[number];
+
+/** An enemy that takes words away. Without the word, nobody can give the order. */
+export interface Thief {
+  /** It says which one is next before every round that this number divides, and then takes it. */
+  readonly every: number;
+  /** For how many rounds the word is gone. */
+  readonly lasts: number;
+  /** What is said a round before a word is taken, and when it goes. */
+  readonly words: Readonly<Record<OrderWord, { readonly nears: string; readonly goes: string }>>;
+  /** What is said when one comes back. */
+  readonly returns: string;
+}
+
 /** One kind of enemy. */
 export interface Enemy {
   readonly id: string;
@@ -107,6 +128,9 @@ export interface Enemy {
   /** The share of all harm that its scales let through until a blade has opened them. */
   readonly scales?: number;
   readonly riddles?: Riddler;
+  /** Whether it waits for everybody else, and then does what the last of the heroes did. */
+  readonly mirrors?: true;
+  readonly thief?: Thief;
   /** What is told of somebody who gives in where others fall. */
   readonly yields?: string;
   readonly isBoss: boolean;
@@ -136,6 +160,18 @@ export function movesOf({ moves, phases }: Enemy): readonly Move[] {
   return [...moves, ...(phases?.list ?? []).flatMap((phase) => phase.moves)];
 }
 
+/** Somebody who takes no blows, but does something every few rounds. */
+export interface Helper {
+  /** The enemy whose moves these are. */
+  readonly enemyId: string;
+  /** The side it is on. */
+  readonly side: Who['side'];
+  /** It does something in every round that this number divides. */
+  readonly every: number;
+  /** What is said a round before. */
+  readonly nears: string;
+}
+
 /** Who fights, and where. */
 export interface Formation {
   readonly foes: readonly string[];
@@ -143,6 +179,9 @@ export interface Formation {
   readonly canFlee: boolean;
   /** A scene of the story ends after so many rounds, and nobody can fall before that. */
   readonly rounds?: number;
+  readonly helper?: Helper;
+  /** The song it is fought to, if that is not the usual one. */
+  readonly music?: string;
 }
 
 /** An area with random battles. */
@@ -152,6 +191,14 @@ export interface Zone {
   readonly steps: readonly [min: number, max: number];
   readonly background: string;
   readonly groups: readonly { readonly foes: readonly string[]; readonly weight: number }[];
+}
+
+/** A temper that somebody has taken off the gear of a hero until the battle is over. */
+export interface Loan {
+  /** The place of the hero in the party. */
+  readonly hero: number;
+  readonly slot: GearSlot;
+  readonly temper: TemperId;
 }
 
 /** An enemy in a battle. */
@@ -169,7 +216,23 @@ export interface Foe extends Stance {
   readonly plates: number;
   /** How many more blows the next of them can take. */
   readonly wear: number;
+  /** What it has borrowed. */
+  readonly loan: Loan | null;
 }
+
+/** The words that orders are given with, as far as somebody takes them away. */
+export interface Words {
+  /** The one that goes after the next round. */
+  readonly nears: OrderWord | null;
+  /** The one that nobody has at the moment, and for how many more rounds. */
+  readonly gone: OrderWord | null;
+  readonly left: number;
+  /** The one that was taken last, which is never the next. */
+  readonly last: OrderWord | null;
+}
+
+/** All words are there. */
+export const ALL_WORDS: Words = { nears: null, gone: null, left: 0, last: null };
 
 /** What marked gear does once in every battle, and has done already. */
 export interface Used {
@@ -200,12 +263,27 @@ export interface Battle {
   readonly riddle: OpenRiddle | null;
   /** The riddles that were asked since the last time all of them had been. */
   readonly asked: readonly number[];
+  readonly words: Words;
 }
 
 /** What a hero is told to do in a round. */
 export type Order =
   | { readonly type: 'skill'; readonly skillId: string; readonly target: number }
   | { readonly type: 'item'; readonly itemId: string; readonly target: number }
+  | { readonly type: 'guard' };
+
+/** The word that an order is given with. */
+export function wordOf(order: Order): OrderWord {
+  if (order.type === 'skill') {
+    return order.skillId === ATTACK ? 'attack' : 'skills';
+  }
+  return order.type === 'item' ? 'items' : 'guard';
+}
+
+/** What somebody did in a turn. */
+export type Deed =
+  | { readonly type: 'skill'; readonly skillId: string }
+  | { readonly type: 'item'; readonly itemId: string }
   | { readonly type: 'guard' };
 
 /** How a battle ended. */
@@ -220,7 +298,36 @@ export type BattleEvent =
   /** The turn was lost to a status. */
   | { readonly type: 'turnLost'; readonly who: Who; readonly status: Status }
   /** Something in the same round made the order impossible. */
-  | { readonly type: 'orderFailed'; readonly who: Who; readonly why: 'silence' | 'item' }
+  | { readonly type: 'orderFailed'; readonly who: Who; readonly why: 'silence' | 'item' | 'word' }
+  /** Somebody does what a hero has just done. */
+  | { readonly type: 'copied'; readonly who: Who; readonly of: Who; readonly deed: Deed }
+  /** Whoever helps one of the sides does something, or is about to. */
+  | {
+      readonly type: 'helped';
+      readonly enemyId: string;
+      readonly side: Who['side'];
+      readonly skillId: string;
+    }
+  | { readonly type: 'helpNears'; readonly side: Who['side']; readonly says: string }
+  /** A word will be gone after the next round, is gone, or is back. */
+  | { readonly type: 'wordNears'; readonly enemyId: string; readonly word: OrderWord }
+  | { readonly type: 'wordTaken'; readonly enemyId: string; readonly word: OrderWord }
+  | { readonly type: 'wordReturned'; readonly enemyId: string; readonly word: OrderWord }
+  /** A temper went from the gear of a hero to somebody else, or came back. */
+  | {
+      readonly type: 'borrowed';
+      readonly who: Who;
+      readonly from: Who;
+      readonly slot: GearSlot;
+      readonly temper: TemperId;
+    }
+  | {
+      readonly type: 'gaveBack';
+      readonly who: Who;
+      readonly to: Who;
+      readonly slot: GearSlot;
+      readonly temper: TemperId;
+    }
   | {
       readonly type: 'hurt';
       readonly who: Who;

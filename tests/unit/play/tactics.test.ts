@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Battle, Conditions, Enemy } from '../../../src/core/battle/battle';
+import type { Battle, Conditions, Enemy, Loan, OrderWord } from '../../../src/core/battle/battle';
 import type { Skill } from '../../../src/core/battle/effects';
 import type { TemperId } from '../../../src/core/forge/tempers';
 import { newPiece } from '../../../src/core/party/hero';
@@ -116,6 +116,35 @@ describe('ordersFor', () => {
     expect(ordersWith({}, 0)).toEqual([HIT]);
     // It would do no good now to lower the guard.
     expect(ordersWith({ prepared: 'big-bite' })).toEqual([GUARD]);
+  });
+
+  it('makes do without the word that somebody has taken', () => {
+    const party = [hero(content, 'rowan', 9, { hp: 60, mp: 20 })];
+    const ordersWithout = (gone: OrderWord, one = party, changes: Partial<Battle['foes'][number]> = {}, foe = 'Boss') =>
+      ordersFor(
+        content,
+        changed(battleWith(content, [foe], { party: one, bag: { 'minor-potion': 2 } }), ({ foes }) => ({
+          words: { nears: null, gone, left: 1, last: gone },
+          foes: foes.map((each) => ({ ...each, ...changes })),
+        })),
+      );
+    expect(ordersWithout('items')).toMatchObject([{ skillId: 'smash' }]);
+    expect(ordersWithout('skills')).toEqual([HIT]);
+    // A blow would do against a rat, but there is no word for it.
+    expect(ordersWithout('attack', party, {}, 'Rat')).toMatchObject([{ type: 'skill', skillId: 'smash' }]);
+    expect(ordersWithout('attack', [hero(content, 'wren')])).toEqual([GUARD]);
+    expect(ordersWithout('guard', party, { prepared: 'big-bite' })).toEqual([HIT]);
+    const weak = [hero(content, 'wren', 9, { hp: 5 })];
+    expect(ordersWithout('guard', weak)).toEqual([{ type: 'item', itemId: 'minor-potion', target: 0 }]);
+    expect(ordersWithout('items', weak)).toEqual([HIT]);
+  });
+
+  it('gets back what was borrowed', () => {
+    const plan = content.heroes['rowan'] as NonNullable<(typeof content.heroes)[string]>;
+    const smith = makeContent({ heroes: { ...content.heroes, rowan: { ...plan, skills: [{ level: 1, skillId: 'breaker' }] } } });
+    const ordersAgainst = (loan: Loan | null) =>
+      ordersFor(smith, changed(battleWith(smith, ['Boss']), ({ foes }) => ({ foes: foes.map((foe) => ({ ...foe, loan })) })));
+    expect(ordersAgainst({ hero: 0, slot: 'weapon', temper: 'ember' })).toEqual([BREAK]);
   });
 
   describe('against somebody special', () => {

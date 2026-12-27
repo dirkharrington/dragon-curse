@@ -1,16 +1,30 @@
-import { NO_TRAITS, traitsOf } from '../forge/tempers';
+import { lentTraits, NO_TRAITS, traitsOf } from '../forge/tempers';
 import { gainItem } from '../items/gain';
-import { countOf, takeFromBag, type Bag } from '../items/bag';
-import { gainXp, powerOf, rested, skillsOf, type Hero, type Power } from '../party/hero';
+import { countOf, takeFromBag, type Bag, type Potion } from '../items/bag';
+import {
+  gainXp,
+  powerOf,
+  rested,
+  skillsOf,
+  type GearPiece,
+  type Hero,
+  type Outfit,
+  type Power,
+} from '../party/hero';
 import { Dice } from '../rng/rng';
 import { lookup } from '../state/lookup';
 import type { GameEvent, Outcome } from '../state/events';
 import { MOST_GOLD, type Content, type GameState } from '../state/state';
 import { Arena, changePhase, phaseOf, type Fighter } from './arena';
 import {
+  ALL_WORDS,
+  ORDER_WORDS,
   stanceIn,
+  wordOf,
   type Battle,
   type BattleResult,
+  type Conditions,
+  type Deed,
   type Enemy,
   type Foe,
   type Formation,
@@ -18,7 +32,9 @@ import {
   type Order,
   type Riddle,
   type Riddler,
+  type Thief,
   type Who,
+  type Words,
 } from './battle';
 import { ATTACK, STATUS_RULES, STATUSES, type Skill, type Target } from './effects';
 
@@ -37,31 +53,36 @@ export function foeNames(content: Content, foes: readonly string[]): readonly st
   });
 }
 
+/** An enemy that has not done anything yet. */
+const freshFoe = (content: Content, enemyId: string, name: string): Foe => {
+  const { hp, plates, phases } = lookup(content.enemies, enemyId, 'enemy');
+  return {
+    enemyId,
+    name,
+    hp,
+    conditions: {},
+    prepared: null,
+    cover: 0,
+    plates: plates?.count ?? 0,
+    wear: plates?.blows ?? 0,
+    loan: null,
+    ...stanceIn(phases, 0),
+  };
+};
+
 /** Begins a battle. It then waits for orders. */
 export function startBattle(content: Content, state: GameState, formation: Formation): Outcome {
   const names = foeNames(content, formation.foes);
   const battle: Battle = {
     formation,
     round: 1,
-    foes: formation.foes.map((enemyId, index) => {
-      const { hp, plates, phases } = lookup(content.enemies, enemyId, 'enemy');
-      return {
-        enemyId,
-        name: names[index] as string,
-        hp,
-        conditions: {},
-        prepared: null,
-        cover: 0,
-        plates: plates?.count ?? 0,
-        wear: plates?.blows ?? 0,
-        ...stanceIn(phases, 0),
-      };
-    }),
+    foes: formation.foes.map((enemyId, index) => freshFoe(content, enemyId, names[index] as string)),
     conditions: state.party.map(() => ({})),
     used: state.party.map(() => ({ firstBlow: false, rescue: false })),
     escapes: 0,
     riddle: null,
     asked: [],
+    words: ALL_WORDS,
   };
   return { state: { ...state, battle }, events: [{ type: 'battleStarted', formation, names }] };
 }
@@ -78,15 +99,62 @@ const powerOfEnemy = ({ hp, attack, defence, agility, wisdom }: Enemy): Power =>
 /** What is the same for everybody at the beginning of a round. */
 const READY = { isGuarding: false, isInFront: false, isScorched: false } as const;
 
+const NOTHING_ON: Outfit = { weapon: null, armour: null, shield: null, charm: null };
+
+/** The gear of a hero as it is in a battle, where somebody may have borrowed a temper of it. */
+export function outfitIn(battle: Battle | null, { gear }: Hero, index: number): Outfit {
+  return (battle?.foes ?? []).reduce(
+    (outfit, { loan }) =>
+      loan?.hero === index
+        ? { ...outfit, [loan.slot]: { ...(outfit[loan.slot] as GearPiece), temper: null } }
+        : outfit,
+    gear,
+  );
+}
+
+const enterFoe = (content: Content, foe: Foe, who: Who): Fighter => {
+  const enemy = lookup(content.enemies, foe.enemyId, 'enemy');
+  const { hp, prepared, cover, plates, wear, phase, left, lift, loan } = foe;
+  return {
+    who,
+    power: powerOfEnemy(enemy),
+    elements: enemy.elements,
+    immune: enemy.immune,
+    outfit: NOTHING_ON,
+    traits: loan === null ? NO_TRAITS : lentTraits(loan.slot, loan.temper),
+    loan,
+    hp,
+    mp: 0,
+    conditions: { ...foe.conditions },
+    prepared,
+    cover,
+    armour: enemy.plates ?? null,
+    plates,
+    wear,
+    hasStruck: false,
+    wasSaved: false,
+    phases: enemy.phases,
+    phase,
+    left,
+    lift,
+    scales: enemy.scales ?? 1,
+    regrowth: enemy.regrowth ?? 0,
+    ...READY,
+  };
+};
+
 /** Puts everyone in their places, as they were at the end of the last round. */
 export function enterArena(content: Content, state: GameState, battle: Battle | null): Arena {
-  const party = state.party.map(
-    (hero, index): Fighter => ({
+  const party = state.party.map((hero, index): Fighter => {
+    const outfit = outfitIn(battle, hero, index);
+    return {
       who: { side: 'party', index },
       power: powerOf(content, hero),
       elements: {},
       immune: [],
-      traits: traitsOf(content.items, hero.gear),
+      outfit,
+      traits: traitsOf(content.items, outfit),
+      loan: null,
       hp: hero.hp,
       mp: hero.mp,
       conditions: { ...battle?.conditions[index] },
@@ -102,36 +170,11 @@ export function enterArena(content: Content, state: GameState, battle: Battle | 
       scales: 1,
       regrowth: 0,
       ...READY,
-    }),
-  );
-  const foes = (battle?.foes ?? []).map((foe, index): Fighter => {
-    const enemy = lookup(content.enemies, foe.enemyId, 'enemy');
-    return {
-      who: { side: 'foes', index },
-      power: powerOfEnemy(enemy),
-      elements: enemy.elements,
-      immune: enemy.immune,
-      traits: NO_TRAITS,
-      hp: foe.hp,
-      mp: 0,
-      conditions: { ...foe.conditions },
-      prepared: foe.prepared,
-      cover: foe.cover,
-      armour: enemy.plates ?? null,
-      plates: foe.plates,
-      wear: foe.wear,
-      hasStruck: false,
-      wasSaved: false,
-      phases: enemy.phases,
-      phase: foe.phase,
-      left: foe.left,
-      lift: foe.lift,
-      scales: enemy.scales ?? 1,
-      regrowth: enemy.regrowth ?? 0,
-      ...READY,
     };
   });
-  return new Arena(new Dice(state.rng), party, foes, battle?.formation.rounds === undefined ? 0 : 1);
+  const foes = (battle?.foes ?? []).map((foe, index) => enterFoe(content, foe, { side: 'foes', index }));
+  const leastHp = battle?.formation.rounds === undefined ? 0 : 1;
+  return new Arena(new Dice(state.rng), party, foes, content.items, leastHp);
 }
 
 /** The heroes with the health and magic they left the arena with. */
@@ -140,6 +183,11 @@ export function leaveArena(party: readonly Hero[], arena: Arena): readonly Hero[
     const { hp, mp } = arena.party[index] as Fighter;
     return { ...hero, hp, mp };
   });
+}
+
+/** Whether somebody with these conditions loses the next turn. */
+export function sleeps(conditions: Conditions): boolean {
+  return STATUSES.some((status) => conditions[status] !== undefined && STATUS_RULES[status].skipsTurn);
 }
 
 /** Whether a hero may be given an order, apart from surprises during the round. */
@@ -151,7 +199,9 @@ export function isPossible(
   order: Order,
 ): boolean {
   const hero = state.party[heroIndex];
-  if (hero === undefined) {
+  // Whoever sleeps does not need a word for it.
+  const isAwake = !sleeps(battle.conditions[heroIndex] ?? {});
+  if (hero === undefined || (isAwake && battle.words.gone === wordOf(order))) {
     return false;
   }
   const isTarget = (target: Target, index: number): boolean =>
@@ -180,7 +230,11 @@ class Round {
   bag: Bag;
   /** The question that somebody asks after this round. */
   riddle: OpenRiddle | null = null;
+  /** The words for orders, as they are after this round. */
+  words: Words;
   readonly #arena: Arena;
+  /** What a hero did last in this round. */
+  #latest: { readonly of: Who; readonly deed: Deed } | null = null;
 
   constructor(
     private readonly content: Content,
@@ -188,6 +242,7 @@ class Round {
     private readonly battle: Battle,
   ) {
     this.bag = state.bag;
+    this.words = battle.words;
     this.#arena = enterArena(content, state, battle);
   }
 
@@ -197,7 +252,7 @@ class Round {
     const party = orders === null ? [] : arena.living('party');
     const orderOf = ({ who }: Fighter): Order => (orders as readonly Order[])[who.index] as Order;
     // Whoever protects somebody has to be there before the blow is.
-    const early = party.filter((hero) => this.#isQuick(orderOf(hero)) && !this.#sleeps(hero));
+    const early = party.filter((hero) => this.#isQuick(orderOf(hero)) && !sleeps(hero.conditions));
     for (const hero of early) {
       this.#carryOut(hero, orderOf(hero));
     }
@@ -209,7 +264,10 @@ class Round {
     const queue = [...party.filter((hero) => !early.includes(hero)), ...foes]
       .map((fighter) => ({
         fighter,
-        speed: fighter.power.agility * (0.75 + arena.dice.fraction('battle') * 0.5),
+        // Whoever copies has to wait until there is something to copy.
+        speed: this.#mirrors(fighter)
+          ? 0
+          : fighter.power.agility * (0.75 + arena.dice.fraction('battle') * 0.5),
       }))
       .sort((a, b) => b.speed - a.speed);
 
@@ -225,10 +283,70 @@ class Round {
         this.#carryOut(fighter, orderOf(fighter));
       }
     }
+    this.#help();
     arena.endRound();
     this.#announcePhases();
+    this.#takeWords();
     this.#ask();
     return arena;
+  }
+
+  #mirrors({ who }: Fighter): boolean {
+    return who.side === 'foes' && this.#enemyOf(who).mirrors === true;
+  }
+
+  /** Lets whoever helps one of the sides do something, if it is time. */
+  #help(): void {
+    const { helper } = this.battle.formation;
+    const arena = this.#arena;
+    if (helper === undefined || arena.isOver || this.battle.round % helper.every !== 0) {
+      return;
+    }
+    const { enemyId, side } = helper;
+    // It is out of reach of everybody. Without health, nothing gets back at it either.
+    const user = { ...enterFoe(this.content, freshFoe(this.content, enemyId, ''), { side, index: -1 }), hp: 0 };
+    const { moves } = lookup(this.content.enemies, enemyId, 'enemy');
+    const { skillId } = arena.dice.weighted('battle', moves);
+    const { target, effects } = lookup(this.content.skills, skillId, 'skill');
+    arena.events.push({ type: 'helped', enemyId, side, skillId });
+    arena.use(user, effects, this.#aim(user, target, null));
+  }
+
+  /** Lets somebody take a word away, a round after saying so, and gives it back in time. */
+  #takeWords(): void {
+    const { dice, events, isOver } = this.#arena;
+    if (isOver) {
+      return;
+    }
+    const thief = this.#arena
+      .living('foes')
+      .map(({ who }) => this.#enemyOf(who))
+      .find((enemy): enemy is Enemy & { readonly thief: Thief } => enemy.thief !== undefined);
+    if (thief === undefined) {
+      this.words = ALL_WORDS;
+      return;
+    }
+    const { id: enemyId } = thief;
+    const { every, lasts } = thief.thief;
+    let { nears, gone, left, last } = this.words;
+    if (gone !== null) {
+      left -= 1;
+      if (left === 0) {
+        events.push({ type: 'wordReturned', enemyId, word: gone });
+        gone = null;
+      }
+    } else if (nears !== null) {
+      events.push({ type: 'wordTaken', enemyId, word: nears });
+      [gone, last, left, nears] = [nears, nears, lasts, null];
+    }
+    if (gone === null && (this.battle.round + 1) % every === 0) {
+      nears = dice.pick(
+        'battle',
+        ORDER_WORDS.filter((word) => word !== last),
+      );
+      events.push({ type: 'wordNears', enemyId, word: nears });
+    }
+    this.words = { nears, gone, left, last };
   }
 
   /** Lets the first foe who knows riddles ask one before the next round, if it is time. */
@@ -257,15 +375,14 @@ class Round {
     );
   }
 
-  #sleeps({ conditions }: Fighter): boolean {
-    return STATUSES.some(
-      (status) => conditions[status] !== undefined && STATUS_RULES[status].skipsTurn,
-    );
-  }
-
-  /** Says which way of fighting comes next, and warns a round before that. */
+  /** Says which way of fighting comes next, what a helper is about to do, and warns a round before that. */
   #announcePhases(): void {
     const { events } = this.#arena;
+    const { formation, round } = this.battle;
+    const { helper } = formation;
+    if (helper !== undefined && !this.#arena.isOver && (round + 1) % helper.every === 0) {
+      events.push({ type: 'helpNears', side: helper.side, says: helper.nears });
+    }
     for (const foe of this.#arena.isOver ? [] : this.#arena.living('foes')) {
       const { id: enemyId } = this.#enemyOf(foe.who);
       const { phases } = foe;
@@ -302,9 +419,15 @@ class Round {
   #carryOut(hero: Fighter, order: Order): void {
     const { events } = this.#arena;
     const { who } = hero;
+    if (this.battle.words.gone === wordOf(order)) {
+      // Only somebody who has just woken up can get here.
+      events.push({ type: 'orderFailed', who, why: 'word' });
+      return;
+    }
     if (order.type === 'guard') {
       hero.isGuarding = true;
       events.push({ type: 'guarded', who });
+      this.#latest = { of: who, deed: { type: 'guard' } };
     }
     if (order.type === 'skill') {
       const skill = lookup(this.content.skills, order.skillId, 'skill');
@@ -313,6 +436,7 @@ class Round {
         return;
       }
       this.#useSkill(hero, skill, this.#aim(hero, skill.target, order.target));
+      this.#latest = { of: who, deed: { type: 'skill', skillId: skill.id } };
     }
     if (order.type === 'item') {
       const item = lookup(this.content.items, order.itemId, 'item');
@@ -322,6 +446,7 @@ class Round {
         return;
       }
       events.push({ type: 'itemUsed', who, itemId: item.id });
+      this.#latest = { of: who, deed: { type: 'item', itemId: item.id } };
       if (this.#arena.use(hero, item.effects, this.#aim(hero, item.target, order.target))) {
         this.bag = bag;
       }
@@ -336,6 +461,30 @@ class Round {
       events.push({ type: 'magicSpent', who: user.who, mp: user.mp });
     }
     this.#arena.use(user, skill.effects, targets);
+  }
+
+  /** Does what a hero did, with its own strength and at its own expense. Returns whether it could. */
+  #copy(foe: Fighter): boolean {
+    const latest = this.#latest;
+    if (latest === null) {
+      return false;
+    }
+    const { deed, of } = latest;
+    const { skills, items } = this.content;
+    const what =
+      deed.type === 'skill'
+        ? lookup(skills, deed.skillId, 'skill')
+        : deed.type === 'item'
+          ? (lookup(items, deed.itemId, 'item') as Potion)
+          : null;
+    if (what !== null && 'cost' in what && what.cost > 0 && this.#isMute(foe)) {
+      return false;
+    }
+    this.#arena.events.push({ type: 'copied', who: foe.who, of, deed });
+    if (what !== null) {
+      this.#arena.use(foe, what.effects, this.#aim(foe, what.target, null));
+    }
+    return true;
   }
 
   /** An extra turn is a plain one: warnings, and what they warn of, keep to their rounds. */
@@ -358,6 +507,9 @@ class Round {
       const due = isExtra
         ? undefined
         : open.find(({ every }) => every !== undefined && round % every === 0);
+      if (due === undefined && this.#mirrors(foe) && this.#copy(foe)) {
+        return;
+      }
       const usual = open.filter(({ every }) => every === undefined);
       skill = skillNamed(
         due?.skillId ?? (usual.length === 0 ? ATTACK : dice.weighted('battle', usual).skillId),
@@ -414,7 +566,7 @@ const nextRound = (
   state: GameState,
   battle: Battle,
   arena: Arena,
-  { bag, riddle }: Round,
+  { bag, riddle, words }: Round,
   escapes: number,
 ): GameState => ({
   ...state,
@@ -428,10 +580,13 @@ const nextRound = (
     conditions: arena.party.map(({ conditions }) => conditions),
     used: arena.party.map(({ hasStruck, wasSaved }) => ({ firstBlow: hasStruck, rescue: wasSaved })),
     foes: battle.foes.map((foe, index) => {
-      const { hp, conditions, prepared, cover, plates, wear, phase, left, lift } = arena.foes[index] as Fighter;
-      return { ...foe, hp, conditions, prepared, cover, plates, wear, phase, left, lift };
+      const { hp, conditions, prepared, cover, plates, wear, phase, left, lift, loan } = arena.foes[
+        index
+      ] as Fighter;
+      return { ...foe, hp, conditions, prepared, cover, plates, wear, phase, left, lift, loan };
     }),
     riddle,
+    words,
     asked: riddle === null ? battle.asked : askedAfter(content, battle, riddle),
   },
 });

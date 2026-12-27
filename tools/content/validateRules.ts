@@ -57,6 +57,8 @@ export function findRuleProblems(
     }
   };
   const { items, skills, enemies, zones, shops, heroes, maps, scripts, forge } = content;
+  /** Those who only ever help somebody else. Nobody sees them, and they plan nothing. */
+  const helpers = new Set<string>();
 
   for (const [id, script] of Object.entries(scripts)) {
     for (const line of script) {
@@ -82,6 +84,11 @@ export function findRuleProblems(
           use(where, 'enemies', foe);
         });
         checkBackground(where, line.background);
+        if (line.helper !== undefined) {
+          checkText(where, line.helper.nears);
+          use(where, 'enemies', line.helper.enemyId);
+          helpers.add(line.helper.enemyId);
+        }
       }
     }
   }
@@ -105,19 +112,36 @@ export function findRuleProblems(
   for (const enemy of Object.values(enemies)) {
     const where = `enemy ${enemy.id}`;
     checkText(where, enemy.name + enemy.about);
+    const moves = movesOf(enemy);
+    if (helpers.has(enemy.id)) {
+      moves.forEach(({ skillId, every, below }) => {
+        use(where, 'skills', skillId);
+        const plans = skills[skillId]?.effects.some(({ type }) => type === 'windUp' || type === 'borrow');
+        if (plans === true || every !== undefined || below !== undefined) {
+          report(where, `only helps, and cannot plan "${skillId}"`);
+        }
+      });
+      continue;
+    }
     if (!art.enemyPictures.has(enemy.id)) {
       report(where, 'has no picture');
     }
-    const moves = movesOf(enemy);
     moves.forEach(({ skillId }) => {
       use(where, 'skills', skillId);
     });
-    enemy.phases?.list.forEach(({ background, nears, begins }) => {
+    enemy.phases?.list.forEach(({ background, picture, nears, begins }) => {
+      if (picture !== undefined && !art.enemyPictures.has(picture)) {
+        report(where, `turns into "${picture}", which nobody has painted`);
+      }
       checkBackground(where, background);
       checkText(where, nears + begins);
     });
-    const { plates, riddles, phases, yields = '' } = enemy;
+    const { plates, riddles, phases, thief, yields = '' } = enemy;
     checkText(where, yields);
+    if (thief !== undefined) {
+      const said = Object.values(thief.words).map(({ nears, goes }) => nears + goes);
+      checkText(where, thief.returns + said.join(''));
+    }
     if (phases?.list.some(({ high }) => high !== undefined) === true && !art.enemyPictures.has(`${enemy.id}-high`)) {
       report(where, 'has no picture for when it is in the air');
     }

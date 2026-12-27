@@ -1,6 +1,7 @@
 import type { GameContent } from '../../content/types';
-import type { Enemy, Phase, Riddle, Riddler, Who } from '../../core/battle/battle';
+import type { Deed, Enemy, OrderWord, Phase, Riddle, Riddler, Thief, Who } from '../../core/battle/battle';
 import type { Skill, Status } from '../../core/battle/effects';
+import type { TemperId } from '../../core/forge/tempers';
 import type { Power, Stats } from '../../core/party/hero';
 import type { GameEvent } from '../../core/state/events';
 import { lookup } from '../../core/state/lookup';
@@ -76,6 +77,21 @@ const LOST_TURN: Partial<Readonly<Record<Status, string>>> = {
   frozen: 'is frozen and cannot move.',
 };
 
+/** What the menu calls the order that goes with a word. */
+export const ORDER_LABELS: Readonly<Record<OrderWord, string>> = {
+  attack: 'Attack',
+  skills: 'Skills',
+  items: 'Items',
+  guard: 'Defend',
+};
+
+/** Why a turn came to nothing, after the name of whoever had it. */
+const FAILED = {
+  silence: 'cannot make a sound.',
+  item: 'reaches into the bag, but there is none left.',
+  word: 'knows what to do, but not the word for it.',
+} as const;
+
 /** What costs health without a blow. */
 const COST: Partial<Readonly<Record<Status | 'thorn', string>>> = {
   poison: 'The poison costs',
@@ -91,6 +107,22 @@ const ADDS_TO: Readonly<Record<keyof Stats, keyof Power>> = {
   toughness: 'defence',
   agility: 'agility',
   wisdom: 'wisdom',
+};
+
+/** What a temper is called. */
+export const temperName = ({ forge }: GameContent, temper: TemperId): string =>
+  forge.tempers.find(({ id }) => id === temper)?.name ?? temper;
+
+/** What somebody did, as it is told of whoever copies it. */
+const copyOf = ({ skills, items }: GameContent, deed: Deed): string => {
+  switch (deed.type) {
+    case 'skill':
+      return `: ${lookup(skills, deed.skillId, 'skill').name}.`;
+    case 'item':
+      return `: ${lookup(items, deed.itemId, 'item').name}.`;
+    case 'guard':
+      return ', and stands guard.';
+  }
 };
 
 const QUIET: Beat = { lines: [], isNew: false, soundId: null, look: null, time: 0 };
@@ -154,6 +186,64 @@ export function beatOf(
         time: isWarning ? 2.2 : 0.9,
       };
     }
+    case 'copied':
+      return {
+        ...QUIET,
+        lines: [`${nameOf(event.who)} does what ${nameOf(event.of)} did${copyOf(content, event.deed)}`],
+        isNew: true,
+        look: at(event.who, event.deed.type === 'guard' ? 'guard' : 'act'),
+        time: 1.2,
+      };
+    case 'helped': {
+      const skill = lookup(content.skills, event.skillId, 'skill');
+      const { name } = lookup(content.enemies, event.enemyId, 'enemy');
+      return {
+        ...QUIET,
+        lines: [skill.says.replaceAll('{name}', (_name, place: number) => (place === 0 ? name : amid(name)))],
+        isNew: true,
+        soundId: soundOf(skill),
+        time: 1.2,
+      };
+    }
+    case 'helpNears':
+      return {
+        ...QUIET,
+        lines: [event.says],
+        isNew: true,
+        soundId: event.side === 'foes' ? 'warning' : null,
+        time: 1.8,
+      };
+    case 'wordNears':
+    case 'wordTaken':
+    case 'wordReturned': {
+      const { words, returns } = lookup(content.enemies, event.enemyId, 'enemy').thief as Thief;
+      const { nears, goes } = words[event.word];
+      return {
+        ...QUIET,
+        lines: [event.type === 'wordNears' ? nears : event.type === 'wordTaken' ? goes : returns],
+        isNew: true,
+        soundId: event.type === 'wordNears' ? 'warning' : event.type === 'wordTaken' ? 'curse' : null,
+        time: event.type === 'wordReturned' ? 1.5 : 2.2,
+      };
+    }
+    case 'borrowed':
+      return {
+        lines: [
+          `${nameOf(event.who)} borrows a temper from ${nameOf(event.from)}: ${temperName(content, event.temper)}.`,
+        ],
+        isNew: false,
+        soundId: 'curse',
+        look: at(event.from, 'curse'),
+        time: 1.5,
+      };
+    case 'gaveBack':
+      return {
+        lines: [`${nameOf(event.to)} has it back: ${temperName(content, event.temper)}.`],
+        isNew: false,
+        soundId: 'break',
+        look: at(event.to, 'cure'),
+        time: 1.2,
+      };
     case 'itemUsed': {
       const { name } = lookup(content.items, event.itemId, 'item');
       return {
@@ -183,11 +273,7 @@ export function beatOf(
     case 'orderFailed':
       return {
         ...QUIET,
-        lines: [
-          event.why === 'silence'
-            ? `${nameOf(event.who)} cannot make a sound.`
-            : `${nameOf(event.who)} reaches into the bag, but there is none left.`,
-        ],
+        lines: [`${nameOf(event.who)} ${FAILED[event.why]}`],
         isNew: true,
         soundId: 'no-effect',
         time: 1,

@@ -2,6 +2,7 @@ import { answer, fight, flee } from './battle/fight';
 import { temper, upgrade } from './forge/forge';
 import { equip, useItem, useSkill } from './items/use';
 import { chooseOption, continueScript, startScript } from './script/run';
+import { spell } from './script/spelling';
 import { buy, sell, sellGear } from './shop/shop';
 import type { Command, Outcome } from './state/events';
 import { newGame, type Content, type GameState } from './state/state';
@@ -50,6 +51,8 @@ export function perform(content: Content, state: GameState, command: Command): O
       return upgrade(content, state, command.place);
     case 'temper':
       return temper(content, state, command.place, command.temper);
+    case 'spell':
+      return spell(content, state, command.word);
     case 'travel':
       return travel(content, state, command.placeId);
   }

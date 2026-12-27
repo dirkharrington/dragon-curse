@@ -53,6 +53,9 @@ const riddles = (right: number, says = 'Yes.') => ({
   wrong: { says: 'No.', gives: ['roused'] },
 }) as const;
 
+const said = { nears: 'Now%', goes: 'Gone.' };
+const thief = { every: 3, lasts: 1, words: { attack: said, skills: said, items: said, guard: said }, returns: 'Back.' };
+
 const quest = (flag: string, text: string): GameContent['quests'][number] => ({
   id: 'tea',
   name: 'Tea',
@@ -289,7 +292,53 @@ exits:
     expect(findProblems(makeContent({ ...SOUND, ...wild({ enemies }) }), art)).toEqual([]);
   });
 
+  it('is content with words to spell, credits, and somebody who only helps', () => {
+    const scene = `{ ask: 'Well?', options: [{ label: Yes, when: found, then: [Good.] }, { label: No, then: [Bad.] }] }
+  - { spell: NO, notes: [door, door], hints: [N.] }
+  - { credits: roll }
+  - battle: [Boss]
+    background: cellar
+    music: calm
+    helper: { enemy: Helper, side: party, every: 2, nears: It breathes in. }
+  - { shop: stall }`;
+    const enemies = { ...pick(base.enemies, 'Rat', 'Boss'), Helper: { ...rat, id: 'Helper' } };
+    expect(problems({ ...wild({ enemies }), scripts: withScript(scene).scripts as never })).toEqual([]);
+  });
+
   it.each<[string, Partial<GameContent>, string]>([
+    [
+      'a question that might leave no answer',
+      withScript("{ ask: 'Well?', options: [{ label: A, when: found, then: [x] }, { label: B, when: moon, then: [y] }] }"),
+      'asks for the flag "moon", which nothing sets\nscript opening: asks "Well?", and might leave no answer',
+    ],
+    [
+      'a word that makes no sound',
+      withScript('{ spell: NO, notes: [door, bell], hints: ["N%"] }'),
+      'script opening: uses letters the font does not have: %\nscript opening: plays "bell"',
+    ],
+    [
+      'a battle to a song nobody has written',
+      { ...wild(), ...withScript('{ battle: [Boss], background: cellar, music: bell }\n  - { shop: stall }') },
+      'script opening: is fought to "bell"',
+    ],
+    [
+      'a helper with plans of its own',
+      {
+        ...wild(),
+        ...withScript('{ battle: [Rat], background: cellar, helper: { enemy: Boss, side: foes, every: 2, nears: "%" } }\n  - { shop: stall }'),
+      },
+      'enemy Boss: only helps, and cannot plan "rear-up"',
+    ],
+    [
+      'an enemy that turns into something nobody has painted',
+      wild({ enemies: { ...pick(base.enemies, 'Boss'), Rat: { ...rat, phases: { rounds: 1, list: [{ ...night, picture: 'Ghost' }] } } } }),
+      'enemy Rat: turns into "Ghost", which nobody has painted',
+    ],
+    [
+      'a thief nobody can read',
+      wild({ enemies: { ...pick(base.enemies, 'Boss'), Rat: { ...rat, thief } } }),
+      'enemy Rat: uses letters the font does not have: %',
+    ],
     ['a journey to nowhere', { travel: [{ ...here, to: { ...here.to, mapId: 'moon' } }] }, 'travel field: leads to the map "moon"'],
     ['a journey to a place without a shrine', { travel: [here] }, 'travel field: does not end in front of a shrine'],
     [

@@ -1,3 +1,4 @@
+import type { Helper } from '../battle/battle';
 import type { Condition } from '../state/conditions';
 import type { Direction } from '../world/direction';
 import type { Position } from '../world/map';
@@ -6,6 +7,8 @@ import type { Position } from '../world/map';
 export interface AskOption {
   readonly label: string;
   readonly target: number;
+  /** If set, it is only offered while all of this holds. */
+  readonly when?: readonly Condition[];
 }
 
 /**
@@ -54,6 +57,17 @@ export type Instruction =
   | { readonly op: 'forge' }
   /** The list of shrines to go to. The script only goes on when the party stays. */
   | { readonly op: 'travel' }
+  /** A word to put together, one letter after the other. The script only goes on when it is right. */
+  | {
+      readonly op: 'spell';
+      readonly word: string;
+      /** The sound of every letter, in the order of the word. */
+      readonly notes: readonly string[];
+      /** What helps after so many mistakes, one after the other. */
+      readonly hints: readonly string[];
+    }
+  /** Who made the game. */
+  | { readonly op: 'credits' }
   /** Turns a piece of gear into another one that keeps its level and its temper. */
   | { readonly op: 'reforge'; readonly from: string; readonly to: string }
   /** Somebody joins the party for good, on the level of whoever leads it. */
@@ -64,6 +78,8 @@ export type Instruction =
       readonly foes: readonly string[];
       readonly background: string;
       readonly rounds: number | null;
+      readonly helper?: Helper;
+      readonly music?: string;
     }
   | { readonly op: 'chapter'; readonly chapter: number }
   /** Plays another song until the party goes somewhere else, or none at all. */

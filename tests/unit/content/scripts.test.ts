@@ -34,6 +34,8 @@ describe('parseScripts', () => {
       '{ battle: [Rat], background: cellar, rounds: 3 }',
       { op: 'battle', foes: ['Rat'], background: 'cellar', rounds: 3 },
     ],
+    ['{ credits: roll }', { op: 'credits' }],
+    ['{ spell: NO, notes: [d, a], hints: [N.] }', { op: 'spell', word: 'NO', notes: ['d', 'a'], hints: ['N.'] }],
   ])('reads %s', (step, line) => {
     expect(only(step)).toEqual([line]);
   });
@@ -73,6 +75,8 @@ describe('parseScripts', () => {
   it.each([
     ['an unknown keyword', '{ give: egg, cuont: 2 }'],
     ['a question with one answer', '{ ask: "?", options: [{ label: a, then: [A] }] }'],
+    ['a word without a note for every letter', '{ spell: NO, notes: [d], hints: [N.] }'],
+    ['a word in small letters', '{ spell: no, notes: [d, a], hints: [N.] }'],
     ['an empty branch', '{ if: a, then: [] }'],
     ['a flag in capitals', '{ if: A, then: [x] }'],
     ['a walk to nowhere', '{ walk: [pip, away] }'],

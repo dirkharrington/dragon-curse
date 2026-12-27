@@ -162,12 +162,26 @@ export function findProblems(content: GameContent, art: ArtFacts): readonly stri
       checkText(where, line.text);
     }
     if (line.op === 'ask') {
-      line.options.forEach(({ label }) => {
+      line.options.forEach(({ label, when = [] }) => {
         checkText(where, label);
+        checkConditions(where, when);
       });
+      if (line.options.every(({ when = [] }) => when.length > 0)) {
+        report(where, `asks "${line.text}", and might leave no answer`);
+      }
     }
     if (line.op === 'unless') {
       checkConditions(where, line.when);
+    }
+    if (line.op === 'spell') {
+      line.hints.forEach((hint) => {
+        checkText(where, hint);
+      });
+      line.notes.forEach((note) => {
+        if (!Object.hasOwn(sounds, note)) {
+          report(where, `plays "${note}", which does not exist`);
+        }
+      });
     }
     if (line.op === 'give' && !Object.hasOwn(items, line.itemId)) {
       report(where, `gives "${line.itemId}", which does not exist`);

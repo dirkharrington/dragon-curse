@@ -63,6 +63,9 @@ export function checkStory(content: GameContent, checks: Checks): void {
       if (line.op === 'music' && line.songId !== null && !Object.hasOwn(songs, line.songId)) {
         report(where, `plays "${line.songId}", which does not exist`);
       }
+      if (line.op === 'battle' && line.music !== undefined && !Object.hasOwn(songs, line.music)) {
+        report(where, `is fought to "${line.music}", which does not exist`);
+      }
       if (line.op === 'chapter' && !Object.hasOwn(chapters, line.chapter)) {
         report(where, `begins chapter ${line.chapter}, which has no name`);
       }

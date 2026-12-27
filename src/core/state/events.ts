@@ -43,6 +43,8 @@ export type Command =
   /** Makes a piece of gear one level better, at a forge. */
   | { readonly type: 'upgrade'; readonly place: GearPlace }
   | { readonly type: 'temper'; readonly place: GearPlace; readonly temper: TemperId }
+  /** Says a word that was put together. */
+  | { readonly type: 'spell'; readonly word: string }
   /** Goes from one shrine to another. */
   | { readonly type: 'travel'; readonly placeId: string };
 
@@ -81,6 +83,9 @@ export type GameEvent =
   | { readonly type: 'itemTaken'; readonly itemId: string; readonly count: number }
   | { readonly type: 'forgeOpened' }
   | { readonly type: 'travelOpened' }
+  | { readonly type: 'spellOpened' }
+  | { readonly type: 'spelled'; readonly isRight: boolean }
+  | { readonly type: 'creditsBegan' }
   | { readonly type: 'upgraded'; readonly itemId: string; readonly level: number }
   | { readonly type: 'tempered'; readonly itemId: string; readonly temper: TemperId }
   /** A piece of gear has become another one. */

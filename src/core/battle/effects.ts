@@ -97,6 +97,8 @@ export type Effect =
   | { readonly type: 'cover'; readonly blows: number }
   /** Steps in front of the others, behind a guard, and takes every blow that is meant for one of them. */
   | { readonly type: 'standBefore' }
+  /** Takes a temper off the gear of a hero, and uses it until a blow that `breaks` gets it back. */
+  | { readonly type: 'borrow' }
   /** Prepares another skill for the next round, as a warning. */
   | { readonly type: 'windUp'; readonly next: string }
   /** Keeps wild creatures away for a number of steps. Only works outside battles. */

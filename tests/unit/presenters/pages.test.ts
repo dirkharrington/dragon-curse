@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { newPiece, type Outfit, xpForLevel } from '../../../src/core/party/hero';
+import { MAX_LEVEL, newPiece, type Outfit, xpForLevel } from '../../../src/core/party/hero';
 import type { Gear } from '../../../src/core/items/bag';
 import { SAVE_VERSION, writeSave } from '../../../src/core/save/save';
 import type { GameState } from '../../../src/core/state/state';
@@ -275,7 +275,7 @@ describe('equipment', () => {
   });
 
   it('knows that nobody grows for ever', () => {
-    const page = new EquipmentPage(sessionWith({ party: [hero(content, 'rowan', 50)] }));
+    const page = new EquipmentPage(sessionWith({ party: [hero(content, 'rowan', MAX_LEVEL)] }));
     expect(facts(page.view)[0]).toBe('XP to next level -');
   });
 });

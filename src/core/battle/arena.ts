@@ -1,7 +1,25 @@
-import { getsUp, type Traits } from '../forge/tempers';
-import type { Power } from '../party/hero';
+import {
+  getsUp,
+  LAST_WORD,
+  lentTraits,
+  NEARLY_BEATEN,
+  NO_TRAITS,
+  traitsOf,
+  type TemperId,
+  type Traits,
+} from '../forge/tempers';
+import { GEAR_SLOTS, type GearPiece, type GearSlot, type HeroContent, type Outfit, type Power } from '../party/hero';
 import type { Dice } from '../rng/rng';
-import { stanceIn, type BattleEvent, type Phase, type Phases, type Plates, type Resistance, type Who } from './battle';
+import {
+  stanceIn,
+  type BattleEvent,
+  type Loan,
+  type Phase,
+  type Phases,
+  type Plates,
+  type Resistance,
+  type Who,
+} from './battle';
 import { STATUS_RULES, STATUSES, type Effect, type Element, type Status } from './effects';
 
 /** Damage lies this far above or below its middle. */
@@ -15,7 +33,11 @@ export interface Fighter {
   readonly power: Power;
   readonly elements: Resistance;
   readonly immune: readonly Status[];
-  readonly traits: Traits;
+  /** The gear of a hero, without any temper that somebody has borrowed, and what it does. */
+  outfit: Outfit;
+  traits: Traits;
+  /** What this one has borrowed. */
+  loan: Loan | null;
   hp: number;
   mp: number;
   conditions: Partial<Record<Status, number>>;
@@ -65,6 +87,7 @@ export class Arena {
     readonly dice: Dice,
     readonly party: readonly Fighter[],
     readonly foes: readonly Fighter[],
+    private readonly items: HeroContent['items'],
     /** The least health a blow can leave. More than 0 when nobody may fall. */
     private readonly leastHp = 0,
   ) {}
@@ -233,6 +256,8 @@ export class Arena {
         target.isInFront = true;
         target.isGuarding = true;
         return true;
+      case 'borrow':
+        return this.#borrow(user, target);
       case 'windUp':
         user.prepared = effect.next;
         return true;
@@ -241,9 +266,45 @@ export class Arena {
     }
   }
 
+  /** Takes a temper off the gear of somebody, and gives back the one before. Returns whether there was one. */
+  #borrow(user: Fighter, target: Fighter): boolean {
+    const { who, outfit } = target;
+    const loans = GEAR_SLOTS.flatMap((slot): Loan[] => {
+      const temper = outfit[slot]?.temper ?? null;
+      return temper === null ? [] : [{ hero: who.index, slot, temper }];
+    });
+    if (loans.length === 0) {
+      return false;
+    }
+    const loan = this.dice.pick('battle', loans);
+    this.#giveBack(user);
+    this.#retemper(target, loan.slot, null);
+    user.loan = loan;
+    user.traits = lentTraits(loan.slot, loan.temper);
+    this.events.push({ type: 'borrowed', who: user.who, from: who, slot: loan.slot, temper: loan.temper });
+    return true;
+  }
+
+  #giveBack(user: Fighter): void {
+    if (user.loan === null) {
+      return;
+    }
+    const { hero, slot, temper } = user.loan;
+    const owner = this.party[hero] as Fighter;
+    this.#retemper(owner, slot, temper);
+    user.loan = null;
+    user.traits = NO_TRAITS;
+    this.events.push({ type: 'gaveBack', who: user.who, to: owner.who, slot, temper });
+  }
+
+  #retemper(hero: Fighter, slot: GearSlot, temper: TemperId | null): void {
+    hero.outfit = { ...hero.outfit, [slot]: { ...(hero.outfit[slot] as GearPiece), temper } };
+    hero.traits = traitsOf(this.items, hero.outfit);
+  }
+
   /** One blow with a weapon. */
   #strike(user: Fighter, effect: Extract<Effect, { type: 'strike' }>, target: Fighter): void {
-    const { critical, opens, pierces } = user.traits;
+    const { critical, finishes, opens, pierces } = user.traits;
     const element = effect.element ?? user.traits.element;
     if (target.traits.mirage > 0 && this.dice.chance('battle', target.traits.mirage)) {
       this.events.push({ type: 'missed', who: target.who });
@@ -255,7 +316,8 @@ export class Arena {
     const force = isCritical
       ? user.power.attack
       : user.power.attack / 2 - target.power.defence / 4;
-    const dealt = this.#hit(user, target, force * effect.power, element, {
+    const last = finishes && target.hp < target.power.maxHp * NEARLY_BEATEN ? LAST_WORD : 1;
+    const dealt = this.#hit(user, target, force * effect.power * last, element, {
       passes: phaseOf(target)?.steel ?? 1,
       isCritical,
       doesBreak: effect.breaks === true,
@@ -347,6 +409,9 @@ export class Arena {
       if (target.conditions[status] !== undefined && (endsWhenHit || (thaws && element === 'fire'))) {
         this.#cure(target, status);
       }
+    }
+    if (doesBreak) {
+      this.#giveBack(target);
     }
     if (target.cover > 0) {
       this.#wearCover(target, doesBreak);

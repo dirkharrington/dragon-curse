@@ -169,7 +169,7 @@ describe('what gear does apart from its numbers', () => {
     const plain = {
       ...{ critical: 1 / 32, element: null, ward: 1, guard: 0.5, thorns: 0, tide: 0 },
       ...{ echo: 0, hearth: 0, reaches: false, pierces: false },
-      ...{ mirage: 0, wellspring: 0, opens: false, endures: false, sheds: 0, spring: 0 },
+      ...{ mirage: 0, wellspring: 0, opens: false, endures: false, sheds: 0, spring: 0, finishes: false },
     };
     expect(traitsOf(content.items, outfit({}))).toEqual(plain);
     expect(traitsOf(content.items, outfit({ weapon: forged('sword', 4), armour: forged('vest', 4) }))).toEqual(plain);

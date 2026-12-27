@@ -15,6 +15,7 @@ export const TEMPERS = [
   'wellspring',
   'echo',
   'hearth',
+  'last',
 ] as const;
 
 /** One of the tempers. A piece holds a single one. */
@@ -45,6 +46,11 @@ export const ECHO = 1 / 6;
 /** The share of all health that a hearth in the gear gives back every round. */
 export const HEARTH = 0.04;
 
+/** How much more a blow with the last word in the blade does. */
+export const LAST_WORD = 1.5;
+/** The share of all health below which it does. */
+export const NEARLY_BEATEN = 1 / 3;
+
 /** The level from which the smith puts a mark on a piece, which then does something of its own. */
 export const MARKED_FROM = 5;
 /** How often a condition bounces off a marked shield. */
@@ -74,6 +80,8 @@ export interface Traits {
   readonly echo: number;
   /** The share of all health that comes back every round. */
   readonly hearth: number;
+  /** Whether a blow does more to somebody who is nearly beaten. */
+  readonly finishes: boolean;
   /** Whether every blow gets to somebody in the air. */
   readonly reaches: boolean;
   /** Whether every blow cuts through scales. */
@@ -100,6 +108,7 @@ export const NO_TRAITS: Traits = {
   wellspring: 0,
   echo: 0,
   hearth: 0,
+  finishes: false,
   reaches: false,
   pierces: false,
   opens: false,
@@ -125,29 +134,46 @@ export function getsUp(effects: readonly Effect[], traits: Traits): boolean {
   return !effects.some(({ type }) => type === 'strike') || effects.some((effect) => liftOf(effect, traits) > 0);
 }
 
-const ELEMENT_OF: Partial<Readonly<Record<TemperId, Element>>> = {
-  ember: 'fire',
-  frost: 'frost',
-  storm: 'storm',
+/** What every temper does in a weapon, or in anything else that is worn. */
+const TEMPERED: Readonly<Record<'weapon' | 'worn', Partial<Readonly<Record<TemperId, Partial<Traits>>>>>> = {
+  weapon: {
+    keen: { critical: KEEN_CHANCE },
+    ember: { element: 'fire' },
+    frost: { element: 'frost' },
+    storm: { element: 'storm' },
+    tide: { tide: TIDE },
+    wellspring: { wellspring: WELLSPRING },
+    echo: { echo: ECHO },
+    last: { finishes: true },
+  },
+  worn: {
+    ward: { ward: WARD },
+    steadfast: { guard: STEADFAST_GUARD },
+    thorn: { thorns: THORNS },
+    mirage: { mirage: MIRAGE },
+    hearth: { hearth: HEARTH },
+  },
 };
+
+const temperedTraits = (slot: GearSlot, temper: TemperId | null | undefined): Partial<Traits> =>
+  (temper ? TEMPERED[slot === 'weapon' ? 'weapon' : 'worn'][temper] : undefined) ?? {};
+
+/** What a temper does for somebody who has only borrowed it, without the gear. */
+export function lentTraits(slot: GearSlot, temper: TemperId): Traits {
+  return { ...NO_TRAITS, ...temperedTraits(slot, temper) };
+}
 
 /** What an outfit does apart from its numbers. The same temper twice does not count twice. */
 export function traitsOf(items: HeroContent['items'], outfit: Outfit): Traits {
   const weapon = outfit.weapon === null ? null : gearOf(items, outfit.weapon);
-  const inWeapon = outfit.weapon?.temper ?? null;
-  const worn = [outfit.armour, outfit.shield, outfit.charm].map((piece) => piece?.temper);
   const isMarked = (slot: GearSlot): boolean => (outfit[slot]?.level ?? 0) >= MARKED_FROM;
   return {
-    critical: inWeapon === 'keen' ? KEEN_CHANCE : CRITICAL_CHANCE,
-    element: (inWeapon === null ? undefined : ELEMENT_OF[inWeapon]) ?? null,
-    ward: worn.includes('ward') ? WARD : 1,
-    guard: worn.includes('steadfast') ? STEADFAST_GUARD : GUARD,
-    thorns: worn.includes('thorn') ? THORNS : 0,
-    tide: inWeapon === 'tide' ? TIDE : 0,
-    mirage: worn.includes('mirage') ? MIRAGE : 0,
-    wellspring: inWeapon === 'wellspring' ? WELLSPRING : 0,
-    echo: inWeapon === 'echo' ? ECHO : 0,
-    hearth: worn.includes('hearth') ? HEARTH : 0,
+    ...NO_TRAITS,
+    critical: CRITICAL_CHANCE,
+    ...temperedTraits('weapon', outfit.weapon?.temper),
+    ...temperedTraits('armour', outfit.armour?.temper),
+    ...temperedTraits('shield', outfit.shield?.temper),
+    ...temperedTraits('charm', outfit.charm?.temper),
     reaches: weapon?.reaches === true,
     pierces: weapon?.pierces === true,
     opens: isMarked('weapon'),

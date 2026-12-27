@@ -1,3 +1,4 @@
+import type { Helper } from '../battle/battle';
 import type { Condition } from '../state/conditions';
 import type { Direction } from '../world/direction';
 import type { Position } from '../world/map';
@@ -6,8 +7,15 @@ import type { AskOption, Instruction, Script } from './instructions';
 /** Lines that are the same whether or not a script is compiled. */
 export type PlainLine = Extract<
   Instruction,
-  { readonly op: 'join' | 'forge' | 'travel' | 'reforge' | 'chapter' | 'music' | 'walk' | 'look' | 'shake' | 'flash' }
+  { readonly op: 'join' | 'forge' | 'travel' | 'spell' | 'credits' | 'reforge' | 'chapter' | 'music' | 'walk' | 'look' | 'shake' | 'flash' }
 >;
+
+/** One answer as it is written, with everything that comes of it. */
+export interface StepOption {
+  readonly label: string;
+  readonly when?: readonly Condition[];
+  readonly steps: readonly Step[];
+}
 
 /** One step of a script as it is written, with choices and branches nested. */
 export type Step =
@@ -16,7 +24,7 @@ export type Step =
       readonly kind: 'ask';
       readonly speaker: string | null;
       readonly text: string;
-      readonly options: readonly { readonly label: string; readonly steps: readonly Step[] }[];
+      readonly options: readonly StepOption[];
     }
   | {
       readonly kind: 'if';
@@ -58,6 +66,8 @@ export type Step =
       readonly foes: readonly string[];
       readonly background: string;
       readonly rounds: number | null;
+      readonly helper?: Helper;
+      readonly music?: string;
     };
 
 /** Flattens nested steps into a list of lines with jumps between them. */
@@ -94,9 +104,9 @@ export function compileSteps(steps: readonly Step[]): Script {
         const askLine = reserve();
         const options: AskOption[] = [];
         const exits: number[] = [];
-        for (const option of step.options) {
-          options.push({ label: option.label, target: lines.length });
-          option.steps.forEach(emit);
+        for (const { steps: chosen, ...option } of step.options) {
+          options.push({ ...option, target: lines.length });
+          chosen.forEach(emit);
           exits.push(reserve());
         }
         lines[askLine] = { op: 'ask', speaker: step.speaker, text: step.text, options };
@@ -147,9 +157,11 @@ export function compileSteps(steps: readonly Step[]): Script {
       case 'shop':
         lines.push({ op: 'shop', shopId: step.shopId });
         break;
-      case 'battle':
-        lines.push({ op: 'battle', foes: step.foes, background: step.background, rounds: step.rounds });
+      case 'battle': {
+        const { kind: op, ...battle } = step;
+        lines.push({ op, ...battle });
         break;
+      }
     }
   };
 

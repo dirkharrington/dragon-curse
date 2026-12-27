@@ -7,9 +7,14 @@ import { meets, withFlag } from '../state/conditions';
 import type { GameEvent, Outcome } from '../state/events';
 import { lookup } from '../state/lookup';
 import { leaderOf, MOST_GOLD, type Content, type GameState } from '../state/state';
+import type { AskOption } from './instructions';
+
+/** The answers that can be given at the moment. */
+const openOptions = ({ flags }: GameState, options: readonly AskOption[]): readonly AskOption[] =>
+  options.filter(({ when = [] }) => meets(flags, when));
 
 /** Runs lines until one has to wait for the player, or the script ends. */
-function runFrom(content: Content, start: GameState, scriptId: string, from: number): Outcome {
+export function runFrom(content: Content, start: GameState, scriptId: string, from: number): Outcome {
   const script = lookup(content.scripts, scriptId, 'script');
   const events: GameEvent[] = [];
   let state = start;
@@ -39,7 +44,7 @@ function runFrom(content: Content, start: GameState, scriptId: string, from: num
           type: 'asked',
           speaker: step.speaker,
           text: fillIn(step.text),
-          options: step.options.map(({ label }) => label),
+          options: openOptions(state, step.options).map(({ label }) => label),
         });
         return pause();
       case 'wait':
@@ -69,10 +74,9 @@ function runFrom(content: Content, start: GameState, scriptId: string, from: num
         events.push({ type: 'shopOpened', shopId: step.shopId });
         return pause();
       case 'battle': {
-        const { foes, background, rounds } = step;
+        const { op: _op, rounds, ...formation } = step;
         const battle = startBattle(content, state, {
-          foes,
-          background,
+          ...formation,
           canFlee: false,
           ...(rounds === null ? {} : { rounds }),
         });
@@ -85,6 +89,12 @@ function runFrom(content: Content, start: GameState, scriptId: string, from: num
         return pause();
       case 'travel':
         events.push({ type: 'travelOpened' });
+        return pause();
+      case 'spell':
+        events.push({ type: 'spellOpened' });
+        return pause();
+      case 'credits':
+        events.push({ type: 'creditsBegan' });
         return pause();
       case 'reforge': {
         const made = reforge(state, step.from, step.to);
@@ -190,14 +200,14 @@ export function startScript(content: Content, state: GameState, scriptId: string
   };
 }
 
-/** Goes on after the line that is waiting. Does nothing during a question. */
+/** Goes on after the line that is waiting. Does nothing during a question, or while a word is missing. */
 export function continueScript(content: Content, state: GameState): Outcome {
   if (state.script === null || state.battle !== null) {
     return { state, events: [] };
   }
   const { scriptId, line } = state.script;
   const waiting = lookup(content.scripts, scriptId, 'script')[line];
-  if (waiting?.op === 'ask') {
+  if (waiting?.op === 'ask' || waiting?.op === 'spell') {
     return { state, events: [] };
   }
   return runFrom(content, state, scriptId, line + 1);
@@ -210,7 +220,7 @@ export function chooseOption(content: Content, state: GameState, option: number)
   }
   const { scriptId, line } = state.script;
   const waiting = lookup(content.scripts, scriptId, 'script')[line];
-  const chosen = waiting?.op === 'ask' ? waiting.options[option] : undefined;
+  const chosen = waiting?.op === 'ask' ? openOptions(state, waiting.options)[option] : undefined;
   return chosen === undefined
     ? { state, events: [] }
     : runFrom(content, state, scriptId, chosen.target);
