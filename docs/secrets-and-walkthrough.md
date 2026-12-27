@@ -80,7 +80,18 @@
 | 72 | Frostgate | Go back by shrine, and upgrade everything three times |
 | 73 | Isvarra's Hall | Beat Isvarra at about level 36. Talk to her, then take the ice that never melts |
 | 74 | Aldercrest, great hall | Go up the stairs behind the last bed, travel to Aldercrest, and talk to the queen |
-| 75 | The Snowfield | The path in the north-east leads up to the pass. It opens in the next version |
+| 75 | The Snowfield | Take the path in the north-east up to the pass. **Chapter 6** begins |
+| 76 | The Pass | Follow the poles east |
+| 77 | The Last Camp | Touch the shrine. Talk to Quill about the bells. Buy from Hadda: the Cinder Bow, the Obsidian Rod and the Keeper's Crook, then Keeper's Felts, the Basalt Plate and Scale Shields. Upgrade what you wear |
+| 78 | The Slopes of Ashen Peak | Turn the wheel in the south-west, cross the river on the crust, and turn the wheel in the east |
+| 79 | The Slopes, the gate in the north | Strike [the bells](#the-bells-door-by-door) |
+| 80 | The Keepers' Stair | Turn the wheel in the west. The river in the east goes dark, and behind it hangs the relief with the second tune. Strike it |
+| 81 | The Listening Halls | Touch the shrine. Turn the wheel in the south-east, then the one in the north-east. Behind the second river lies the school with the slate, and on it the note that is missing everywhere else |
+| 82 | The Last Camp | Go back by shrine, and upgrade everything three times |
+| 83 | Under the Fire | Turn the wheel in the north-east, and touch the shrine. Turn the wheel in the south-west, and strike all seven notes at the last door |
+| 84 | The room behind the last door | Search the chest, and touch the shrine |
+| 85 | The Crater | Go up at about level 42, and draw your sword |
+| 86 | The Crater | Search the scales. The way to the Spire opens in the next version |
 
 ## The ice, room by room
 
@@ -108,6 +119,19 @@ On bare ice you slide until something stops you. The arrows say which way to pus
 | 3 | Brazier in the middle | Brazier in the north | → ↑ ← ↑ |
 | 3 | Brazier in the north | Shrine | → ↑ → ↓ ← ↓ → ↑ |
 
+## The bells, door by door
+
+Moor is brown and the deepest, then come Fern, green, Salt, white, Amber, gold, and Rose, red. A right note lights the next plate beside the door. A wrong one puts them all out, and you begin again.
+
+| Door | Tune | Where it is written |
+|---|---|---|
+| The gate on the slopes | Moor, Fern, Amber | On the plates beside it |
+| The Keepers' Stair | Amber, Salt, Moor | On the relief in the south-east, behind the lava |
+| The Listening Halls | Moor, Fern, Amber, **Rose** | On the slate in the school. The last sign has been chiselled out beside the door |
+| Under the Fire | Moor, Fern, Amber, **Rose**, Amber, Salt, Moor | The first half is the tune of the third door, the second half that of the second |
+
+This is the line that the dragon sings, but it always gets the fourth note wrong. If you have the Silver Bell, it answers of its own accord at the place where Rose belongs.
+
 ## Side quests
 
 | Quest | How | Reward |
@@ -125,11 +149,13 @@ On bare ice you slide until something stops you. The arrows say which way to pus
 | Forty Years in Spring | Talk to Baraka, who is digging in the west of the Long Sand, then to Nour at the Nine Palms, and to Baraka again | Two Sunsteel, and a well where you can rest for nothing |
 | A Cough | Talk to Inge in Frostgate, then to Ulf in his house. Ask Olaf, who keeps bees in the east of the Snowfield, for honey, and bring it to Ulf together with a Bitterroot | Snow Goggles, a charm |
 | A Dropped Stitch | Take a pair of mittens from Torvald in Frostgate. Hang them on Liv's board, on the second floor of the glacier. When the king's heart is steady, look for the two of them in Frostgate | The Eleventh Pair, a charm |
+| Eleven Colours | Talk to Ottilie at the last camp. A rose grows on the slopes, in the east, where the lava has gone cold. Bring it to her | Ottilie's Palette, a shield for Tamsin |
+| The Name on the Stone | Talk to Sefa in the hidden valley, take her letter to Elder Maud in Hearthmere, and then look for the two of them in the valley | Keeper's Badge, a charm |
 | Flowers for Nobody | After Gnawbrand, talk to Elder Maud. Pick the dawnbells in the northern hills of the Vale, lay them on the stone without a name in the Old Barrow, and tell her | Silver Bell, a charm |
 
 ## Secrets
 
-The Journal counts 50, which is how many the finished game will have. Thirty-five of them can be found now.
+The Journal counts 50, which is how many the finished game will have. Forty of them can be found now.
 
 | Secret | Where | Clue |
 |---|---|---|
@@ -168,8 +194,13 @@ The Journal counts 50, which is how many the finished game will have. Thirty-fiv
 | The Listening Room | On the second floor of the glacier, read the last board in the north-west. Then knock on the ice to the right of it | One echo too many |
 | What Comes Back | On the pillar in the Listening Room. It holds the recipe for the temper Echo | Gyda, if you ask her for secrets |
 | The Sixth Letter | After the fight, talk to Isvarra again, and take the letter | What glowed on her apron |
+| The Tidy Hearth | On the Pass, take the path to the north, to what is left of a hut, and search the hearth | It is swept |
+| The Truce | On the slopes, search the steaming water in the west, behind the second wheel. You can rest there for nothing | Some of the steam smells of a Saturday evening |
+| The Valley Behind the Mountain | On the slopes, turn the third wheel in the north, cross the river, and search the crack in the north-east | A cabbage leaf, a bell with a crack in it, and a goat |
+| The Left Slipper | On the Keepers' Stair, search the third pair of felt slippers | Hadda, if you ask her for secrets |
+| Forty Loaves | On the Keepers' Stair, look into the oven in the north-west. It holds the recipe for the temper Hearth | Hadda, if you ask her for secrets |
 
-Fenn in Aldercrest collects Lost Embers. **Five at once earn you the Ember Brooch**, a charm, **five more his waistcoat**, and **another five his firescreen**, which anyone can use. There are fifteen so far.
+Fenn in Aldercrest collects Lost Embers. **Five at once earn you the Ember Brooch**, a charm, **five more his waistcoat**, and **another five his firescreen**, which anyone can use. There are seventeen so far.
 
 ## Bosses
 
@@ -272,6 +303,23 @@ Every fourth round she sings a lullaby, and some of you fall asleep. **In the ro
 Whoever was asleep is caught. Thaw them at once: a Hot Stone or a Salve does it for one of them, and Rowan's Round the Forge, which he learns at level 34, for everybody. A frozen hero only takes half the harm, so do not be frightened if it takes you a round.
 
 Every third round she heals herself. She does that with everybody, and cannot help it. Save your strongest skills for the rounds after she has done it, and burn her: fire does half as much again.
+
+### Cindermaw
+
+| | |
+|---|---|
+| **Where** | The Crater, above the last door |
+| **Ready at** | Level 42. Rowan with Dawnbrand and the Basalt Plate, Wren with the Cinder Bow, Osric with the Keeper's Crook, Tamsin with the Obsidian Rod, the last three in Keeper's Felts, all with Scale Shields, everything upgraded three times. Four Great Potions, four Strong Potions, two Waking Salts and three Salves |
+| **Weak to** | Frost |
+| **Resists** | Fire |
+
+**On the ground** its scales stop almost everything. Only Dawnbrand cuts through them, and a cut stays open for everybody until the end of the next round. So let Rowan strike in every other round, and let the others use their best while it says "Its scales are open".
+
+**In the air** only arrows, spells and lightning reach it. It comes down by itself after a while, but five hits bring it down early, and then it loses its turn. Wren and Tamsin do that. Osric heals, and Rowan defends or hands out potions.
+
+When it breathes in, defend with everyone: all of you stand in the fire a round later. It does the same in the air before it dives. Rowan's Dawnbrand is the only weapon that will do, so do not put anything else into his hand.
+
+You cannot kill it, and it does not want you to try.
 
 ### The Tallow Ghost
 

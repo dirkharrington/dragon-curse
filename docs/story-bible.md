@@ -123,6 +123,32 @@ Rowan, a blacksmith's apprentice of eighteen, carries a sword to the castle for 
 
 **Captain Morrow** rode out two nights before. He asked the queen every evening where the party was, and she thought that it was kind of him. He left his keys on the table, all of them, in a row.
 
+## The people of chapter 6
+
+| Name | Wants | Hides |
+|---|---|---|
+| Sigge | To sell an umbrella | That he has never seen it rain up here |
+| Hadda | Coal for nothing | Nothing. She tells everybody that it is free |
+| Quill | To sleep | That he goes up to the gate at noon, because the bells are in tune |
+| Ottilie | One red that stays red | That her sister may be right |
+| Linde | For something to happen | That she takes figs to the dragon through the little door |
+| Ansel | Never to eat cabbage again | That he says the same sentence every day, and that he knows it |
+| Sefa | To hear the fourth note once more | Nothing any longer. She has had fifty years to think of how she would say it |
+
+**What Vezarin did there.** Less than anywhere else, and that is the point. The dragon has nothing left but the tune of its name, and it is trying to get that right. So he went through the halls of the keepers with a small chisel and took out one note, wherever it was written. He swept up afterwards. He overlooked the slate in the school, because children had written on it, and he never knew about the silver bell in Maud's drawer.
+
+**The tune.** Seven notes, one for every letter: D, F, A, C, A, G, D. The dragon sings an E flat instead of the C. No bell in the mountain has an E flat. It knows that it is wrong. It shuts its eyes when it gets there.
+
+**The keepers** never owned a dragon. They rang for it, and it answered. Their fire was a gift, and so was Dawnbrand, which was forged in it. That is why nothing else will cut a dragon, and why no fire of any smith could finish it.
+
+**The dragon is spared.** It sees the sword and shows its throat, because it would rather die than go on. Vezarin does not allow that. After the fight it does the same again, and nobody holds it back this time. Rowan lifts the sword, and lowers it, and strikes the note that is missing. This is never a choice that the game offers: whoever has come this far knows what he would do. Then the dragon breathes on the blade, without an order, and makes it whole.
+
+**It still has to obey.** It has the tune back, but not the word. The ring glows, and it flies north to the Spire, singing it right for as long as anybody can hear.
+
+**Sefa and Maud.** The letter is one line long. It says: "It is your move." They were playing draughts on the evening that Sefa left. Maud spent fifty years being angry with a stone, and it was her turn all the time.
+
+**Captain Morrow** was fetched at the last camp by a gentleman with very nice manners. He paid for his horse's hay to the end of the month.
+
 ## What has happened before
 
 1. **Two hundred years ago** Dawnbrand broke in the last dragon war. Sir Halvard carried it. He was buried with the heart of the steel, and the rest went into the vault.

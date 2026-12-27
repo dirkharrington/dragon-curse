@@ -2,6 +2,19 @@
 
 Milestones are listed newest first.
 
+## Milestone 6, second half: chapter 6, The Wrong Note
+
+- The way over the pass is open: snow turns into ash, and behind the last camp stands Ashen Peak, with three floors of halls that the dragonkeepers built into it. Nine new places, one of which is not on any map.
+- Doors that listen. You strike bells to open them, by ear, by colour or by name.
+- Wheels that turn off rivers of lava.
+- Cindermaw, the ninth boss, and the one that all of this began with. It fights on the ground and in the air, and only Dawnbrand gets through its scales.
+- Dawnbrand is mended for the third time.
+- Six new wild creatures, ten new pieces of gear, and the hidden temper Hearth.
+- Two side quests and five secrets, so sixteen and forty in all.
+- Four new songs.
+- The Silver Bell cannot be sold any more. Somebody may still ask for it.
+- Saves from chapter 5 cross the pass.
+
 ## Milestone 6, first half: chapter 5, Where Fire Sleeps
 
 - The ice in the north has broken, and the Homeward sails: a sea of ice floes, the small town of Frostgate, a snowfield, and a glacier with three floors behind it. Fourteen new places, and it snows in some of them.

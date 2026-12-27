@@ -37,6 +37,10 @@ Wild creatures turn up in cellars, caves and open country. You are safe on a roa
 
 **When an enemy asks you something, think.** It waits for as long as you like. A right answer leaves it open to your blows for two rounds, a wrong one makes it stronger for a while. Whoever has looked at the walls on the way there knows the answers.
 
+**When an enemy flies, bring it down.** Swords and hammers do not reach it. Bows, lightning and spells do, and enough of them end the flight early. An order that cannot reach it says so before you give it.
+
+**When an enemy has scales, open them.** There is one sword that cuts through. As long as "Its scales are open" stands above the enemy, everybody else gets through as well.
+
 **When somebody is frozen, warm them up.** Frost takes three turns, and it is always announced a round before. Whoever defends in that round cannot be frozen. A Hot Stone, a Salve, some skills and any fire end it at once.
 
 Some creatures cannot stand fire, frost or storm, and some hardly notice them. The game says so when you try.
@@ -73,6 +77,10 @@ Later on you will have a ship. Search the gangway where she lies to set sail. At
 Snow is safe to walk on. On bare, blue ice you slide until something stops you: a wall, a block, or the edge of the ice. So look for what will stop you before you push off. Nothing lives on the ice, you have as long as you like, and there is a way out of every corner.
 
 A brazier melts a door somewhere else. The text says where, if you listen.
+
+## Doors that listen
+
+Some doors have neither a handle nor a lock, but bells. Strike them in the right order. A right note lights a plate beside the door, and a wrong one puts them all out again. You can solve this without any sound: every bell has a name and a colour, and every tune is written down somewhere near its door.
 
 ## From shrine to shrine
 

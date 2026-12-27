@@ -94,4 +94,11 @@ describe('saves from earlier versions', () => {
     expect(flags).toMatchObject({ 'ice-broken': true, 'saw-frostgate': true });
     expect(position.mapId).toBe('frostgate');
   });
+
+  it.each(['story', 'secrets'])('from the end of chapter 5 cross the pass, %s', (route) => {
+    const { chapter, flags, position } = goOn(`chapter-5-${route}`, ['pass-1', 'camp-shrine']);
+    expect(chapter).toBe(6);
+    expect(flags).toMatchObject({ 'crossed-pass': true, 'saw-camp': true });
+    expect(position.mapId).toBe('last-camp');
+  });
 });

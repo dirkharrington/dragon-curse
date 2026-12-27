@@ -42,10 +42,12 @@ const GOALS: Readonly<Record<string, (robot: Robot) => void>> = {
       'has-ever-ice': true,
       'king-steady': true,
       'asked-pass': true,
+      'gate-open': true,
+      'dawnbrand-whole': true,
     });
     expect(state.party.map(({ id }) => id)).toEqual(['rowan', 'wren', 'osric', 'tamsin']);
-    expect(state.position.mapId).toBe('snowfield');
-    expect(state.chapter).toBe(5);
+    expect(state.position.mapId).toBe('crater');
+    expect(state.chapter).toBe(6);
   },
   secrets: ({ state }) => {
     expect(Object.keys(state.flags)).toEqual(expect.arrayContaining([...flagsOfTheGame()]));
