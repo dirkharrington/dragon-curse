@@ -86,6 +86,10 @@ type Command =
   type: "temper";
 }
   | {
+  type: "spell";
+  word: string;
+}
+  | {
   placeId: string;
   type: "travel";
 };
@@ -286,6 +290,19 @@ Makes a piece of gear one level better, at a forge.
 
 ```ts
 {
+  type: "spell";
+  word: string;
+}
+```
+
+Says a word that was put together.
+
+***
+
+##### Type Literal
+
+```ts
+{
   placeId: string;
   type: "travel";
 }
@@ -392,6 +409,16 @@ type GameEvent =
 }
   | {
   type: "travelOpened";
+}
+  | {
+  type: "spellOpened";
+}
+  | {
+  isRight: boolean;
+  type: "spelled";
+}
+  | {
+  type: "creditsBegan";
 }
   | {
   itemId: string;
@@ -697,6 +724,37 @@ Somebody belongs to the party from now on.
 ```ts
 {
   type: "travelOpened";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  type: "spellOpened";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  isRight: boolean;
+  type: "spelled";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  type: "creditsBegan";
 }
 ```
 

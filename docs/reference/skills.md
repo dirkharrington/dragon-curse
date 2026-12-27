@@ -16,6 +16,8 @@ What the heroes learn, and at which level.
 | Rowan | 25 | Falling Star | 14 | All the sparks of a long day at the anvil, in one blow. Burns everyone on the other side. |
 | Rowan | 34 | Round the Forge | 16 | A fire, out of nothing much, and everybody stands round it. Thaws the whole party, and restores some HP. |
 | Rowan | 39 | First Light | 15 | A leap, as high as the sun comes up on the first morning, and a blow. It reaches whatever flies. |
+| Rowan | 46 | While It's Hot | 18 | Every smith knows when. Two blows with white steel, before it cools. |
+| Rowan | 52 | In His Own Hand | 24 | One blow, and he puts his name to it. Breaks a raised shield, and reaches whatever flies. |
 | Wren | 3 | Pin Down | 4 | An arrow through the sleeve. Often weakens whoever wears it. |
 | Wren | 7 | Fire Arrow | 4 | What grows back does not grow back where it burns. |
 | Wren | 11 | Arrow Rain | 7 | Straight up, and then wait. Hits everyone on the other side. |
@@ -24,6 +26,8 @@ What the heroes learn, and at which level.
 | Wren | 24 | Two Birds | 14 | Two arrows, one after the other. The second one knows the way already. |
 | Wren | 34 | Into the Drift | 15 | An arrow into the snow above them. The rest comes down by itself. Often weakens. |
 | Wren | 38 | Three for a Girl | 20 | One for sorrow, two for joy. The third arrow is the one that counts. |
+| Wren | 46 | Goose Chase | 22 | She will not say how she trained them. Hits everyone on the other side, and leaves some of them weak at the knees. |
+| Wren | 51 | Never Lost | 24 | An arrow that knows the way. For two rounds, everybody else knows it as well: every blow there does half as much again. |
 | Osric | 3 | Steady Hands | 5 | He has done this in a rowing boat, at night. Restores a great deal of HP. |
 | Osric | 6 | Cold Water | 5 | A wave, for one person only. Bites like frost. |
 | Osric | 10 | Shelter | 8 | Out of the wind, everybody. The whole party takes a quarter less harm for five rounds. |
@@ -33,6 +37,8 @@ What the heroes learn, and at which level.
 | Osric | 26 | Fresh Sheets | 20 | Restores HP to the whole party, and cures whatever is wrong with anybody. |
 | Osric | 35 | House Call | 14 | He comes to you. Restores nearly everything, and cures whatever is wrong. |
 | Osric | 39 | Spring Tide | 24 | Twice a month the sea means it. A flood that takes everyone on the other side off their feet. |
+| Osric | 47 | Nobody on the List | 32 | He has read out enough names. Restores a great deal of HP to the whole party, and keeps the wind off them. |
+| Osric | 52 | Everybody Up | 38 | It is morning, and there is tea. Wakes everybody who has fallen. |
 | Tamsin | 3 | Loose Spark | 5 | It has been in the glass all day, and would like to get out. Cracks like thunder. |
 | Tamsin | 7 | Burning Glass | 7 | Shows where it hurts. For two rounds, every blow on the one in the light does half as much again. |
 | Tamsin | 12 | Down the Line | 10 | Lightning is lazy. It takes whoever stands nearest, and then the next. Hits all foes. |
@@ -41,3 +47,5 @@ What the heroes learn, and at which level.
 | Tamsin | 27 | The Whole Sky | 20 | She has been saving it. A storm for everyone on the other side. |
 | Tamsin | 34 | Slow Lightning | 19 | It takes its time, so that you can see where it goes. It always gets there. |
 | Tamsin | 38 | Northern Lights | 23 | What hangs over Frostgate at night, for once from close up. Freezes the air round everyone on the other side. |
+| Tamsin | 46 | Noon | 28 | All the light of a desert day, let out at once. Burns everyone on the other side. |
+| Tamsin | 51 | All at Once | 34 | Fire, frost and storm in the same glass. The manual advises against it. She wrote the manual. |

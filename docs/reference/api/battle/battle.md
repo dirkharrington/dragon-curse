@@ -18,6 +18,7 @@ A battle between two rounds, waiting for orders.
 | <a id="property-riddle"></a> `riddle` | `readonly` | [`OpenRiddle`](#openriddle) \| `null` | While somebody waits for an answer, nobody takes orders. |
 | <a id="property-round"></a> `round` | `readonly` | `number` | The round that comes next, from 1. |
 | <a id="property-used"></a> `used` | `readonly` | readonly [`Used`](#used)[] | What the gear of each hero has done, in the order of the party. |
+| <a id="property-words"></a> `words` | `readonly` | [`Words`](#words) | - |
 
 ***
 
@@ -41,6 +42,7 @@ One kind of enemy.
 | <a id="property-immune"></a> `immune` | `readonly` | readonly ( \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"frozen"` \| `"weakened"` \| `"exposed"` \| `"bared"` \| `"shielded"` \| `"roused"`)[] | - |
 | <a id="property-isboss"></a> `isBoss` | `readonly` | `boolean` | - |
 | <a id="property-islisted"></a> `isListed` | `readonly` | `boolean` | Whether the journal has a line for it. |
+| <a id="property-mirrors"></a> `mirrors?` | `readonly` | `true` | Whether it waits for everybody else, and then does what the last hero in the row did, however quick that one is. |
 | <a id="property-moves"></a> `moves` | `readonly` | readonly [`Move`](#move)[] | - |
 | <a id="property-name"></a> `name` | `readonly` | `string` | - |
 | <a id="property-phases"></a> `phases?` | `readonly` | [`Phases`](#phases) | - |
@@ -48,6 +50,7 @@ One kind of enemy.
 | <a id="property-regrowth"></a> `regrowth?` | `readonly` | `number` | The share of all health that grows back every round, unless fire has touched it. |
 | <a id="property-riddles"></a> `riddles?` | `readonly` | [`Riddler`](#riddler) | - |
 | <a id="property-scales"></a> `scales?` | `readonly` | `number` | The share of all harm that its scales let through until a blade has opened them. |
+| <a id="property-thief"></a> `thief?` | `readonly` | [`Thief`](#thief) | - |
 | <a id="property-wisdom"></a> `wisdom` | `readonly` | `number` | - |
 | <a id="property-xp"></a> `xp` | `readonly` | `number` | - |
 | <a id="property-yields"></a> `yields?` | `readonly` | `string` | What is told of somebody who gives in where others fall. |
@@ -72,6 +75,7 @@ An enemy in a battle.
 | <a id="property-hp-1"></a> `hp` | `readonly` | `number` | - | - |
 | <a id="property-left"></a> `left` | `readonly` | `number` | How many rounds it still lasts. | [`Stance`](#stance).[`left`](#property-left-1) |
 | <a id="property-lift"></a> `lift` | `readonly` | `number` | How many more blows bring them down from the air, or 0 on the ground. | [`Stance`](#stance).[`lift`](#property-lift-1) |
+| <a id="property-loan"></a> `loan` | `readonly` | [`Loan`](#loan) \| `null` | What it has borrowed. | - |
 | <a id="property-name-1"></a> `name` | `readonly` | `string` | The name with a letter when there are several of a kind. | - |
 | <a id="property-phase"></a> `phase` | `readonly` | `number` | Which of the ways it is, or -1 if there is only one. | [`Stance`](#stance).[`phase`](#property-phase-1) |
 | <a id="property-plates-1"></a> `plates` | `readonly` | `number` | How many plates of its armour are left. | - |
@@ -91,7 +95,38 @@ Who fights, and where.
 | <a id="property-background"></a> `background` | `readonly` | `string` | - |
 | <a id="property-canflee"></a> `canFlee` | `readonly` | `boolean` | - |
 | <a id="property-foes-1"></a> `foes` | `readonly` | readonly `string`[] | - |
+| <a id="property-helper"></a> `helper?` | `readonly` | [`Helper`](#helper) | - |
+| <a id="property-music"></a> `music?` | `readonly` | `string` | The song it is fought to, if that is not the usual one. |
 | <a id="property-rounds"></a> `rounds?` | `readonly` | `number` | A scene of the story ends after so many rounds, and nobody can fall before that. |
+
+***
+
+### Helper
+
+Somebody who takes no blows, but does something every few rounds.
+
+#### Properties
+
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-enemyid-2"></a> `enemyId` | `readonly` | `string` | The enemy whose moves these are. |
+| <a id="property-every"></a> `every` | `readonly` | `number` | It does something in every round that this number divides. |
+| <a id="property-nears"></a> `nears` | `readonly` | `string` | What is said a round before. |
+| <a id="property-side"></a> `side` | `readonly` | `"party"` \| `"foes"` | The side it is on. |
+
+***
+
+### Loan
+
+A temper that somebody has taken off the gear of a hero until the battle is over.
+
+#### Properties
+
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-hero"></a> `hero` | `readonly` | `number` | The place of the hero in the party. |
+| <a id="property-slot"></a> `slot` | `readonly` | `"weapon"` \| `"armour"` \| `"shield"` \| `"charm"` | - |
+| <a id="property-temper"></a> `temper` | `readonly` | \| `"frost"` \| `"storm"` \| `"keen"` \| `"ember"` \| `"ward"` \| `"steadfast"` \| `"thorn"` \| `"tide"` \| `"mirage"` \| `"wellspring"` \| `"echo"` \| `"hearth"` \| `"last"` | - |
 
 ***
 
@@ -104,7 +139,7 @@ Something an enemy may do in its turn.
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
 | <a id="property-below"></a> `below?` | `readonly` | `number` | If set, it only happens while no more than this share of health is left. |
-| <a id="property-every"></a> `every?` | `readonly` | `number` | If set, it always happens in every round that this number divides. |
+| <a id="property-every-1"></a> `every?` | `readonly` | `number` | If set, it always happens in every round that this number divides. |
 | <a id="property-skillid"></a> `skillId` | `readonly` | `string` | - |
 | <a id="property-weight"></a> `weight` | `readonly` | `number` | How likely it is compared with the others. |
 
@@ -136,7 +171,8 @@ A way of fighting that lasts for some rounds, until the next one begins.
 | <a id="property-high"></a> `high?` | `readonly` | `number` | If set, the enemy is in the air meanwhile. Only arrows, lightning and spells get there, and so many of them bring it down before its time. |
 | <a id="property-magic"></a> `magic` | `readonly` | `number` | The share of a spell that gets through. |
 | <a id="property-moves-1"></a> `moves` | `readonly` | readonly [`Move`](#move)[] | - |
-| <a id="property-nears"></a> `nears` | `readonly` | `string` | What is said a round before it begins. |
+| <a id="property-nears-1"></a> `nears` | `readonly` | `string` | What is said a round before it begins. |
+| <a id="property-picture"></a> `picture?` | `readonly` | `string` | What the enemy looks like meanwhile, if that is not the same as ever. |
 | <a id="property-steel"></a> `steel` | `readonly` | `number` | The share of a blow with a weapon that gets through. |
 
 ***
@@ -191,7 +227,7 @@ An enemy that asks before every round that a number divides.
 
 | Property | Modifier | Type |
 | ------ | ------ | ------ |
-| <a id="property-every-1"></a> `every` | `readonly` | `number` |
+| <a id="property-every-2"></a> `every` | `readonly` | `number` |
 | <a id="property-list-1"></a> `list` | `readonly` | readonly [`Riddle`](#riddle)[] |
 | <a id="property-right-1"></a> `right` | `readonly` | [`Verdict`](#verdict) |
 | <a id="property-wrong"></a> `wrong` | `readonly` | [`Verdict`](#verdict) |
@@ -213,6 +249,21 @@ How somebody fights at the moment, if there are several ways.
 | <a id="property-left-1"></a> `left` | `readonly` | `number` | How many rounds it still lasts. |
 | <a id="property-lift-1"></a> `lift` | `readonly` | `number` | How many more blows bring them down from the air, or 0 on the ground. |
 | <a id="property-phase-1"></a> `phase` | `readonly` | `number` | Which of the ways it is, or -1 if there is only one. |
+
+***
+
+### Thief
+
+An enemy that takes words away. Without the word, nobody can give the order.
+
+#### Properties
+
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-every-3"></a> `every` | `readonly` | `number` | It says which one is next before every round that this number divides, and then takes it. |
+| <a id="property-lasts"></a> `lasts` | `readonly` | `number` | For how many rounds the word is gone. |
+| <a id="property-returns"></a> `returns` | `readonly` | `string` | What is said when one comes back. |
+| <a id="property-words-1"></a> `words` | `readonly` | `Readonly`\<`Record`\<[`OrderWord`](#orderword), \{ `goes`: `string`; `nears`: `string`; \}\>\> | What is said a round before a word is taken, and when it goes. |
 
 ***
 
@@ -251,7 +302,22 @@ One fighter: a place in the party or among the foes.
 | Property | Modifier | Type |
 | ------ | ------ | ------ |
 | <a id="property-index-1"></a> `index` | `readonly` | `number` |
-| <a id="property-side"></a> `side` | `readonly` | `"party"` \| `"foes"` |
+| <a id="property-side-1"></a> `side` | `readonly` | `"party"` \| `"foes"` |
+
+***
+
+### Words
+
+The words that orders are given with, as far as somebody takes them away.
+
+#### Properties
+
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-gone"></a> `gone` | `readonly` | `"attack"` \| `"items"` \| `"guard"` \| `"skills"` \| `null` | The one that nobody has at the moment, and for how many more rounds. |
+| <a id="property-last"></a> `last` | `readonly` | `"attack"` \| `"items"` \| `"guard"` \| `"skills"` \| `null` | The one that was taken last, which is never the next. |
+| <a id="property-left-2"></a> `left` | `readonly` | `number` | - |
+| <a id="property-nears-2"></a> `nears` | `readonly` | `"attack"` \| `"items"` \| `"guard"` \| `"skills"` \| `null` | The one that goes after the next round. |
 
 ***
 
@@ -301,7 +367,53 @@ type BattleEvent =
   | {
   type: "orderFailed";
   who: Who;
-  why: "silence" | "item";
+  why: "silence" | "item" | "word";
+}
+  | {
+  deed: Deed;
+  of: Who;
+  type: "copied";
+  who: Who;
+}
+  | {
+  enemyId: string;
+  side: Who["side"];
+  skillId: string;
+  type: "helped";
+}
+  | {
+  says: string;
+  side: Who["side"];
+  type: "helpNears";
+}
+  | {
+  enemyId: string;
+  type: "wordNears";
+  word: OrderWord;
+}
+  | {
+  enemyId: string;
+  type: "wordTaken";
+  word: OrderWord;
+}
+  | {
+  enemyId: string;
+  type: "wordReturned";
+  word: OrderWord;
+}
+  | {
+  from: Who;
+  slot: GearSlot;
+  temper: TemperId;
+  type: "borrowed";
+  who: Who;
+}
+  | {
+  slot: GearSlot;
+  temper: TemperId;
+  to: Who;
+  type: "gaveBack";
+  who: Who;
 }
   | {
   amount: number;
@@ -529,11 +641,121 @@ The turn was lost to a status.
 {
   type: "orderFailed";
   who: Who;
-  why: "silence" | "item";
+  why: "silence" | "item" | "word";
 }
 ```
 
 Something in the same round made the order impossible.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  deed: Deed;
+  of: Who;
+  type: "copied";
+  who: Who;
+}
+```
+
+Somebody does what a hero has just done.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  enemyId: string;
+  side: Who["side"];
+  skillId: string;
+  type: "helped";
+}
+```
+
+Whoever helps one of the sides does something, or is about to.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  says: string;
+  side: Who["side"];
+  type: "helpNears";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  enemyId: string;
+  type: "wordNears";
+  word: OrderWord;
+}
+```
+
+A word will be gone after the next round, is gone, or is back.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  enemyId: string;
+  type: "wordTaken";
+  word: OrderWord;
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  enemyId: string;
+  type: "wordReturned";
+  word: OrderWord;
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  from: Who;
+  slot: GearSlot;
+  temper: TemperId;
+  type: "borrowed";
+  who: Who;
+}
+```
+
+A temper went from the gear of a hero to somebody else, or came back.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  slot: GearSlot;
+  temper: TemperId;
+  to: Who;
+  type: "gaveBack";
+  who: Who;
+}
+```
 
 ***
 
@@ -981,6 +1203,27 @@ What a fighter suffers from, with the rounds that are left.
 
 ***
 
+### Deed
+
+```ts
+type Deed = 
+  | {
+  skillId: string;
+  type: "skill";
+}
+  | {
+  itemId: string;
+  type: "item";
+}
+  | {
+  type: "guard";
+};
+```
+
+What somebody did in a turn.
+
+***
+
 ### Order
 
 ```ts
@@ -1004,6 +1247,16 @@ What a hero is told to do in a round.
 
 ***
 
+### OrderWord
+
+```ts
+type OrderWord = typeof ORDER_WORDS[number];
+```
+
+One of the words.
+
+***
+
 ### Resistance
 
 ```ts
@@ -1011,6 +1264,26 @@ type Resistance = Readonly<Partial<Record<Element, 0.5 | 1.5>>>;
 ```
 
 Elements that do half as much as usual, or half as much again.
+
+## Variables
+
+### ALL\_WORDS
+
+```ts
+const ALL_WORDS: Words;
+```
+
+All words are there.
+
+***
+
+### ORDER\_WORDS
+
+```ts
+const ORDER_WORDS: readonly ["attack", "skills", "items", "guard"];
+```
+
+The four words that orders are given with.
 
 ## Functions
 
@@ -1052,3 +1325,23 @@ How an enemy stands when one of its ways of fighting begins.
 #### Returns
 
 [`Stance`](#stance)
+
+***
+
+### wordOf()
+
+```ts
+function wordOf(order): "attack" | "items" | "guard" | "skills";
+```
+
+The word that an order is given with.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `order` | [`Order`](#order) |
+
+#### Returns
+
+`"attack"` \| `"items"` \| `"guard"` \| `"skills"`

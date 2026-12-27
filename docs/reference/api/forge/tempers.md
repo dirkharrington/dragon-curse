@@ -14,6 +14,7 @@ What the gear of a fighter does apart from its numbers.
 | <a id="property-echo"></a> `echo` | `readonly` | `number` | How often a blow lands twice. |
 | <a id="property-element"></a> `element` | `readonly` | `"fire"` \| `"frost"` \| `"storm"` \| `null` | What the weapon is made of, apart from plain steel. |
 | <a id="property-endures"></a> `endures` | `readonly` | `boolean` | Whether what would be the last blow leaves one health, once in a battle. |
+| <a id="property-finishes"></a> `finishes` | `readonly` | `boolean` | Whether a blow does more to somebody who is nearly beaten. |
 | <a id="property-guard"></a> `guard` | `readonly` | `number` | The share of the damage that a guard lets through. |
 | <a id="property-hearth"></a> `hearth` | `readonly` | `number` | The share of all health that comes back every round. |
 | <a id="property-mirage"></a> `mirage` | `readonly` | `number` | How often a blow misses. |
@@ -89,6 +90,16 @@ The same with a keen weapon.
 
 ***
 
+### LAST\_WORD
+
+```ts
+const LAST_WORD: 1.5 = 1.5;
+```
+
+How much more a blow with the last word in the blade does.
+
+***
+
 ### MARKED\_FROM
 
 ```ts
@@ -106,6 +117,16 @@ const MIRAGE: 0.1 = 0.1;
 ```
 
 How often a blow hits nothing but the mirage that some gear throws.
+
+***
+
+### NEARLY\_BEATEN
+
+```ts
+const NEARLY_BEATEN: number;
+```
+
+The share of all health below which it does.
 
 ***
 
@@ -152,7 +173,7 @@ The same in steadfast gear.
 ### TEMPERS
 
 ```ts
-const TEMPERS: readonly ["keen", "ember", "frost", "storm", "ward", "steadfast", "thorn", "tide", "mirage", "wellspring", "echo", "hearth"];
+const TEMPERS: readonly ["keen", "ember", "frost", "storm", "ward", "steadfast", "thorn", "tide", "mirage", "wellspring", "echo", "hearth", "last"];
 ```
 
 What a finished piece can be tempered with, once it is good enough.
@@ -217,6 +238,27 @@ Whether something gets to somebody in the air. Only a blow can be too short for 
 #### Returns
 
 `boolean`
+
+***
+
+### lentTraits()
+
+```ts
+function lentTraits(slot, temper): Traits;
+```
+
+What a temper does for somebody who has only borrowed it, without the gear.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `slot` | `"weapon"` \| `"armour"` \| `"shield"` \| `"charm"` |
+| `temper` | \| `"frost"` \| `"storm"` \| `"keen"` \| `"ember"` \| `"ward"` \| `"steadfast"` \| `"thorn"` \| `"tide"` \| `"mirage"` \| `"wellspring"` \| `"echo"` \| `"hearth"` \| `"last"` |
+
+#### Returns
+
+[`Traits`](#traits)
 
 ***
 

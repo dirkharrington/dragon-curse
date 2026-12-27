@@ -149,6 +149,34 @@ Rowan, a blacksmith's apprentice of eighteen, carries a sword to the castle for 
 
 **Captain Morrow** was fetched at the last camp by a gentleman with very nice manners. He paid for his horse's hay to the end of the month.
 
+## The people of chapter 7
+
+| Name | Wants | Hides |
+|---|---|---|
+| Mistress Pettibone | To deliver, and to be paid on the first of the month | That she does not dare to look up at the windows |
+| Brannoc | To say one thing before Rowan goes in there | That he walked for three weeks to say it. "I was in the area" |
+| Perpetua | To do the labels neatly | That she wishes he would raise his voice for once |
+| Captain Morrow | To be told who is winning | That he stood on the wrong side on purpose for the first time in his life when he sent the guards down from the roof. It was the right one, and he has not noticed |
+| The dumb waiter | To be told what it is supposed to bring | Nothing. It is not dumb. It has lost its word |
+| The cat | To stay on that sleeve | Where it stops |
+| Vezarin | To be answered | That he never waits for an answer. In every one of his books there is a bookmark two pages before the end |
+
+**What Vezarin does here.** He takes the words out of things, to see what is left. The words hang in the cloakroom, stand in jars, and lie in the drawer, dusted. What is left of the things is nothing in particular, and that is why the Spire is full of gaps. Whoever says a word to something gives it back for a while.
+
+**The cloakroom.** The coats belong to everybody whose name he has tried on. He never throws anything away.
+
+**The seventh letter** is on his cat. Tamsin's rule was that every letter has to be kept in something that lives, or that somebody loves. The last one was left, and there was only one thing that he loved. It purrs, and one can hear that down in the cloakroom.
+
+**His own name** was the first that he ever took. It had five letters. "Anything else would have been rude." Vezarin is what Sefa called him, and it is dragon script for "he asks". What was left over when the name was gone is not on any of these five floors.
+
+**The question.** What would a dragon be, if you took away its name? Rowan says: the same dragon. "That is not an answer," says Vezarin. "That is a claim. I should like to see it proved." Both endings prove it.
+
+**The Right Tune.** The dragon has to fight, and Vezarin loses. The ring falls off, because nobody holds the name any more. It sings its line right through to the end, and waits for somebody to say the word. Nobody knows it. It breathes out once, without any order, and that wakes the king. Then it lies down. Vezarin leans over the parapet, because he wants to see what is left. The king's left hand stays stone.
+
+**The Right Word.** Rowan says the name. It has been there the whole time: the dragon only needed somebody to call it. Vezarin puts down the chalk. He does not remember what he is called himself, and Osric takes him down the stairs by the arm. The dragon carries the party home and burns the stone out of the king, of its own free will. Brannoc has flown on a dragon, and does not want to talk about it.
+
+**The day after** is meant to be walked through. About twenty-five people are there whom the party has helped, and all of them have different words for each ending. The last thing that happens is that Rowan goes to work.
+
 ## What has happened before
 
 1. **Two hundred years ago** Dawnbrand broke in the last dragon war. Sir Halvard carried it. He was buried with the heart of the steel, and the rest went into the vault.
@@ -160,7 +188,7 @@ Rowan, a blacksmith's apprentice of eighteen, carries a sword to the castle for 
 7. **Four years ago** he asked the Sphinx his question. Tamsin held the lamp, and left him that night.
 8. **This spring** Vezarin took the name of Aurelis and called what was left Cindermaw.
 
-The name has seven letters, and so there are seven fragments: A, U, R, E, L, I, S. The A was on Gnawbrand, the U in Mother Bramble, the R in the lamp of Saltwick, the E in the fire of Ironmaw, the L on the forehead of the Sphinx, the I on the apron of Isvarra.
+The name has seven letters, and so there are seven fragments: A, U, R, E, L, I, S. The A was on Gnawbrand, the U in Mother Bramble, the R in the lamp of Saltwick, the E in the fire of Ironmaw, the L on the forehead of the Sphinx, the I on the apron of Isvarra, the S on the cat.
 
 ## Chapter by chapter
 
@@ -172,9 +200,9 @@ The name has seven letters, and so there are seven fragments: A, U, R, E, L, I, 
 | 4 | Dunmarrow, the Sea of Glass | A city has given up its names. Tamsin joins. Sunsteel for the sword | Vezarin does all this to find something out. Tamsin was his pupil. The dragon can still disobey |
 | 5 | Frostgate | A healer keeps the sick in the ice, and will not let them go. Ice that slows the curse | Why Tamsin left him: taking the name apart was her idea |
 | 6 | Ashen Peak | The dragon is fought, and spared | It has been singing one wrong note, over and over, trying to remember |
-| 7 | The Wizard's Spire | Morrow, then Vezarin | What the question was |
+| 7 | The Moor, the Wizard's Spire | Words that have been taken out of things. Captain Morrow at a table for twenty-four, then Vezarin on the roof. The day after | What the question was, and that he has never waited for an answer |
 
-**Two endings.** Without all seven letters Vezarin falls, the king wakes, but a little stone stays in him, and the dragon dies without knowing who it was. With all of them Rowan calls Aurelis by name, and the dragon burns the curse out of the king.
+**Two endings.** Without all seven letters, or without a word from Rowan, Vezarin falls, the king wakes, but a little stone stays in him, and the dragon dies without knowing who it was. With all of them Rowan calls Aurelis by name, and the dragon burns the curse out of the king. After the credits it has not happened yet, so that the other ending can be seen as well.
 
 ## Voice
 

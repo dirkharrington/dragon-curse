@@ -20,6 +20,7 @@
 - [save/save](save/save.md)
 - [script/instructions](script/instructions.md)
 - [script/run](script/run.md)
+- [script/spelling](script/spelling.md)
 - [script/steps](script/steps.md)
 - [script/waiting](script/waiting.md)
 - [shop/shop](shop/shop.md)

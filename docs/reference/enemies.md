@@ -65,4 +65,18 @@ Everything that fights back. **Bosses are listed too**, so this page spoils who 
 | Bell Ram | When it runs into something, its horns ring. It has never yet been out of tune. | 520 | 204 | 94 | 34 | weak to storm | Attack, Run-up | 190 | 285 | `bell-ram` |
 | Smoke Warden | Smoke that still remembers its duties. It would like you to take off your shoes. | 430 | 160 | 72 | 46 | weak to storm, resists fire | Attack, Hot Ash, Finger to the Lips | 195 | 290 | `smoke-warden` |
 | Cindermaw (boss) | A dragon with an iron ring around its neck. Whoever holds its name holds the chain. | 6400 | 460 | 170 | 60 | weak to frost, resists fire | Claw, Great Tail, Deep Breath, Stoop, Rain of Fire | 2200 | 2800 | `cindermaw-bound` |
+| Hearsay | It has heard something about you, and it has told everybody. It is getting bigger all the time. | 420 | 212 | 66 | 72 | weak to storm | Attack, So They Say, Pass It On | 165 | 270 | `hearsay` |
+| Nearly | It is nearly a house, and it nearly has a light on. Do not go in. You would nearly come out again. | 680 | 232 | 122 | 18 | weak to fire | Attack, Nearly Home, Hold the Door | 255 | 410 | `nearly` |
+| Comma | Very small, and always in between. Without it nobody would ever get a breath in. | 330 | 210 | 54 | 88 | weak to frost | Attack, A Short Pause | 128 | 205 | `comma` |
+| Full Stop | It has never lost an argument. | 720 | 236 | 150 | 10 | weak to storm, resists frost | Attack, End of the Sentence | 265 | 410 | `full-stop` |
+| Something | Nobody knows what is under the sheet. It would rather like to know itself, and it asks everybody. | 540 | 222 | 88 | 40 | weak to fire | Attack, It Is Something, What Was It Again | 220 | 345 | `something` |
+| Parenthesis | Whatever is between them does not really matter (they say). | 580 | 232 | 108 | 56 | weak to storm | Attack, In Brackets, From Both Sides | 255 | 390 | `parenthesis` |
+| Quotation | They never have anything to say themselves. They always come in pairs, and hang round other people. | 440 | 212 | 68 | 84 | weak to frost | Attack, Out of Context, Word for Word | 195 | 320 | `quotation` |
+| Proofreader | It has found seventeen mistakes in you already, and it has only got as far as the collar. | 760 | 240 | 116 | 38 | weak to fire | Attack, Red Ink, Count the Mistakes | 330 | 520 | `proofreader` |
+| Captain Morrow (boss) | He always knew who was going to win, one day before everybody else. He looks for the best person in the room, and does the same. | 4350 | 340 | 170 | 30 |  | Attack, Square Up, Correct Your Stance | 2700 | 3000 | `morrow` |
+| Vezarin (boss) | He collects words, and has very good manners. He would only like to know. | 7400 | 360 | 160 | 62 |  | A Small Question, Underline, Take a Note | 2500 | 1800 | `vezarin` |
+| Vezarin (boss) | What is left if you take everything away from a man but his question. | 7000 | 345 | 170 | 66 |  | Chalk Circle, Both Hands, The Last Question | 3600 | 3600 | `vezarin-last` |
+| Vezarin (boss) | He has nobody to do it for him any more. So he takes a longer piece of chalk. | 10900 | 427 | 170 | 66 |  | Chalk Circle, Both Hands, The Last Question | 3600 | 3600 | `vezarin-alone` |
+| Aurelis (boss) | A dragon that knows who it is. | 9000 | 460 | 170 | 60 | resists fire | Morning Fire, Warm Breath | 0 | 0 | `aurelis` |
+| Cindermaw (boss) | A dragon that has to do as it is told. | 9000 | 430 | 170 | 60 | resists fire | Made to Breathe | 0 | 0 | `cindermaw-held` |
 | Cindermaw (boss) | A dragon with an iron ring around its neck. It sings one note, over and over, and it is always the same wrong one. | 9000 | 90 | 400 | 60 | resists fire | Draw Breath, Tail Sweep, Attack | 0 | 0 | `cindermaw` |

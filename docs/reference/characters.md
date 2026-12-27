@@ -115,4 +115,6 @@ Everyone who can speak.
 | Ansel | Grows cabbages in warm ground. Three crops a year. Three. | `ansel` |
 | Linde | Ten, and the watch. Knows all the signals. | `linde` |
 | Mother Bramble | The oldest tree in Thornwood. Every name in the village was whispered to her first. | `null` |
-| Vezarin | A wizard with very good manners. So far, only a voice. | `null` |
+| Mistress Pettibone | Delivers to the Spire on the first of the month: candles, chalk, ink, and four pounds of fish. | `pettibone` |
+| Perpetua | Writes the labels, in a very neat hand. Has been asked what she would be without it. | `perpetua` |
+| Vezarin | A wizard with very good manners. He would only like to know. | `vezarin` |

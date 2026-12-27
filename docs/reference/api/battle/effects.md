@@ -88,6 +88,9 @@ type Effect =
   type: "standBefore";
 }
   | {
+  type: "borrow";
+}
+  | {
   next: string;
   type: "windUp";
 }
@@ -218,6 +221,18 @@ Hides behind a shield that lets little through, until this many blows have worn 
 ```
 
 Steps in front of the others, behind a guard, and takes every blow that is meant for one of them.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  type: "borrow";
+}
+```
+
+Takes a temper off the gear of a hero, and uses it until a blow that `breaks` gets it back.
 
 ***
 

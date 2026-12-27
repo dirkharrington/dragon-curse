@@ -20,7 +20,7 @@ Whether a script is waiting at a line of one kind, such as an open forge.
 | ------ | ------ |
 | `__namedParameters` | [`Content`](../state/state.md#content) |
 | `__namedParameters` | [`GameState`](../state/state.md#gamestate) |
-| `op` | \| `"rest"` \| `"join"` \| `"travel"` \| `"say"` \| `"ask"` \| `"jump"` \| `"unless"` \| `"set"` \| `"give"` \| `"warp"` \| `"sound"` \| `"wait"` \| `"face"` \| `"gold"` \| `"take"` \| `"pay"` \| `"shrine"` \| `"shop"` \| `"forge"` \| `"reforge"` \| `"battle"` \| `"chapter"` \| `"music"` \| `"walk"` \| `"look"` \| `"shake"` \| `"flash"` |
+| `op` | \| `"rest"` \| `"join"` \| `"spell"` \| `"travel"` \| `"say"` \| `"ask"` \| `"jump"` \| `"unless"` \| `"set"` \| `"give"` \| `"warp"` \| `"sound"` \| `"wait"` \| `"face"` \| `"gold"` \| `"take"` \| `"pay"` \| `"shrine"` \| `"shop"` \| `"forge"` \| `"credits"` \| `"reforge"` \| `"battle"` \| `"chapter"` \| `"music"` \| `"walk"` \| `"look"` \| `"shake"` \| `"flash"` |
 
 #### Returns
 

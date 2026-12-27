@@ -41,6 +41,12 @@ Wild creatures turn up in cellars, caves and open country. You are safe on a roa
 
 **When an enemy has scales, open them.** There is one sword that cuts through. As long as "Scales open" stands below the enemy, everybody else gets through as well.
 
+**When somebody copies you, mind the last of you.** There is one who waits until everybody has had their turn, and then does what the last one did. If that was nothing, he does nothing.
+
+**When somebody takes a word away, use it first.** The order turns grey, and nobody can give it for two rounds. A round before, it says which one it will be.
+
+**When there is a third one on the field, look whose side it is on.** It cannot be aimed at, but the text says a round before what it is about to do.
+
 **When somebody is frozen, warm them up.** Frost takes three turns, and it is always announced a round before. Whoever defends in that round cannot be frozen. A Hot Stone, a Salve, some skills and any fire end it at once.
 
 Some creatures cannot stand fire, frost or storm, and some hardly notice them. The game says so when you try.
@@ -81,6 +87,12 @@ A brazier melts a door somewhere else. The text says where, if you listen.
 ## Doors that listen
 
 Some doors have neither a handle nor a lock, but bells. Strike them in the right order. A right note lights a plate beside the door, and a wrong one puts them all out again. You can solve this without any sound: every bell has a name and a colour, and every tune is written down somewhere near its door.
+
+## Things that have lost their words
+
+At the end of your journey there are gaps, drawings of doors, and other things that do not know what they are any more. Next to each of them stands a card. If you have found the right word, say it, and the thing is that again. A word can only be in one place, so take it back when you are across.
+
+You cannot lock yourself in. Whatever you have left lying about waits in a drawer at the entrance of every floor, and comes after you when you take the stairs.
 
 ## From shrine to shrine
 
@@ -124,6 +136,10 @@ Upgrade what you will wear for a while. What was put into a piece is lost when y
 The Journal counts them, says where each one is, and keeps the last clue you heard.
 
 Look behind things. Read books twice. Search walls that look newer than their neighbours, and listen to children. Every secret has a clue somewhere, and none of them can be missed for good.
+
+## The end, and after it
+
+The story has two endings. What you have found on the way decides which of them you can reach, and somebody says so in good time, before the last door. Nothing is lost by going in too early: after the credits you stand before that door again, with your levels, your gear and your gold. The Journal and the title screen say which endings you have seen.
 
 ## Saving
 

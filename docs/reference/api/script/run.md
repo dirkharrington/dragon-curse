@@ -34,7 +34,7 @@ Answers the question that is waiting. Ignores answers that do not exist.
 function continueScript(content, state): Outcome;
 ```
 
-Goes on after the line that is waiting. Does nothing during a question.
+Goes on after the line that is waiting. Does nothing during a question, or while a word is missing.
 
 #### Parameters
 
@@ -42,6 +42,34 @@ Goes on after the line that is waiting. Does nothing during a question.
 | ------ | ------ |
 | `content` | [`Content`](../state/state.md#content) |
 | `state` | [`GameState`](../state/state.md#gamestate) |
+
+#### Returns
+
+[`Outcome`](../state/events.md#outcome)
+
+***
+
+### runFrom()
+
+```ts
+function runFrom(
+   content, 
+   start, 
+   scriptId, 
+   from
+): Outcome;
+```
+
+Runs lines until one has to wait for the player, or the script ends.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `content` | [`Content`](../state/state.md#content) |
+| `start` | [`GameState`](../state/state.md#gamestate) |
+| `scriptId` | `string` |
+| `from` | `number` |
 
 #### Returns
 

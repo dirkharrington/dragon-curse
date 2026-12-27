@@ -2,6 +2,21 @@
 
 Milestones are listed newest first.
 
+## Milestone 7, first half: chapter 7, What Was the Question
+
+- **The story has an end.** A moor lies behind the crater, and in the middle of it stands the Spire, with five floors and a roof. Seven new places, and three more for the day after.
+- Things that have lost their words. You find words, hand them over, and take them back again. Nobody can lock themselves in.
+- Two endings. Which one you see depends on what you have found, and somebody says so before the last door. Afterwards you stand before that door again, with everything you have, so the other ending can be seen as well.
+- A day to walk through after each of them. About twenty-five people have different words for it.
+- Captain Morrow, the tenth boss. He does whatever the last of you has just done.
+- Vezarin, the eleventh boss, in two forms. He takes your orders away, one word at a time, and he is not always alone.
+- Two new screens: one to spell something, and the credits. The Journal has a page for the endings, and the title screen changes a little after one of them.
+- The highest level is 60 instead of 50, and there are two more skills for everybody, at about level 46 and 52.
+- Eight new wild creatures, ten new pieces of gear, and the hidden temper Last Word.
+- One side quest and six secrets, so seventeen and forty-six in all.
+- Eight new songs.
+- Saves from chapter 6 find the way to the moor.
+
 ## Milestone 6, afterwards: all six chapters weighed together
 
 - Whole games were played 24 times over, to see where parties fail. Mother Bramble beat 19 of them at the first try, because nobody could pay for what they needed by then. The creatures of the forest, the coast and the glacier now leave more gold.

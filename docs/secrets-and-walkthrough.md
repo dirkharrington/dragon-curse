@@ -2,7 +2,7 @@
 
 **This page gives away every secret and how to beat every boss.** The [player guide](player-guide.md) helps without spoilers.
 
-## The road to the end of what there is
+## The road to the end
 
 | # | Where | What to do |
 |---|---|---|
@@ -91,7 +91,15 @@
 | 83 | Under the Fire | Turn the wheel in the north-east, and touch the shrine. Turn the wheel in the south-west, and strike all seven notes at the last door |
 | 84 | The room behind the last door | Search the chest, and touch the shrine |
 | 85 | The Crater | Go up at about level 42, and draw your sword |
-| 86 | The Crater | Search the scales. The way to the Spire opens in the next version |
+| 86 | The Crater | Search the scales. Then slide down the loose stones in the north. **Chapter 7** begins |
+| 87 | The Moor | Follow the path, touch the shrine, and open the two chests. Brannoc stands by an anvil in the east |
+| 88 | The Spire, five floors | In here you hand words over. [This is the way up](#the-words-floor-by-floor) |
+| 89 | The Long Table | Touch the shrine at the foot of the stairs, travel to the Moor, and buy from Mistress Pettibone what you can pay for: weapons first, then the Parade Plate and Winter Greatcoats. Upgrade what you wear, and come back |
+| 90 | The Long Table | Beat Captain Morrow at about level 45. He opens the service stairs, straight down to the shrine |
+| 91 | The Study | Touch the last shrine. Go back to the Moor by shrine once more, and upgrade everything three times |
+| 92 | The purple door | Osric counts the letters. If one is missing, they say where it is. All of them can be reached from this shrine |
+| 93 | The Roof of the Spire | Beat Vezarin at about level 49, and then once more. Which ending you see depends on what you do in between: [the two endings](#the-two-endings) |
+| 94 | The great hall, Aldercrest, Hearthmere | Take your time. Everybody has something to say. When you have seen enough, go to work |
 
 ## The ice, room by room
 
@@ -132,6 +140,34 @@ Moor is brown and the deepest, then come Fern, green, Salt, white, Amber, gold, 
 
 This is the line that the dragon sings, but it always gets the fourth note wrong. If you have the Silver Bell, it answers of its own accord at the place where Rose belongs.
 
+## The words, floor by floor
+
+A stand with an empty card asks what the thing next to it is. Say the right word, and it is that. Take the word back on the other side, because you need it again. Nothing can go wrong: whatever you have left lying about is in the drawer LOST AND FOUND at the entrance of every floor, and runs after you when you take the stairs.
+
+| Floor | What to do |
+|---|---|
+| The Cloakroom | Take BRIDGE from the hanger in the first room. Say it at the gap beside it, cross, and take it back. Say it again at the gap in the north, and take the stairs. The gap in the east of the first room only leads to a chest |
+| The Reading Room | BRIDGE at the gap. Take DOOR from the dictionary on the desk, say it at the drawing in the north, go through, and take it back. Go east and south, and say DOOR at the next drawing: you are at the entrance again. Fetch BRIDGE from the first gap, go back, and say it at the last one in the south-east |
+| The Long Table | Take LAMP from the hook by the stairs. LAMP where it is dark, DOOR at the drawing behind it, BRIDGE in the kitchen. After Morrow go down the service stairs and up again the same way, if you like. Take BRIDGE back from the kitchen, and say it at the gap in the east |
+| The Store of Nothing | Take NOTHING off the sign that says "Nothing to see here". Say it to whatever is under the sheet in the west, then BRIDGE at the gap. In the east room say DOOR at the drawing: you are at the entrance again. Take NOTHING back, go round, say LAMP where it is dark, and NOTHING to the sheet by the stairs |
+| The Study | DOOR at the drawing, BRIDGE at the gap in the north, NOTHING at the sheet, LAMP where it is dark. That brings you to the east side. Go back for BRIDGE, and say it at the last gap |
+
+These words open nothing that you need, but something else:
+
+| Word | Where it is | What for |
+|---|---|---|
+| CAT | In the study, on a bowl in the south-east. The gap in front of it needs BRIDGE | The grey thing on the carpet of the study. It leaves you the seventh letter |
+| SOUP | In the store of nothing, in a jar in the north | The hatch in the wall of the Long Table |
+
+## The two endings
+
+After the first fight Vezarin calls the dragon. Now it depends on whether you have all seven letters.
+
+- **The Right Word.** Choose "Call it by its name", and spell **AURELIS**. That is the order in which you found the letters, and it is also the order of the notes. A mistake costs nothing. The dragon then fights on your side.
+- **The Right Tune.** With a letter missing, or if you say nothing, the dragon has to fight on his side.
+
+After the credits you stand before the last door again, with everything that you have. So you can see the other ending as well. Under Endings the Journal says which ones you have seen.
+
 ## Side quests
 
 | Quest | How | Reward |
@@ -151,11 +187,12 @@ This is the line that the dragon sings, but it always gets the fourth note wrong
 | A Dropped Stitch | Take a pair of mittens from Torvald in Frostgate. Hang them on Liv's board, on the second floor of the glacier. When the king's heart is steady, look for the two of them in Frostgate | The Eleventh Pair, a charm |
 | Eleven Colours | Talk to Ottilie at the last camp. A rose grows on the slopes, in the east, where the lava has gone cold. Bring it to her | Ottilie's Palette, a shield for Tamsin |
 | The Name on the Stone | Talk to Sefa in the hidden valley, take her letter to Elder Maud in Hearthmere, and then look for the two of them in the valley | Keeper's Badge, a charm |
+| The Dumb Waiter | Pull the rope in the wall of the Long Table. Bring the word SOUP from the store of nothing, one floor up, and say it into the hatch | Serving Lid, a shield |
 | Flowers for Nobody | After Gnawbrand, talk to Elder Maud. Pick the dawnbells in the northern hills of the Vale, lay them on the stone without a name in the Old Barrow, and tell her | Silver Bell, a charm |
 
 ## Secrets
 
-The Journal counts 50, which is how many the finished game will have. Forty of them can be found now.
+The Journal counts 50, which is how many the finished game will have. Forty-six of them can be found now.
 
 | Secret | Where | Clue |
 |---|---|---|
@@ -199,8 +236,14 @@ The Journal counts 50, which is how many the finished game will have. Forty of t
 | Behind the Mountain | On the slopes, turn the third wheel in the north, cross the river, and search the crack in the north-east | A cabbage leaf, a bell with a crack in it, and a goat |
 | The Left Slipper | On the Keepers' Stair, search the third pair of felt slippers | Hadda, if you ask her for secrets |
 | Forty Loaves | On the Keepers' Stair, look into the oven in the north-west. It holds the recipe for the temper Hearth | Hadda, if you ask her for secrets |
+| The Gorse | On the Moor, search the gorse in the north-east that flowers on one side only | It is not the side with the sun |
+| The Warm Pocket | In the Cloakroom, search the coats in the south-east, behind the gap that also hides the chest | All the others are cold |
+| Not Quite a Door | In the Reading Room, a jar stands on a shelf in the north. Say DOOR to it | "When is a door not a door?" |
+| The Last Page | In the Reading Room, search the last shelf in the north-east. It holds the recipe for the temper Last Word | Every other book stops two pages before the end |
+| A Room Left Over | In the Store of Nothing, a doormat lies in front of a bare wall at the entrance. Say DOOR | Whoever puts down a doormat is expecting somebody |
+| The Seventh Letter | In the Study, say CAT to the thing on the carpet | The whole Spire hums, and it has never been the pipes |
 
-Fenn in Aldercrest collects Lost Embers. **Five at once earn you the Ember Brooch**, a charm, **five more his waistcoat**, and **another five his firescreen**, which anyone can use. There are seventeen so far.
+Fenn in Aldercrest collects Lost Embers. **Five at once earn you the Ember Brooch**, a charm, **five more his waistcoat**, and **another five his firescreen**, which anyone can use. There are nineteen so far.
 
 ## Bosses
 
@@ -320,6 +363,34 @@ Every third round she heals herself. She does that with everybody, and cannot he
 When it breathes in, defend with everyone: all of you stand in the fire a round later. It does the same in the air before it dives. Rowan's Dawnbrand is the only weapon that will do, so do not put anything else into his hand.
 
 You cannot kill it, and it does not want you to try.
+
+### Captain Morrow
+
+| | |
+|---|---|
+| **Where** | The Long Table, on the third floor of the Spire |
+| **Ready at** | Level 45. Wren with the Quiet Longbow and a Winter Greatcoat, everybody else with what they wore at the crater, everything upgraded three times. Five Great Potions, four Strong Potions, two Waking Salts and three Salves |
+
+He waits until everybody has had their turn, and then **does what the last of you has just done**. If that one struck, he strikes. If they healed, he heals himself. If they threw fire at everybody, so does he. So it matters most what the last in the row does, which is Tamsin as long as she stands. **Let her defend**, and he stands there with his arms up and does nothing. Let the other three fight.
+
+Every fourth round he squares up, and in the round after that he strikes everybody by the book, whatever anybody does. Defend with all four then. Every fifth round he corrects somebody's stance, and that is a very hard blow against one of you. So do not let anyone go into a round with less than half of their health.
+
+### Vezarin
+
+| | |
+|---|---|
+| **Where** | The Roof of the Spire |
+| **Ready at** | Level 49. Rowan with Dawnbrand, the Parade Plate and a Tower Shield, Wren with the Quiet Longbow, Osric with the Night Watch Staff, Tamsin with the Candle Snuffer, Wren and Tamsin in Winter Greatcoats, everything upgraded three times. Seven Great Potions, four Strong Potions, three Waking Salts and three Salves |
+
+Every four rounds he **takes a word away**: Attack, Skills, Items or Defend. For two rounds nobody can do that. He says a round before which one it will be, so use it once more. If Skills are going, heal now. If Defend is going, be healthy.
+
+Every third round he makes a note, and in the round after that everybody gets to hear what follows from it. Defend then, if Defend is not the word that is gone. Between the two fights Osric bandages everybody, so you may use up everything but your potions.
+
+In the second fight he takes a word every three rounds, and asks his last question every four. The round after that hurts everybody.
+
+**If the dragon has to help him,** it breathes on all of you every four rounds. The text says a round before that it draws breath, so defend.
+
+**If the dragon helps you,** he has more health and strikes harder, because he only has himself. The dragon breathes every three rounds, on him or on your wounds. You cannot win this one without it, and you do not have to protect it.
 
 ### The Tallow Ghost
 

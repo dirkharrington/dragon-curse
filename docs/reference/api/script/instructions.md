@@ -8,10 +8,11 @@ One answer the player can pick, and the line it leads to.
 
 #### Properties
 
-| Property | Modifier | Type |
-| ------ | ------ | ------ |
-| <a id="property-label"></a> `label` | `readonly` | `string` |
-| <a id="property-target"></a> `target` | `readonly` | `number` |
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-label"></a> `label` | `readonly` | `string` | - |
+| <a id="property-target"></a> `target` | `readonly` | `number` | - |
+| <a id="property-when"></a> `when?` | `readonly` | readonly [`Condition`](../state/conditions.md#condition)[] | If set, it is only offered while all of this holds. |
 
 ***
 
@@ -112,6 +113,15 @@ type Instruction =
   op: "travel";
 }
   | {
+  hints: readonly string[];
+  notes: readonly string[];
+  op: "spell";
+  word: string;
+}
+  | {
+  op: "credits";
+}
+  | {
   from: string;
   op: "reforge";
   to: string;
@@ -123,6 +133,8 @@ type Instruction =
   | {
   background: string;
   foes: readonly string[];
+  helper?: Helper;
+  music?: string;
   op: "battle";
   rounds: number | null;
 }
@@ -387,6 +399,40 @@ The list of shrines to go to. The script only goes on when the party stays.
 
 ```ts
 {
+  hints: readonly string[];
+  notes: readonly string[];
+  op: "spell";
+  word: string;
+}
+```
+
+A word to put together, one letter after the other. The script only goes on when it is right.
+
+| Name | Type | Description |
+| ------ | ------ | ------ |
+| `hints` | readonly `string`[] | What helps after so many mistakes, one after the other. |
+| `notes` | readonly `string`[] | The sound of every letter, in the order of the word. |
+| `op` | `"spell"` | - |
+| `word` | `string` | - |
+
+***
+
+##### Type Literal
+
+```ts
+{
+  op: "credits";
+}
+```
+
+Who made the game.
+
+***
+
+##### Type Literal
+
+```ts
+{
   from: string;
   op: "reforge";
   to: string;
@@ -416,6 +462,8 @@ Somebody joins the party for good, on the level of whoever leads it.
 {
   background: string;
   foes: readonly string[];
+  helper?: Helper;
+  music?: string;
   op: "battle";
   rounds: number | null;
 }

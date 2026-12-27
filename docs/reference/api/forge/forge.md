@@ -51,7 +51,7 @@ One way to temper a piece.
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
 | <a id="property-description-1"></a> `description` | `readonly` | `string` | - |
-| <a id="property-id"></a> `id` | `readonly` | \| `"frost"` \| `"storm"` \| `"keen"` \| `"ember"` \| `"ward"` \| `"steadfast"` \| `"thorn"` \| `"tide"` \| `"mirage"` \| `"wellspring"` \| `"echo"` \| `"hearth"` | - |
+| <a id="property-id"></a> `id` | `readonly` | \| `"frost"` \| `"storm"` \| `"keen"` \| `"ember"` \| `"ward"` \| `"steadfast"` \| `"thorn"` \| `"tide"` \| `"mirage"` \| `"wellspring"` \| `"echo"` \| `"hearth"` \| `"last"` | - |
 | <a id="property-name-1"></a> `name` | `readonly` | `string` | - |
 | <a id="property-price"></a> `price` | `readonly` | [`Price`](#price) | - |
 | <a id="property-recipe"></a> `recipe` | `readonly` | `string` \| `null` | The story flag that comes with the recipe, or null when every smith knows it. |
@@ -283,7 +283,7 @@ Tempers a piece. Whatever it was tempered with before is lost.
 | `content` | [`Content`](../state/state.md#content) |
 | `state` | [`GameState`](../state/state.md#gamestate) |
 | `place` | [`GearPlace`](#gearplace) |
-| `temperId` | \| `"frost"` \| `"storm"` \| `"keen"` \| `"ember"` \| `"ward"` \| `"steadfast"` \| `"thorn"` \| `"tide"` \| `"mirage"` \| `"wellspring"` \| `"echo"` \| `"hearth"` |
+| `temperId` | \| `"frost"` \| `"storm"` \| `"keen"` \| `"ember"` \| `"ward"` \| `"steadfast"` \| `"thorn"` \| `"tide"` \| `"mirage"` \| `"wellspring"` \| `"echo"` \| `"hearth"` \| `"last"` |
 
 #### Returns
 

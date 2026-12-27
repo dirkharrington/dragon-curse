@@ -1,5 +1,19 @@
 # script/steps
 
+## Interfaces
+
+### StepOption
+
+One answer as it is written, with everything that comes of it.
+
+#### Properties
+
+| Property | Modifier | Type |
+| ------ | ------ | ------ |
+| <a id="property-label"></a> `label` | `readonly` | `string` |
+| <a id="property-steps"></a> `steps` | `readonly` | readonly [`Step`](#step)[] |
+| <a id="property-when"></a> `when?` | `readonly` | readonly [`Condition`](../state/conditions.md#condition)[] |
+
 ## Type Aliases
 
 ### PlainLine
@@ -9,6 +23,8 @@ type PlainLine = Extract<Instruction, {
   op:   | "join"
      | "forge"
      | "travel"
+     | "spell"
+     | "credits"
      | "reforge"
      | "chapter"
      | "music"
@@ -34,7 +50,7 @@ type Step =
 }
   | {
   kind: "ask";
-  options: readonly object[];
+  options: readonly StepOption[];
   speaker: string | null;
   text: string;
 }
@@ -106,7 +122,9 @@ type Step =
   | {
   background: string;
   foes: readonly string[];
+  helper?: Helper;
   kind: "battle";
+  music?: string;
   rounds: number | null;
 };
 ```

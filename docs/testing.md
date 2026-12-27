@@ -38,13 +38,13 @@ It fails if fewer than 85% of the faults are noticed. It takes about ten minutes
 
 ## The robot
 
-`tools/play` holds a player of middling skill that knows the rules but not the screens. It finds its own way across all maps, shops, fights, upgrades its gear, breaks raised shields, burns what grows back, saves its magic for the rounds in which it works, wakes the fallen, works the chains of the lighthouse, the points of the mines and the mirrors of the temple, takes plates off, answers riddles, rests when it is hurt, buys what it needs after a defeat, gets a level stronger after two, and goes back by shrine if that is quicker.
+`tools/play` holds a player of middling skill that knows the rules but not the screens. It finds its own way across all maps, shops, fights, upgrades its gear, breaks raised shields, burns what grows back, saves its magic for the rounds in which it works, wakes the fallen, works the chains of the lighthouse, the points of the mines and the mirrors of the temple, takes plates off, answers riddles, carries words to where they are needed, minds what the last in the row does when somebody copies it, heals before a word is taken away, rests when it is hurt, buys what it needs after a defeat, gets a level stronger after two, and goes back by shrine if that is quicker.
 
 | Used by | For |
 |---|---|
 | `npm run playthrough` | Playing every route in `routes.ts` to its end, in twelve games with different luck. A chapter may take at most three defeats. The games run side by side: here in processes, and in `tests/content/playthrough` in files with a few games each. The route `secrets` must set every story flag there is. At the end there is a line for every chapter: level, minutes, battles, defeats, and gold. `gates.test.ts` looks before every boss of the story whether somebody could walk past it |
 | `npm run balance` | Fighting every boss 1,000 times and comparing the result with the targets in `trials.ts`. The fights are shared between as many processes as there are processors, which changes nothing about the numbers. `tests/content/balance` does the same, in files that run side by side. The [report](reference/balance.md) is written by `npm run docs:build`, together with what the same twelve games on every route were like |
-| `tests/e2e/player.ts` | Playing in a real browser, with keys. `chapter.spec.ts` plays the dragon scene, an upgrade, Sir Halvard, the mending of Dawnbrand and the road to chapter 2. `forest.spec.ts` plays the way to Wren, "All attack", Mother Bramble and the road to the coast. `coast.spec.ts` plays Osric joining, the lamp in the tower, the Drowned Keeper, and a journey by ship with a break in between. `dunmarrow.spec.ts` plays the evening at the gate, Tamsin joining, a cart on both of its tracks, Ironmaw, and a journey from shrine to shrine. `desert.spec.ts` plays the name of the wind, the mirrors, the Sphinx with a wrong and with right answers, and the second mending of Dawnbrand |
+| `tests/e2e/player.ts` | Playing in a real browser, with keys. `chapter.spec.ts` plays the dragon scene, an upgrade, Sir Halvard, the mending of Dawnbrand and the road to chapter 2. `forest.spec.ts` plays the way to Wren, "All attack", Mother Bramble and the road to the coast. `coast.spec.ts` plays Osric joining, the lamp in the tower, the Drowned Keeper, and a journey by ship with a break in between. `dunmarrow.spec.ts` plays the evening at the gate, Tamsin joining, a cart on both of its tracks, Ironmaw, and a journey from shrine to shrine. `desert.spec.ts` plays the name of the wind, the mirrors, the Sphinx with a wrong and with right answers, and the second mending of Dawnbrand. `spire.spec.ts` plays a word that is handed over and taken back, Captain Morrow, and both endings with the day after and the credits, with the name spelled wrong first |
 
 The one in the browser runs the same rules next to the page. It checks that the game says exactly what the rules say, blow by blow. It reads the text the game gives to screen readers, so that text is tested too.
 
@@ -56,6 +56,8 @@ expect(player.state.gold).toBe(60);
 ```
 
 `Player.resume(page, { … })` starts from a saved game with whatever state a test needs.
+
+`tests/content/spire.test.ts` goes a step further than the robot. It tries every order in which words can be handed over in the Spire and taken back, and shows that nobody can lock themselves in. `finale.test.ts` compares the game before the last door with the game after the credits, flag by flag, for both endings.
 
 **If a new secret or quest sets a flag, add a stop to the route.** The test names the flag that nobody reached. A stop can be a visit, a level to reach, something to buy for somebody else, or a round trip that is repeated until a flag is set.
 

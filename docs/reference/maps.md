@@ -6,6 +6,9 @@ Every area, with its size in tiles.
 
 | Name | Size | People | Leads to | Id |
 | --- | --- | --- | --- | --- |
+| The Great Hall | 22 x 20 | 8 | Aldercrest | `after-hall` |
+| Hearthmere | 50 x 30 | 11 | Aldercrest | `after-home` |
+| Aldercrest | 43 x 39 | 16 | The Great Hall, Hearthmere | `after-town` |
 | Aldercrest | 43 x 46 | 5 | The Great Hall, The Royal Forge, Hobb's Armoury, Nettie's Apothecary, The House of Embers, The Sleeping Lion, Aldermere Vale | `aldercrest` |
 | Nettie's Apothecary | 11 x 9 | 1 | Aldercrest | `apothecary` |
 | Hobb's Armoury | 13 x 9 | 1 | Aldercrest | `armoury` |
@@ -84,6 +87,13 @@ Every area, with its size in tiles.
 | Hearthmere Smithy | 13 x 9 | 1 | Hearthmere | `smithy` |
 | The Snowfield | 50 x 46 | 1 | The Glacier, Frostgate | `snowfield` |
 | The Asking Place | 27 x 22 | 0 | The Hall Without Hours, The Noon Forge | `sphinx-hall` |
+| The Study | 54 x 50 | 0 | The Store of Nothing | `spire-five` |
+| The Store of Nothing | 52 x 46 | 0 | The Long Table | `spire-four` |
+| The Moor | 46 x 48 | 2 | The Cloakroom | `spire-moor` |
+| The Cloakroom | 44 x 44 | 1 | The Moor | `spire-one` |
+| The Long Table | 52 x 46 | 2 | The Reading Room | `spire-three` |
+| The Roof of the Spire | 28 x 24 | 1 |  | `spire-top` |
+| The Reading Room | 52 x 44 | 0 | The Cloakroom | `spire-two` |
 | The Tenth Palm | 20 x 15 | 1 | The Long Sand | `tenth-palm` |
 | The Hot Place | 13 x 9 | 1 | Thornhollow | `thornhollow-forge` |
 | The Place with the Beds | 14 x 9 | 1 | Thornhollow | `thornhollow-inn` |

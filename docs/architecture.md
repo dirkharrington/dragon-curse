@@ -58,15 +58,23 @@ An enemy that prepares its biggest attack stores it in the state (`prepared`). T
 
 An enemy can also change with time. `movesOf` and `phaseIn` in `battle/battle.ts` say what it does in a round and in which light. The phase follows from the number of the round, so a save has nothing new to remember.
 
+Which order somebody has taken away, and for how long, is in `words` of the battle. A `helper` stands on one side without being a fighter that can be aimed at, and follows from the number of the round.
+
 ## The party
 
 `GameState.party` is a list, and the first hero leads. Everyone else is only a picture: `FieldModel` lets each companion walk to the square that the one in front has just left. The rules know nothing about it, so nobody can ever stand in the way, and after a door or a load they all start on one square.
 
 ## Pages
 
-The menu, items, equipment, skills, the journal, shops, the forge, saves and settings are one scene, `PageScene`. Each has a presenter based on `Page`, which says what the lines are and what choosing one does. A new page needs no drawing code.
+The menu, items, equipment, skills, the journal, shops, the forge, saves, settings and the page where something is spelled are one scene, `PageScene`. Each has a presenter based on `Page`, which says what the lines are and what choosing one does. A new page needs no drawing code.
 
 The journal keeps nothing of its own. What it shows follows from the story flags and from the count of beaten creatures.
+
+The chapter card and the credits are scenes of their own, `ChapterScene` and `CreditsScene`. The field sleeps while one of them is on, and its script goes on afterwards.
+
+## Endings
+
+An ending is a flag, like everything else that has happened. After the credits the script takes back what the last battle has changed, and keeps what has been seen. So a saved game never ends: it always stands somewhere, and the other ending can still be reached.
 
 ## Scripts
 

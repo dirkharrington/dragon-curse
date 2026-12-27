@@ -25,6 +25,10 @@ Each number is the share of 1000 fights that were won.
 | Sphinx | 31 | Rowan: Dawnbrand +3, Jackal Plate +3, Sand Buckler +3. Wren: Sirocco Bow +3, Dune Cloak +3, Boiler Plate +3. Osric: Staff of Hours +3, Dune Cloak +3, Boiler Plate +3. Tamsin: Sun Prism +3, Dune Cloak +3, Sand Buckler +3. 6 × Strong Potion. 2 × Waking Salts | 83% | 10 | 56% without upgrades, 26% without the answers | 100% |
 | Isvarra | 36 | Rowan: Dawnbrand at Noon +3, Rime Mail +3, Floe Shield +3. Wren: Rimewood Bow +3, Reindeer Coat +3, Floe Shield +3. Osric: Narwhal Staff +3, Reindeer Coat +3, Floe Shield +3. Tamsin: Aurora Rod +3, Reindeer Coat +3, Floe Shield +3. 4 × Great Potion. 4 × Strong Potion. 5 × Hot Stone. 2 × Waking Salts | 80% | 15 | 53% without upgrades, 50% without anything that thaws | 96% |
 | Cindermaw | 42 | Rowan: Dawnbrand at Noon +3, Basalt Plate +3, Scale Shield +3. Wren: Cinder Bow +3, Keeper's Felt +3, Scale Shield +3. Osric: Keeper's Crook +3, Keeper's Felt +3, Scale Shield +3. Tamsin: Obsidian Rod +3, Keeper's Felt +3, Scale Shield +3. 4 × Great Potion. 4 × Strong Potion. 2 × Waking Salts. 3 × Salve | 78% | 24 | 50% without upgrades, 0% without Dawnbrand | 99% |
+| Captain Morrow | 45 | Rowan: Dawnbrand Whole +3, Basalt Plate +3, Scale Shield +3. Wren: Quiet Longbow +3, Winter Greatcoat +3, Scale Shield +3. Osric: Keeper's Crook +3, Keeper's Felt +3, Scale Shield +3. Tamsin: Obsidian Rod +3, Keeper's Felt +3, Scale Shield +3. 5 × Great Potion. 4 × Strong Potion. 2 × Waking Salts. 3 × Salve | 84% | 20 | 49% without upgrades, 40% without an eye on the last in the row | 100% |
+| Vezarin | 49 | Rowan: Dawnbrand Whole +3, Parade Plate +3, Tower Shield +3. Wren: Quiet Longbow +3, Winter Greatcoat +3, Scale Shield +3. Osric: Night Watch Staff +3, Keeper's Felt +3, Scale Shield +3. Tamsin: Candle Snuffer +3, Winter Greatcoat +3, Scale Shield +3. 7 × Great Potion. 4 × Strong Potion. 3 × Waking Salts. 3 × Salve | 76% | 12 | 52% without upgrades | 98% |
+| Vezarin | 49 | Rowan: Dawnbrand Whole +3, Parade Plate +3, Tower Shield +3. Wren: Quiet Longbow +3, Winter Greatcoat +3, Scale Shield +3. Osric: Night Watch Staff +3, Keeper's Felt +3, Scale Shield +3. Tamsin: Candle Snuffer +3, Winter Greatcoat +3, Scale Shield +3. 7 × Great Potion. 4 × Strong Potion. 3 × Waking Salts. 3 × Salve | 69% | 10 | 47% without upgrades | 98% |
+| Vezarin | 49 | Rowan: Dawnbrand Whole +3, Parade Plate +3, Tower Shield +3. Wren: Quiet Longbow +3, Winter Greatcoat +3, Scale Shield +3. Osric: Night Watch Staff +3, Keeper's Felt +3, Scale Shield +3. Tamsin: Candle Snuffer +3, Winter Greatcoat +3, Scale Shield +3. 7 × Great Potion. 4 × Strong Potion. 3 × Waking Salts. 3 × Salve | 77% | 14 | 57% without upgrades, 44% without the dragon | 97% |
 
 ## Wild creatures
 
@@ -149,6 +153,18 @@ For a party that has just arrived, without potions, in 300 fights each. At least
 | peak-lower | 40 | Bell Ram, Smoke Warden | 98% | 27% | 8.5 |
 | peak-lower | 40 | Slagback, Ember Adder | 100% | 24% | 5.8 |
 | peak-lower | 40 | Smoke Warden, Smoke Warden | 96% | 42% | 5.0 |
+| moor | 44 | Hearsay, Hearsay | 97% | 38% | 4.5 |
+| moor | 44 | Nearly | 100% | 21% | 4.2 |
+| moor | 44 | Nearly, Hearsay | 100% | 25% | 6.8 |
+| moor | 44 | Hearsay, Hearsay, Hearsay | 99% | 15% | 1.0 |
+| spire-lower | 46 | Comma, Comma, Comma | 100% | 9% | 1.0 |
+| spire-lower | 46 | Full Stop, Comma | 100% | 26% | 7.5 |
+| spire-lower | 46 | Something, Comma | 100% | 22% | 4.0 |
+| spire-lower | 46 | Something, Something | 100% | 24% | 5.2 |
+| spire-upper | 48 | Quotation, Quotation | 97% | 41% | 4.5 |
+| spire-upper | 48 | Parenthesis, Quotation | 100% | 29% | 5.0 |
+| spire-upper | 48 | Proofreader | 100% | 22% | 4.2 |
+| spire-upper | 48 | Proofreader, Parenthesis | 100% | 27% | 7.8 |
 
 ## Whole games
 
@@ -162,15 +178,17 @@ brackets. The minutes are those of somebody who never hesitates.
 
 | Route | Chapter | Level | Minutes | Battles | Defeats | Only blows | Gold earned | Spent | Left |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| The story and nothing else | 1 | 12 | 53 (50 to 65) | 74 | 1 (0 to 2) | 84% | 2499 | 1620 | 822 |
-| The story and nothing else | 2 | 18 | 33 (27 to 49) | 25 | 0 (0 to 1) | 60% | 3122 | 3070 | 883 |
-| The story and nothing else | 3 | 23 | 38 (27 to 72) | 27 | 0 (0 to 1) | 66% | 4432 | 3532 | 2187 |
-| The story and nothing else | 4 | 33 | 96 (66 to 110) | 48 | 0 (0 to 1) | 56% | 19165 | 18980 | 2064 |
-| The story and nothing else | 5 | 38 | 60 (49 to 99) | 23 | 0 (0 to 2) | 56% | 18180 | 15660 | 4454 |
-| The story and nothing else | 6 | 44 | 73 (60 to 124) | 34 | 0 (0 to 2) | 44% | 18025 | 16170 | 5555 |
-| Every secret and every chest | 1 | 13 | 65 (59 to 75) | 85 | 0 (0 to 1) | 84% | 3087 | 2202 | 827 |
-| Every secret and every chest | 2 | 18 | 34 (33 to 37) | 29 | 0 | 69% | 3472 | 2955 | 1349 |
-| Every secret and every chest | 3 | 26 | 58 (57 to 60) | 46 | 0 | 70% | 8284 | 7376 | 2326 |
-| Every secret and every chest | 4 | 37 | 131 (128 to 140) | 74 | 0 | 72% | 24951 | 25758 | 1702 |
-| Every secret and every chest | 5 | 42 | 53 (50 to 54) | 23 | 0 | 63% | 17846 | 12950 | 6660 |
-| Every secret and every chest | 6 | 48 | 78 (67 to 81) | 46 | 0 | 64% | 24955 | 16900 | 15193 |
+| The story and nothing else | 1 | 12 | 54 (50 to 68) | 80 | 1 (0 to 2) | 87% | 2528 | 1632 | 841 |
+| The story and nothing else | 2 | 18 | 33 (27 to 50) | 25 | 0 (0 to 1) | 63% | 3176 | 3121 | 878 |
+| The story and nothing else | 3 | 23 | 37 (27 to 70) | 27 | 0 (0 to 1) | 67% | 4432 | 3716 | 1831 |
+| The story and nothing else | 4 | 33 | 96 (65 to 107) | 48 | 0 (0 to 2) | 56% | 19077 | 18516 | 2092 |
+| The story and nothing else | 5 | 38 | 57 (41 to 96) | 23 | 0 (0 to 2) | 53% | 18250 | 15870 | 4561 |
+| The story and nothing else | 6 | 44 | 77 (59 to 98) | 33 | 0 (0 to 1) | 43% | 17470 | 16400 | 5634 |
+| The story and nothing else | 7 | 52 | 108 (66 to 146) | 43 | 1 (0 to 3) | 48% | 36430 | 34894 | 5443 |
+| Every secret and every chest | 1 | 13 | 65 (59 to 76) | 85 | 0 (0 to 1) | 86% | 3112 | 2390 | 787 |
+| Every secret and every chest | 2 | 18 | 35 (33 to 38) | 29 | 0 | 67% | 3472 | 2765 | 1350 |
+| Every secret and every chest | 3 | 26 | 59 (55 to 60) | 46 | 0 | 70% | 8352 | 7514 | 2376 |
+| Every secret and every chest | 4 | 37 | 132 (128 to 139) | 74 | 0 | 72% | 24860 | 25584 | 1671 |
+| Every secret and every chest | 5 | 42 | 53 (50 to 56) | 23 | 0 | 65% | 17745 | 12870 | 6506 |
+| Every secret and every chest | 6 | 48 | 77 (75 to 82) | 46 | 0 | 65% | 25005 | 16900 | 15041 |
+| Every secret and every chest | 7 | 57 | 87 (84 to 92) | 37 | 0 | 54% | 37635 | 34740 | 17311 |

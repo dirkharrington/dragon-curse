@@ -33,6 +33,7 @@ Everything the party can carry. Shops pay half the price.
 | Sirocco Bow | Gear | Horn, sinew and hot air. The arrows arrive a little before they are shot. | weapon: attack +62, agility +3 | 1700 | `sirocco-bow` |
 | Rimewood Bow | Gear | It stood in the frost for ninety years. It has learned to wait for the right moment. | weapon: attack +74 | 1900 | `rimewood-bow` |
 | Cinder Bow | Gear | It has been through a fire, and has decided that once is enough. | weapon: attack +87 | 1900 | `cinder-bow` |
+| Quiet Longbow | Gear | Made for the best shot of twenty-four guards. It has found somebody better. | weapon: attack +101 | 4400 | `quiet-longbow` |
 | Driftwood Staff | Gear | The sea worked on it for years, and then gave it to somebody who would look after it. | weapon: attack +18, wisdom +6 | 320 | `driftwood-staff` |
 | Whalebone Staff | Gear | If you put your ear to it, you can hear somebody singing, a long way down. | weapon: attack +24, wisdom +14 | 640 | `whalebone-staff` |
 | Lamplighter's Pole | Gear | It has lit every lamp in Saltwick. The flame at the end has never quite gone out. | weapon: attack +30, wisdom +22 | 980 | `lamplighters-pole` |
@@ -40,12 +41,14 @@ Everything the party can carry. Shops pay half the price.
 | Staff of Hours | Gear | Twelve rings, one for every hour. The one for lunch is worn quite thin. | weapon: attack +45, wisdom +37 | 1700 | `hour-staff` |
 | Narwhal Staff | Gear | Turned like a candle, and just as white. Its first owner lost it in an argument. | weapon: attack +56, wisdom +48 | 1900 | `narwhal-staff` |
 | Keeper's Crook | Gear | For leading a dragon home. It always knew the way. It was a matter of politeness. | weapon: attack +66, wisdom +57 | 1900 | `keepers-crook` |
+| Night Watch Staff | Gear | For whoever goes round at three in the morning to see that everybody is still there. | weapon: attack +76, wisdom +68 | 4400 | `night-watch-staff` |
 | Glass Rod | Gear | Hollow, and as long as an arm. Something in it would like to get out. | weapon: attack +22, wisdom +18 | 720 | `glass-rod` |
 | Copper Rod | Gear | Lightning takes the shortest way. This is the shortest way. | weapon: attack +28, wisdom +27 | 980 | `copper-rod` |
 | Bottled Storm | Gear | The cork is wired down. If you shake it, it shakes you. | weapon: attack +34, wisdom +35 | 1700 | `bottled-storm` |
 | Sun Prism | Gear | White goes in, and all the others come out. | weapon: attack +42, wisdom +44 | 1800 | `sun-prism` |
 | Aurora Rod | Gear | Green at one end, on clear nights. The sky wants it back, but it is not in a hurry. | weapon: attack +52, wisdom +56 | 2400 | `aurora-rod` |
 | Obsidian Rod | Gear | Black glass, and as smooth as water. It remembers having been a river. | weapon: attack +62, wisdom +67 | 2200 | `obsidian-rod` |
+| Candle Snuffer | Gear | It puts out candles on very high shelves. It can also do the opposite. | weapon: attack +72, wisdom +79 | 4800 | `candle-snuffer` |
 | Leather Apron | Gear | Has stopped a thousand sparks and one angry goat. | armour: defence +3 | 10 | `leather-apron` |
 | Padded Coat | Gear | Wool, linen and more wool. Warm in summer, sadly. | armour: defence +8 | 70 | `padded-coat` |
 | Chain Shirt | Gear | Eleven thousand rings. Somebody counted, and then lay down. | armour: defence +14 | 260 | `chain-shirt` |
@@ -63,6 +66,8 @@ Everything the party can carry. Shops pay half the price.
 | Rime Mail | Gear | Rings of ice that never melts. It chimes when you shiver, and you shiver. | armour: defence +69, agility +-2 | 2700 | `rime-mail` |
 | Keeper's Felt | Gear | Thick, grey and completely silent. You can hear yourself think. | armour: defence +73 | 1400 | `keepers-felt` |
 | Basalt Plate | Gear | Six-sided, like everything that the mountain makes by itself. | armour: defence +81, agility +-3 | 2600 | `basalt-plate` |
+| Parade Plate | Gear | Number one of twenty-four. Somebody has polished the number off. | armour: defence +94, agility +-3 | 5200 | `parade-plate` |
+| Winter Greatcoat | Gear | Ordered with a warm lining, for people who would have to stand still for a long time. | armour: defence +84 | 4000 | `winter-greatcoat` |
 | Fenn's Waistcoat | Gear | He wore it for thirty years, just in case. Pockets for twenty embers. | armour: defence +52, wisdom +8 | - | `fenns-waistcoat` |
 | Pot Lid | Gear | A lid from a very large pot. Rings when it is hit. | shield: defence +3 | 16 | `pot-lid` |
 | Oak Shield | Gear | Oak planks with an iron rim. Heavier than it looks. | shield: defence +7 | 60 | `oak-shield` |
@@ -75,6 +80,8 @@ Everything the party can carry. Shops pay half the price.
 | Noon Shield | Gear | Polished like a mirror. It shows attackers what they look like just then. | shield: defence +38 | 1500 | `noon-shield` |
 | Floe Shield | Gear | A piece of the sea, taught to stand upright. It still leans a little with the tide. | shield: defence +44 | 1350 | `floe-shield` |
 | Scale Shield | Gear | One single scale. The dragon lost it all by itself, and nobody was hurt. | shield: defence +51 | 1350 | `scale-shield` |
+| Tower Shield | Gear | The other twenty-three are stacked behind the cart. | shield: defence +60 | 4000 | `guards-tower-shield` |
+| Serving Lid | Gear | It has kept a great many suppers warm. Osric had something in mind for it. | shield: defence +57, wisdom +6 | - | `serving-lid` |
 | Ottilie's Palette | Gear | Oak, as thick as a door. There is one red on it that nothing can turn grey. | shield: defence +54, wisdom +8 | - | `ottilies-palette` |
 | Fenn's Firescreen | Gear | It stood between him and his own hearth for thirty years. It is used to heat. | shield: defence +47, wisdom +10 | - | `fenns-firescreen` |
 | Silver Bell | Gear | It gives one clear note. A dragonkeeper once wore it on her belt. | charm: maxMp +12, wisdom +6 | - | `silver-bell` |
@@ -89,6 +96,9 @@ Everything the party can carry. Shops pay half the price.
 | Bear's Tooth | Gear | The bear has others. He came back twice to say so. | charm: attack +16, defence +6 | 1000 | `bears-tooth` |
 | Snow Goggles | Gear | A strip of bone with two slits in it. You see less, and that is the point. | charm: agility +12, defence +12 | 1100 | `snow-goggles` |
 | Ear Muffs | Gear | Quill had a second pair. Quill had a second pair of everything. | charm: defence +18, agility +8 | 1000 | `ear-muffs` |
+| Duty Whistle | Gear | One long blast means: everybody to me. It has never been blown. | charm: attack +20, agility +6 | 4200 | `duty-whistle` |
+| Leave of Absence | Gear | Signed by Captain Morrow. There is no name on it, and no last day. | charm: defence +22, agility +10 | 4200 | `leave-of-absence` |
+| Paper Dragon | Gear | A red one, with too many legs. It is laughing. | charm: attack +12, defence +12, maxMp +20 | - | `paper-dragon` |
 | Keeper's Badge | Gear | Brass, worn flat by thumbs. There is one word on it: LISTEN. | charm: defence +18, wisdom +12, maxMp +24 | - | `keepers-badge` |
 | The Eleventh Pair | Gear | Red mittens, knitted for this winter. He has finally got the snowflake right. | charm: defence +16, maxMp +20 | - | `eleventh-pair` |
 | Ember Brooch | Gear | Room for one ember. It is empty, and it is warm all the same. | charm: attack +8, maxMp +10 | - | `ember-brooch` |
@@ -122,3 +132,9 @@ Everything the party can carry. Shops pay half the price.
 | Dov's Answer | Key item | For Nat, in Saltwick. The N is the wrong way round. | Up to 1 | - | `dovs-answer` |
 | Key to the Mines | Key item | As long as a hand, and black with lamp oil. Only one person ever asked for it. | Up to 1 | - | `pit-key` |
 | Bird Seed | Key item | Millet, and a little sugar. She can tell when somebody has left out the sugar. | Up to 1 | - | `bird-seed` |
+| The Word BRIDGE | Key item | Heavy, and it always wants to go from one side to the other. | Up to 1 | - | `word-bridge` |
+| The Word DOOR | Key item | Flat and quite light. If you hold it to your ear, somebody is standing behind it. | Up to 1 | - | `word-door` |
+| The Word LAMP | Key item | A little warm. It does not like to be put into a dark pocket. | Up to 1 | - | `word-lamp` |
+| The Word NOTHING | Key item | It weighs exactly as much as you would expect. | Up to 1 | - | `word-nothing` |
+| The Word CAT | Key item | Soft. It does not want to be carried. | Up to 1 | - | `word-cat` |
+| The Word SOUP | Key item | It smells of leeks, very faintly, and it makes Osric hungry. | Up to 1 | - | `word-soup` |

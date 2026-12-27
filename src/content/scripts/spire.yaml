@@ -609,6 +609,7 @@ spire-chest-eleven:
 last-room-first:
   - set: saw-last-door
   - look: up 5
+  - wait: 900
   - A long blue carpet, and a purple door at the end of it. Next to it stands a small stone figure. It's the last one.
   - Somebody has put a cushion under it. It must have been rather cold for it, up here.
 

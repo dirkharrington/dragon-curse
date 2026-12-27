@@ -16,6 +16,7 @@ new Arena(
    dice, 
    party, 
    foes, 
+   items, 
    leastHp?
 ): Arena;
 ```
@@ -27,6 +28,7 @@ new Arena(
 | `dice` | [`Dice`](../rng/rng.md#dice) | `undefined` | - |
 | `party` | readonly [`Fighter`](#fighter)[] | `undefined` | - |
 | `foes` | readonly [`Fighter`](#fighter)[] | `undefined` | - |
+| `items` | `Readonly`\<`Record`\<`string`, [`Item`](../items/bag.md#item)\>\> | `undefined` | - |
 | `leastHp?` | `number` | `0` | The least health a blow can leave. More than 0 when nobody may fall. |
 
 ###### Returns
@@ -178,7 +180,9 @@ Someone who takes part, with everything about them that a round can change.
 | <a id="property-isscorched"></a> `isScorched` | `public` | `boolean` | Whether fire has touched this one in this round. |
 | <a id="property-left"></a> `left` | `public` | `number` | - |
 | <a id="property-lift"></a> `lift` | `public` | `number` | - |
+| <a id="property-loan"></a> `loan` | `public` | [`Loan`](battle.md#loan) \| `null` | What this one has borrowed. |
 | <a id="property-mp"></a> `mp` | `public` | `number` | - |
+| <a id="property-outfit"></a> `outfit` | `public` | [`Outfit`](../party/hero.md#outfit) | The gear of a hero, without any temper that somebody has borrowed, and what it does. |
 | <a id="property-phase"></a> `phase` | `public` | `number` | - |
 | <a id="property-phases"></a> `phases` | `readonly` | [`Phases`](battle.md#phases) \| `undefined` | Its ways of fighting, if there are several, and how it stands at the moment. |
 | <a id="property-plates"></a> `plates` | `public` | `number` | - |
@@ -186,7 +190,7 @@ Someone who takes part, with everything about them that a round can change.
 | <a id="property-prepared"></a> `prepared` | `public` | `string` \| `null` | - |
 | <a id="property-regrowth"></a> `regrowth` | `readonly` | `number` | The share of all health that grows back every round. |
 | <a id="property-scales"></a> `scales` | `readonly` | `number` | The share of all harm that closed scales let through, or 1 without any. |
-| <a id="property-traits"></a> `traits` | `readonly` | [`Traits`](../forge/tempers.md#traits) | - |
+| <a id="property-traits"></a> `traits` | `public` | [`Traits`](../forge/tempers.md#traits) | - |
 | <a id="property-wassaved"></a> `wasSaved` | `public` | `boolean` | - |
 | <a id="property-wear"></a> `wear` | `public` | `number` | - |
 | <a id="property-who"></a> `who` | `readonly` | [`Who`](battle.md#who) | - |

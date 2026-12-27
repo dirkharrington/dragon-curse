@@ -86,8 +86,13 @@ describe('the finale', () => {
     const after = ['day-after', 'now-name', 'seen-name', 'saw-an-ending', 'king-free', 'dragon-free'];
     await open({ mapId: 'after-home', x: 10, y: 9, facing: 'up' }, after, false);
     await play.walk('up', 1);
-    await readTo('The Right Word');
-    expect(play.isActive(SCENES.credits)).toBe(true);
+    await readTo('blows on the coals');
+    await play.press('confirm');
+    // From here on nothing is pressed, or it would turn the first screen over as soon as it comes.
+    while (!play.isActive(SCENES.credits)) {
+      await play.frames(5);
+    }
+    await play.hears('The Right Word');
     expect(play.isActive(SCENES.field)).toBe(false);
     await play.press('confirm');
     await play.hears('Your journey. Time played: 0:01.');

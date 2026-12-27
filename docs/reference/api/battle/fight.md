@@ -184,6 +184,52 @@ readonly [`Hero`](../party/hero.md#hero)[]
 
 ***
 
+### outfitIn()
+
+```ts
+function outfitIn(
+   battle, 
+   __namedParameters, 
+   index
+): Outfit;
+```
+
+The gear of a hero as it is in a battle, where somebody may have borrowed a temper of it.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `battle` | [`Battle`](battle.md#battle) \| `null` |
+| `__namedParameters` | [`Hero`](../party/hero.md#hero) |
+| `index` | `number` |
+
+#### Returns
+
+[`Outfit`](../party/hero.md#outfit)
+
+***
+
+### sleeps()
+
+```ts
+function sleeps(conditions): boolean;
+```
+
+Whether somebody with these conditions loses the next turn.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `conditions` | [`Conditions`](battle.md#conditions) |
+
+#### Returns
+
+`boolean`
+
+***
+
 ### startBattle()
 
 ```ts

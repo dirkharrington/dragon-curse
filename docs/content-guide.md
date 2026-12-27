@@ -80,7 +80,7 @@ shed-chest:
 
 | Step | What it does |
 |---|---|
-| `ask`, `by`, `options` | Asks a question. Every option has a `label` and the steps that follow in `then` |
+| `ask`, `by`, `options` | Asks a question. Every option has a `label` and the steps that follow in `then`. With `when` it is only offered while a condition holds. At least one has to do without, or nobody could answer |
 | `if`, `then`, `else` | Runs steps only when a condition holds |
 | `set`, `clear` | Changes a story flag |
 | `give`, `count`, `once` | Gives items. `once` sets a flag, but only if the items fitted into the bag, so nothing is ever lost |
@@ -99,6 +99,10 @@ shed-chest:
 | `reforge` | Turns one piece of gear into another: `[from, to]`. It keeps its level and its temper, wherever it is |
 | `battle`, `background` | Starts a battle against a list of enemies. The script goes on after a victory, and stops after a defeat |
 | `rounds` | Belongs to `battle`. It ends after so many rounds, nobody can fall, and the script goes on |
+| `helper` | Belongs to `battle`. An enemy that cannot be aimed at takes a side: `{ enemy: aurelis, side: party, every: 3 }`. The other side is `foes`. `nears` is said a round before |
+| `music` | In a `battle`, the song for this fight alone |
+| `spell`, `notes`, `hints` | Has a word put together from its letters. Every letter needs a sound in `notes`, and may only stand in the word once. Every mistake shows the next of the `hints`, so the last one should say it all. The script goes on when the word is right |
+| `credits: roll` | Shows the credits. What they say is in `src/content/credits.ts` |
 | `chapter` | Begins a chapter and shows its card. Its name is in `src/content/chapters.ts` |
 
 These make a scene:
@@ -107,7 +111,7 @@ These make a scene:
 |---|---|
 | `walk` | Sends someone along: `[id, up, right 4]`. The script waits until they are there |
 | `look` | Moves the view away from the hero, such as `up 2`. `hero` brings it back, and so does the end of the script |
-| `music` | Plays another song, or `none`. It lasts until the script ends or the map changes |
+| `music` | Outside a battle: plays another song, or `none`. It lasts until the script ends or the map changes |
 | `shake`, `flash` | Shakes or lights up the screen for a number of milliseconds. Neither happens with gentle effects |
 
 ### Levers, mirrors and other things that open a way
@@ -115,6 +119,23 @@ These make a scene:
 Each of them is a spot to search that sets or clears a flag of its own. Everything it changes asks for that flag in `when`: the picture of the lever, the picture of the door, and the spot in the doorway that blocks the way. `mirror-one` in `qasr.yaml` and the map `qasr-upper` show how. If a door depends on several flags, it needs one shut door for every way in which they can fail, because a list in `when` always means "all of these". The robot finds out by itself which lever it needs.
 
 **The first option of every question has to lead on.** The robot that [plays the game](testing.md#the-robot) always takes it.
+
+### Words that are handed over
+
+In the Spire a word is an item of the bag, `word-bridge`, and a card on a stand is a spot. `spire-words.yaml` shows how they work:
+
+- Every stand has a flag of its own, such as `read-gap`. As long as it is not set, the stand asks for a word. Each word has an option with `when: has-bridge`, so nobody is offered what they do not have. The right one is the first.
+- With the flag, the stand offers to give the word back. A gap that somebody may stand behind needs a stand on **both** sides, or they could not get their word back.
+- The drawer at the entrance of every floor, and the stairs up, return whatever lies about anywhere.
+- Steps that many stands share are written once, with a YAML name (`&gap-back`), and used again with `*gap-back`.
+
+`tests/content/spire.test.ts` tries every order in which words can be handed over and taken back, and fails if one of them locks somebody in.
+
+### An ending that can be seen again
+
+Whoever has seen the credits stands before the last door once more. So every flag that `summit.yaml` sets on the way there has to be cleared at the end of `after-work`, apart from those that say what has been seen. `tests/content/finale.test.ts` compares the flags before and after.
+
+`src/content/endings.ts` lists the endings: the flag that says it has been `seen`, the one that holds `now`, during the day after, and the clue that the journal gives until then.
 
 ## Items and gear
 
@@ -148,7 +169,7 @@ Both are lists for the journal, in `src/content/quests.ts` and `src/content/secr
 }
 ```
 
-- `done` is `null` for a quest whose end has not been written yet.
+- `done` is the condition for the last line of all. A quest needs one, or it could never be crossed out.
 - A quest appears with its first note. The last note that holds is shown, so write them in the order of the story.
 - A secret has a `place`, which is always shown, a flag that says it was `found`, and `clues` that work like notes. Begin with a `rumour`, which needs no flag.
 - Every text has to fit into three lines. A test checks this for every page.
@@ -199,6 +220,8 @@ These belong to the enemy itself, and suit a boss:
 | `riddles` | Questions in the middle of the fight, `every` so many rounds. Each has a `question`, three `answers`, and the place of the one that is `right`, counted from 0. What the enemy `says` and `gives` itself after a right and a wrong answer stands beside the list. Let the world teach every answer before the fight, and put the right one in a different place each time |
 | `phases` | States that take turns, such as a lamp that is lit and dark. Each has its own `moves`, its own picture behind the battle, and how much `steel` and `magic` get through. `nears` is said a round before. A phase with `high` puts the enemy in the air, where only magic and weapons with `reaches` get to it. `high` is how many such blows bring it down early. It needs a picture of its own, such as `cindermaw-high` |
 | `scales` | The share of all harm that they let through. A blow with gear that `pierces` opens them for everyone, until the end of the next round |
+| `mirrors` | It does what the last hero in the row did: strikes, uses the same kind of skill, heals itself or defends. Every other move only comes with `every` |
+| `thief` | Takes one order away from everybody, `every` so many rounds, for as many as it `lasts`: attack, skills, items or guard. Each of the `words` says what is heard a round before (`nears`) and when it `goes`. `returns` is said when it comes back |
 | `yields` | What stands there after the fight, for somebody who gives up and does not die |
 
 The journal lists every creature. An enemy that nobody can beat yet needs `isListed: false`, or the list could never be completed.
