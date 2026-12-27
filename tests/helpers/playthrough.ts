@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { gainItem } from '../../src/core/items/gain';
 import { buildContent } from '../../tools/content/build';
 import { play } from '../../tools/play/journeys';
 import type { Robot } from '../../tools/play/robot';
@@ -30,6 +31,19 @@ const flagsOfTheGame = (): readonly string[] => {
   return [...new Set(flags)].filter((flag) => !SWITCHES.has(flag)).sort();
 };
 
+/** Potions that are still in their chest, because nobody can carry any more of them. */
+const potionsLeft = ({ state }: Robot): readonly string[] =>
+  Object.values(content.scripts).flatMap((script) =>
+    script.flatMap((line) =>
+      line.op === 'give' &&
+      line.once !== null &&
+      content.items[line.itemId]?.kind === 'potion' &&
+      gainItem(content, state, line.itemId, line.count) === null
+        ? [line.once]
+        : [],
+    ),
+  );
+
 /** What has to be true at the end of each route. */
 const GOALS: Readonly<Record<string, (robot: Robot) => void>> = {
   story: ({ state }) => {
@@ -49,8 +63,9 @@ const GOALS: Readonly<Record<string, (robot: Robot) => void>> = {
     expect(state.position.mapId).toBe('crater');
     expect(state.chapter).toBe(6);
   },
-  secrets: ({ state }) => {
-    expect(Object.keys(state.flags)).toEqual(expect.arrayContaining([...flagsOfTheGame()]));
+  secrets: (robot) => {
+    const found = [...Object.keys(robot.state.flags), ...potionsLeft(robot)];
+    expect(flagsOfTheGame().filter((flag) => !found.includes(flag))).toEqual([]);
   },
 };
 
