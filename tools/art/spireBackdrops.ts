@@ -53,7 +53,7 @@ const shelves = (): Canvas => {
         if (across > 19 || y < 17 || y > 73 || across < 1 || Math.abs(y - 45) < 1) return 'bark1';
         return nothingAt(x, y);
       }
-      return y % 5 === 2 && noise(x >> 1, y, 3310) > 0.42 ? 'plum0' : light > 0.36 ? 'bark4' : 'bark3';
+      return y % 5 === 2 && noise(x >> 1, y, 3310) > 0.42 ? 'plum0' : 'bark3';
     }
     const board = y % 17;
     if (board === 15) return light > 0.4 ? 'bark3' : 'bark2';
