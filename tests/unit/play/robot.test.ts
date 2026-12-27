@@ -114,6 +114,25 @@ describe('Robot', () => {
     expect(robot.state.flags).toEqual({ won: true });
   });
 
+  it.each([
+    ['shrugs it off', {}],
+    ['has to sleep first', { xp: 0, hp: 1 }],
+  ])('still picks a flower when something attacks while it turns to it, and it %s', (_, wounds) => {
+    const { field } = world.maps;
+    const flower = { x: 2, y: 1, when: [], id: 'flower', on: 'search', script: 'trade' };
+    const scripts = { ...world.scripts, ...parseScripts('flower.yaml', 'trade:\n  - set: picked') };
+    const garden = { ...world, scripts, maps: { ...world.maps, field: { ...field, spots: [flower] } as never } };
+    const start = makeState(garden, {
+      party: [{ ...newHero(garden, 'rowan'), xp: xpForLevel(12), ...wounds }],
+      position: { mapId: 'field', x: 2, y: 0, facing: 'up' },
+      untilBattle: 1,
+    });
+    const robot = new Robot(garden, start);
+    robot.visit('flower');
+    expect(robot.diary.battles).toBeGreaterThan(0);
+    expect(robot.state.flags).toEqual({ picked: true });
+  });
+
   it('gets stronger when trying again does not help', () => {
     const Boss = { ...world.enemies['Boss'], hp: 150 } as Enemy;
     const hard = { ...world, enemies: { ...world.enemies, Boss } };

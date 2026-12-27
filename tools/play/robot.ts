@@ -205,8 +205,9 @@ export class Robot {
       }
       if (this.#follow(next)) {
         if (next.facing !== null) {
-          if (this.#state.position.facing !== next.facing) {
-            this.#do({ type: 'move', direction: next.facing });
+          // What does not stand in the way is stepped on, and something may attack there.
+          if (this.#state.position.facing !== next.facing && this.#step(next.facing) !== 'here') {
+            continue;
           }
           const { defeats } = this.diary;
           this.#do({ type: 'interact' });

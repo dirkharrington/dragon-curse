@@ -150,9 +150,9 @@ The minutes are those of somebody who never hesitates.
 | The story and nothing else | 2 | 20 | 43 | 37 | 1 | 63% | 3348 | 2966 | 966 |
 | The story and nothing else | 3 | 23 | 29 | 18 | 0 | 66% | 2562 | 2044 | 1348 |
 | The story and nothing else | 4 | 33 | 105 | 51 | 2 | 50% | 19290 | 18176 | 2042 |
-| The story and nothing else | 5 | 38 | 60 | 22 | 0 | 46% | 16575 | 14460 | 4132 |
+| The story and nothing else | 5 | 38 | 59 | 22 | 0 | 47% | 16530 | 14000 | 4139 |
 | Every secret and every chest | 1 | 12 | 63 | 84 | 0 | 84% | 2981 | 2164 | 923 |
 | Every secret and every chest | 2 | 18 | 35 | 30 | 0 | 66% | 2930 | 2515 | 1151 |
 | Every secret and every chest | 3 | 26 | 59 | 47 | 0 | 70% | 7118 | 6256 | 2059 |
 | Every secret and every chest | 4 | 37 | 130 | 74 | 0 | 71% | 24909 | 25684 | 1080 |
-| Every secret and every chest | 5 | 42 | 50 | 23 | 0 | 67% | 16154 | 12610 | 4657 |
+| Every secret and every chest | 5 | 42 | 50 | 23 | 0 | 67% | 16154 | 12590 | 4677 |

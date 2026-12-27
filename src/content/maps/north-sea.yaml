@@ -116,7 +116,7 @@ exits:
   - { at: [22, 47], to: [grey-sound, 2, 9, right] }
   - { at: [23, 47], to: [grey-sound, 2, 9, right] }
 spots:
-  - { id: ice-first-1, at: [20, 45], on: touch, script: north-sea-first, when: '!saw-north-sea' }
-  - { id: ice-first-2, at: [21, 45], on: touch, script: north-sea-first, when: '!saw-north-sea' }
-  - { id: ice-first-3, at: [22, 45], on: touch, script: north-sea-first, when: '!saw-north-sea' }
-  - { id: ice-first-4, at: [23, 45], on: touch, script: north-sea-first, when: '!saw-north-sea' }
+  - { id: ice-first-1, at: [20, 43], on: touch, script: north-sea-first, when: '!saw-north-sea' }
+  - { id: ice-first-2, at: [21, 43], on: touch, script: north-sea-first, when: '!saw-north-sea' }
+  - { id: ice-first-3, at: [22, 43], on: touch, script: north-sea-first, when: '!saw-north-sea' }
+  - { id: ice-first-4, at: [23, 43], on: touch, script: north-sea-first, when: '!saw-north-sea' }
