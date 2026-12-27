@@ -32,7 +32,7 @@ const belongings = ({ state }: Save): unknown => ({
 });
 
 describe('saves from earlier versions', () => {
-  it.each(['milestone-2', 'milestone-3', 'chapter-2', 'chapter-3', 'dunmarrow'])('are kept for %s', (part) => {
+  it.each(['milestone-2', 'milestone-3', 'chapter-2', 'chapter-3', 'dunmarrow', 'chapter-4'])('are kept for %s', (part) => {
     expect(kept).toContain(`${part}-story.json`);
     expect(kept).toContain(`${part}-secrets.json`);
   });
@@ -79,5 +79,11 @@ describe('saves from earlier versions', () => {
     const { party, chapter } = goOn(`chapter-3-${route}`, ['dunmarrow-gate', 'halla', 'tamsin']);
     expect(party.map(({ id }) => id)).toEqual(['rowan', 'wren', 'osric', 'tamsin']);
     expect(chapter).toBe(4);
+  });
+
+  it.each(['story', 'secrets'])('from the mines go on into the desert, %s', (route) => {
+    const { flags, position } = goOn(`dunmarrow-${route}`, ['sand-gate', 'first-sand-34', 'samira']);
+    expect(flags).toMatchObject({ 'sand-open': true });
+    expect(position.mapId).toBe('oasis');
   });
 });

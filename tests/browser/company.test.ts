@@ -66,10 +66,10 @@ describe('a party of four', () => {
     await open({ mapId: 'works-five', x: 6, y: 4, facing: 'left' });
     await readTo('What do you need?');
     await play.press('down', 'confirm');
-    await play.hears('Works No. 5. 2000 gold. Buy. Crank Bow: 1250.');
+    await play.hears('Works No. 5. 2000 gold. Buy. Crank Bow: 980.');
     await play.hears('Rowan cannot use it');
     await play.press('down', 'down', 'down', 'down');
-    await play.hears('Oven Door: 780');
+    await play.hears('Oven Door: 620');
     await play.hears('Tamsin: Defence');
     await play.press('cancel');
     await play.readOn();

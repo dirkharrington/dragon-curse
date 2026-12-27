@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 
+import type { GameState } from '../../../src/core/state/state';
 import { buildContent } from '../../../tools/content/build';
 import { Robot } from '../../../tools/play/robot';
 import { follow, ROUTES } from '../../../tools/play/routes';
@@ -21,12 +22,14 @@ it('no boss of the story can be walked around', () => {
   const robot = new Robot(content, 1);
   const passed: string[] = [];
   const open: string[] = [];
+  let atBramble = robot.state;
   for (const stop of ROUTES[0]?.stops ?? []) {
     const boss = 'visit' in stop ? stop.visit : '';
     const behind = BEHIND[boss];
     if (behind !== undefined) {
       expect(content.maps).toHaveProperty(behind);
       passed.push(boss);
+      atBramble = boss === 'bramble' ? robot.state : atBramble;
       if (findWay(content, robot.state, ({ mapId }) => mapId === behind) !== null) {
         open.push(`${behind} before ${boss}`);
       }
@@ -35,4 +38,11 @@ it('no boss of the story can be walked around', () => {
   }
   expect(passed).toEqual(Object.keys(BEHIND));
   expect(open).toEqual([]);
+  // The way to the coast was open once. Whoever has been there without meeting her can go back.
+  const early: GameState = {
+    ...atBramble,
+    flags: { ...atBramble.flags, 'chapter-three': true },
+    position: { mapId: 'grey-coast', x: 1, y: 14, facing: 'left' },
+  };
+  expect(findWay(content, early, ({ mapId }) => mapId === 'oak-roots')).not.toBeNull();
 });

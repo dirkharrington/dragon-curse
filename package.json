@@ -1,6 +1,6 @@
 {
   "name": "dragon-curse",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "description": "A browser RPG in the spirit of the 16-bit classics. A blacksmith's apprentice must save a king turned to stone.",
   "type": "module",

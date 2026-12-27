@@ -32,7 +32,8 @@ jobs:
 
   faults:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # It takes about 25, and more with every new rule.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

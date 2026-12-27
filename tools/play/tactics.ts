@@ -366,7 +366,7 @@ export function replyTo(content: Content, state: GameState, isGuessing = false):
 
 /** Whether everybody who can do anything just strikes, so that "All attack" would do. */
 export function isPlain({ party }: GameState, orders: readonly Order[]): boolean {
-  const given = orders.filter((_order, index) => (party[index]?.hp ?? 0) > 0);
+  const given = orders.filter((_order, index) => (party[index] as Hero).hp > 0);
   return given.length > 0 && given.every((order) => order.type === 'skill' && order.skillId === ATTACK);
 }
 

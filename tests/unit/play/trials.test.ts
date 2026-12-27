@@ -113,6 +113,10 @@ describe('the report', () => {
     expect(page).toMatch(/\d+% without upgrades/);
     expect(page).toContain('| mill-cellar | 2 | Cellar Rat, Cellar Rat |');
     expect(page).not.toContain('Whole games');
+    const chapter = { level: 5, gold: 70, battles: 9, defeats: 1, rounds: 40, plainRounds: 10, earned: 300, spent: 230, seconds: 600 };
+    const played = balancePage(content, { bosses: [], wild: [] }, [{ route: 'story', seed: 1, chapters: [chapter] }]);
+    expect(played).toContain('## Whole games');
+    expect(played).toContain('| The story and nothing else | 1 | 5 | 10 |');
     const pair = {
       level: 9,
       party: { rowan: { weapon: 'iron-sword' }, ghost: { charm: 'silver-bell' } },
