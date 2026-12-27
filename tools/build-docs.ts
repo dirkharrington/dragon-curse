@@ -5,13 +5,12 @@ import { dirname, join } from 'node:path';
 import { Application } from 'typedoc';
 
 import { weighElsewhere } from './build-balance';
-import { playElsewhere, seedsUpTo } from './build-journeys';
+import { playAll } from './build-journeys';
 import { buildContent } from './content/build';
 import { findBrokenLinks } from './docs/links';
 import { balancePage } from './docs/balance';
 import { buildReference } from './docs/reference';
-import { GAMES, type Journey } from './play/journeys';
-import { ROUTES } from './play/routes';
+import type { Journey } from './play/journeys';
 
 const root = join(import.meta.dirname, '..');
 const folder = join(root, 'docs/reference');
@@ -42,11 +41,9 @@ const content = buildContent();
 // The games are played in processes of their own while the other pages are written.
 const journeys: Journey[] = [];
 const playing = Promise.all(
-  ROUTES.map(({ id }) =>
-    playElsewhere(id, seedsUpTo(GAMES.docs), (journey) => {
-      journeys.push(journey);
-    }),
-  ),
+  playAll((journey) => {
+    journeys.push(journey);
+  }),
 );
 const generated = new Map([...buildReference(content), ...(await apiPages())]);
 await playing;

@@ -4,8 +4,8 @@ import type { Instruction } from '../../src/core/script/instructions';
 import { meets, type Flags } from '../../src/core/state/conditions';
 import { lookup } from '../../src/core/state/lookup';
 import { DIRECTIONS, stepFrom, type Direction, type Point } from '../../src/core/world/direction';
-import { canEnter, isSlippery, personInFront, visibleActors } from '../../src/core/world/explore';
-import { isInside, type WorldMap } from '../../src/core/world/map';
+import { canEnter, isSlippery, personInFront, visibleActors, visibleProps } from '../../src/core/world/explore';
+import { isInside, type Spot, type WorldMap } from '../../src/core/world/map';
 
 /** A square on one of the maps. */
 export interface Place extends Point {
@@ -25,8 +25,9 @@ const nameOf = ({ mapId, x, y }: Place): string => `${mapId} ${x},${y}`;
 /** Every square in the world has a number, so that looking for ways is quick. */
 interface Atlas {
   readonly maps: readonly WorldMap[];
-  /** The number of the first square of each map. */
+  /** The number of the first square of each map, by its name and in the order of the maps. */
   readonly starts: ReadonlyMap<string, number>;
+  readonly firsts: readonly number[];
   /** Which map each square is on. */
   readonly mapAt: Uint16Array;
 }
@@ -50,7 +51,7 @@ function atlasOf(content: Content): Atlas {
     const start = starts.get(id) as number;
     mapAt.fill(index, start, start + width * height);
   });
-  const atlas = { maps, starts, mapAt };
+  const atlas = { maps, starts, firsts: [...starts.values()], mapAt };
   atlases.set(content, atlas);
   return atlas;
 }
@@ -59,17 +60,21 @@ const numberOf = (content: Content, { mapId, x, y }: Place): number =>
   (atlasOf(content).starts.get(mapId) as number) + y * lookup(content.maps, mapId, 'map').width + x;
 
 /** The map that a numbered square is on, and where it is there. */
-function squareAt(content: Content, square: number): { readonly map: WorldMap; readonly start: number } & Place {
-  const { maps, starts, mapAt } = atlasOf(content);
-  const map = maps[mapAt[square] as number] as WorldMap;
-  const start = starts.get(map.id) as number;
-  const index = square - start;
-  return { map, start, mapId: map.id, x: index % map.width, y: Math.floor(index / map.width) };
+function squareAt(content: Content, square: number): Place {
+  const { maps, firsts, mapAt } = atlasOf(content);
+  const at = mapAt[square] as number;
+  const { id, width } = maps[at] as WorldMap;
+  const index = square - (firsts[at] as number);
+  return { mapId: id, x: index % width, y: Math.floor(index / width) };
 }
 
-/** Where somebody is carried who steps on a square, or null if they stay there or nobody can tell. */
+/**
+ * Where somebody is carried who steps on a square, or null if they stay there or nobody can tell.
+ *
+ * @param map With only those spots that something happens on right now.
+ */
 function carriedFrom({ scripts }: Content, map: WorldMap, flags: Flags, at: Point): Place | null {
-  const spot = map.spots.find((one) => one.on === 'touch' && same(one, at) && meets(flags, one.when));
+  const spot = map.spots.find((one) => same(one, at));
   const script = spot === undefined ? [] : lookup(scripts, spot.script, 'script');
   for (let line = 0; line < script.length; line += 1) {
     const step = script[line] as Instruction;
@@ -88,12 +93,16 @@ function carriedFrom({ scripts }: Content, map: WorldMap, flags: Flags, at: Poin
 
 /** Nobody can go there. */
 const NOWHERE = -1;
+/** Nobody has tried yet. */
+const UNKNOWN = -2;
 /** What comes of a step onto each square of a map, row by row. */
 export interface Landings {
   /** The number of the square where it leads, or `NOWHERE`. */
   readonly to: Int32Array;
   /** Whether it goes on from there, because of the ice. */
   readonly slides: Uint8Array;
+  /** Where a step from each square ends, in each direction, or `UNKNOWN` if nobody has taken it so far. */
+  readonly steps: Int32Array;
 }
 
 /** What is known about a map: the flags that open and close ways on it, and its landings so far. */
@@ -141,7 +150,14 @@ export function landingsOn(content: Content, map: WorldMap, flags: Flags): Landi
   return landings;
 }
 
-function lookAt(content: Content, map: WorldMap, flags: Flags): Landings {
+function lookAt(content: Content, wholeMap: WorldMap, flags: Flags): Landings {
+  // What is not there at this moment need not be looked at for every single square.
+  const map: WorldMap = {
+    ...wholeMap,
+    props: visibleProps(wholeMap, flags),
+    actors: visibleActors(wholeMap, flags),
+    spots: wholeMap.spots.filter(({ on, when }) => on === 'touch' && meets(flags, when)),
+  };
   const squares = Array.from({ length: map.width * map.height }, (_none, index) => ({
     x: index % map.width,
     y: Math.floor(index / map.width),
@@ -150,10 +166,10 @@ function lookAt(content: Content, map: WorldMap, flags: Flags): Landings {
   const slides = Uint8Array.from(squares, (at) => {
     const isHeld =
       map.exits.some((exit) => same(exit, at)) ||
-      map.spots.some((spot) => spot.on === 'touch' && same(spot, at) && meets(flags, spot.when));
+      map.spots.some((spot) => same(spot, at));
     return isSlippery(content, map, at) && !isHeld ? 1 : 0;
   });
-  return { to, slides };
+  return { to, slides, steps: new Int32Array(squares.length * DIRECTIONS.length).fill(UNKNOWN) };
 }
 
 /** Whether somebody who comes to a square stays there, and is not led or carried away. */
@@ -190,18 +206,23 @@ interface Search {
   readonly order: Uint32Array;
   /** How many of them have been looked around from. */
   done: number;
-  /** The landings of each map that has come up. */
-  readonly landings: Map<WorldMap, Landings>;
+  readonly atlas: Atlas;
+  /** The landings of each map that has come up, in the order of the maps. */
+  readonly landings: (Landings | undefined)[];
 }
 
 /** The number of the square to which a step leads, through a door if there is one, or `NOWHERE`. */
-function stepInto(search: Search, square: number, direction: Direction): number {
-  const { content, flags, landings } = search;
-  const { map, ...from } = squareAt(content, square);
-  const known = landings.get(map) ?? landingsOn(content, map, flags);
-  landings.set(map, known);
-  const end = glide(map, known, from, direction);
-  return end === null ? NOWHERE : (known.to[end.y * map.width + end.x] as number);
+function stepInto({ content, flags, atlas, landings }: Search, square: number, direction: Direction): number {
+  const at = atlas.mapAt[square] as number;
+  const map = atlas.maps[at] as WorldMap;
+  const known = (landings[at] ??= landingsOn(content, map, flags));
+  // Games are made of millions of steps, and most of them have been taken before.
+  const step = (square - (atlas.firsts[at] as number)) * DIRECTIONS.length + DIRECTIONS.indexOf(direction);
+  if (known.steps[step] === UNKNOWN) {
+    const end = glide(map, known, squareAt(content, square), direction);
+    known.steps[step] = end === null ? NOWHERE : (known.to[end.y * map.width + end.x] as number);
+  }
+  return known.steps[step] as number;
 }
 
 /** The last search, so that somebody who looks for several things from one place looks only once. */
@@ -213,7 +234,8 @@ function searchFrom(content: Content, { flags, position }: GameState): Search {
   if (last?.content === content && last.found[0] === start) {
     return last;
   }
-  const order = new Uint32Array(atlasOf(content).mapAt.length);
+  const atlas = atlasOf(content);
+  const order = new Uint32Array(atlas.mapAt.length);
   order[start] = 1;
   const search: Search = {
     content,
@@ -223,8 +245,9 @@ function searchFrom(content: Content, { flags, position }: GameState): Search {
     steps: [{ from: 0, direction: 'down' }],
     order,
     done: 0,
+    atlas,
     // The ground is the same from wherever somebody sets out.
-    landings: last?.content === content ? last.landings : new Map<WorldMap, Landings>(),
+    landings: last?.content === content ? last.landings : [],
   };
   searches.set(flags, search);
   return search;
@@ -269,8 +292,7 @@ export function findWay(
   for (let index = 0; index < search.found.length || lookFurther(search); ) {
     const square = search.found[index];
     if (square !== undefined) {
-      const { mapId, x, y } = squareAt(content, square);
-      if (isGoal({ mapId, x, y })) {
+      if (isGoal(squareAt(content, square))) {
         return trace(search, index);
       }
       index += 1;
@@ -305,6 +327,26 @@ interface Target extends Point {
   readonly on?: 'touch' | 'search';
 }
 
+/** Everybody and everything by name, whether they are there right now or not. */
+type Directory = ReadonlyMap<string, readonly (Target & Pick<Spot, 'when'>)[]>;
+
+const directories = new WeakMap<Content, Directory>();
+
+function directoryOf(content: Content): Directory {
+  const known = directories.get(content);
+  if (known !== undefined) {
+    return known;
+  }
+  const directory = new Map<string, (Target & Pick<Spot, 'when'>)[]>();
+  for (const { id: mapId, spots, actors } of Object.values(content.maps)) {
+    for (const target of [...spots, ...actors]) {
+      directory.set(target.id, [...(directory.get(target.id) ?? []), { ...target, mapId }]);
+    }
+  }
+  directories.set(content, directory);
+  return directory;
+}
+
 /** How to use something from a place next to it, or null if that does not work. */
 function useFrom(content: Content, state: GameState, target: Target, place: Place): Errand | null {
   if (target.on === 'touch') {
@@ -330,14 +372,11 @@ const REACH = [-2, -1, 0, 1, 2].flatMap((x) =>
 
 /** The shortest way to one of several people or things, or null if there is none to any of them. */
 export function nearestErrand(content: Content, state: GameState, ids: readonly string[]): Errand | null {
-  const wanted = new Set(ids);
-  const targets: readonly Target[] = Object.values(content.maps).flatMap((map) =>
-    [...map.spots.filter(({ when }) => meets(state.flags, when)), ...visibleActors(map, state.flags)]
-      .filter(({ id }) => wanted.has(id))
-      .map((target) => ({ ...target, mapId: map.id })),
-  );
+  const present = ids
+    .flatMap((id) => directoryOf(content).get(id) ?? [])
+    .filter(({ when }) => meets(state.flags, when));
   const uses = new Map<number, Errand>();
-  for (const target of targets) {
+  for (const target of present) {
     for (const { x, y } of REACH) {
       const place = { mapId: target.mapId, x: target.x + x, y: target.y + y };
       if (isInside(lookup(content.maps, target.mapId, 'map'), place)) {

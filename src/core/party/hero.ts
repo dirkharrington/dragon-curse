@@ -82,13 +82,12 @@ export function xpForLevel(level: number): number {
   return Math.round(8 * (level - 1) ** 2.3);
 }
 
+/** What every level needs, from the first to the last, because battles ask for levels all the time. */
+const XP_FOR_LEVELS = Array.from({ length: MAX_LEVEL }, (_none, index) => xpForLevel(index + 1));
+
 /** The level that goes with an amount of experience. */
 export function levelAt(xp: number): number {
-  let level = 1;
-  while (level < MAX_LEVEL && xp >= xpForLevel(level + 1)) {
-    level += 1;
-  }
-  return level;
+  return XP_FOR_LEVELS.findLastIndex((needed) => xp >= needed) + 1;
 }
 
 /** The stats of a hero on a level, without gear. */

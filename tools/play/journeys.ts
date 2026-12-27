@@ -2,8 +2,8 @@ import type { GameContent } from '../../src/content/types';
 import { Robot, type ChapterNote } from './robot';
 import { follow, ROUTES } from './routes';
 
-/** How many games are played on every route, each with luck of its own. The docs make do with fewer. */
-export const GAMES = { all: 12, docs: 3 } as const;
+/** How many games are played on every route, each with luck of its own. */
+export const GAMES = 12;
 
 /** How a whole game went, chapter by chapter. */
 export interface Journey {
@@ -26,14 +26,17 @@ export function play(content: GameContent, routeId: string, seed: number): Robot
 const middle = (values: readonly number[]): number =>
   values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)] as number;
 
-/** What is in the middle of several games on the same route, count by count. */
-const middleOf = (journeys: readonly Journey[]): readonly ChapterNote[] =>
+/** Boils several games on the same route down to one, count by count. */
+const boilDown = (
+  journeys: readonly Journey[],
+  pick: (values: readonly number[]) => number,
+): readonly ChapterNote[] =>
   (journeys[0]?.chapters ?? []).map((first, index) => {
     const counts = Object.keys(first) as readonly (keyof ChapterNote)[];
     return Object.fromEntries(
       counts.map((count) => [
         count,
-        middle(journeys.map(({ chapters }) => (chapters[index] as ChapterNote)[count])),
+        pick(journeys.map(({ chapters }) => (chapters[index] as ChapterNote)[count])),
       ]),
     ) as unknown as ChapterNote;
   });
@@ -42,5 +45,21 @@ const middleOf = (journeys: readonly Journey[]): readonly ChapterNote[] =>
 export const middles = (journeys: readonly Journey[]): readonly Omit<Journey, 'seed'>[] =>
   ROUTES.map(({ id, name }) => ({
     route: name,
-    chapters: middleOf(journeys.filter(({ route }) => route === id)),
+    chapters: boilDown(
+      journeys.filter(({ route }) => route === id),
+      middle,
+    ),
   }));
+
+/** The least and the most of every count, for the same routes and chapters. */
+export const ranges = (
+  journeys: readonly Journey[],
+): readonly (readonly { readonly least: ChapterNote; readonly most: ChapterNote }[])[] =>
+  ROUTES.map(({ id }) => {
+    const games = journeys.filter(({ route }) => route === id);
+    const most = boilDown(games, (values) => Math.max(...values));
+    return boilDown(games, (values) => Math.min(...values)).map((least, index) => ({
+      least,
+      most: most[index] as ChapterNote,
+    }));
+  });
