@@ -18,8 +18,9 @@ export default defineConfig({
         test: {
           name: 'unit',
           environment: 'node',
-          // Drawing every picture takes a while when coverage is measured.
-          testTimeout: 30_000,
+          // The limits only end a test that hangs. The robot plays the whole game in some of
+          // them, and the machines of GitHub are sometimes half as fast as on other days.
+          testTimeout: 120_000,
           include: ['tests/{unit,property,content}/**/*.test.ts'],
         },
       },
@@ -27,6 +28,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'browser',
+          testTimeout: 45_000,
           include: ['tests/browser/**/*.test.ts'],
           browser: {
             enabled: true,

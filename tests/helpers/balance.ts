@@ -14,7 +14,7 @@ export function expectFairFights(part: number | 'wild'): void {
   const bosses = BOSS_TRIALS.filter((_trial, index) => index % PARTS === part);
   const zones = part === 'wild' ? ZONE_TRIALS : [];
   describe(part === 'wild' ? 'the fights in the wild' : `the bosses, part ${part + 1}`, () => {
-    it('are neither too hard nor too easy', { timeout: 60_000 }, () => {
+    it('are neither too hard nor too easy', { timeout: 180_000 }, () => {
       const balance = weigh(buildContent(), { boss: 1000, wild: 200 }, { bosses, zones });
       expect(balance.bosses.length + balance.wild.length).toBeGreaterThan(0);
       expect(complaints(balance)).toEqual([]);
