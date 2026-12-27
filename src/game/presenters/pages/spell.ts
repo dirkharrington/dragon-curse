@@ -42,14 +42,12 @@ export class SpellPage extends Page {
     );
     const steps = [...new Set(pitches)].sort((a, b) => a - b);
     this.#spelling = spelling;
-    this.#letters = [...spelling.word]
-      .map((letter, index): Letter => ({
-        id: `${letter}-${index}`,
-        letter,
-        soundId: spelling.notes[index] as string,
-        height: steps.indexOf(pitches[index] as number) / Math.max(1, steps.length - 1),
-      }))
-      .sort((a, b) => a.id.localeCompare(b.id));
+    this.#letters = Array.from(spelling.word, (letter, index): Letter => ({
+      id: `${letter}-${index}`,
+      letter,
+      soundId: spelling.notes[index] as string,
+      height: steps.indexOf(pitches[index] as number) / Math.max(1, steps.length - 1),
+    })).sort((a, b) => a.id.localeCompare(b.id));
   }
 
   /** The letter under the cursor sounds its note. */

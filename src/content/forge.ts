@@ -107,6 +107,14 @@ export const FORGE: ForgeBook = {
       price: { gold: 380, materials: { 'ember-glass': 2, heartwood: 1, sunsteel: 1 } },
       recipe: 'recipe-hearth',
     },
+    {
+      id: 'last',
+      name: 'Last Word',
+      description: 'It knows how the sentence ends. Whoever is nearly beaten takes half as much again.',
+      slots: ['weapon'],
+      price: { gold: 1200, materials: { sunsteel: 3, heartwood: 2 } },
+      recipe: 'recipe-last',
+    },
   ],
   marks: {
     weapon: { name: 'First Word', description: 'The first blow of a battle is always a critical hit.' },
