@@ -1,0 +1,351 @@
+# Over the pass, to the last camp and up the slopes of Ashen Peak. Chapter 6 begins in frostgate.yaml, with the-pass.
+
+first-ash:
+  - The snow stops. Nobody has swept, and there's no line. One step is white, and the next one is grey.
+  - Something is still falling. It doesn't make a sound, and it's warm.
+  - Osric: "Keep your mouths shut while it's coming down. That's advice. It's medical."
+  - Tamsin, who was just about to say something, shuts hers.
+  - set: saw-ash
+
+first-song:
+  - music: none
+  - wait: 500
+  - sound: dragon-line
+  - wait: 3600
+  - Somebody is singing, a long way up, on the other side of the cloud.
+  - Wren: "That's it. That's the dragon."
+  - It's seven notes. The fourth one is wrong. You can hear that, even though you've never heard the right one.
+  - sound: dragon-line
+  - wait: 3600
+  - It begins again, from the beginning. The fourth one is wrong again.
+  - music: ash
+  - set: heard-dragon
+
+pass-stone:
+  - '"TO THE KEEPERS. ONE DAY ON FOOT. PLEASE TAKE OFF YOUR SHOES."'
+  - 'Below that, in another hand, somebody has added "AT THE TOP". There must have been a reason.'
+
+hut-hearth:
+  - if: '!ember-pass'
+    then:
+      - This was a hut once. There's a beam left of it, and a stool, and the hearth. Nobody has lit it for a hundred years, and it's warm.
+      - Rowan puts his arm into the ash, up to the elbow.
+      - sound: secret
+      - { give: lost-ember, once: ember-pass }
+      - He sweeps the ash together again, quite neatly. It's somebody's hearth.
+    else:
+      - A cold hearth, very tidy. The stool is standing in front of it, as if somebody were only out for wood.
+
+hut-beam:
+  - The roof came down a long time ago. Nobody was in.
+
+hut-stool:
+  - One stool. Whoever lived here didn't have many visitors, or didn't want them to stay.
+
+ash-chest-one:
+  - sound: chest
+  - { give: great-potion, count: 2, once: ash-chest-one }
+
+ash-chest-two:
+  - sound: chest
+  - { give: old-steel, count: 6, once: ash-chest-two }
+
+# The last camp --------------------------------------------------------------------------------------
+
+camp-first:
+  - Three tents, a fire, and a man who sells umbrellas.
+  - It's the last place before the mountain. Everything is grey, apart from the tents. Somebody must beat them every morning.
+  - set: saw-camp
+
+sigge:
+  - if: '!met-sigge'
+    then:
+      - Sigge: "Umbrella? They're for the ash. You've come without. People always come without, that's what I live on."
+      - Sigge: "I came up here with forty. I've sold two. One of those was to me."
+      - set: met-sigge
+    else:
+      - if: dawnbrand-whole
+        then:
+          - Sigge: "It came right over the camp! THAT low! I'd like to be able to say that it bought something."
+        else:
+          - Sigge: "It's brightening up over there. ...No. That's the mountain."
+  - ask: "What can I do for you?"
+    by: Sigge
+    options:
+      - label: Show me the shelf
+        then:
+          - shop: sigge-stall
+          - Sigge: "And an umbrella with that? No? Well, I had to ask."
+      - label: What is up there?
+        then:
+          - Sigge: "Ashen Peak. The dragonkeepers used to live in it. Then the last dragon went away, and there they were, with nobody to keep."
+          - Sigge: "Their door's still up there. It hasn't got a handle, and it hasn't got a keyhole. They say it only opens for music. Ask Quill about music. He'll love that."
+          - set: heard-of-gate
+      - label: Not now
+        then:
+          - Sigge: "I'm here. Where else would I be? Look at it."
+
+umbrellas:
+  - Red, yellow, green and blue, and ash on every one of them. There's a small sign. "BUY TWO."
+
+hadda:
+  - if: '!met-hadda'
+    then:
+      - Hadda: "Careful. You're standing in my forge. No, there isn't a door. THAT's the forge."
+      - She points at a hole in the ground. It's glowing.
+      - Hadda: "Thirty years I paid for coal. Then I heard that there was a mountain that does it for nothing."
+      - She sees the sword, and stops talking. She goes round Rowan once, slowly.
+      - Hadda: "Broken, and mended, and mended. All by the same hand. ...It still isn't finished, is it?"
+      - Rowan shakes his head.
+      - Hadda: "No. Well, it won't be any fire of mine that does it."
+      - set: met-hadda
+    else:
+      - if: dawnbrand-whole
+        then:
+          - She holds the sword up to the light, and looks along it. Then she puts down her hammer, and wipes her hands, and gives it back with both of them.
+          - Hadda: "I think I'll take the rest of the day off."
+        else:
+          - Hadda: "It's FREE. Every morning I get up, and it's still free."
+  - ask: "What do you need?"
+    by: Hadda
+    options:
+      - label: To the forge
+        then:
+          - forge: open
+          - Hadda: "Hot enough? If you need it hotter, wait for the mountain to be annoyed."
+      - label: Show me your work
+        then:
+          - shop: hadda-forge
+          - Hadda: "It's all been tried in the ash. If it creaks, that's only the ash."
+      - label: Any secrets?
+        then:
+          - Hadda: "The keepers had a temper that kept you warm from the inside. My grandmother told me. Nobody ever wrote it down, because somebody had once scratched it where they'd see it every week. When it was their turn to clean, she said."
+          - set: heard-of-hearth
+          - Hadda: "She made their slippers. Felt, in every size. They mustn't wake it, you see. And in winter they put a hot coal in the left one."
+          - set: heard-of-slippers
+      - label: Not now
+        then:
+          - Hadda: "Then mind the hole."
+
+camp-lava:
+  - It's a small hole, and it goes down a very long way. There's a bucket next to it, with "WATER" on the side. It's empty. It's probably been empty for a while.
+
+quill:
+  - if: '!met-quill'
+    then:
+      - He's wearing ear muffs. It's as warm as an oven here. When he sees you, he lifts the left one a finger's breadth.
+      - Quill: "Is it still doing it?"
+      - sound: dragon-line
+      - wait: 3600
+      - Quill: "It's still doing it."
+      - Quill: "D, F, A, E FLAT! There IS no E flat! There's no E flat ANYWHERE in it! I came up here because somebody told me that it was QUIET!"
+      - Wren: "What should it be, then?"
+      - Quill: "If I knew that, I could SLEEP!"
+      - set: met-quill
+      - He gives you a sheet of paper. He's tried to write it down. In the middle he's rubbed it out so often that there's a hole.
+      - set: heard-line
+    else:
+      - if: dawnbrand-whole
+        then:
+          - The ear muffs are lying in the ash beside him. He's crying a little, and he'd be glad if you took it for smoke.
+          - Quill: "C. It was C! It was C the whole time!"
+        else:
+          - Quill: "I've got ears, you know. I can't help it. I once left a wedding because of the ladle."
+  - if: '!dawnbrand-whole'
+    then:
+      - ask: "Say it quickly. It's just taking a breath."
+        by: Quill
+        options:
+          - label: What about the bells?
+            then:
+              - Quill: "In front of their gate there are five. I went up to have a look. Brown, green, white, gold and red, from the bottom to the top. Moor, Fern, Salt, Amber, Rose. They're in TUNE. I stood there for an hour. It was the best hour of the year."
+              - Quill: "Three plates hang next to the gate, brown, green, gold. That's just how it begins, before it all goes wrong. But I'm not going to touch it. What if it ANSWERS?"
+              - set: heard-of-bells
+          - label: Is there anything else?
+            then:
+              - Quill: "Every evening there's another bell. It isn't one of theirs. It's got a crack in it, and it comes from the east side, where there's nothing but rock and steam."
+              - Quill: "It's rung by somebody who's about ten. You can hear that."
+              - set: heard-valley-bell
+          - label: Sleep well
+            then:
+              - Quill: "HA."
+
+ottilie:
+  - if: '!colours-asked'
+    then:
+      - She's painting the mountain. On the canvas it's grey. There are eleven colours on her palette, and they're grey as well.
+      - Ottilie: "That's red. And that there is blue. I KNOW that it's blue, I bought it as blue."
+      - Ottilie: "The ash gets into everything. I've been here since May. I've painted the same grey mountain nineteen times, and my sister writes that I should come home."
+      - Ottilie: "They say that there's a rose up there. It grows where the fire has gone cold, and the ash won't stick to it. If I had ONE red that stayed red!"
+      - set: colours-asked
+  - if: colours-done
+    then:
+      - if: dawnbrand-whole
+        then:
+          - Ottilie: "It flew straight through my picture! I've put it in. Quite small, up there. But RED."
+        else:
+          - Ottilie: "Number twenty. If my sister says one word about it, I'll send her the other nineteen."
+    else:
+      - if: has-cinder-rose
+        then:
+          - Rowan holds out the rose. She doesn't take it straight away. She walks round it first.
+          - Ottilie: "Oh, THERE you are."
+          - take: cinder-rose
+            then:
+              - She rubs one petal into the red. Then she wets the brush, and makes a single stroke, and has to sit down.
+              - set: colours-done
+              - wait: 900
+              - You look at the mountain, and at the picture, and at the mountain again. It was that colour the whole time. You'd only stopped looking.
+              - Ottilie: "Take the palette. No, take it. It's oak, it's as thick as a door. I've got what I need, and I can mix the rest on a plate."
+              - sound: item
+              - { give: ottilies-palette, once: colours-paid }
+        else:
+          - Ottilie: "Where the fire's gone cold, that's what they say. Up on the slopes. It's the only thing there that isn't grey, so you won't need a description."
+
+easel:
+  - if: colours-done
+    then:
+      - The mountain. You can feel the heat of it.
+    else:
+      - A grey mountain on a grey day. It's very well done. It makes you want to lie down.
+
+horse:
+  - if: '!saw-horse'
+    then:
+      - A bay horse, brushed until he shines. The saddle blanket has a lion on it.
+      - Osric: "That's the captain's. I stitched that ear."
+      - Sigge: "The hay's paid for, to the end of the month. In advance. A man who does that isn't coming back this way."
+      - Wren: "Did he go up there alone?"
+      - Sigge: "No, no. He was fetched. A gentleman. VERY nice manners."
+      - Nobody says anything. The horse eats.
+      - set: saw-horse
+    else:
+      - The horse is looking south. He knows exactly how far it is.
+
+# The slopes -----------------------------------------------------------------------------------------
+
+slopes-first:
+  - From here on the mountain isn't grey any more. It's red, in the cracks.
+  - A river crosses the slope, and it's on fire. On the other side the path goes on as if nothing had happened.
+  - Tamsin: "They lived up there. They'll have had milk delivered. There must be a way."
+  - set: saw-slopes
+
+lava-crossing:
+  - The bank is laid with stone here, and hollowed out by feet. People used to walk across. They can't have done that while it looked like this.
+
+sluice-one:
+  - if: sluice-one
+    then:
+      - The wheel is as far round as it will go.
+    else:
+      - An iron wheel, as big as the one on a cart. Rowan spits on his hands.
+      - sound: chain
+      - wait: 700
+      - sound: stone
+      - set: sluice-one
+      - Far below, something heavy shuts. The river sinks, and gets a skin, like milk. In the middle of the slope it's black now, and hard enough to walk on.
+
+sluice-two:
+  - if: sluice-two
+    then:
+      - It doesn't move any more. It's done what it was asked.
+    else:
+      - The wheel is so hot that Rowan wraps his apron round it first.
+      - sound: chain
+      - wait: 700
+      - sound: stone
+      - set: sluice-two
+      - Over in the west, where the path goes up, the fire goes dark.
+
+sluice-three:
+  - if: sluice-three
+    then:
+      - The wheel is as far round as it will go.
+    else:
+      - sound: chain
+      - wait: 700
+      - sound: stone
+      - set: sluice-three
+      - The wheel turns easily. Down below you, the river has a second bridge.
+
+slopes-chest-one:
+  - sound: chest
+  - { give: great-potion, count: 2, once: slopes-chest-one }
+
+slopes-chest-two:
+  - sound: chest
+  - { give: mana-tonic, count: 3, once: slopes-chest-two }
+
+slopes-chest-three:
+  - sound: chest
+  - { give: sunsteel, count: 2, once: slopes-chest-three }
+
+cinder-rose:
+  - A rose has grown out of black stone. Not one grain of ash has settled on it. It's so red that everything else looks like a mistake.
+  - sound: item
+  - { give: cinder-rose, once: has-cinder-rose }
+
+hot-spring:
+  - if: '!the-bath'
+    then:
+      - Hot water, and three heads looking out of it. A wolf, a hare, and something with a shell. They look at you. Nobody gets up.
+      - Osric: "I think that nobody bites in here. I think that's been agreed."
+    else:
+      - The wolf, the hare and the thing with the shell. They look as if they'd kept your places.
+  - ask: Will you get in?
+    options:
+      - label: Boots off
+        then:
+          - sound: rest
+          - rest: everyone
+          - if: '!the-bath'
+            then:
+              - sound: secret
+              - set: the-bath
+              - The wolf moves over a little.
+              - For quite a while nobody says a word. It's the best conversation of the whole journey.
+            else:
+              - You get out again when your fingers are wrinkled. The hare's asleep.
+      - label: Not now
+        then:
+          - The hare shuts its eyes again.
+
+green-leaf:
+  - A cabbage leaf. It's fresh, and somebody has taken a bite out of it.
+  - Wren: "That was a goat."
+  - Nobody can think of an answer to that.
+  - set: saw-leaf
+
+warm-crack:
+  - if: warm-valley
+    then:
+      - sound: door
+      - warp: [warm-valley, 2, 30, right]
+    else:
+      - There's a gap in the rock, about as wide as a goat. The steam doesn't come out of it. It goes in.
+      - What comes out smells of grass.
+      - ask: Will you squeeze through?
+        options:
+          - label: Breathe in
+            then:
+              - Rowan takes off the pack, and then the sword, and then his belt. Then it works.
+              - sound: secret
+              - set: warm-valley
+              - warp: [warm-valley, 2, 30, right]
+          - label: Not now
+            then:
+              - Somewhere behind the rock, somebody says "meh".
+
+gate-first:
+  - A gate, as high as a house. In front of it stand five bells, each of them in another colour.
+  - sound: dragon-line
+  - wait: 3600
+  - It's louder here. It gets as far as the fourth note, and then it stops, and goes back, and tries again.
+  - Osric: "I used to do that. With prayers."
+  - set: saw-gate
+
+keepers-gate:
+  - No handle, and no keyhole. Rowan puts his ear to the wood. He has the feeling that it's doing the same.
+
+gate-signs:
+  - Three plates hang in the rock, one beside the other. A brown one, a green one, a gold one. They've been touched so often that the edges are round.

@@ -7,4 +7,5 @@ export const CHAPTERS: Readonly<Record<number, string>> = {
   3: 'The Dark Lighthouse',
   4: 'The City That Counts',
   5: 'Where Fire Sleeps',
+  6: 'The Wrong Note',
 };

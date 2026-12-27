@@ -189,5 +189,6 @@ function cindermawHigh(): Canvas {
 
 /** Every boss, by name. */
 export function buildBosses(): Record<string, Canvas> {
-  return { cindermaw: cindermaw(), 'cindermaw-high': cindermawHigh() };
+  return { cindermaw: cindermaw(), 'cindermaw-bound': cindermaw(),
+    'cindermaw-bound-high': cindermawHigh() };
 }

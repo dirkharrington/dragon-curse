@@ -377,6 +377,20 @@ const oldHearth = (): Canvas => {
   return canvas.ellipse(17, 25, 8, 7, 'ink').rect(9, 25, 17, 7, 'ink').rect(10, 30, 14, 2, 'stone2').rect(0, 31, 34, 2, 'stone0').outline('ink');
 };
 
+/** A gap in the rock, as wide as a goat. The steam goes in here, and something green comes out. */
+const warmCrack = (): Canvas => {
+  const canvas = new Canvas(16, 20);
+  ['.......k........', '......kk........', '......kgk.......', '.....kkgk.......', '.....kdgkk......', '....kkdggk......', '....kddggkk.....', '....kddgggk.....', '...kkddgggk.....', '...kdddggLk.....', '...kddgggLkk....', '..kkddgggLgk....', '..kdddggLLgk....', '..kddgggLLgk....', '..kddgggLLgkk...', '.kkddggLLLggk...', '.kddgggLLLggk...', '.kddgggLLLggk...', '.kkkkkkkkkkkk...'].forEach((row, y) =>
+    Array.from(row).forEach((letter, x) => {
+      const colour = ({ k: 'ink', d: 'leaf0', g: 'leaf1', L: 'leaf2' } as const)[letter];
+      if (colour !== undefined) {
+        canvas.set(x, y, colour);
+      }
+    }),
+  );
+  return canvas;
+};
+
 /** Everything that stands on Ashen Peak, and in it, and behind it. */
 export function buildPeakProps(): Record<string, Canvas> {
   const bells = Object.fromEntries((Object.keys(BELL_COLOURS) as Bell[]).map((kind) => [`bell-${kind}`, bell(kind)]));
@@ -427,5 +441,6 @@ export function buildPeakProps(): Record<string, Canvas> {
     'dragons-hollow': dragonsHollow(),
     'spire-far': spireFar(),
     'old-hearth': oldHearth(),
+    'warm-crack': warmCrack(),
   };
 }

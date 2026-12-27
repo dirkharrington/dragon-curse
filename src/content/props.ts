@@ -442,4 +442,5 @@ export const PROPS: readonly PropEntry[] = [
   { ...OPEN, id: 'dragons-hollow', width: 7, height: 3, solid: ['.......', '.......', '.......'] },
   { ...SOLID, id: 'spire-far', width: 4, height: 1, solid: ['####'] },
   { ...SOLID, id: 'old-hearth', width: 2, height: 1, solid: ['##'] },
+  { ...HANGING, id: 'warm-crack' },
 ];

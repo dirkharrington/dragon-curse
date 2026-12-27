@@ -1,0 +1,39 @@
+id: sefas-house
+name: Sefa's House
+music: warm-valley
+ground: |2
+  #############
+  #############
+  #___________#
+  #___________#
+  #___________#
+  #___________#
+  #___________#
+  #___________#
+  #___________#
+  ######_######
+props: |2
+  .............
+  .............
+  .....k.......
+  .............
+  .............
+  .............
+  ......s......
+  .............
+  .p.........p.
+  ......m......
+place:
+  - { prop: hearth, at: [2, 2] }
+  - { prop: bookshelf, at: [8, 2] }
+  - { prop: table, at: [5, 5] }
+  - { prop: bed, at: [11, 2] }
+people:
+  - { id: sefa, sprite: sefa, at: [4, 4], script: sefa, when: '!maud-left' }
+exits:
+  - { at: [6, 9], to: [warm-valley, 20, 10, down] }
+spots:
+  - { id: sefas-books-0, at: [8, 2], on: search, script: sefas-books }
+  - { id: sefas-books-1, at: [9, 2], on: search, script: sefas-books }
+  - { id: sefas-table-0, at: [5, 5], on: search, script: sefas-table }
+  - { id: sefas-table-1, at: [6, 5], on: search, script: sefas-table }

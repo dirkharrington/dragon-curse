@@ -1,0 +1,187 @@
+id: peak-one
+name: The Keepers' Stair
+music: halls
+ground: |2
+  55555555555555555555555555555555555555555555555555
+  55555555555555555555555555555555555555555555555555
+  55555555555555555555555555555555555555555555555555
+  55555555555555555555555555555555555555555555555555
+  55555555555555555444444444444444555555555555555555
+  55555555555555555444444444444444555555555555555555
+  55555555555555555444444444444444555555555555555555
+  55555555555555555444444444444444555555555555555555
+  55555555555555555444444444444444555555555555555555
+  55555555555555555444444444444444555555555555555555
+  55555555555555555444444444444444555555555555555555
+  55555555555555555555555545555555555555555555555555
+  55555555555555555555555545555555555555555555555555
+  55555555555555555555555545555555555555555555555555
+  55444444444555444444444444444444444455544444444455
+  55444444444555444444444444444444444455544444444455
+  55444444444555444444444444444444444455544444444455
+  55444444444555444444444444444444444455544444444455
+  55444444444555444444444444444444444455544444444455
+  55444444444555444444444444444444444455544444444455
+  55444444444555444444444444444444444455544444444455
+  55444444444555444444444444444444444455544444444455
+  55444444444555444444444444444444444455544444444455
+  55444444444555444444444444444444444455544444444455
+  55555445555555444444444444444444444455555554455555
+  55555445555555444444444444444444444455555554455555
+  55555445555555555555555544555555555555555554455555
+  55555445555555555555555544555555555225555554455555
+  55555445555555555555555544555555555225555554455555
+  55444444445555555555555544555555555225544444444455
+  55444444445555555555555544555555555225544444444455
+  55444444445555554444444444444444455225544444444455
+  55444444445555554444444444444444455225544444444455
+  55444444445555554444444444444444455225544444444455
+  55444444445555554444444444444444455225544444444455
+  55444444444444444444444444444444444444444444444455
+  55444444444444444444444444444444444444444444444455
+  55444444445555554444444444444444455225544444444455
+  55444444445555554444444444444444455225544444444455
+  55444444445555554444444444444444455225544444444455
+  55555555555555555555555544555555555225544444444455
+  55555555555555555555555544555555555225555555555555
+  55555555555555555555555544555555555225555555555555
+  55555555555555555555555544555555555555555555555555
+  55555555555555555555555544555555555555555555555555
+props: |2
+  ..................................................
+  ..................................................
+  ..................................................
+  ..................................................
+  .................{.............{..................
+  ..................................................
+  ..................................................
+  ..................................................
+  ..................................................
+  ..................................................
+  .................{.............{..................
+  ..................................................
+  ..................................................
+  ..................................................
+  ..{.......{...{....................{...{.......{..
+  ..................................................
+  ..................................................
+  ..................................................
+  ..................................................
+  ..................................................
+  ..................................................
+  ..................}............}..................
+  ..................................................
+  ..{.......{............................{.......{..
+  ..................................................
+  ..............{....................{..............
+  ..................................................
+  ..................................................
+  ..................................................
+  ..{......{.............................{.......{..
+  ..................................................
+  ................{...............{.................
+  ..................................................
+  ..................................................
+  ..................................................
+  ..................................................
+  ..................................................
+  ..................................................
+  ..................................................
+  ..{......{......{...............{.................
+  .......................................{.......{..
+  ..................................................
+  ..................................................
+  ..................................................
+  ..................................................
+zones:
+  keeper-floor: peak-upper
+place:
+  - { prop: felt-slippers, at: [17, 30] }
+  - { prop: felt-slippers, at: [20, 30] }
+  - { prop: felt-slippers, at: [28, 30] }
+  - { prop: felt-slippers, at: [31, 30] }
+  - { prop: keeper-statue, at: [20, 34] }
+  - { prop: keeper-statue, at: [29, 34] }
+  - { prop: bell-moor, at: [17, 17] }
+  - { prop: bell-fern, at: [19, 18] }
+  - { prop: bell-salt, at: [21, 17] }
+  - { prop: bell-amber, at: [28, 17] }
+  - { prop: bell-rose, at: [30, 18] }
+  - { prop: listening-door, at: [24, 12], when: '!stair-open' }
+  - { prop: listening-door-open, at: [24, 12], when: stair-open }
+  - { prop: sign-amber-lit, at: [21, 13], when: stair-1 }
+  - { prop: sign-salt-lit, at: [22, 13], when: stair-2 }
+  - { prop: sign-moor-lit, at: [23, 13], when: stair-open }
+  - { prop: stairs-up, at: [24, 5] }
+  - { prop: keeper-statue, at: [19, 6] }
+  - { prop: chest, at: [29, 6], when: '!peak-chest-one' }
+  - { prop: chest-open, at: [29, 6], when: peak-chest-one }
+  - { prop: keepers-bunks, at: [3, 29] }
+  - { prop: keepers-bunks, at: [6, 29] }
+  - { prop: keepers-bunks, at: [3, 33] }
+  - { prop: keepers-bunks, at: [6, 33] }
+  - { prop: table, at: [4, 37] }
+  - { prop: keepers-oven, at: [3, 14], when: '!recipe-hearth' }
+  - { prop: keepers-oven-warm, at: [3, 14], when: recipe-hearth }
+  - { prop: feeding-bowl, at: [7, 17] }
+  - { prop: sluice-wheel, at: [8, 21], when: '!sluice-stair' }
+  - { prop: sluice-wheel-turned, at: [8, 21], when: sluice-stair }
+  - { prop: lava-flow, at: [35, 35], when: '!sluice-stair' }
+  - { prop: lava-crust, at: [35, 35], when: sluice-stair }
+  - { prop: keepers-relief, at: [42, 28] }
+  - { prop: chest, at: [46, 16], when: '!peak-chest-two' }
+  - { prop: chest-open, at: [46, 16], when: peak-chest-two }
+  - { prop: listening-pipe, at: [41, 13] }
+  - { prop: bookshelf, at: [43, 14] }
+exits:
+  - { at: [24, 44], to: [ash-slopes, 27, 8, down] }
+  - { at: [25, 44], to: [ash-slopes, 27, 8, down] }
+spots:
+  - { id: slippers-0a, at: [17, 30], on: search, script: slippers }
+  - { id: slippers-0b, at: [18, 30], on: search, script: slippers }
+  - { id: slippers-1a, at: [20, 30], on: search, script: slippers }
+  - { id: slippers-1b, at: [21, 30], on: search, script: slippers }
+  - { id: slippers-2a, at: [28, 30], on: search, script: warm-slippers }
+  - { id: slippers-2b, at: [29, 30], on: search, script: warm-slippers }
+  - { id: slippers-3a, at: [31, 30], on: search, script: slippers }
+  - { id: slippers-3b, at: [32, 30], on: search, script: slippers }
+  - { id: statue-west, at: [20, 34], on: search, script: keeper-statue }
+  - { id: statue-east, at: [29, 34], on: search, script: keeper-statue }
+  - { id: stair-moor, at: [17, 17], on: search, script: stair-moor }
+  - { id: stair-fern, at: [19, 18], on: search, script: stair-fern }
+  - { id: stair-salt, at: [21, 17], on: search, script: stair-salt }
+  - { id: stair-amber, at: [28, 17], on: search, script: stair-amber }
+  - { id: stair-rose, at: [30, 18], on: search, script: stair-rose }
+  - { id: stair-door, at: [24, 12], on: search, script: stair-door, when: '!stair-open' }
+  - { id: stair-places-0, at: [21, 13], on: search, script: stair-places }
+  - { id: stair-places-1, at: [22, 13], on: search, script: stair-places }
+  - { id: stair-places-2, at: [23, 13], on: search, script: stair-places }
+  - { id: stair-up, at: [24, 5], on: touch, script: stair-up }
+  - { id: statue-top, at: [19, 6], on: search, script: keeper-statue-old }
+  - { id: peak-chest-one, at: [29, 6], on: search, script: peak-chest-one, when: '!peak-chest-one' }
+  - { id: bunks-0a, at: [3, 29], on: search, script: keepers-bunks }
+  - { id: bunks-0b, at: [4, 29], on: search, script: keepers-bunks }
+  - { id: bunks-1a, at: [6, 29], on: search, script: keepers-bunks }
+  - { id: bunks-1b, at: [7, 29], on: search, script: keepers-bunks }
+  - { id: bunks-2a, at: [3, 33], on: search, script: keepers-bunks }
+  - { id: bunks-2b, at: [4, 33], on: search, script: keepers-bunks }
+  - { id: bunks-3a, at: [6, 33], on: search, script: keepers-bunks }
+  - { id: bunks-3b, at: [7, 33], on: search, script: keepers-bunks }
+  - { id: bunk-table-0, at: [4, 37], on: search, script: bunk-table }
+  - { id: bunk-table-1, at: [5, 37], on: search, script: bunk-table }
+  - { id: keepers-oven-0, at: [3, 14], on: search, script: keepers-oven }
+  - { id: keepers-oven-1, at: [4, 14], on: search, script: keepers-oven }
+  - { id: feeding-bowl-0, at: [7, 17], on: search, script: feeding-bowl }
+  - { id: feeding-bowl-1, at: [8, 17], on: search, script: feeding-bowl }
+  - { id: sluice-stair, at: [8, 21], on: search, script: sluice-stair }
+  - { id: relief-0, at: [42, 28], on: search, script: relief }
+  - { id: relief-1, at: [43, 28], on: search, script: relief }
+  - { id: relief-2, at: [44, 28], on: search, script: relief }
+  - { id: peak-chest-two, at: [46, 16], on: search, script: peak-chest-two, when: '!peak-chest-two' }
+  - { id: pipe-one, at: [41, 13], on: search, script: pipe-one }
+  - { id: keepers-books-0, at: [43, 14], on: search, script: keepers-books }
+  - { id: keepers-books-1, at: [44, 14], on: search, script: keepers-books }
+  - { id: halls-first-0, at: [24, 38], on: touch, script: halls-first, when: '!saw-halls' }
+  - { id: halls-first-1, at: [25, 38], on: touch, script: halls-first, when: '!saw-halls' }
+  - { id: halls-first-2, at: [24, 37], on: touch, script: halls-first, when: '!saw-halls' }
+  - { id: halls-first-3, at: [25, 37], on: touch, script: halls-first, when: '!saw-halls' }

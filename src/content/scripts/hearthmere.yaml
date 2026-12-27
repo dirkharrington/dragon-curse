@@ -279,33 +279,53 @@ inn-books:
   - '"...and the wizard Vezarin was banished from the court, for asking a question that no one would repeat."'
 
 maud:
-  - if: '!met-maud'
+  - if: stone-asked
     then:
-      - Elder Maud: "Come closer, child. My eyes are older than the village."
-      - Elder Maud: "I was six when the last dragon crossed the valley. The snow melted under its shadow."
-      - Elder Maud: "People will tell you it roared. It did not. It sang one note, over and over."
-      - Elder Maud: "I have wondered all my life if that was a name."
-      - set: met-maud
-    else:
-      - if: [flowers-laid, '!maud-thanked']
+      - Rowan holds out the letter. She has recognised the handwriting before she has touched it.
+      - wait: 1200
+      - She reads it. It's only one line. She reads it for a long time.
+      - Elder Maud: "'It is your move.' ...We were playing draughts. The evening that she left."
+      - wait: 900
+      - Elder Maud: "Seventy-six years old, and I have spent fifty of them being angry with a stone."
+      - take: sefas-letter
+      - if: '!maud-thanked'
         then:
-          - Elder Maud: "You smell of dawnbells. ...Then it is done."
-          - wait: 900
-          - Elder Maud: "She was my sister. I am the one who scratched it out. We were all so angry, and I had the best hands."
-          - Elder Maud: "This was hers. It gives only one note. Take it out into the world again."
+          - Elder Maud: "This was hers. It gives only one note. Take it with you. It has been in a drawer for long enough."
           - sound: item
           - { give: silver-bell, once: maud-thanked }
+      - Elder Maud: "Hand me my chisel. No. The SMALL one. I have to stop on the way."
+      - Osric: "It's a long climb, ma'am. It's all snow, and then it's all fire."
+      - Elder Maud: "Young man, I have been to market in February."
+      - She is out of the door before you are.
+      - set: maud-left
+    else:
+      - if: '!met-maud'
+        then:
+          - Elder Maud: "Come closer, child. My eyes are older than the village."
+          - Elder Maud: "I was six when the last dragon crossed the valley. The snow melted under its shadow."
+          - Elder Maud: "People will tell you it roared. It did not. It sang one note, over and over."
+          - Elder Maud: "I have wondered all my life if that was a name."
+          - set: met-maud
         else:
-          - Elder Maud: "Listen more than you speak on the road, {hero}. Even to things with teeth."
-          - if: beat-gnawbrand
+          - if: [flowers-laid, '!maud-thanked']
             then:
-              - Elder Maud: "A letter, burned into its side? Then somebody wrote on it."
-              - Elder Maud: "To write on a living thing, child, you must first take away what was written there."
-              - if: '!flowers-asked'
+              - Elder Maud: "You smell of dawnbells. ...Then it is done."
+              - wait: 900
+              - Elder Maud: "She was my sister. I am the one who scratched it out. We were all so angry, and I had the best hands."
+              - Elder Maud: "This was hers. It gives only one note. Take it out into the world again."
+              - sound: item
+              - { give: silver-bell, once: maud-thanked }
+            else:
+              - Elder Maud: "Listen more than you speak on the road, {hero}. Even to things with teeth."
+              - if: beat-gnawbrand
                 then:
-                  - Elder Maud: "...You were in the barrow. Then you have seen the stone without a name."
-                  - Elder Maud: "I am too old for ladders. Dawnbells grow in the northern hills of the Vale. Would you lay some there, and not ask me why?"
-                  - set: flowers-asked
+                  - Elder Maud: "A letter, burned into its side? Then somebody wrote on it."
+                  - Elder Maud: "To write on a living thing, child, you must first take away what was written there."
+                  - if: '!flowers-asked'
+                    then:
+                      - Elder Maud: "...You were in the barrow. Then you have seen the stone without a name."
+                      - Elder Maud: "I am too old for ladders. Dawnbells grow in the northern hills of the Vale. Would you lay some there, and not ask me why?"
+                      - set: flowers-asked
 
 maud-books:
   - Recipes, weather diaries and a pressed flower from fifty summers ago.

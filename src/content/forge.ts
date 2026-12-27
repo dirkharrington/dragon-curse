@@ -99,6 +99,14 @@ export const FORGE: ForgeBook = {
       price: { gold: 340, materials: { 'frost-glass': 2, heartwood: 1, sunsteel: 1 } },
       recipe: 'recipe-echo',
     },
+    {
+      id: 'hearth',
+      name: 'Hearth',
+      description: 'Lit from the inside, with the door shut. Every round, a little health comes back. One piece is enough.',
+      slots: WORN,
+      price: { gold: 380, materials: { 'ember-glass': 2, heartwood: 1, sunsteel: 1 } },
+      recipe: 'recipe-hearth',
+    },
   ],
   marks: {
     weapon: { name: 'First Word', description: 'The first blow of a battle is always a critical hit.' },

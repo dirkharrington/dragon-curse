@@ -27,7 +27,7 @@ place:
   - { prop: bed, at: [9, 3] }
   - { prop: table, at: [2, 5] }
 people:
-  - { id: maud, sprite: maud, at: [7, 4], script: maud }
+  - { id: maud, sprite: maud, at: [7, 4], script: maud, when: '!maud-left' }
 exits:
   - { at: [5, 7], to: [hearthmere, 6, 18, down] }
 spots:

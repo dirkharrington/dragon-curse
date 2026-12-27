@@ -115,6 +115,14 @@ export const CHARACTERS: readonly Character[] = [
   { name: 'Fisher', sprite: 'fisher', about: 'One of those who go out on the ice, when there is any.' },
   { name: 'Isvarra', sprite: 'isvarra', about: 'The healer of Frostgate. Went up into the ice forty years ago, only for a while.' },
   { name: 'Signe', sprite: 'signe', about: "Isvarra's daughter. Nine, and she has thought about it." },
+  // The last camp, and the valley behind the mountain
+  { name: 'Sigge', sprite: 'sigge', about: 'Sells umbrellas below a mountain that rains ash. Has sold two.' },
+  { name: 'Hadda', sprite: 'hadda', about: 'A smith who moved to where the fire is free.' },
+  { name: 'Quill', sprite: 'quill', about: 'Has perfect pitch. It is not his fault.' },
+  { name: 'Ottilie', sprite: 'ottilie', about: 'Paints the mountain, in eleven colours. They have all turned grey.' },
+  { name: 'Sefa', sprite: 'sefa', about: "The last of the dragonkeepers. Maud's elder sister." },
+  { name: 'Ansel', sprite: 'ansel', about: 'Grows cabbages in warm ground. Three crops a year. Three.' },
+  { name: 'Linde', sprite: 'linde', about: 'Ten, and the watch. Knows all the signals.' },
   { name: 'Mother Bramble', sprite: null, about: 'The oldest tree in Thornwood. Every name in the village was whispered to her first.' },
   { name: 'Vezarin', sprite: null, about: 'A wizard with very good manners. So far, only a voice.' },
 ];

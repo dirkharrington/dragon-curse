@@ -1,0 +1,198 @@
+id: ash-slopes
+name: The Slopes of Ashen Peak
+music: ash
+weather: ash
+ground: |2
+  3333333333333333333333333333333333333333333333333333333333
+  3333333333333333333333333333333333333333333333333333333333
+  3333333333333333333333333333333333333333333333333333333333
+  3333333333333333333333333333333333333333333333333333333333
+  3333333333333333333333333333333333333333333333333333333333
+  3333333333333333333333333333333333333333333333333333333333
+  3333333333333333333333333YYYYY33333333333333YYYYY333333333
+  33333333YY33333333YYYY333YYYYY33333YYYY333YYYYYYYYYY333333
+  33333YYYYYYYYYYYYYYYYYYYYYY66YYYYYYYYYYYYYYYYYYYYYYYY33333
+  3333YYYYYYYYYYYYYYYYYYYYYYY66YYYYYYYYYYYYYYYYYYYYYYYYY3333
+  333YYYYYYYYYYYY7777777YYYYY66YYYYYY777777YYYYYYYYYYYYY3333
+  333YYYYYYYYYY7777777777YYYY66YYYY7777777777YYYYYYYYYYY3333
+  333YYYYYYYYYY7777777777YYY666YYYY7777777777YYYYYYYYYYY3333
+  333YYYYYYYYYYYY777777YYYY666YYYYYYY777777YYYYYYYYYYYY33333
+  3333YYYYYYYYYY6666666666666YYYYYYYYYYYYYYYYYYYYYYYYY333333
+  33333YYYYYYYYY666666666666YYYYYYYYYYYYYYYYYYYYYYYY33333333
+  33333333YY33YY66Y3YYYYYYYYYYYYYYYYYYYY333YYYYY333333333333
+  333333333333YY66Y333333333333333333333333YYYYY333333333333
+  3322222222222266222222222222222222222222222YY2222222222233
+  33222222222222YY222222222222222222222222222YY2222222222233
+  333333YYYY33YY66Y3333333333Y3333333333333YYYYY33YYYYY33333
+  3333YYYYYYYYYY66YYYYYYYYYYYYYYYYYYYYYYYY3YYYYYYYYYYYYY3333
+  333YYYYYYYYYYY66YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY333
+  333YYYYYYYYYYY66YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY333
+  33YYYYYYYYYYYY66YYYY333YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY33
+  33YYYYYYYYYYYY66YYYY333Y7777777777333YYYYYYYY77777YYYYYY33
+  33YYYYYYY7777766YYYYYYY77777777777333YYYYYY77777777YYYYY33
+  33YYYYY7777777667YYYYYY77777777777333YYYYYY77777777YYYYY33
+  333YYYY7777777667YYYYYYYY7777777777YYYYYYYYY777777YYYYYY33
+  333YYYYYY7777766YYYYYYYYYYYYY77YYYYYYYYYYYYYYYYYYYYYYYY333
+  3333YYYYYYYYYY66666666666666666666666666666666YYYYYYYY3333
+  33333YYYYYY3YY6666666666666666666666666666666633YYYY333333
+  333333333333333YYYYYYYYYYYYY66YYYYYYYYY3333333333333333333
+  33333333333333333333333333YY66Y333333333333333333333333333
+  33333333333333333333333333YY66Y333333333333333333333333333
+  3322222222222222222222222222662222222222222222222222222233
+  3322222222222222222222222222YY2222222222222222222222222233
+  33333YYYYYY333333333333333YY66Y333333333333333333333333333
+  3333YYYYYYYY33333YYYYYYYYYYY66YYYYYYYYY3333333333333333333
+  333YYYYYYYYYYYYYYYYYYYYYYYYY66YYYYYYYYYYYYY3333YYYY3333333
+  33YYYYYYYYYYYYYYYYYYYYYYYYYY66YYYYYY333YYYYYYYYYYYYYY33333
+  33YYYY7777YYYYYYYY3333YYYYYY66YYYYYY3337777YYYYYYYYYYY3333
+  33YYY777777YYYYY77333377YYYY66YYYYY7333777777YYYYYYYYYY333
+  33YYY777777YYY777777777777YY66YYYYY7777777777YYYYYYYYYY333
+  333YYY7777YYYY6666666666666666YYYYYYY777777YYYYYYYYYYYY333
+  3333YYYYYYYYYY6666666666666666YYYYYYYYYYYYYYYYYYYYYYYYY333
+  333333YYYYY33YYYYYYYYYYYYYYY66YYYYYYYYYYYYY3YYYYYYYYYY3333
+  33333333333333333YYYYYYYYYYY66YYYYYYYYY333333YYYYYYYY33333
+  33333333333333333333333333YY66YY33333333333333YYYYYY333333
+  33333333333333333333333333YY66YY33333333333333333333333333
+  33333333333333333333333333YY66YY33333333333333333333333333
+  33333333333333333333333333YY66YY33333333333333333333333333
+  33333333333333333333333333YY66YY33333333333333333333333333
+  33333333333333333333333333YY66YY33333333333333333333333333
+props: |2
+  ..........................................................
+  ..........................................................
+  ..........................................................
+  ..........................................................
+  ..........................................................
+  ..........................................................
+  ..........................................................
+  .....................................'....................
+  .........".........................:.....".....`..`.......
+  ...........................................:........`.....
+  ...'............'.........................................
+  ................:.......................'.................
+  ............"....'...................'....................
+  ..................................@.......................
+  .....@.'...................:.........."...................
+  ..........."..............:.".............................
+  ............::............................................
+  ..........................................................
+  ..........................................................
+  ..........................................................
+  ..........................................................
+  ..........@....................................@.@........
+  .................'...'..........."...........:............
+  .............:......::..."........."."....................
+  ...........'....."...........@...@............."......"...
+  ..........................'...............................
+  ...........":.....................................:....'..
+  ................................".............'...........
+  .........:............."....'............"................
+  ............"................:..................@.........
+  .......:..................................................
+  ..........................................................
+  ...........................:..............................
+  ..........................................................
+  ..........................................................
+  ..........................................................
+  ..........................................................
+  ..........................................................
+  .....'...................'................................
+  ...........:..............................................
+  .............:............"..................'............
+  ................................"..'......................
+  ....................................................'.....
+  ........................................:.................
+  ......"..@.......................".....:".'...............
+  ......................................@.:.................
+  ........'................:...................'............
+  ...................@."..............:.".........@.........
+  ..............................."..........................
+  ..........................................................
+  ..........................................................
+  ..........................................................
+  ..........................................................
+  ..........................................................
+zones:
+  ash: ash-slopes
+  ash-fall: ash-slopes
+place:
+  - { prop: lava-flow, at: [28, 35], when: '!sluice-one' }
+  - { prop: lava-crust, at: [28, 35], when: sluice-one }
+  - { prop: lava-flow, at: [14, 18], when: '!sluice-two' }
+  - { prop: lava-crust, at: [14, 18], when: sluice-two }
+  - { prop: lava-flow, at: [43, 18], when: '!sluice-three' }
+  - { prop: lava-crust, at: [43, 18], when: sluice-three }
+  - { prop: sluice-wheel, at: [6, 41], when: '!sluice-one' }
+  - { prop: sluice-wheel-turned, at: [6, 41], when: sluice-one }
+  - { prop: sluice-wheel, at: [50, 24], when: '!sluice-two' }
+  - { prop: sluice-wheel-turned, at: [50, 24], when: sluice-two }
+  - { prop: sluice-wheel, at: [43, 14], when: '!sluice-three' }
+  - { prop: sluice-wheel-turned, at: [43, 14], when: sluice-three }
+  - { prop: keepers-gate, at: [25, 6], when: '!gate-open' }
+  - { prop: keepers-gate-open, at: [25, 6], when: gate-open }
+  - { prop: sign-moor, at: [22, 7], when: '!gate-1' }
+  - { prop: sign-moor-lit, at: [22, 7], when: gate-1 }
+  - { prop: sign-fern, at: [23, 7], when: '!gate-2' }
+  - { prop: sign-fern-lit, at: [23, 7], when: gate-2 }
+  - { prop: sign-amber, at: [24, 7], when: '!gate-open' }
+  - { prop: sign-amber-lit, at: [24, 7], when: gate-open }
+  - { prop: bell-moor, at: [19, 9] }
+  - { prop: bell-fern, at: [21, 10] }
+  - { prop: bell-salt, at: [23, 10] }
+  - { prop: bell-amber, at: [32, 10] }
+  - { prop: bell-rose, at: [34, 10] }
+  - { prop: hot-spring, at: [5, 24] }
+  - { prop: cinder-rose, at: [52, 29], when: '!has-cinder-rose' }
+  - { prop: chest, at: [51, 45], when: '!slopes-chest-one' }
+  - { prop: chest-open, at: [51, 45], when: slopes-chest-one }
+  - { prop: chest, at: [36, 29], when: '!slopes-chest-two' }
+  - { prop: chest-open, at: [36, 29], when: slopes-chest-two }
+  - { prop: chest, at: [7, 11], when: '!slopes-chest-three' }
+  - { prop: chest-open, at: [7, 11], when: slopes-chest-three }
+  - { prop: cabbage, at: [49, 11], when: '!warm-valley' }
+  - { prop: warm-crack, at: [50, 6] }
+exits:
+  - { at: [27, 6], to: [peak-one, 24, 40, up] }
+  - { at: [28, 53], to: [last-camp, 16, 1, down] }
+  - { at: [29, 53], to: [last-camp, 17, 1, down] }
+  - { at: [27, 53], to: [last-camp, 16, 1, down] }
+  - { at: [26, 53], to: [last-camp, 16, 1, down] }
+  - { at: [30, 53], to: [last-camp, 17, 1, down] }
+  - { at: [31, 53], to: [last-camp, 17, 1, down] }
+spots:
+  - { id: sluice-one, at: [6, 41], on: search, script: sluice-one }
+  - { id: sluice-two, at: [50, 24], on: search, script: sluice-two }
+  - { id: sluice-three, at: [43, 14], on: search, script: sluice-three }
+  - { id: keepers-gate-25, at: [25, 7], on: search, script: keepers-gate, when: '!gate-open' }
+  - { id: keepers-gate-26, at: [26, 7], on: search, script: keepers-gate, when: '!gate-open' }
+  - { id: keepers-gate-27, at: [27, 7], on: search, script: keepers-gate, when: '!gate-open' }
+  - { id: keepers-gate-28, at: [28, 7], on: search, script: keepers-gate, when: '!gate-open' }
+  - { id: keepers-gate-29, at: [29, 7], on: search, script: keepers-gate, when: '!gate-open' }
+  - { id: gate-signs-0, at: [22, 7], on: search, script: gate-signs }
+  - { id: gate-signs-1, at: [23, 7], on: search, script: gate-signs }
+  - { id: gate-signs-2, at: [24, 7], on: search, script: gate-signs }
+  - { id: gate-moor, at: [19, 9], on: search, script: gate-moor }
+  - { id: gate-fern, at: [21, 10], on: search, script: gate-fern }
+  - { id: gate-salt, at: [23, 10], on: search, script: gate-salt }
+  - { id: gate-amber, at: [32, 10], on: search, script: gate-amber }
+  - { id: gate-rose, at: [34, 10], on: search, script: gate-rose }
+  - { id: hot-spring-0, at: [5, 25], on: search, script: hot-spring }
+  - { id: hot-spring-1, at: [6, 25], on: search, script: hot-spring }
+  - { id: hot-spring-2, at: [7, 25], on: search, script: hot-spring }
+  - { id: hot-spring-3, at: [8, 25], on: search, script: hot-spring }
+  - { id: cinder-rose, at: [52, 29], on: search, script: cinder-rose, when: '!has-cinder-rose' }
+  - { id: slopes-chest-one, at: [51, 45], on: search, script: slopes-chest-one, when: '!slopes-chest-one' }
+  - { id: slopes-chest-two, at: [36, 29], on: search, script: slopes-chest-two, when: '!slopes-chest-two' }
+  - { id: slopes-chest-three, at: [7, 11], on: search, script: slopes-chest-three, when: '!slopes-chest-three' }
+  - { id: green-leaf, at: [49, 11], on: search, script: green-leaf, when: '!warm-valley' }
+  - { id: warm-crack, at: [50, 6], on: search, script: warm-crack }
+  - { id: slopes-first-0, at: [28, 48], on: touch, script: slopes-first, when: '!saw-slopes' }
+  - { id: slopes-first-1, at: [29, 48], on: touch, script: slopes-first, when: '!saw-slopes' }
+  - { id: slopes-first-2, at: [27, 48], on: touch, script: slopes-first, when: '!saw-slopes' }
+  - { id: slopes-first-3, at: [26, 48], on: touch, script: slopes-first, when: '!saw-slopes' }
+  - { id: slopes-first-4, at: [30, 48], on: touch, script: slopes-first, when: '!saw-slopes' }
+  - { id: slopes-first-5, at: [31, 48], on: touch, script: slopes-first, when: '!saw-slopes' }
+  - { id: gate-first-0, at: [27, 11], on: touch, script: gate-first, when: '!saw-gate' }
+  - { id: gate-first-1, at: [28, 11], on: touch, script: gate-first, when: '!saw-gate' }
+  - { id: gate-first-2, at: [26, 11], on: touch, script: gate-first, when: '!saw-gate' }
+  - { id: gate-first-3, at: [29, 11], on: touch, script: gate-first, when: '!saw-gate' }

@@ -129,7 +129,11 @@ barrow-stone-right:
           - sound: shrine
           - It is always night down here. They open all the same.
     else:
-      - This name has been scratched out with great care. Someone brings flowers here all the same.
+      - if: maud-left
+        then:
+          - '"SEFA," it says. The cuts are fresh, and very even. It may be the only grave in the Vale whose owner has complained about it.'
+        else:
+          - This name has been scratched out with great care. Someone brings flowers here all the same.
 
 barrow-chest-potion:
   - sound: chest

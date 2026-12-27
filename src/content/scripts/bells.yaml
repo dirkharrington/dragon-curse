@@ -1,0 +1,632 @@
+# The bells of the dragonkeepers. Every door listens for its own tune. A right note lights the next plate beside
+# the door, and a wrong one puts all of them out again, so that it can also be solved without a sound.
+
+gate-moor:
+  - sound: bell-moor
+  - if: '!knows-moor'
+    then:
+      - A brown bell. Round the rim, in old letters, runs its name. MOOR. It's the deepest of the five.
+      - set: knows-moor
+  - if: '!gate-open'
+    then:
+      - if: gate-2
+        then:
+          - clear: gate-1
+          - clear: gate-2
+          - set: gate-1
+        else:
+          - if: gate-1
+            then:
+              - clear: gate-1
+              - set: gate-1
+            else:
+              - set: gate-1
+
+gate-fern:
+  - sound: bell-fern
+  - if: '!knows-fern'
+    then:
+      - A green bell. Round the rim, in old letters, runs its name. FERN. It's the second from the bottom.
+      - set: knows-fern
+  - if: '!gate-open'
+    then:
+      - if: gate-2
+        then:
+          - wait: 500
+          - sound: no-effect
+          - clear: gate-1
+          - clear: gate-2
+        else:
+          - if: gate-1
+            then:
+              - set: gate-2
+
+gate-salt:
+  - sound: bell-salt
+  - if: '!knows-salt'
+    then:
+      - A white bell. Round the rim, in old letters, runs its name. SALT. It's the one in the middle.
+      - set: knows-salt
+  - if: '!gate-open'
+    then:
+      - if: gate-2
+        then:
+          - wait: 500
+          - sound: no-effect
+          - clear: gate-1
+          - clear: gate-2
+        else:
+          - if: gate-1
+            then:
+              - wait: 500
+              - sound: no-effect
+              - clear: gate-1
+
+gate-amber:
+  - sound: bell-amber
+  - if: '!knows-amber'
+    then:
+      - A gold bell. Round the rim, in old letters, runs its name. AMBER. It's the second from the top.
+      - set: knows-amber
+  - if: '!gate-open'
+    then:
+      - if: gate-2
+        then:
+          - wait: 1000
+          - sound: door
+          - shake: 700
+          - set: gate-open
+          - The gate opens. It doesn't creak. It looks as if it had only been waiting to be asked properly.
+          - wait: 700
+          - sound: dragon-line
+          - wait: 3600
+          - Up there it was quiet for a moment, before it began again.
+          - Wren: "It heard that."
+        else:
+          - if: gate-1
+            then:
+              - wait: 500
+              - sound: no-effect
+              - clear: gate-1
+
+gate-rose:
+  - sound: bell-rose
+  - if: '!knows-rose'
+    then:
+      - A red bell. Round the rim, in old letters, runs its name. ROSE. It's the smallest of the five, and the highest.
+      - set: knows-rose
+  - if: '!gate-open'
+    then:
+      - if: gate-2
+        then:
+          - wait: 500
+          - sound: no-effect
+          - clear: gate-1
+          - clear: gate-2
+        else:
+          - if: gate-1
+            then:
+              - wait: 500
+              - sound: no-effect
+              - clear: gate-1
+
+stair-moor:
+  - sound: bell-moor
+  - if: '!knows-moor'
+    then:
+      - A brown bell. Round the rim, in old letters, runs its name. MOOR. It's the deepest of the five.
+      - set: knows-moor
+  - if: '!stair-open'
+    then:
+      - if: stair-2
+        then:
+          - wait: 1000
+          - sound: stone
+          - set: stair-open
+          - The door slides into the wall.
+          - sound: dragon-line
+          - wait: 3600
+          - It tries again, and it's wrong in the same place. But it isn't as loud as before. One doesn't sing so loudly when one is listening at the same time.
+        else:
+          - if: stair-1
+            then:
+              - wait: 500
+              - sound: no-effect
+              - clear: stair-1
+
+stair-fern:
+  - sound: bell-fern
+  - if: '!knows-fern'
+    then:
+      - A green bell. Round the rim, in old letters, runs its name. FERN. It's the second from the bottom.
+      - set: knows-fern
+  - if: '!stair-open'
+    then:
+      - if: stair-2
+        then:
+          - wait: 500
+          - sound: no-effect
+          - clear: stair-1
+          - clear: stair-2
+        else:
+          - if: stair-1
+            then:
+              - wait: 500
+              - sound: no-effect
+              - clear: stair-1
+
+stair-salt:
+  - sound: bell-salt
+  - if: '!knows-salt'
+    then:
+      - A white bell. Round the rim, in old letters, runs its name. SALT. It's the one in the middle.
+      - set: knows-salt
+  - if: '!stair-open'
+    then:
+      - if: stair-2
+        then:
+          - wait: 500
+          - sound: no-effect
+          - clear: stair-1
+          - clear: stair-2
+        else:
+          - if: stair-1
+            then:
+              - set: stair-2
+
+stair-amber:
+  - sound: bell-amber
+  - if: '!knows-amber'
+    then:
+      - A gold bell. Round the rim, in old letters, runs its name. AMBER. It's the second from the top.
+      - set: knows-amber
+  - if: '!stair-open'
+    then:
+      - if: stair-2
+        then:
+          - clear: stair-1
+          - clear: stair-2
+          - set: stair-1
+        else:
+          - if: stair-1
+            then:
+              - clear: stair-1
+              - set: stair-1
+            else:
+              - set: stair-1
+
+stair-rose:
+  - sound: bell-rose
+  - if: '!knows-rose'
+    then:
+      - A red bell. Round the rim, in old letters, runs its name. ROSE. It's the smallest of the five, and the highest.
+      - set: knows-rose
+  - if: '!stair-open'
+    then:
+      - if: stair-2
+        then:
+          - wait: 500
+          - sound: no-effect
+          - clear: stair-1
+          - clear: stair-2
+        else:
+          - if: stair-1
+            then:
+              - wait: 500
+              - sound: no-effect
+              - clear: stair-1
+
+halls-moor:
+  - sound: bell-moor
+  - if: '!knows-moor'
+    then:
+      - A brown bell. Round the rim, in old letters, runs its name. MOOR. It's the deepest of the five.
+      - set: knows-moor
+  - if: '!halls-open'
+    then:
+      - if: halls-3
+        then:
+          - clear: halls-1
+          - clear: halls-2
+          - clear: halls-3
+          - set: halls-1
+        else:
+          - if: halls-2
+            then:
+              - clear: halls-1
+              - clear: halls-2
+              - set: halls-1
+            else:
+              - if: halls-1
+                then:
+                  - clear: halls-1
+                  - set: halls-1
+                else:
+                  - set: halls-1
+
+halls-fern:
+  - sound: bell-fern
+  - if: '!knows-fern'
+    then:
+      - A green bell. Round the rim, in old letters, runs its name. FERN. It's the second from the bottom.
+      - set: knows-fern
+  - if: '!halls-open'
+    then:
+      - if: halls-3
+        then:
+          - wait: 500
+          - sound: no-effect
+          - clear: halls-1
+          - clear: halls-2
+          - clear: halls-3
+        else:
+          - if: halls-2
+            then:
+              - wait: 500
+              - sound: no-effect
+              - clear: halls-1
+              - clear: halls-2
+            else:
+              - if: halls-1
+                then:
+                  - set: halls-2
+
+halls-salt:
+  - sound: bell-salt
+  - if: '!knows-salt'
+    then:
+      - A white bell. Round the rim, in old letters, runs its name. SALT. It's the one in the middle.
+      - set: knows-salt
+  - if: '!halls-open'
+    then:
+      - if: halls-3
+        then:
+          - wait: 500
+          - sound: no-effect
+          - clear: halls-1
+          - clear: halls-2
+          - clear: halls-3
+        else:
+          - if: halls-2
+            then:
+              - wait: 500
+              - sound: no-effect
+              - clear: halls-1
+              - clear: halls-2
+            else:
+              - if: halls-1
+                then:
+                  - wait: 500
+                  - sound: no-effect
+                  - clear: halls-1
+
+halls-amber:
+  - sound: bell-amber
+  - if: '!knows-amber'
+    then:
+      - A gold bell. Round the rim, in old letters, runs its name. AMBER. It's the second from the top.
+      - set: knows-amber
+  - if: '!halls-open'
+    then:
+      - if: halls-3
+        then:
+          - wait: 500
+          - sound: no-effect
+          - clear: halls-1
+          - clear: halls-2
+          - clear: halls-3
+        else:
+          - if: halls-2
+            then:
+              - set: halls-3
+            else:
+              - if: halls-1
+                then:
+                  - wait: 500
+                  - sound: no-effect
+                  - clear: halls-1
+
+halls-rose:
+  - sound: bell-rose
+  - if: '!knows-rose'
+    then:
+      - A red bell. Round the rim, in old letters, runs its name. ROSE. It's the smallest of the five, and the highest.
+      - set: knows-rose
+  - if: '!halls-open'
+    then:
+      - if: halls-3
+        then:
+          - wait: 1000
+          - sound: stone
+          - set: halls-open
+          - The door slides into the wall. Above you nothing stirs, for a long time.
+          - wait: 1600
+          - sound: dragon-line
+          - wait: 3600
+          - Wrong. But this time, before the fourth note, it waited.
+        else:
+          - if: halls-2
+            then:
+              - wait: 500
+              - sound: no-effect
+              - clear: halls-1
+              - clear: halls-2
+            else:
+              - if: halls-1
+                then:
+                  - wait: 500
+                  - sound: no-effect
+                  - clear: halls-1
+
+fire-moor:
+  - sound: bell-moor
+  - if: '!knows-moor'
+    then:
+      - A brown bell. Round the rim, in old letters, runs its name. MOOR. It's the deepest of the five.
+      - set: knows-moor
+  - if: '!fire-open'
+    then:
+      - if: fire-6
+        then:
+          - wait: 1200
+          - sound: dragon-line-right
+          - wait: 4800
+          - Seven notes. The bells play them once more by themselves, all the way through, very softly.
+          - sound: stone
+          - set: fire-open
+          - The door slides into the wall. Above you it is quiet.
+          - You wait. It doesn't try again.
+          - Wren: "It's waiting for US."
+        else:
+          - if: fire-5
+            then:
+              - clear: fire-1
+              - clear: fire-2
+              - clear: fire-3
+              - clear: fire-4
+              - clear: fire-5
+              - set: fire-1
+            else:
+              - if: fire-4
+                then:
+                  - clear: fire-1
+                  - clear: fire-2
+                  - clear: fire-3
+                  - clear: fire-4
+                  - set: fire-1
+                else:
+                  - if: fire-3
+                    then:
+                      - clear: fire-1
+                      - clear: fire-2
+                      - clear: fire-3
+                      - set: fire-1
+                    else:
+                      - if: fire-2
+                        then:
+                          - clear: fire-1
+                          - clear: fire-2
+                          - set: fire-1
+                        else:
+                          - if: fire-1
+                            then:
+                              - clear: fire-1
+                              - set: fire-1
+                            else:
+                              - set: fire-1
+
+fire-fern:
+  - sound: bell-fern
+  - if: '!knows-fern'
+    then:
+      - A green bell. Round the rim, in old letters, runs its name. FERN. It's the second from the bottom.
+      - set: knows-fern
+  - if: '!fire-open'
+    then:
+      - if: fire-6
+        then:
+          - wait: 500
+          - sound: no-effect
+          - clear: fire-1
+          - clear: fire-2
+          - clear: fire-3
+          - clear: fire-4
+          - clear: fire-5
+          - clear: fire-6
+        else:
+          - if: fire-5
+            then:
+              - wait: 500
+              - sound: no-effect
+              - clear: fire-1
+              - clear: fire-2
+              - clear: fire-3
+              - clear: fire-4
+              - clear: fire-5
+            else:
+              - if: fire-4
+                then:
+                  - wait: 500
+                  - sound: no-effect
+                  - clear: fire-1
+                  - clear: fire-2
+                  - clear: fire-3
+                  - clear: fire-4
+                else:
+                  - if: fire-3
+                    then:
+                      - wait: 500
+                      - sound: no-effect
+                      - clear: fire-1
+                      - clear: fire-2
+                      - clear: fire-3
+                    else:
+                      - if: fire-2
+                        then:
+                          - wait: 500
+                          - sound: no-effect
+                          - clear: fire-1
+                          - clear: fire-2
+                        else:
+                          - if: fire-1
+                            then:
+                              - set: fire-2
+
+fire-salt:
+  - sound: bell-salt
+  - if: '!knows-salt'
+    then:
+      - A white bell. Round the rim, in old letters, runs its name. SALT. It's the one in the middle.
+      - set: knows-salt
+  - if: '!fire-open'
+    then:
+      - if: fire-6
+        then:
+          - wait: 500
+          - sound: no-effect
+          - clear: fire-1
+          - clear: fire-2
+          - clear: fire-3
+          - clear: fire-4
+          - clear: fire-5
+          - clear: fire-6
+        else:
+          - if: fire-5
+            then:
+              - set: fire-6
+            else:
+              - if: fire-4
+                then:
+                  - wait: 500
+                  - sound: no-effect
+                  - clear: fire-1
+                  - clear: fire-2
+                  - clear: fire-3
+                  - clear: fire-4
+                else:
+                  - if: fire-3
+                    then:
+                      - wait: 500
+                      - sound: no-effect
+                      - clear: fire-1
+                      - clear: fire-2
+                      - clear: fire-3
+                    else:
+                      - if: fire-2
+                        then:
+                          - wait: 500
+                          - sound: no-effect
+                          - clear: fire-1
+                          - clear: fire-2
+                        else:
+                          - if: fire-1
+                            then:
+                              - wait: 500
+                              - sound: no-effect
+                              - clear: fire-1
+
+fire-amber:
+  - sound: bell-amber
+  - if: '!knows-amber'
+    then:
+      - A gold bell. Round the rim, in old letters, runs its name. AMBER. It's the second from the top.
+      - set: knows-amber
+  - if: '!fire-open'
+    then:
+      - if: fire-6
+        then:
+          - wait: 500
+          - sound: no-effect
+          - clear: fire-1
+          - clear: fire-2
+          - clear: fire-3
+          - clear: fire-4
+          - clear: fire-5
+          - clear: fire-6
+        else:
+          - if: fire-5
+            then:
+              - wait: 500
+              - sound: no-effect
+              - clear: fire-1
+              - clear: fire-2
+              - clear: fire-3
+              - clear: fire-4
+              - clear: fire-5
+            else:
+              - if: fire-4
+                then:
+                  - set: fire-5
+                else:
+                  - if: fire-3
+                    then:
+                      - wait: 500
+                      - sound: no-effect
+                      - clear: fire-1
+                      - clear: fire-2
+                      - clear: fire-3
+                    else:
+                      - if: fire-2
+                        then:
+                          - set: fire-3
+                        else:
+                          - if: fire-1
+                            then:
+                              - wait: 500
+                              - sound: no-effect
+                              - clear: fire-1
+
+fire-rose:
+  - sound: bell-rose
+  - if: '!knows-rose'
+    then:
+      - A red bell. Round the rim, in old letters, runs its name. ROSE. It's the smallest of the five, and the highest.
+      - set: knows-rose
+  - if: '!fire-open'
+    then:
+      - if: fire-6
+        then:
+          - wait: 500
+          - sound: no-effect
+          - clear: fire-1
+          - clear: fire-2
+          - clear: fire-3
+          - clear: fire-4
+          - clear: fire-5
+          - clear: fire-6
+        else:
+          - if: fire-5
+            then:
+              - wait: 500
+              - sound: no-effect
+              - clear: fire-1
+              - clear: fire-2
+              - clear: fire-3
+              - clear: fire-4
+              - clear: fire-5
+            else:
+              - if: fire-4
+                then:
+                  - wait: 500
+                  - sound: no-effect
+                  - clear: fire-1
+                  - clear: fire-2
+                  - clear: fire-3
+                  - clear: fire-4
+                else:
+                  - if: fire-3
+                    then:
+                      - set: fire-4
+                    else:
+                      - if: fire-2
+                        then:
+                          - wait: 500
+                          - sound: no-effect
+                          - clear: fire-1
+                          - clear: fire-2
+                        else:
+                          - if: fire-1
+                            then:
+                              - wait: 500
+                              - sound: no-effect
+                              - clear: fire-1

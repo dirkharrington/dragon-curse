@@ -1,0 +1,135 @@
+# The warm valley, which is not on any map. The goat has eaten the map.
+
+valley-first:
+  - Grass. You'd forgotten what colour it is.
+  - Behind the mountain lies a valley, with four houses, a brook, and a field of cabbages. The ash comes down on the left of it, and on the right.
+  - Linde: "VISITORS!"
+  - sound: bell-amber
+  - wait: 700
+  - Somebody rings a bell. It's a little cracked. Somewhere a door opens, and somewhere a goat falls over.
+  - set: saw-valley
+
+linde:
+  - if: '!met-linde'
+    then:
+      - Linde: "I'm Linde. I'm the watch. I've been the watch since I was six, and you're the first ones!"
+      - Linde: "One ring is visitors. Two is dinner. Three is the goat's out. I've never been allowed to do one before. It was SO good."
+      - set: met-linde
+    else:
+      - if: dawnbrand-whole
+        then:
+          - Linde: "It sang it RIGHT! It went right over us, and it sang it right! I rang one, and two, AND three!"
+        else:
+          - if: saw-figs
+            then:
+              - Linde: "The figs? That's me. There's a little door, you wouldn't fit. I bring it some every Sunday. It doesn't come to the bowl any more."
+              - Linde: "I'm going to go on doing it, though. It might only be busy."
+            else:
+              - Linde: "It isn't time for dinner yet. But I COULD do two. If you wanted."
+
+valley-bell:
+  - A big bell with a crack in it. It used to be an A, says Linde. Now it's more of an opinion.
+
+ansel:
+  - if: dawnbrand-whole
+    then:
+      - Ansel: "It came over so low that it blew the leaves off the whole row. I'm not complaining. Fifty years I've been waiting for somebody to blow my leaves off."
+    else:
+      - if: '!met-ansel'
+        then:
+          - Ansel: "Cabbage? It's the soil. It's warm underneath. We get three crops a year."
+          - He looks along the rows, and sighs.
+          - Ansel: "Three."
+          - Ansel: "The ash goes round us. They arranged that in my grandfather's time, the keepers, with whoever was lying up there. A favour, among neighbours. It still holds to it. It doesn't know what it's called any more, but it knows about the cabbages."
+          - set: met-ansel
+        else:
+          - Ansel: "It's the soil. It's always been the soil."
+
+cabbages:
+  - A magnificent cabbage. Nobody in this valley can bear to look at it.
+
+goat:
+  - A goat. It's eating a map. It was probably the only one with this valley on it.
+
+dragons-hollow:
+  - A hollow in the meadow, as round as a bowl, and as big as a barn. The grass has never quite stood up again. It was slept on for two hundred years.
+  - Somebody still rakes the leaves out of it.
+
+keepers-door:
+  - 'Nobody''s at home. On the door it says, in chalk, "IN THE CABBAGES".'
+
+sefa:
+  - if: '!met-sefa'
+    then:
+      - A very old woman sits by the fire, with her head on one side, and one hand behind her ear.
+      - Sefa: "Come in, and shut the door. Quietly. It is just getting to the fourth note."
+      - sound: dragon-line
+      - wait: 3600
+      - Sefa: "...No. Never mind, my dear. Try again."
+      - She isn't talking to you.
+      - Sefa: "I am Sefa. There were forty of us once. In the end there was I, and a boy who asked good questions."
+      - Tamsin: "Did he wipe his feet?"
+      - Sefa: "Always. He was twelve. I taught him everything, and I was so proud of him that I did not listen. I, of all people."
+      - Sefa: "On the first day of spring I woke up, and where the name had been there was a hole. I had wished it good night by that name for thirty years, and I cannot tell you what I said."
+      - Sefa: "I still have six of the notes. And the hole."
+      - set: met-sefa
+    else:
+      - if: maud-left
+        then:
+          - if: name-done
+            then:
+              - if: dawnbrand-whole
+                then:
+                  - Sefa: "All seven. I heard it. I still do not have the name. But I know again how it goes."
+                else:
+                  - Sefa: "We were discussing the grave. She wants to know if I like the lettering."
+            else:
+              - Sefa: "She has been here since Tuesday. Ask her what she has done to my grave. Go on, ask her."
+        else:
+          - if: dawnbrand-whole
+            then:
+              - Sefa: "All seven. I heard it. I still do not have the name. But I know again how it goes."
+            else:
+              - Sefa: "That sword was made in a fire that a dragon gave away. GAVE, child. Nobody ever took it. Think of that, when you are standing up there with it."
+  - if: '!stone-asked'
+    then:
+      - Sefa: "You talk like the Vale. Tell me. In the old barrow, on the right, is there a stone with my name on it?"
+      - Everybody looks at somebody else.
+      - Wren: "There's a stone. There isn't a name on it."
+      - wait: 900
+      - Sefa: "No. No, there would not be. She always did have the best hands."
+      - Sefa: "Is she alive, my little sister? She will be seventy-six. She will be living right by the green, and be right about everything."
+      - Rowan nods. He nods quite a lot.
+      - wait: 900
+      - She doesn't say anything. Then she looks for a pen, and for paper, and writes. It's only one line.
+      - Sefa: "I cannot manage the climb any more. Would you?"
+      - sound: item
+      - { give: sefas-letter, once: stone-asked }
+
+maud-valley:
+  - if: '!name-done'
+    then:
+      - Elder Maud: "It ROARED. I was there."
+      - Sefa: "You were six, and you were under the table. It sang."
+      - Elder Maud: "I have been telling everyone for seventy years that it SANG!"
+      - Sefa: "Then what are we arguing about?"
+      - Elder Maud thinks about it.
+      - Elder Maud: "I have fifty years to catch up on."
+      - Sefa: "She has put my name back on that stone, has she told you? On my GRAVE."
+      - Elder Maud: "It is very good lettering."
+      - Something is pressed into Rowan's hand. It's small, and round, and it has been carried in a great many pockets.
+      - Sefa: "That is what a keeper wears. You carried a letter up a mountain that spits fire, and you did not even ask what was in it."
+      - sound: item
+      - { give: keepers-badge, once: name-done }
+    else:
+      - if: dawnbrand-whole
+        then:
+          - The two of them are holding hands, and looking up. There's nothing up there any more. They go on looking.
+        else:
+          - They're arguing about whose turn it is to make the tea. They've been at it since this morning, and neither of them has the least intention of getting up.
+
+sefas-books:
+  - A single page, torn out of a larger book. "...and whoever takes a name must find somewhere to put it. It will not stay in a box. It wants to be alive, or it wants to be loved."
+
+sefas-table:
+  - A game of draughts. It's been standing there for fifty years, and there isn't any dust on it. It's Black's move.

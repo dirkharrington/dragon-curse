@@ -1,0 +1,100 @@
+id: last-camp
+name: The Last Camp
+music: ash
+weather: ash
+ground: |2
+  3333333333333333663333333333333333
+  3333333333333333663333333333333333
+  333333333333333Y66YY33333333333333
+  333333333333333Y66YY33333333333333
+  333333333333333Y66YY33333333333333
+  3333333333YYYYYY66YYYYYY3333333333
+  33333333YYYYYYYY66YYYYYYYY33333333
+  3333333YYYYYYYYY66YYYYY77777333333
+  33333YYYYYYYYYYY66YYY7777777733333
+  3333YYYYYYYYYYYY66YYY77777777Y3333
+  3333YYYYYYYYYYYY66YYYY777777YYY333
+  333YYYYYYYYYYYYY66YYYYYYYYYYYYY333
+  333YYYYYYYYYYYYY66YYYYYYYYYY22YY33
+  YYYYYYYYYYYYYYYY66YYYYYYYYYY22YY33
+  6666666666666666666666666666YYYY33
+  6666666666666666666666666666YYYY33
+  YYYYYYYYYYYYYYYY66YYYYYYYYYYYYYY33
+  33YYYYYYYYYYYYYY66YYYYYYYYYYYYY333
+  333YYY77777YYYYY66YYYYYYYYYYYYY333
+  3333Y77777777YYY66YYYYYY77777Y3333
+  3333Y77777777YYY66YYYY777777773333
+  33333Y777777YYYY66YYYY777777733333
+  3333333YYYYYYYYYYYYYYYYY7773333333
+  33333333YYYYYYYYYYYYYYYYYY33333333
+  3333333333YYYYYYYYYYYYYY3333333333
+  333333333333333333Y333333333333333
+  3333333333333333333333333333333333
+  3333333333333333333333333333333333
+props: |2
+  ..................................
+  ..................................
+  ..................."..............
+  ..................................
+  ..................................
+  ..................................
+  ......................:...........
+  ....................'.............
+  ..................................
+  ..................."........."....
+  ....'.........'...................
+  ..............:...................
+  ..."..:...................a...."..
+  .:................................
+  ..................................
+  ...........................q......
+  ..............................:"..
+  ..................................
+  ....'.............................
+  ..................................
+  ............................".....
+  ..................................
+  ....................."..."........
+  ..................'....'..........
+  ....................'.............
+  ..................................
+  ..................................
+  ..................................
+place:
+  - { prop: tent-green, at: [7, 8] }
+  - { prop: tent-red, at: [7, 18] }
+  - { prop: tent-blue, at: [21, 17] }
+  - { prop: campfire, at: [17, 17] }
+  - { prop: bench, at: [14, 18] }
+  - { prop: bench, at: [19, 18] }
+  - { prop: shrine, at: [21, 12] }
+  - { prop: umbrellas, at: [8, 12] }
+  - { prop: bales, at: [5, 17] }
+  - { prop: weapon-rack, at: [24, 11] }
+  - { prop: easel, at: [25, 7], when: '!colours-done' }
+  - { prop: easel-bright, at: [25, 7], when: colours-done }
+  - { prop: horse, at: [11, 22] }
+  - { prop: bales, at: [9, 23] }
+people:
+  - { id: sigge, sprite: sigge, at: [10, 12], script: sigge }
+  - { id: hadda, sprite: hadda, at: [26, 11], script: hadda }
+  - { id: quill, sprite: quill, at: [12, 6], script: quill }
+  - { id: ottilie, sprite: ottilie, at: [24, 7], facing: right, script: ottilie }
+exits:
+  - { at: [0, 14], to: [ash-pass, 44, 13, left] }
+  - { at: [0, 15], to: [ash-pass, 44, 14, left] }
+  - { at: [16, 0], to: [ash-slopes, 28, 50, up] }
+  - { at: [17, 0], to: [ash-slopes, 29, 50, up] }
+spots:
+  - { id: camp-shrine, at: [21, 12], on: search, script: shrine }
+  - { id: umbrellas-0, at: [8, 12], on: search, script: umbrellas }
+  - { id: umbrellas-1, at: [9, 12], on: search, script: umbrellas }
+  - { id: camp-lava, at: [27, 12], on: search, script: camp-lava }
+  - { id: easel, at: [25, 7], on: search, script: easel }
+  - { id: horse-0, at: [11, 22], on: search, script: horse }
+  - { id: horse-1, at: [12, 22], on: search, script: horse }
+  - { id: horse-2, at: [13, 22], on: search, script: horse }
+  - { id: camp-first-0, at: [3, 14], on: touch, script: camp-first, when: '!saw-camp' }
+  - { id: camp-first-1, at: [3, 15], on: touch, script: camp-first, when: '!saw-camp' }
+  - { id: camp-first-2, at: [3, 13], on: touch, script: camp-first, when: '!saw-camp' }
+  - { id: camp-first-3, at: [3, 16], on: touch, script: camp-first, when: '!saw-camp' }

@@ -92,4 +92,33 @@ export const SHOPS: readonly Shop[] = [
       'frost-glass',
     ],
   },
+  {
+    id: 'sigge-stall',
+    name: "Sigge's Stall",
+    stock: [
+      'strong-potion',
+      'great-potion',
+      'waking-salts',
+      'mana-tonic',
+      'antidote',
+      'salve',
+      'bitterroot',
+      'ear-muffs',
+    ],
+  },
+  {
+    id: 'hadda-forge',
+    name: "Hadda's Forge",
+    stock: [
+      'cinder-bow',
+      'keepers-crook',
+      'obsidian-rod',
+      'keepers-felt',
+      'basalt-plate',
+      'scale-shield',
+      'old-steel',
+      'heartwood',
+      'ember-glass',
+    ],
+  },
 ];

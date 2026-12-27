@@ -299,4 +299,47 @@ export const ZONES: readonly Zone[] = [
       { weight: 1, foes: ['bearer', 'frost-lantern'] },
     ],
   },
+  {
+    id: 'ash-pass',
+    steps: [24, 38],
+    background: 'ash',
+    groups: [
+      { weight: 3, foes: ['cinder-hare', 'cinder-hare'] },
+      { weight: 2, foes: ['smut', 'smut', 'smut'] },
+      { weight: 2, foes: ['cinder-hare', 'smut'] },
+    ],
+  },
+  {
+    id: 'ash-slopes',
+    steps: [24, 38],
+    background: 'ash',
+    groups: [
+      { weight: 3, foes: ['ember-adder', 'cinder-hare'] },
+      { weight: 2, foes: ['slagback'] },
+      { weight: 2, foes: ['slagback', 'smut'] },
+      { weight: 1, foes: ['ember-adder', 'ember-adder'] },
+    ],
+  },
+  {
+    id: 'peak-upper',
+    steps: [24, 36],
+    background: 'halls',
+    groups: [
+      { weight: 3, foes: ['smoke-warden', 'smut'] },
+      { weight: 2, foes: ['bell-ram'] },
+      { weight: 2, foes: ['smut', 'smut', 'smut'] },
+      { weight: 1, foes: ['bell-ram', 'smut'] },
+    ],
+  },
+  {
+    id: 'peak-lower',
+    steps: [24, 36],
+    background: 'halls',
+    groups: [
+      { weight: 3, foes: ['smoke-warden', 'ember-adder'] },
+      { weight: 2, foes: ['bell-ram', 'smoke-warden'] },
+      { weight: 2, foes: ['slagback', 'ember-adder'] },
+      { weight: 1, foes: ['smoke-warden', 'smoke-warden'] },
+    ],
+  },
 ];

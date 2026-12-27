@@ -1,0 +1,382 @@
+# Inside Ashen Peak: the halls of the dragonkeepers, and the crater above them
+
+halls-first:
+  - It's warm in here, and quite clean. Little lamps are burning in the corners. Nobody has told them to stop.
+  - On the wall hang slippers, in a long row. Above them, in old letters, it says "SSH".
+  - Osric takes off his boots. After a moment, everybody else does as well.
+  - set: saw-halls
+
+slippers:
+  - Felt slippers, in every size, on a long row of hooks. Somebody up there was asleep, and somebody down here was very considerate.
+
+warm-slippers:
+  - if: '!ember-peak'
+    then:
+      - Felt slippers. One pair of them is warm. In the left one, right down in the toe, something is glowing.
+      - sound: secret
+      - { give: lost-ember, once: ember-peak }
+      - Rowan hangs the slipper back on its hook, next to the other one. They belong together.
+    else:
+      - One pair has gone cold. It's hanging there exactly like all the others now, and looks a bit relieved.
+
+keeper-statue:
+  - A keeper, in stone, with one hand behind the ear, and the head a little on one side. It isn't a prayer. It's somebody who is listening.
+
+keeper-statue-old:
+  - This one has a child on its shoulders. Both of them have a hand behind one ear.
+
+stair-door:
+  - A door without a handle. Beside it there are three empty places in the wall, as big as a hand.
+
+stair-places:
+  - Three hollows in the stone, as big as a hand. This door knows its tune. It just doesn't say it to everybody.
+
+keepers-bunks:
+  - Bunks for three, one above the other. The blankets are folded. Whoever left last thought about coming back.
+
+bunk-table:
+  - Somebody has scratched the score of a long game into the edge of the table. "S, eleven. V, eleven." Nobody ever got to twelve.
+
+keepers-oven:
+  - if: '!recipe-hearth'
+    then:
+      - An oven, large enough for forty loaves. Rowan sticks his head in, because he's Rowan.
+      - 'On the back wall, where only somebody would see it who was cleaning, there are words. "Light it from the inside, and shut the door. Then it will be warm when nothing else is."'
+      - sound: secret
+      - set: recipe-hearth
+      - He comes out again, black to the ears, and very happy. He'll have to try that at the anvil.
+    else:
+      - The oven is warm. Nobody has lit it. It must have remembered something.
+
+feeding-bowl:
+  - A bowl as big as a cartwheel, licked so clean that it shines.
+  - There were letters on the rim once, seven of them, in brass. Somebody has taken them off. He's done it one at a time, and he hasn't left a scratch.
+
+sluice-stair:
+  - if: sluice-stair
+    then:
+      - The wheel is as far round as it will go.
+    else:
+      - 'A wheel, and beside it a sign. "ONLY TURN IT IF SOMEBODY WANTS TO CROSS." Four people want to cross.'
+      - sound: chain
+      - wait: 700
+      - sound: stone
+      - set: sluice-stair
+      - Somewhere in the east it hisses, and then it stops hissing.
+
+relief:
+  - Three keepers, cut into the stone. Each of them is holding up a bell.
+  - The first bell is laid in with gold, the second with white shell, and the third with brown clay. Above them lies the dragon. It has its eyes shut, and it's smiling.
+  - set: saw-relief
+
+pipe-one:
+  - A pipe of brass, with a funnel to put your ear to. A long way up, something very large breathes in.
+  - sound: dragon-line
+  - wait: 3600
+  - You put the funnel back.
+
+keepers-books:
+  - '"Duties. Morning: listen. Noon: listen, and sweep. Evening: sing back."'
+  - '"If one evening it sings YOUR name, you have been here long enough to be called a keeper."'
+
+peak-chest-one:
+  - sound: chest
+  - { give: sunsteel, count: 2, once: peak-chest-one }
+
+peak-chest-two:
+  - sound: chest
+  - { give: great-potion, count: 3, once: peak-chest-two }
+
+stair-up:
+  - warp: [peak-two, 4, 37, down]
+
+# The Listening Halls --------------------------------------------------------------------------------
+
+halls-down:
+  - warp: [peak-one, 24, 6, down]
+
+listen-first:
+  - Pipes, one beside the other, go up through the ceiling. Below every one of them there's a hollow in the floor, where somebody sat.
+  - So that's what they did here. Day and night somebody sat there, and listened whether it was well.
+  - set: saw-listening-halls
+
+pipe-hall-0:
+  - Wind. And under the wind, very far down, something that bubbles.
+
+pipe-hall-1:
+  - Somebody is talking about cabbages.
+  - Wren listens as well. It really is about cabbages. "It's the soil," says somebody. "It's always been the soil."
+  - set: heard-cabbages
+
+pipe-hall-2:
+  - sound: dragon-line
+  - wait: 3600
+  - From here it's so close that you feel it in your teeth.
+
+pipe-hall-3:
+  - It breathes in. You wait. You look at each other. It breathes out.
+
+pipe-hall-4:
+  - For a long time, nothing. Then there's a voice, from much higher up than the dragon, and very polite.
+  - '"Again, please."'
+
+sluice-halls:
+  - if: sluice-halls
+    then:
+      - The wheel is as far round as it will go.
+    else:
+      - The wheel sticks, and then it doesn't.
+      - sound: chain
+      - wait: 700
+      - sound: stone
+      - set: sluice-halls
+      - In the hall with the pipes, the way to the north has gone dark.
+
+sluice-school:
+  - if: sluice-school
+    then:
+      - The wheel is as far round as it will go.
+    else:
+      - 'On this one somebody has written with chalk. "SCHOOL".'
+      - sound: chain
+      - wait: 700
+      - sound: stone
+      - set: sluice-school
+      - It's a long way off, in the west, but you can hear it cooling down. It sounds like a sigh.
+
+halls-door:
+  - No handle. The door's waiting for something. It has four plates, and only three of them can still be read.
+
+halls-signs:
+  - A brown plate, a green one, a gold one. And then comes the fourth.
+
+chiselled:
+  - The fourth plate has been chiselled off, down to the bare stone. It was done slowly, and with a good tool.
+  - There's no dust under it. He swept up after himself.
+  - if: maud-thanked
+    then:
+      - sound: bell-rose
+      - wait: 900
+      - In your pack, Maud's silver bell has rung. Nobody touched it. And behind you, very softly, the red one is answering.
+
+slate:
+  - The slate has never been wiped. Seven notes, and a child has coloured them in. Brown, green, gold, RED, gold, white, brown.
+  - '"Good," somebody has written under it. "And now without looking."'
+  - 'Below that there''s something in another hand, small and very neat. "But WHY does it come when it is called?"'
+  - set: saw-slate
+
+halls-desk-0:
+  - Somebody has carved a dragon into the wood. It has six legs, and it's laughing.
+
+halls-desk-1:
+  - 'There''s a list under the lid. "Things that are louder than you think. 1. Boots. 2. Soup. 3. Ansel."'
+
+halls-desk-2:
+  - 'An exercise book. "What I want to be: a keeper. What my little sister wants to be: right."'
+
+halls-desk-3:
+  - This desk is empty. It's been wiped, inside and out, and the chair has been pushed in so that it stands exactly straight.
+
+bell-mould:
+  - Moulds for bells. Five large ones, and then a sixth, no bigger than an egg.
+  - '"One note, to carry in a pocket," it says next to it. "For the days when I am not here."'
+
+small-bunk:
+  - A small bunk. Beside it, on the wall, there's a drawing. Two girls stand in a valley, and above them there's something very large that's waving.
+
+peak-chest-three:
+  - sound: chest
+  - { give: sunsteel, count: 2, once: peak-chest-three }
+
+peak-chest-four:
+  - sound: chest
+  - { give: heartwood, count: 5, once: peak-chest-four }
+
+halls-up:
+  - warp: [peak-three, 52, 41, down]
+
+# Under the Fire -------------------------------------------------------------------------------------
+
+fire-down:
+  - warp: [peak-two, 26, 6, down]
+
+fire-first:
+  - It's so hot here that the walls tick. Along the wall stand the fire buckets, in order of size, and every handle points the same way.
+  - Tamsin looks at them for a while.
+  - Tamsin: "He's been here. He can't walk past anything that's crooked."
+  - set: saw-fire
+
+sluice-fire-one:
+  - if: sluice-fire-one
+    then:
+      - The wheel is as far round as it will go.
+    else:
+      - It takes two for this one. Tamsin pushes, and says things that she didn't learn at school.
+      - sound: chain
+      - wait: 700
+      - sound: stone
+      - set: sluice-fire-one
+      - The channel in the west goes black, with a thin red line down the middle, and then without one.
+
+sluice-fire-two:
+  - if: sluice-fire-two
+    then:
+      - The wheel is as far round as it will go.
+    else:
+      - The last wheel. The iron is worn thin where the hands go.
+      - sound: chain
+      - wait: 700
+      - sound: stone
+      - set: sluice-fire-two
+      - North of the hall with the small stone figure, the way is open.
+
+great-bowl:
+  - Another bowl, and this one hasn't been licked clean. It's full of figs. Somebody must have brought them this week.
+  - They've gone hard. Nobody has come for them.
+  - set: saw-figs
+
+last-relief:
+  - The mountain, with its top open, and the dragon flying out of it. Seven people stand below, one for every note, and wave with both arms.
+
+last-book:
+  - '"The log of the listening hall." It goes back for two hundred years. "All well." "All well." "All well. It sneezed."'
+  - 'The last page is in a firm hand. "It came home at dusk. It sang to me, and waited, and I wished it good night by its name. All well. S."'
+  - 'And under that, small and very neat: "Thank you. That was the last thing I needed."'
+
+fire-signs:
+  - Brown, green, gold. Then one that's been chiselled off. Then gold again, and white, and brown.
+
+fire-door:
+  - The last door. The wood is warm, and it trembles a little, like a dog that has heard somebody on the path.
+
+keeper-statue-last:
+  - This one has taken the hand from behind its ear. It's pointing up.
+
+peak-chest-five:
+  - sound: chest
+  - { give: sunsteel, count: 2, once: peak-chest-five }
+
+peak-chest-six:
+  - sound: chest
+  - { give: great-potion, count: 3, once: peak-chest-six }
+
+before-crater:
+  - At the top of the stairs there's daylight, and it's red.
+  - Wren counts her arrows. Osric counts the bandages. Tamsin trims her lamp, although it doesn't need it.
+  - Rowan has nothing to count. He's only got the one.
+  - set: found-dragon
+
+# The crater -----------------------------------------------------------------------------------------
+
+dragon:
+  - if: '!met-dragon'
+    then:
+      - music: none
+      - wait: 700
+      - It's sitting in the middle of the fire, as others sit in the sun, and it's singing.
+      - sound: dragon-line
+      - wait: 3600
+      - When it gets to the fourth note, it shuts its eyes.
+      - Under the iron ring there's a scar. You know that scar.
+      - wait: 600
+      - Then it sees the sword.
+      - It stops singing. It lifts its head, slowly, as far as it will go, and shows you its throat. It stays like that.
+      - Wren: "What's it doing?"
+      - wait: 900
+      - Tamsin: "It's asking."
+      - sound: curse
+      - wait: 900
+      - The ring begins to glow.
+      - Vezarin: "Oh, no. None of that, please."
+      - Vezarin: "Good evening. You have come a long way, for a boy with a hammer. And through all my favourite doors."
+      - Vezarin: "Tamsin. You look well. I still use your notes."
+      - Tamsin doesn't answer. The lamp in her hand is quite steady.
+      - Vezarin: "Cindermaw. If you would."
+      - set: met-dragon
+  - ask: The dragon breathes in. It looks at you all the while, and it looks sorry.
+    options:
+      - label: Draw your sword
+        then:
+          - battle: [cindermaw-bound]
+            background: crater
+          - music: none
+          - set: beat-cindermaw
+          - wait: 900
+          - Its head comes down on the ash. The ring has gone dark.
+          - Its throat lies there, bare. In front of it stands Rowan, with the only thing in the world that can cut it.
+          - It looks at him. It doesn't move. It's waiting.
+          - wait: 900
+          - Rowan lifts the sword.
+          - wait: 1200
+          - Wren: "{hero}."
+          - wait: 1500
+          - He lowers it.
+          - wait: 900
+          - Then he turns the blade round, and holds it up to his ear, as Brannoc does with everything. He takes out his hammer. He strikes the flat of it, once, and not hard.
+          - sound: bell-rose
+          - wait: 1500
+          - It rings. It's one note, high and clear. It's the one that somebody has chiselled out of every wall in this mountain.
+          - if: maud-thanked
+            then:
+              - sound: bell-rose
+              - In your pack, a small silver bell gives the same answer.
+          - The dragon opens its eyes.
+          - wait: 700
+          - sound: bell-rose
+          - wait: 1300
+          - It tries it, very quietly. Then it tries it once more. Then it lifts its head.
+          - sound: dragon-line-right
+          - wait: 5200
+          - Seven notes. Every one of them is right.
+          - Far below you, one after the other, all the doors in the mountain open.
+          - Osric has to sit down.
+          - Tamsin: "That's the tune. It's got the tune back. It still hasn't got the word."
+          - Wren: "No. We've got that. Most of it."
+          - It bends down to the sword. It takes its time, and looks at every seam. Nobody has given it an order. Then it breathes out.
+          - flash: 900
+          - sound: flame
+          - wait: 1200
+          - It doesn't burn. It's as warm as a kitchen.
+          - The seams run together. There were three pieces, and now there's one, and a line of early morning goes through it from the hilt to the point.
+          - sound: secret
+          - reforge: [dawnbrand-noon, dawnbrand-whole]
+          - Rowan has mended it twice. This time he only had to hold it.
+          - wait: 900
+          - sound: curse
+          - wait: 700
+          - The ring glows.
+          - Vezarin: "That is enough. Come home."
+          - It doesn't want to. You can see it in every single claw. But there's only one who can call it by its name, and it isn't you. Not yet.
+          - sound: roar
+          - shake: 900
+          - flash: 500
+          - set: dawnbrand-whole
+          - rest: everyone
+          - wait: 900
+          - Ash comes down for a long time. Then, from a long way off, you hear it.
+          - sound: dragon-line-right
+          - wait: 5200
+          - It sings all the way. It sings it right, for as long as you can hear it, and then for a while longer.
+          - look: up 8
+          - wait: 900
+          - Now that nobody's sitting in front of it, there's a view. To the north, where there's nothing on any map, stands a tower.
+          - wait: 900
+          - look: hero
+          - Tamsin: "That's the Spire. I used to do the windows."
+          - Osric: "Well, then. We'll knock."
+          - The way to the Spire opens in the next version of the game. Behind you lie forty of the game's fifty secrets.
+      - label: Not yet
+        then:
+          - You go one step back. It holds its breath. It can do that for a very long time.
+
+shed-scales:
+  - if: '!has-scales'
+    then:
+      - Scales, as big as plates. They've come off by themselves, and they're still warm. Under them lies what it was lying on.
+      - sound: item
+      - { give: sunsteel, count: 3, once: has-scales }
+    else:
+      - Scales, as big as plates. On the inside they're the colour of early morning.
+
+spire-view:
+  - Far in the north stands a tower, and behind one of its windows there's a light. It's a very tidy light.

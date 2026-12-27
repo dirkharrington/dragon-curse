@@ -498,12 +498,18 @@ glacier-mouth:
 the-pass:
   - if: king-steady
     then:
-      - The path goes up between two mountains, and into the cloud. Up there the snow is grey.
-      - Wren catches a flake on her hand. She waits, and it doesn't melt.
-      - Wren: "That isn't snow."
-      - Tamsin: "No. That's the mountain."
-      - set: asked-pass
-      - The pass opens in the next version of the game. Behind you lie thirty-five of the game's fifty secrets.
+      - if: '!asked-pass'
+        then:
+          - The path goes up between two mountains, and into the cloud. Up there the snow is grey.
+          - Wren catches a flake on her hand. She waits, and it doesn't melt.
+          - Wren: "That isn't snow."
+          - Tamsin: "No. That's the mountain."
+          - set: asked-pass
+      - if: '!crossed-pass'
+        then:
+          - set: crossed-pass
+          - chapter: 6
+      - warp: [ash-pass, 2, 30, right]
     else:
       - The path goes up between two mountains, and into the cloud. The wind that comes down it smells of smoke.
       - if: has-ever-ice
