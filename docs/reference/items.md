@@ -24,6 +24,7 @@ Everything the party can carry. Shops pay half the price.
 | Broken Dawnbrand | Gear | Half a blade. It has cut a dragon, and it knows that. | weapon: attack +12 | - | `dawnbrand-broken` |
 | Dawnbrand | Gear | Mended once, not yet whole. It hums when something is about to lie. | weapon: attack +28, wisdom +3 | - | `dawnbrand` |
 | Dawnbrand at Noon | Gear | Mended twice. There is a line of light along the edge, and it does not mind clouds. | weapon: attack +46, wisdom +6 | - | `dawnbrand-noon` |
+| Dawnbrand Whole | Gear | There is no seam to be found. When it is quiet, it gives one clear note. | weapon: attack +66, wisdom +10 | - | `dawnbrand-whole` |
 | Hunter's Bow | Gear | Ash and patience. There are seventeen notches, and none of them is a rabbit. | weapon: attack +21 | 280 | `hunters-bow` |
 | Yew Bow | Gear | As tall as whoever draws it. It creaks as if it wanted to say something. | weapon: attack +29 | 420 | `yew-bow` |
 | Briar Bow | Gear | It was not carved. It grew like this, and it still puts out leaves in spring. | weapon: attack +34, wisdom +3 | 620 | `briar-bow` |
@@ -31,17 +32,20 @@ Everything the party can carry. Shops pay half the price.
 | Crank Bow | Gear | It draws itself, if you turn the handle. Wren does not talk to it. | weapon: attack +50 | 980 | `crank-bow` |
 | Sirocco Bow | Gear | Horn, sinew and hot air. The arrows arrive a little before they are shot. | weapon: attack +62, agility +3 | 1700 | `sirocco-bow` |
 | Rimewood Bow | Gear | It stood in the frost for ninety years. It has learned to wait for the right moment. | weapon: attack +74 | 1900 | `rimewood-bow` |
+| Cinder Bow | Gear | It has been through a fire, and has decided that once is enough. | weapon: attack +87 | 1900 | `cinder-bow` |
 | Driftwood Staff | Gear | The sea worked on it for years, and then gave it to somebody who would look after it. | weapon: attack +18, wisdom +6 | 320 | `driftwood-staff` |
 | Whalebone Staff | Gear | If you put your ear to it, you can hear somebody singing, a long way down. | weapon: attack +24, wisdom +14 | 640 | `whalebone-staff` |
 | Lamplighter's Pole | Gear | It has lit every lamp in Saltwick. The flame at the end has never quite gone out. | weapon: attack +30, wisdom +22 | 980 | `lamplighters-pole` |
 | Pit Crook | Gear | For pulling people out of places. It has a notch for every one of them. | weapon: attack +37, wisdom +28 | 980 | `pit-crook` |
 | Staff of Hours | Gear | Twelve rings, one for every hour. The one for lunch is worn quite thin. | weapon: attack +45, wisdom +37 | 1700 | `hour-staff` |
 | Narwhal Staff | Gear | Turned like a candle, and just as white. Its first owner lost it in an argument. | weapon: attack +56, wisdom +48 | 1900 | `narwhal-staff` |
+| Keeper's Crook | Gear | For leading a dragon home. It always knew the way. It was a matter of politeness. | weapon: attack +66, wisdom +57 | 1900 | `keepers-crook` |
 | Glass Rod | Gear | Hollow, and as long as an arm. Something in it would like to get out. | weapon: attack +22, wisdom +18 | 720 | `glass-rod` |
 | Copper Rod | Gear | Lightning takes the shortest way. This is the shortest way. | weapon: attack +28, wisdom +27 | 980 | `copper-rod` |
 | Bottled Storm | Gear | The cork is wired down. If you shake it, it shakes you. | weapon: attack +34, wisdom +35 | 1700 | `bottled-storm` |
 | Sun Prism | Gear | White goes in, and all the others come out. | weapon: attack +42, wisdom +44 | 1800 | `sun-prism` |
 | Aurora Rod | Gear | Green at one end, on clear nights. The sky wants it back, but it is not in a hurry. | weapon: attack +52, wisdom +56 | 2400 | `aurora-rod` |
+| Obsidian Rod | Gear | Black glass, and as smooth as water. It remembers having been a river. | weapon: attack +62, wisdom +67 | 2200 | `obsidian-rod` |
 | Leather Apron | Gear | Has stopped a thousand sparks and one angry goat. | armour: defence +3 | 10 | `leather-apron` |
 | Padded Coat | Gear | Wool, linen and more wool. Warm in summer, sadly. | armour: defence +8 | 70 | `padded-coat` |
 | Chain Shirt | Gear | Eleven thousand rings. Somebody counted, and then lay down. | armour: defence +14 | 260 | `chain-shirt` |
@@ -57,6 +61,8 @@ Everything the party can carry. Shops pay half the price.
 | Jackal Plate | Gear | Black stone, thin as a leaf, and on duty for two thousand years. | armour: defence +56 | 1900 | `jackal-plate` |
 | Reindeer Coat | Gear | So warm that you can sleep in the snow. The reindeer did, every night. | armour: defence +62 | 1500 | `reindeer-coat` |
 | Rime Mail | Gear | Rings of ice that never melts. It chimes when you shiver, and you shiver. | armour: defence +69, agility +-2 | 2700 | `rime-mail` |
+| Keeper's Felt | Gear | Thick, grey and completely silent. You can hear yourself think. | armour: defence +73 | 1400 | `keepers-felt` |
+| Basalt Plate | Gear | Six-sided, like everything that the mountain makes by itself. | armour: defence +81, agility +-3 | 2600 | `basalt-plate` |
 | Fenn's Waistcoat | Gear | He wore it for thirty years, just in case. Pockets for twenty embers. | armour: defence +52, wisdom +8 | - | `fenns-waistcoat` |
 | Pot Lid | Gear | A lid from a very large pot. Rings when it is hit. | shield: defence +3 | 16 | `pot-lid` |
 | Oak Shield | Gear | Oak planks with an iron rim. Heavier than it looks. | shield: defence +7 | 60 | `oak-shield` |
@@ -68,8 +74,10 @@ Everything the party can carry. Shops pay half the price.
 | Sand Buckler | Gear | It weighs very little until somebody hits it. | shield: defence +34, agility +2 | 1050 | `sand-buckler` |
 | Noon Shield | Gear | Polished like a mirror. It shows attackers what they look like just then. | shield: defence +38 | 1500 | `noon-shield` |
 | Floe Shield | Gear | A piece of the sea, taught to stand upright. It still leans a little with the tide. | shield: defence +44 | 1350 | `floe-shield` |
+| Scale Shield | Gear | One single scale. The dragon lost it all by itself, and nobody was hurt. | shield: defence +51 | 1350 | `scale-shield` |
+| Ottilie's Palette | Gear | Oak, as thick as a door. There is one red on it that nothing can turn grey. | shield: defence +54, wisdom +8 | - | `ottilies-palette` |
 | Fenn's Firescreen | Gear | It stood between him and his own hearth for thirty years. It is used to heat. | shield: defence +47, wisdom +10 | - | `fenns-firescreen` |
-| Silver Bell | Gear | It gives one clear note. A dragonkeeper once wore it on her belt. | charm: maxMp +12, wisdom +6 | 200 | `silver-bell` |
+| Silver Bell | Gear | It gives one clear note. A dragonkeeper once wore it on her belt. | charm: maxMp +12, wisdom +6 | - | `silver-bell` |
 | Lucky Horseshoe | Gear | The horse was very fast. Some of that is left. | charm: agility +6 | 90 | `lucky-horseshoe` |
 | Plaited Ring | Gear | Bark and red thread, made by hands that did not know what for. | charm: defence +6, agility +4 | 260 | `plaited-ring` |
 | Sailor's Knot | Gear | Red cord, worn soft. Nobody has ever got it undone. | charm: defence +9, agility +5 | 420 | `sailors-knot` |
@@ -80,6 +88,8 @@ Everything the party can carry. Shops pay half the price.
 | Date Stone | Gear | In the right light, it is not there. Neither are you. | charm: agility +14, attack +6 | 800 | `date-stone` |
 | Bear's Tooth | Gear | The bear has others. He came back twice to say so. | charm: attack +16, defence +6 | 1000 | `bears-tooth` |
 | Snow Goggles | Gear | A strip of bone with two slits in it. You see less, and that is the point. | charm: agility +12, defence +12 | 1100 | `snow-goggles` |
+| Ear Muffs | Gear | Quill had a second pair. Quill had a second pair of everything. | charm: defence +18, agility +8 | 1000 | `ear-muffs` |
+| Keeper's Badge | Gear | Brass, worn flat by thumbs. There is one word on it: LISTEN. | charm: defence +18, wisdom +12, maxMp +24 | - | `keepers-badge` |
 | The Eleventh Pair | Gear | Red mittens, knitted for this winter. He has finally got the snowflake right. | charm: defence +16, maxMp +20 | - | `eleventh-pair` |
 | Ember Brooch | Gear | Room for one ember. It is empty, and it is warm all the same. | charm: attack +8, maxMp +10 | - | `ember-brooch` |
 | Iron Scrap | Material | Bent nails and half a hinge. A smith sees a sword in it. | Up to 99 | 12 | `iron-scrap` |
@@ -106,6 +116,8 @@ Everything the party can carry. Shops pay half the price.
 | Snow Honey | Key item | Nine days of July, in a jar. For a cough. | Up to 1 | - | `snow-honey` |
 | Red Mittens | Key item | The first pair. A stitch has been dropped at the thumb, and she would know them by that. | Up to 1 | - | `red-mittens` |
 | Ice That Never Melts | Key item | It holds whatever it touches, just as it is. Only for a while. | Up to 1 | - | `ever-ice` |
+| Cinder Rose | Key item | The only thing on the mountain that is not grey. It is meant for somebody who paints. | Up to 1 | - | `cinder-rose` |
+| A Letter for Maud | Key item | One line, in very old ink. She lives in Hearthmere, near the green. | Up to 1 | - | `sefas-letter` |
 | A Letter in a Bottle | Key item | Number seven. It is for Dov, who sails on the Petrel, and who is quite tall. | Up to 1 | - | `nats-letter` |
 | Dov's Answer | Key item | For Nat, in Saltwick. The N is the wrong way round. | Up to 1 | - | `dovs-answer` |
 | Key to the Mines | Key item | As long as a hand, and black with lamp oil. Only one person ever asked for it. | Up to 1 | - | `pit-key` |

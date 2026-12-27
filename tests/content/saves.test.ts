@@ -32,7 +32,7 @@ const belongings = ({ state }: Save): unknown => ({
 });
 
 describe('saves from earlier versions', () => {
-  it.each(['milestone-2', 'milestone-3', 'chapter-2', 'chapter-3', 'dunmarrow', 'chapter-4', 'chapter-5'])('are kept for %s', (part) => {
+  it.each(['milestone-2', 'milestone-3', 'chapter-2', 'chapter-3', 'dunmarrow', 'chapter-4', 'chapter-5', 'chapter-6'])('are kept for %s', (part) => {
     expect(kept).toContain(`${part}-story.json`);
     expect(kept).toContain(`${part}-secrets.json`);
   });
@@ -47,7 +47,7 @@ describe('saves from earlier versions', () => {
     expect(belongings(reading.save)).toEqual(belongings(written));
     expect(summarise(content, reading.save).seconds).toBe(written.seconds);
     // The game goes on from there: people can still be reached. From the north nobody walks home.
-    const friend = name.startsWith('chapter-5') ? 'olaf' : 'brannoc';
+    const friend = name.startsWith('chapter-5') ? 'olaf' : name.startsWith('chapter-6') ? 'hadda' : 'brannoc';
     expect(errandFor(content, reading.save.state, friend).facing).not.toBeNull();
   });
 
