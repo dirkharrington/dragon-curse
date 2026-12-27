@@ -141,7 +141,7 @@ summit:
             options:
               - label: Draw your sword
                 then:
-                  - battle: [vezarin-last]
+                  - battle: [vezarin-alone]
                     background: summit-free
                     music: aurelis
                     helper: { enemy: aurelis, side: party, every: 3, nears: 'Aurelis draws breath behind you. It is warm, like an open kitchen door.' }

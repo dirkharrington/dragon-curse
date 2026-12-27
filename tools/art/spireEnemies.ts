@@ -277,5 +277,6 @@ export function buildSpireEnemies(): Record<string, Canvas> {
     morrow: morrow(),
     vezarin: vezarin(),
     'vezarin-last': vezarinLast(),
+    'vezarin-alone': vezarinLast(),
   };
 }

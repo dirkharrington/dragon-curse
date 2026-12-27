@@ -30,6 +30,8 @@ export interface Trial {
   readonly isHeedless?: boolean;
   /** Whether they answer riddles without knowing anything. */
   readonly isGuessing?: boolean;
+  /** Whether nobody comes to help them. */
+  readonly isAlone?: boolean;
 }
 
 /** How a number of fights went. */
@@ -123,17 +125,18 @@ const without = (content: Content, avoided: Avoided): Content =>
     ? withoutHelp(content, avoided)
     : withoutBlows(content, avoided);
 
-/** The world as it looks to somebody who does not notice that an enemy fights in several ways. */
+/** The world as it looks to somebody who does not notice that an enemy fights in several ways, or copies. */
 const heedless = (content: Content): Content => ({
   ...content,
-  enemies: mapped(content.enemies, ({ phases, ...enemy }) => ({
+  enemies: mapped(content.enemies, ({ phases, mirrors: _mirrors, ...enemy }) => ({
     ...enemy,
     moves: [...enemy.moves, ...(phases?.list ?? []).flatMap(({ moves }) => moves)],
   })),
 });
 
 /** Fights the same battle many times over. The same number of fights always goes the same way. */
-export function outlook(world: Content, trial: Trial, formation: Formation, fights: number): Outlook {
+export function outlook(world: Content, trial: Trial, { helper, ...foes }: Formation, fights: number): Outlook {
+  const formation = helper === undefined || trial.isAlone === true ? foes : { ...foes, helper };
   const content = trial.avoid === undefined ? world : without(world, trial.avoid);
   const seen = trial.isHeedless === true ? heedless(content) : content;
   const ready = partyFor(content, trial);

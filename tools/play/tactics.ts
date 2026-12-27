@@ -342,7 +342,8 @@ const forEveryone = (
  * What a player of middling skill would order this round: after a warning, break
  * the shield in front of it or guard, wake the fallen, help whoever is badly hurt, find
  * shelter from a boss, and otherwise strike the weakest enemy with whatever hurts it
- * most. When nothing gets through for now, it is time to look after smaller wounds.
+ * most. When nothing gets through for now, it is time to look after smaller wounds. While
+ * somebody copies the last in the row, that one does nothing worth copying.
  */
 export function ordersFor(content: Content, state: GameState): readonly Order[] {
   const { battle, party, bag } = state;
@@ -374,9 +375,16 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
     battle.conditions.some(({ shielded }) => shielded !== undefined) ||
     orders.some((order) => isShelter(content, order));
 
+  const canAct = party.map(
+    ({ hp }, index) => hp > 0 && !suffersFrom(battle.conditions[index] as Conditions, 'skipsTurn'),
+  );
+  const isCopied = battle.foes.some(({ hp, enemyId }) => hp > 0 && lookup(content.enemies, enemyId, 'enemy').mirrors);
+  /** Who has to be careful, or -1 if nobody is, or if there is nobody else to do any harm. */
+  const example = isCopied && canAct.filter(Boolean).length > 1 ? canAct.lastIndexOf(true) : -1;
+
   party.forEach((hero, index) => {
     const conditions = battle.conditions[index] as Conditions;
-    if (hero.hp === 0 || suffersFrom(conditions, 'skipsTurn')) {
+    if (canAct[index] !== true) {
       orders.push({ type: 'guard' });
       return;
     }
@@ -397,6 +405,10 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
     }
     if (fallen >= 0 && waker !== undefined) {
       orders.push({ type: 'item', itemId: waker.id, target: fallen });
+      return;
+    }
+    if (index === example) {
+      orders.push({ type: 'guard' });
       return;
     }
     const wounded = (below: number): readonly { readonly at: number; readonly missing: number }[] =>

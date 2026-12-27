@@ -344,7 +344,7 @@ export const ZONES: readonly Zone[] = [
   },
   {
     id: 'moor',
-    steps: [22, 36],
+    steps: [30, 46],
     background: 'moor',
     groups: [
       { weight: 3, foes: ['hearsay', 'hearsay'] },
@@ -355,7 +355,7 @@ export const ZONES: readonly Zone[] = [
   },
   {
     id: 'spire-lower',
-    steps: [26, 40],
+    steps: [38, 56],
     background: 'shelves',
     groups: [
       { weight: 3, foes: ['comma', 'comma', 'comma'] },
@@ -366,7 +366,7 @@ export const ZONES: readonly Zone[] = [
   },
   {
     id: 'spire-upper',
-    steps: [26, 40],
+    steps: [38, 56],
     background: 'shelves',
     groups: [
       { weight: 3, foes: ['quotation', 'quotation'] },

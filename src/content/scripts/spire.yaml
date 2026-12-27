@@ -122,7 +122,7 @@ brannoc-moor:
           - if: met-morrow
             then:
               - Brannoc: "Somebody who does whatever you've just done? I had an apprentice like that once. Small fellow. He'd copy everything, the cursing too."
-              - Brannoc: "You've got to watch what you do last, with somebody like that. Finish on something that's no use to him."
+              - Brannoc: "You've got to watch what the last of you is doing, with somebody like that. Give them something that's no use to him. Let them put their guard up."
               - Rowan goes red up to the ears.
             else:
               - Brannoc: "Eat something first. Sit down when you can. And if somebody's very polite to you, count your fingers."
@@ -375,6 +375,8 @@ morrow-table:
       - Captain Morrow: "Nothing. He asked me who was going to win. I have always known that. I have known it a day before everybody else, all my life. It is the only thing that I can do."
       - Captain Morrow: "I look for the best man in the room, and I do what he does. It has served me under two kings."
       - He pushes his chair in, although he wasn't sitting on it.
+      - Tamsin: "He keeps looking at me. Why does he keep looking at me?"
+      - Osric: "You're the last in the row."
       - set: met-morrow
     else:
       - Captain Morrow is standing where he stood before. He's straightened the forks in the meantime.

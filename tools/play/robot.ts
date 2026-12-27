@@ -2,6 +2,8 @@ import { beginGame, perform } from '../../src/core/engine';
 import { countOf } from '../../src/core/items/bag';
 import { levelAt } from '../../src/core/party/hero';
 import type { Instruction } from '../../src/core/script/instructions';
+import { openSpelling } from '../../src/core/script/spelling';
+import { meets } from '../../src/core/state/conditions';
 import { isForgeOpen } from '../../src/core/forge/forge';
 import { openShop } from '../../src/core/shop/shop';
 import type { Command, GameEvent } from '../../src/core/state/events';
@@ -15,7 +17,7 @@ import type { GameContent } from '../../src/content/types';
 import { beatOf } from '../../src/game/presenters/battleWords';
 import { beatMs } from '../../src/game/presenters/settings';
 import { careFor, dressing, forging, isPlain, needsRest, replyTo, shopping } from './tactics';
-import { findWay, nearestErrand, switchTowards, type Errand, type Place } from './way';
+import { findWay, mapsTowards, mapsWith, nearestErrand, switchTowards, type Errand, type Place } from './way';
 
 /** What is counted on the way, all of it from the beginning of the game. */
 interface Tally {
@@ -48,8 +50,11 @@ export interface ChapterNote extends Tally {
   readonly gold: number;
 }
 
-/** Which answer to give: its number, counted from 0, or what it should lead to. */
-type Answer = number | ((line: Instruction) => boolean);
+/**
+ * Which answer to give: its number, counted from 0, or what stands on it. Where that is not
+ * on offer it is the first. Or else it is what the answer should lead to.
+ */
+export type Answer = number | string | ((line: Instruction) => boolean);
 
 /** How long things take, in seconds. */
 const TIME = { step: 0.16, door: 0.5, page: 0.6, letter: 1 / 25, order: 2.5, press: 1.2 } as const;
@@ -57,6 +62,7 @@ const TIME = { step: 0.16, door: 0.5, page: 0.6, letter: 1 / 25, order: 2.5, pre
 const SHORTCUT = 60;
 /** After so many defeats on the way to one thing it gets stronger before it tries again. */
 const TRIES = 1;
+const isTravel = ({ op }: Instruction): boolean => op === 'travel';
 /** More of anything than this means that the robot is going round in circles. */
 const PATIENCE = 60_000;
 
@@ -121,10 +127,10 @@ export class Robot {
   /**
    * Goes to a person or a thing and uses it, however many battles that takes.
    *
-   * @param answer Which answer it gives there, counted from 0.
+   * @param answer Which answer it gives there.
    */
-  visit(id: string, answer = 0): void {
-    if (!this.#go((state) => nearestErrand(this.content, state, [id]), answer)) {
+  visit(id: string, answer: number | string = 0): void {
+    if (!this.#go(mapsWith(this.content, [id]), (state) => nearestErrand(this.content, state, [id]), answer)) {
       const { mapId, x, y } = this.#state.position;
       throw new Error(`There is no way to "${id}" from ${mapId} ${x},${y}`);
     }
@@ -143,7 +149,6 @@ export class Robot {
 
   /** Goes to the nearest shrine, and from there straight to another one. */
   travel(placeId: string): void {
-    const isTravel = ({ op }: Instruction): boolean => op === 'travel';
     this.#journey = { type: 'travel', placeId };
     if (!this.#goTo(this.#whereverThereIs(isTravel), isTravel)) {
       throw new Error(`There is no shrine from which to go to "${placeId}"`);
@@ -160,7 +165,7 @@ export class Robot {
       const to = position.mapId === mapId ? this.#prowl(position) : undefined;
       if (to !== undefined) {
         this.#step(to);
-      } else if (!this.#go((state) => this.#wayTo(state, mapId, (at) => this.#prowl(at) !== undefined))) {
+      } else if (!this.#go([mapId], (state) => this.#wayTo(state, mapId, (at) => this.#prowl(at) !== undefined))) {
         throw new Error(`There is no way to "${mapId}"`);
       }
     }
@@ -192,8 +197,10 @@ export class Robot {
    * Walks to an errand and does it, and first works whatever opens the way to it. Starts
    * again if something carries it off, and gets stronger if that happens too often. Tells
    * whether there was any way at all.
+   *
+   * @param maps Where to look for it, if there is no way there yet.
    */
-  #go(find: (state: GameState) => Errand | null, answer: Answer = 0): boolean {
+  #go(maps: readonly string[], find: (state: GameState) => Errand | null, answer: Answer = 0): boolean {
     let { defeats: known } = this.diary;
     for (;;) {
       const isFedUp = this.diary.defeats - known >= TRIES && !this.#isRetreating;
@@ -204,12 +211,11 @@ export class Robot {
         this.#restock();
       }
       const errand = find(this.#state);
-      const next =
-        errand ?? switchTowards(this.content, this.#state, (state) => find(state) !== null);
+      const next = errand ?? this.#open(find) ?? this.#comeNearer(maps);
       if (next === null) {
         return false;
       }
-      if (this.#follow(next)) {
+      if (this.#follow(next, errand === null ? 0 : answer)) {
         if (next.facing !== null) {
           // What does not stand in the way is stepped on, and something may attack there.
           if (this.#state.position.facing !== next.facing && this.#step(next.facing) !== 'here') {
@@ -217,7 +223,7 @@ export class Robot {
           }
           const { defeats } = this.diary;
           this.#do({ type: 'interact' });
-          this.#settle(errand === null ? 0 : answer);
+          this.#settle(errand === null ? next.answer : answer);
           if (this.diary.defeats > defeats) {
             this.#restock();
             continue;
@@ -230,11 +236,31 @@ export class Robot {
     }
   }
 
-  /** Follows a way to its end. Tells whether it got there. */
-  #follow({ way, facing }: Errand): boolean {
+  /** What to use first when there is no way to something. */
+  #open(find: (state: GameState) => Errand | null): Errand | null {
+    return switchTowards(this.content, this.#state, (state) => find(state) !== null);
+  }
+
+  /** A way to a map from which it is not as far any more, or what to use first to open one. */
+  #comeNearer(maps: readonly string[]): Errand | null {
+    const nearer = mapsTowards(this.content, this.#state.position.mapId, maps);
+    const find = (state: GameState): Errand | null => {
+      const way = findWay(this.content, state, ({ mapId }) => nearer.has(mapId));
+      return way && { way, facing: null };
+    };
+    return nearer.size === 0 ? null : (find(this.#state) ?? this.#open(find));
+  }
+
+  /**
+   * Follows a way to its end. Tells whether it got there.
+   *
+   * @param answer What to answer to whatever is asked at the end, if it asks by itself.
+   */
+  #follow({ way, facing }: Errand, answer: Answer): boolean {
     for (const [index, direction] of way.entries()) {
-      const result = this.#step(direction);
-      if (result !== 'beaten' && facing === null && index === way.length - 1) {
+      const isArrival = facing === null && index === way.length - 1;
+      const result = this.#step(direction, isArrival ? answer : 0);
+      if (result !== 'beaten' && isArrival) {
         // What waited there has happened, even if the robot had to rest afterwards.
         return true;
       }
@@ -246,10 +272,10 @@ export class Robot {
   }
 
   /** Takes a step and deals with what comes of it. Tells where that leaves the robot. */
-  #step(direction: Direction): 'here' | 'resting' | 'beaten' {
+  #step(direction: Direction, answer: Answer = 0): 'here' | 'resting' | 'beaten' {
     const { battles, defeats } = this.diary;
     this.#do({ type: 'move', direction });
-    this.#settle();
+    this.#settle(answer);
     if (this.diary.defeats > defeats) {
       this.#restock();
       return 'beaten';
@@ -292,7 +318,7 @@ export class Robot {
     if (this.#state.position.mapId !== shrine.mapId || !isBed(this.#state.position)) {
       this.#takeShortcut((state) => this.#wayTo(state, shrine.mapId, isBed));
       this.#isRetreating = true;
-      this.#go((state) => this.#wayTo(state, shrine.mapId, isBed, shrine.facing));
+      this.#go([shrine.mapId], (state) => this.#wayTo(state, shrine.mapId, isBed, shrine.facing));
       this.#isRetreating = false;
     }
   }
@@ -320,7 +346,7 @@ export class Robot {
   /** Goes to the nearest of several people or things, without looking for a bed on the way. */
   #goTo(ids: readonly string[], isWanted: (line: Instruction) => boolean): boolean {
     this.#isRetreating = true;
-    const isDone = ids.length > 0 && this.#go((state) => nearestErrand(this.content, state, ids), isWanted);
+    const isDone = this.#go(mapsWith(this.content, ids), (state) => nearestErrand(this.content, state, ids), isWanted);
     this.#isRetreating = false;
     return isDone;
   }
@@ -339,10 +365,15 @@ export class Robot {
     }
     const stepsFrom = (position: Position): number =>
       find({ ...this.#state, position })?.way.length ?? Infinity;
+    // It has to get to a shrine first.
+    const shrine = nearestErrand(this.content, this.#state, this.#whereverThereIs(isTravel));
+    const start = shrine?.way.length ?? Infinity;
+    // Of several that are just as near it takes the last one, which is closest to where it has to go on.
     const [best] = travelPlaces(this.content, this.#state)
       .map(({ id, to }) => ({ id, steps: stepsFrom(to) }))
+      .reverse()
       .sort((a, b) => a.steps - b.steps);
-    if (best !== undefined && best.steps + SHORTCUT < stepsFrom(this.#state.position)) {
+    if (best !== undefined && start + best.steps + SHORTCUT < stepsFrom(this.#state.position)) {
       this.travel(best.id);
     }
   }
@@ -401,15 +432,24 @@ export class Robot {
     const { scriptId, line } = script as NonNullable<GameState['script']>;
     const lines = lookup(this.content.scripts, scriptId, 'script');
     const question = lines[line];
+    const spelling = openSpelling(this.content, this.#state);
+    if (spelling !== null) {
+      this.diary.seconds += TIME.order * spelling.word.length;
+      return { type: 'spell', word: spelling.word };
+    }
     if (question?.op !== 'ask') {
       return { type: 'continue' };
     }
+    const options = question.options.filter(({ when = [] }) => meets(this.#state.flags, when));
     if (typeof answer === 'number') {
-      return { type: 'choose', option: answer };
+      return { type: 'choose', option: Math.min(answer, options.length - 1) };
+    }
+    if (typeof answer === 'string') {
+      return { type: 'choose', option: Math.max(options.findIndex(({ label }) => label === answer), 0) };
     }
     // What follows each answer stands below the question, in the same order.
     const wanted = lines.findIndex((one, index) => index > line && answer(one));
-    const option = question.options.findLastIndex(({ target }) => target <= wanted);
+    const option = options.findLastIndex(({ target }) => target <= wanted);
     return { type: 'choose', option: Math.max(option, 0) };
   }
 

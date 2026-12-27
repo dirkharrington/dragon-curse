@@ -68,6 +68,17 @@ const IN_THE_MOUNTAIN = {
   tamsin: { weapon: 'obsidian-rod', armour: 'keepers-felt', shield: 'scale-shield' },
 } as const;
 
+/** What fills the chests of the Spire, and the cart on the moor, once most of it has been paid for. */
+const ON_THE_MOOR = {
+  rowan: { weapon: 'dawnbrand-whole', armour: 'parade-plate', shield: 'guards-tower-shield' },
+  wren: { weapon: 'quiet-longbow', armour: 'winter-greatcoat', shield: 'scale-shield' },
+  osric: { weapon: 'night-watch-staff', armour: 'keepers-felt', shield: 'scale-shield' },
+  tamsin: { weapon: 'candle-snuffer', armour: 'winter-greatcoat', shield: 'scale-shield' },
+} as const;
+
+/** What is in the bag of somebody who has seen the last door. */
+const FOR_THE_LAST_DOOR = { 'great-potion': 7, 'strong-potion': 4, 'waking-salts': 3, salve: 3 } as const;
+
 /** Every boss of the game so far. */
 export const BOSS_TRIALS: readonly BossTrial[] = [
   {
@@ -161,6 +172,41 @@ export const BOSS_TRIALS: readonly BossTrial[] = [
     without: [
       { what: 'upgrades', changes: { forged: 0 } },
       { what: 'Dawnbrand', changes: { avoid: 'piercing' } },
+    ],
+  },
+  {
+    id: 'morrow',
+    ready: {
+      level: 45,
+      party: {
+        ...IN_THE_MOUNTAIN,
+        rowan: { ...IN_THE_MOUNTAIN.rowan, weapon: 'dawnbrand-whole' },
+        wren: ON_THE_MOOR.wren,
+      },
+      forged: 3,
+      bag: { 'great-potion': 5, 'strong-potion': 4, 'waking-salts': 2, salve: 3 },
+    },
+    without: [
+      { what: 'upgrades', changes: { forged: 0 } },
+      { what: 'an eye on the last in the row', changes: { isHeedless: true } },
+    ],
+  },
+  {
+    id: 'vezarin',
+    ready: { level: 49, party: ON_THE_MOOR, forged: 3, bag: FOR_THE_LAST_DOOR },
+    without: [{ what: 'upgrades', changes: { forged: 0 } }],
+  },
+  {
+    id: 'vezarin-last',
+    ready: { level: 49, party: ON_THE_MOOR, forged: 3, bag: FOR_THE_LAST_DOOR },
+    without: [{ what: 'upgrades', changes: { forged: 0 } }],
+  },
+  {
+    id: 'vezarin-alone',
+    ready: { level: 49, party: ON_THE_MOOR, forged: 3, bag: FOR_THE_LAST_DOOR },
+    without: [
+      { what: 'upgrades', changes: { forged: 0 } },
+      { what: 'the dragon', changes: { isAlone: true } },
     ],
   },
 ];
@@ -277,6 +323,10 @@ export const ZONE_TRIALS: readonly { readonly id: string; readonly ready: Trial 
     id,
     ready: { level: 37 + part, party: IN_THE_NORTH, forged: 3, bag: {} },
   })),
+  ...['moor', 'spire-lower', 'spire-upper'].map((id, part) => ({
+    id,
+    ready: { level: 44 + 2 * part, party: IN_THE_MOUNTAIN, forged: 3, bag: {} },
+  })),
 ];
 
 /** How the fights against a boss go for a prepared party, one that is not, and a strong one. */
@@ -306,7 +356,8 @@ function formationOf(content: Content, bossId: string): Formation {
   for (const script of Object.values(content.scripts)) {
     for (const line of script) {
       if (line.op === 'battle' && line.foes.includes(bossId)) {
-        return { foes: line.foes, background: line.background, canFlee: false };
+        const { foes, background, helper } = line;
+        return { foes, background, canFlee: false, ...(helper && { helper }) };
       }
     }
   }

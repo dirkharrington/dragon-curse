@@ -128,7 +128,7 @@ export interface Enemy {
   /** The share of all harm that its scales let through until a blade has opened them. */
   readonly scales?: number;
   readonly riddles?: Riddler;
-  /** Whether it waits for everybody else, and then does what the last of the heroes did. */
+  /** Whether it waits for everybody else, and then does what the last hero in the row did, however quick that one is. */
   readonly mirrors?: true;
   readonly thief?: Thief;
   /** What is told of somebody who gives in where others fall. */

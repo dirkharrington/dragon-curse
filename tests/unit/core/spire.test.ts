@@ -85,18 +85,20 @@ const us = (index: number) => ({ side: 'party', index }) as const;
 const types = (events: readonly GameEvent[]) => events.map(({ type }) => type);
 
 describe('somebody who copies', () => {
-  it('waits for everybody, and then does what the last of them did', () => {
-    const { events } = fight(world, against('Copycat', [archer(), smith()]), [ATTACK_FIRST, cast('smash')]);
+  it.each([
+    ['archer, who is quick', [smith(), archer()], [cast('smash'), ATTACK_FIRST], 'attack'],
+    ['smith, who is slow', [archer(), smith()], [ATTACK_FIRST, cast('smash')], 'smash'],
+  ] as const)('waits for everybody, and then does what the last in the row did: the %s', (_who, party, orders, skillId) => {
+    const { events } = fight(world, against('Copycat', party), orders);
     const acts = events.filter(({ type }) => type === 'skillUsed' || type === 'copied');
-    const last = acts.at(-2) as Extract<GameEvent, { type: 'skillUsed' }>;
     expect(acts).toHaveLength(3);
-    expect(acts.at(-1)).toEqual({
-      type: 'copied',
-      who: them,
-      of: last.who,
-      deed: { type: 'skill', skillId: last.skillId },
-    });
+    expect(acts.at(-1)).toEqual({ type: 'copied', who: them, of: us(1), deed: { type: 'skill', skillId } });
     expect(eventsOf(events, 'hurt').at(-1)?.who.side).toBe('party');
+  });
+
+  it('looks at somebody else once the last in the row has fallen', () => {
+    const { events } = fight(world, against('Copycat', [smith(), { ...archer(), hp: 0 }]), [cast('smash'), GUARD_UP]);
+    expect(eventsOf(events, 'copied').map(({ of }) => of)).toEqual([us(0)]);
   });
 
   it('gives back the health that somebody gave', () => {

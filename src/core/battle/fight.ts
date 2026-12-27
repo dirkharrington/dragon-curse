@@ -233,7 +233,7 @@ class Round {
   /** The words for orders, as they are after this round. */
   words: Words;
   readonly #arena: Arena;
-  /** What a hero did last in this round. */
+  /** What the last hero in the row did in this round, out of those who have done something so far. */
   #latest: { readonly of: Who; readonly deed: Deed } | null = null;
 
   constructor(
@@ -427,7 +427,7 @@ class Round {
     if (order.type === 'guard') {
       hero.isGuarding = true;
       events.push({ type: 'guarded', who });
-      this.#latest = { of: who, deed: { type: 'guard' } };
+      this.#remember(who, { type: 'guard' });
     }
     if (order.type === 'skill') {
       const skill = lookup(this.content.skills, order.skillId, 'skill');
@@ -436,7 +436,7 @@ class Round {
         return;
       }
       this.#useSkill(hero, skill, this.#aim(hero, skill.target, order.target));
-      this.#latest = { of: who, deed: { type: 'skill', skillId: skill.id } };
+      this.#remember(who, { type: 'skill', skillId: skill.id });
     }
     if (order.type === 'item') {
       const item = lookup(this.content.items, order.itemId, 'item');
@@ -446,10 +446,17 @@ class Round {
         return;
       }
       events.push({ type: 'itemUsed', who, itemId: item.id });
-      this.#latest = { of: who, deed: { type: 'item', itemId: item.id } };
+      this.#remember(who, { type: 'item', itemId: item.id });
       if (this.#arena.use(hero, item.effects, this.#aim(hero, item.target, order.target))) {
         this.bag = bag;
       }
+    }
+  }
+
+  /** Keeps what a hero did for whoever copies it, unless somebody further back in the row has done something. */
+  #remember(of: Who, deed: Deed): void {
+    if (this.#latest === null || of.index >= this.#latest.of.index) {
+      this.#latest = { of, deed };
     }
   }
 

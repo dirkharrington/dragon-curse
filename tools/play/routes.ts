@@ -5,8 +5,8 @@ export type Stop =
   /** Goes to a person, or to something that can be searched or stepped on. */
   | {
       readonly visit: string;
-      /** Which answer to give there, if it is not the first. */
-      readonly answer?: number;
+      /** Which answer to give there, by its number or by what stands on it, if it is not the first. */
+      readonly answer?: number | string;
     }
   /** Goes to the nearest shrine, and from there to another one. */
   | { readonly travel: string }
@@ -32,6 +32,9 @@ const visit = (...ids: readonly string[]): readonly Stop[] => ids.map((id) => ({
  */
 const forgeWith = (smith: string): readonly Stop[] =>
   Array.from({ length: 3 }, () => [{ visit: smith, answer: 1 }, { visit: smith }]).flat();
+
+/** The day after the last fight: a word with the king, a walk home, and back to work. */
+const DAY_AFTER: readonly Stop[] = visit('after-ilse', 'after-hobb', 'after-nettie', 'after-joss', 'after-work');
 
 /** Every way through the game that has to work. */
 export const ROUTES: readonly Route[] = [
@@ -140,6 +143,31 @@ export const ROUTES: readonly Route[] = [
       ...visit('sluice-fire-two', 'fire-signs-0'),
       ...visit('fire-moor', 'fire-fern', 'fire-amber', 'fire-rose', 'fire-amber', 'fire-salt', 'fire-moor'),
       ...visit('peak-chest-seven', 'last-shrine', 'dragon-near-1'),
+      // Chapter 7. The words find their own way to where they are needed.
+      ...visit('scree-left', 'moor-shrine', 'moor-chest-one', 'moor-chest-two'),
+      ...forgeWith('brannoc-moor'),
+      ...visit('perpetua', 'coats-bridge', 'spire-chest-two', 'one-up'),
+      ...visit('book-door', 'spire-chest-three', 'spire-chest-four', 'two-up'),
+      ...visit('table-shrine', 'hook-lamp', 'spire-chest-five'),
+      { travel: 'spire-moor' },
+      ...visit('pettibone'),
+      ...forgeWith('brannoc-moor'),
+      { travel: 'spire-three' },
+      { train: 46, on: 'spire-three' },
+      ...visit('morrow-near-0', 'spire-chest-six'),
+      { travel: 'spire-moor' },
+      ...visit('pettibone'),
+      ...forgeWith('brannoc-moor'),
+      { travel: 'spire-three' },
+      ...visit('three-up'),
+      ...visit('sign-nothing-0', 'spire-chest-eight', 'spire-chest-nine', 'four-up'),
+      ...visit('spire-chest-ten', 'spire-chest-eleven', 'last-spire-shrine'),
+      { travel: 'spire-moor' },
+      ...visit('pettibone'),
+      ...forgeWith('brannoc-moor'),
+      { travel: 'spire-five' },
+      ...visit('last-door-0', 'summit-0'),
+      ...DAY_AFTER,
     ],
   },
   {
@@ -295,6 +323,35 @@ export const ROUTES: readonly Route[] = [
       { travel: 'peak-three' },
       ...visit('fire-moor', 'fire-fern', 'fire-amber', 'fire-rose', 'fire-amber', 'fire-salt', 'fire-moor'),
       ...visit('peak-chest-seven', 'last-shrine', 'dragon-near-1', 'shed-scales'),
+      // Chapter 7. The words find their own way to where they are needed.
+      ...visit('scree-left', 'moor-shrine', 'moor-chest-one', 'moor-chest-two', 'ember-moor', 'pettibone'),
+      ...forgeWith('brannoc-moor'),
+      ...visit('perpetua', 'coats-bridge', 'spire-chest-two', 'coats-warm-0', 'spire-chest-one', 'one-up'),
+      ...visit('book-door', 'spire-chest-three', 'name-list'),
+      { visit: 'jar-ajar-0', answer: '"Door"' },
+      ...visit('last-page-0', 'spire-chest-four', 'two-up'),
+      ...visit('table-shrine', 'hook-lamp', 'waiter', 'spire-chest-five'),
+      { travel: 'spire-moor' },
+      ...visit('pettibone'),
+      ...forgeWith('brannoc-moor'),
+      { travel: 'spire-three' },
+      ...visit('morrow-near-0', 'spire-chest-six', 'three-up'),
+      ...visit('sign-nothing-0'),
+      ...visit('small-room', 'spire-chest-seven', 'jar-soup-0', 'spire-chest-eight', 'spire-chest-nine', 'four-up'),
+      ...visit('cat-bowl'),
+      { visit: 'big-cat-00', answer: '"Cat"' },
+      ...visit('spire-chest-ten', 'spire-chest-eleven', 'last-spire-shrine'),
+      { travel: 'spire-three' },
+      { visit: 'waiter', answer: '"Soup"' },
+      { travel: 'spire-moor' },
+      ...visit('pettibone'),
+      ...forgeWith('brannoc-moor'),
+      { travel: 'spire-five' },
+      ...visit('last-door-0', 'summit-0'),
+      ...DAY_AFTER,
+      // And once more, without saying anything
+      { visit: 'summit-0', answer: 'Say nothing' },
+      ...DAY_AFTER,
     ],
   },
 ];

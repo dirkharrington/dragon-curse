@@ -1,4 +1,5 @@
 import { perform } from '../../src/core/engine';
+import type { Command } from '../../src/core/state/events';
 import { isFree, type Content, type GameState } from '../../src/core/state/state';
 import type { Instruction } from '../../src/core/script/instructions';
 import { meets, type Flags } from '../../src/core/state/conditions';
@@ -17,6 +18,8 @@ export interface Errand {
   readonly way: readonly Direction[];
   /** Null when it happens by itself on arrival. */
   readonly facing: Direction | null;
+  /** Which answer to give there, if it is not the first. */
+  readonly answer?: number;
 }
 
 const same = (a: Point, b: Point): boolean => a.x === b.x && a.y === b.y;
@@ -406,6 +409,44 @@ export function errandFor(content: Content, state: GameState, id: string): Erran
   return errand;
 }
 
+/** The maps on which there is somebody or something with one of these names. */
+export const mapsWith = (content: Content, ids: readonly string[]): readonly string[] =>
+  ids.flatMap((id) => directoryOf(content).get(id) ?? []).map(({ mapId }) => mapId);
+
+const doors = new WeakMap<Content, ReadonlyMap<string, ReadonlySet<string>>>();
+
+/** Where one can get to from each map, whatever has to happen first: through its doors, and wherever its scripts carry people. */
+function doorsOf(content: Content): ReadonlyMap<string, ReadonlySet<string>> {
+  const known = doors.get(content);
+  if (known !== undefined) {
+    return known;
+  }
+  const leads = new Map(
+    Object.values(content.maps).map(({ id, exits, spots, actors }) => {
+      const warps = [...spots, ...actors]
+        .flatMap(({ script }) => lookup(content.scripts, script, 'script'))
+        .flatMap((step) => (step.op === 'warp' ? [step.to.mapId] : []));
+      return [id, new Set([...exits.map(({ to }) => to.mapId), ...warps])] as const;
+    }),
+  );
+  doors.set(content, leads);
+  return leads;
+}
+
+/** The maps that are fewer doors away from one of several others than the one to set out from. */
+export function mapsTowards(content: Content, from: string, to: readonly string[]): ReadonlySet<string> {
+  const nearer = new Set(to);
+  for (let isGrowing = true; isGrowing && !nearer.has(from); ) {
+    const next = [...doorsOf(content)].filter(([id, leads]) => !nearer.has(id) && [...leads].some((map) => nearer.has(map)));
+    if (next.some(([id]) => id === from)) {
+      return nearer;
+    }
+    next.forEach(([id]) => nearer.add(id));
+    isGrowing = next.length > 0;
+  }
+  return new Set();
+}
+
 /** Whether something opens ways again and again: it turns a flag on and off, or carries people elsewhere. */
 function isSwitch(script: readonly Instruction[]): boolean {
   const turns = (to: boolean): readonly string[] =>
@@ -416,8 +457,17 @@ function isSwitch(script: readonly Instruction[]): boolean {
   );
 }
 
-/** How things stand after an errand has been done, with the first answer to every question. */
-function afterwards(content: Content, state: GameState, { way, facing }: Errand): GameState {
+/** How many answers there are at this moment, or 0 if nobody has asked anything. */
+function answersTo({ scripts }: Content, { script, flags }: GameState): number {
+  const question = script && lookup(scripts, script.scriptId, 'script')[script.line];
+  return question?.op === 'ask' ? question.options.filter(({ when = [] }) => meets(flags, when)).length : 0;
+}
+
+/**
+ * How things stand after an errand has been done, and which answer was given to every question
+ * there. It is the first one, or if that leaves everything as it was, the first that does not.
+ */
+function afterwards(content: Content, state: GameState, { way, facing }: Errand): Required<Pick<Errand, 'answer'>> & { readonly state: GameState } {
   const search = searchFrom(content, state);
   const square = way.reduce(
     (from, direction) => stepInto(search, from, direction),
@@ -425,13 +475,25 @@ function afterwards(content: Content, state: GameState, { way, facing }: Errand)
   );
   const { mapId, x, y } = squareAt(content, square);
   const position = { mapId, x, y, facing: facing as Direction };
-  let next = perform(content, { ...state, position }, { type: 'interact' }).state;
-  while (!isFree(next)) {
-    const { scriptId, line } = next.script as NonNullable<GameState['script']>;
-    const isAsked = lookup(content.scripts, scriptId, 'script')[line]?.op === 'ask';
-    next = perform(content, next, isAsked ? { type: 'choose', option: 0 } : { type: 'continue' }).state;
+  const begin = perform(content, { ...state, position }, { type: 'interact' }).state;
+  const goOn = (answer: number): GameState => {
+    let next = begin;
+    while (!isFree(next)) {
+      const answers = answersTo(content, next);
+      const command: Command = answers > 0 ? { type: 'choose', option: Math.min(answer, answers - 1) } : { type: 'continue' };
+      next = perform(content, next, command).state;
+    }
+    return next;
+  };
+  const first = goOn(0);
+  const isSame = (after: GameState): boolean => after.flags === begin.flags && after.position === begin.position;
+  for (let answer = 1; isSame(first) && answer < answersTo(content, begin); answer += 1) {
+    const other = goOn(answer);
+    if (!isSame(other)) {
+      return { state: other, answer };
+    }
   }
-  return next;
+  return { state: first, answer: 0 };
 }
 
 /** How things stand after some switches have been used, the first of which is known. */
@@ -449,6 +511,8 @@ const leadsTo = (one: Standing, other: Standing): boolean =>
 
 /** Whoever has tried this many ways to set all the switches may stop. The mirrors of Qasr need 36. */
 const MOST_STANDINGS = 120;
+/** The same for the switches on a single map. */
+const MOST_STANDINGS_HERE = 120;
 
 /**
  * What to use first when there is no way to somewhere: the chain, the lever or the
@@ -459,11 +523,30 @@ export function switchTowards(
   state: GameState,
   isOpen: (state: GameState) => boolean,
 ): Errand | null {
-  const ids = Object.values(content.maps).flatMap(({ spots }) =>
+  const here = switchesOn(content, [lookup(content.maps, state.position.mapId, 'map')]);
+  const all = switchesOn(content, Object.values(content.maps));
+  // Most ways are opened close by, and there are far too many levers in the world to try them all.
+  return (
+    tryOut(content, state, isOpen, here, MOST_STANDINGS_HERE) ??
+    (here.length < all.length ? tryOut(content, state, isOpen, all, MOST_STANDINGS) : null)
+  );
+}
+
+/** Everything on some maps that opens ways again and again. */
+const switchesOn = (content: Content, maps: readonly WorldMap[]): readonly string[] =>
+  maps.flatMap(({ spots }) =>
     spots
       .filter(({ on, script }) => on === 'search' && isSwitch(lookup(content.scripts, script, 'script')))
       .map(({ id }) => id),
   );
+
+function tryOut(
+  content: Content,
+  state: GameState,
+  isOpen: (state: GameState) => boolean,
+  ids: readonly string[],
+  most: number,
+): Errand | null {
   const standing = (at: GameState, first: Errand | null): Standing => {
     const flags = Object.keys(at.flags).filter((flag) => at.flags[flag]);
     return { state: at, first, search: searchFrom(content, at), flags: flags.sort().join() };
@@ -475,8 +558,9 @@ export function switchTowards(
       if (errand === null) {
         continue;
       }
-      const first = here.first ?? errand;
-      const next = standing(afterwards(content, here.state, errand), first);
+      const { state: after, answer } = afterwards(content, here.state, errand);
+      const first = here.first ?? (answer > 0 ? { ...errand, answer } : errand);
+      const next = standing(after, first);
       if (open.some((one) => leadsTo(one, next))) {
         continue;
       }
@@ -484,7 +568,7 @@ export function switchTowards(
         return first;
       }
       // The loop goes on with whatever is added here.
-      if (open.push(next) === MOST_STANDINGS) {
+      if (open.push(next) === most) {
         return null;
       }
     }

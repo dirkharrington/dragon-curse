@@ -1578,17 +1578,24 @@ const ENEMY_SKILLS: readonly Skill[] = [
   },
   {
     ...ENEMY,
+    id: 'correct-stance',
+    name: 'Correct Your Stance',
+    effects: [{ type: 'strike', power: 3.6, element: null }],
+    says: '{name} corrects somebody\'s stance, with the flat of his sword. That one is his own, too.',
+  },
+  {
+    ...ENEMY,
     id: 'by-the-book',
     name: 'By the Book',
     target: 'all-foes',
-    effects: [{ type: 'strike', power: 1.0, element: null }],
+    effects: [{ type: 'strike', power: 2.8, element: null }],
     says: '{name} does it exactly as it is drawn on page nine!',
   },
   {
     ...ENEMY,
     id: 'small-question',
     name: 'A Small Question',
-    effects: [{ type: 'strike', power: 1.05, element: null }],
+    effects: [{ type: 'strike', power: 2.0, element: null }],
     says: '{name} asks something very small. It hits you right between the ribs.',
   },
   {
@@ -1596,7 +1603,7 @@ const ENEMY_SKILLS: readonly Skill[] = [
     id: 'underline',
     name: 'Underline',
     target: 'all-foes',
-    effects: [{ type: 'strike', power: 0.55, element: null }],
+    effects: [{ type: 'strike', power: 1.05, element: null }],
     says: '{name} draws a line through the air, with a ruler!',
   },
   {
@@ -1612,14 +1619,14 @@ const ENEMY_SKILLS: readonly Skill[] = [
     id: 'conclusion',
     name: 'Conclusion',
     target: 'all-foes',
-    effects: [{ type: 'strike', power: 1.05, element: 'storm' }],
+    effects: [{ type: 'strike', power: 2.0, element: 'storm' }],
     says: '{name} says, "And from that it follows," and the whole sky follows!',
   },
   {
     ...ENEMY,
     id: 'chalk-circle',
     name: 'Chalk Circle',
-    effects: [{ type: 'strike', power: 1.0, element: null }, { type: 'afflict', status: 'weakened', chance: 0.5 }],
+    effects: [{ type: 'strike', power: 1.3, element: null }, { type: 'afflict', status: 'weakened', chance: 0.5 }],
     says: '{name} draws a circle round somebody, and everything in it gets smaller.',
   },
   {
@@ -1627,7 +1634,7 @@ const ENEMY_SKILLS: readonly Skill[] = [
     id: 'both-hands',
     name: 'Both Hands',
     target: 'all-foes',
-    effects: [{ type: 'strike', power: 0.6, element: null }],
+    effects: [{ type: 'strike', power: 0.8, element: null }],
     says: '{name} lets go of what he has got in both hands!',
   },
   {
@@ -1643,7 +1650,7 @@ const ENEMY_SKILLS: readonly Skill[] = [
     id: 'no-answer',
     name: 'No Answer',
     target: 'all-foes',
-    effects: [{ type: 'strike', power: 1.15, element: null }],
+    effects: [{ type: 'strike', power: 1.5, element: null }],
     says: 'Nobody knows the answer. It falls on everybody at once!',
   },
   {

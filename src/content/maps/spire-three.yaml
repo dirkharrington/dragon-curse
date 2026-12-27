@@ -184,7 +184,8 @@ exits:
   - { at: [34, 34], to: [spire-two, 47, 36, down] }
 spots:
   - { id: long-table-first-0, at: [33, 35], on: touch, script: long-table-first, when: '!saw-long-table' }
-  - { id: long-table-first-1, at: [34, 35], on: touch, script: long-table-first, when: '!saw-long-table' }
+  - { id: long-table-first-1, at: [35, 35], on: touch, script: long-table-first, when: '!saw-long-table' }
+  - { id: long-table-first-2, at: [34, 36], on: touch, script: long-table-first, when: '!saw-long-table' }
   - { id: table-shrine, at: [29, 37], on: search, script: shrine }
   - { id: drawer-three, at: [30, 33], on: search, script: lost-drawer }
   - { id: drawer-threeb, at: [31, 33], on: search, script: lost-drawer }
