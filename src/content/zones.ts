@@ -342,4 +342,37 @@ export const ZONES: readonly Zone[] = [
       { weight: 1, foes: ['smoke-warden', 'smoke-warden'] },
     ],
   },
+  {
+    id: 'moor',
+    steps: [22, 36],
+    background: 'moor',
+    groups: [
+      { weight: 3, foes: ['hearsay', 'hearsay'] },
+      { weight: 2, foes: ['nearly'] },
+      { weight: 2, foes: ['nearly', 'hearsay'] },
+      { weight: 1, foes: ['hearsay', 'hearsay', 'hearsay'] },
+    ],
+  },
+  {
+    id: 'spire-lower',
+    steps: [26, 40],
+    background: 'shelves',
+    groups: [
+      { weight: 3, foes: ['comma', 'comma', 'comma'] },
+      { weight: 3, foes: ['full-stop', 'comma'] },
+      { weight: 2, foes: ['something', 'comma'] },
+      { weight: 1, foes: ['something', 'something'] },
+    ],
+  },
+  {
+    id: 'spire-upper',
+    steps: [26, 40],
+    background: 'shelves',
+    groups: [
+      { weight: 3, foes: ['quotation', 'quotation'] },
+      { weight: 3, foes: ['parenthesis', 'quotation'] },
+      { weight: 2, foes: ['proofreader'] },
+      { weight: 1, foes: ['proofreader', 'parenthesis'] },
+    ],
+  },
 ];

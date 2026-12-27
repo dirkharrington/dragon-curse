@@ -273,8 +273,8 @@ peak-chest-six:
 peak-chest-seven:
   - 'On the lid it says, in very old chalk: "FOR AFTERWARDS." Somebody has thought of everybody who comes back down from there.'
   - sound: chest
-  - { give: great-potion, count: 4, once: peak-chest-seven }
-  - Osric puts them right at the top of the pack. He has never understood why one should wait with that.
+  - { give: sunsteel, count: 2, once: peak-chest-seven }
+  - It's wrapped in a clean handkerchief. Rowan packs it right at the top. He's never understood why one should wait with that.
 
 before-crater:
   - At the top of the stairs there's daylight, and it's red.
@@ -380,7 +380,7 @@ dragon:
           - look: hero
           - Tamsin: "That's the Spire. I used to do the windows."
           - Osric: "Well, then. We'll knock."
-          - The way to the Spire opens in the next version of the game. Behind you lie forty of the game's fifty secrets.
+          - Where it took off, the fire has gone out. A strip of black crust runs north, right across the lava. Wren puts a foot on it. It holds.
       - label: Not yet
         then:
           - You go one step back. It holds its breath. It can do that for a very long time.

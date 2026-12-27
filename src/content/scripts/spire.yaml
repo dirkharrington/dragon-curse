@@ -594,7 +594,7 @@ spire-chest-ten:
 
 spire-chest-eleven:
   - sound: chest
-  - { give: great-potion, count: 2, once: spire-chest-eleven }
+  - { give: sunsteel, count: 2, once: spire-chest-eleven }
 
 # The last door --------------------------------------------------------------------------------------
 

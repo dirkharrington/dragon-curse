@@ -103,6 +103,10 @@ smithy-chest:
   - sound: chest
   - { give: minor-potion, once: smithy-chest }
 
+smithy-note:
+  - 'Where the anvil was, there are four dents in the floor, and a slate. "BACK SOON. KNEE PERMITTING."'
+  - 'Below that, in chalk, in another hand: "He took soup. I''m keeping the fire in. H."'
+
 smithy-rack:
   - Swords, hoes and one very ambitious ladle.
   - "{hero} made the ladle."

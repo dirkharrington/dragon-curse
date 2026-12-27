@@ -145,7 +145,6 @@ summit:
                     background: summit-free
                     music: aurelis
                     helper: { enemy: aurelis, side: party, every: 3, nears: 'Aurelis draws breath behind you. It is warm, like an open kitchen door.' }
-                  - set: vezarin-gone
                   - set: seen-name
                   - set: now-name
                   - set: saw-an-ending
@@ -168,6 +167,7 @@ summit:
                   - Vezarin: "How odd. I always meant to look that up."
                   - Osric: "Never mind. We'll go down first. Give me your arm. There are a lot of steps, and somebody has polished them."
                   - Osric gives him his arm, as he does with everybody. On the top step the cat's sitting. It goes along.
+                  - set: vezarin-gone
                   - wait: 1500
                   - After a while Osric comes back by himself.
                   - Osric: "He's sitting at the table, next to the captain. They've laid a place for him. Perpetua's looking for his label."
@@ -222,7 +222,6 @@ summit:
                         background: summit-bound
                         music: last-chalk
                         helper: { enemy: cindermaw-held, side: foes, every: 4, nears: 'The ring glows. The dragon has to draw breath, and looks away.' }
-                      - set: vezarin-gone
                       - set: seen-tune
                       - set: now-tune
                       - set: saw-an-ending
@@ -251,12 +250,14 @@ summit:
                       - It isn't fire. It's more like the first warm day of the year. It goes over the moor, and the mountain, and the sea.
                       - wait: 1200
                       - Then it puts its head down on its claws. The glow goes out from its tail to its nose, slowly, like the lights in a house when somebody's going up to bed.
+                      - set: dragon-asleep
                       - wait: 2400
                       - Vezarin: "What is it doing? ...Is there anything left? One would have to see that from the other side."
                       - He has climbed onto the parapet. He's leaning right over. He has quite forgotten that you're there.
                       - Tamsin: "The edge. Sir. The EDGE."
                       - Vezarin: "One moment. I have very nearly..."
                       - wait: 1800
+                      - set: vezarin-gone
                       - Then there's only the parapet.
                       - wait: 1200
                       - Osric goes over to it, and looks. He takes out his list. He holds the pencil over it for a while. He doesn't know what to write.
@@ -312,6 +313,7 @@ after-work:
           - clear: vezarin-gone
           - clear: ring-holds
           - clear: ring-fell
+          - clear: dragon-asleep
           - clear: dragon-free
           - clear: king-free
           - clear: day-after

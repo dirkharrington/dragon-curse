@@ -332,6 +332,8 @@ export function buildSpireProps(): Record<string, Canvas> {
     'paper-stack': paperStack(),
     'nothing-sign': nothingSign(true),
     'nothing-sign-after': nothingSign(false),
+    'cindermaw-loose': cindermaw(false, false),
+    'cindermaw-asleep': cindermaw(true, false),
     'aurelis-landed': freed(cindermaw(false, false)),
     'aurelis-bowed': freed(cindermaw(true, false)),
     'candles-for-it': candlesForIt(),

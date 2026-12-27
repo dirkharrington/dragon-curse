@@ -7,9 +7,6 @@ after-door:
 after-fountain:
   - The water's running again. There's a great deal of small change in it, and somebody has thrown in a flag as well.
 
-after-road:
-  - The road goes on to the Vale, and to everywhere else. It'll still be there tomorrow.
-
 after-well:
   - if: now-name
     then:

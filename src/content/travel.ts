@@ -8,6 +8,7 @@ const SOUTH = 'Dunmarrow';
 const DESERT = 'The Long Sand';
 const NORTH = 'The North';
 const PEAK = 'Ashen Peak';
+const SPIRE = 'The Spire';
 
 /** A shrine that everybody has passed by the time the first journey begins. */
 const passed = (
@@ -49,4 +50,7 @@ export const TRAVEL: readonly TravelPlace[] = [
   passed('peak-two', 'The Listening Halls', PEAK, [27, 41], 'Inside the mountain, below pipes that go up to the crater.', since('saw-listening-halls')),
   passed('peak-three', 'Under the Fire', PEAK, [26, 39], 'So close below the crater that the walls tick.', since('saw-fire')),
   passed('warm-valley', 'The Warm Valley', PEAK, [18, 20], 'It is not on any map. The goat has eaten the map.', since('saw-valley')),
+  passed('spire-moor', 'The Moor', SPIRE, [26, 23], 'Heather, a swept path, and somebody with a cart who asks whether you are real.', since('saw-moor')),
+  passed('spire-three', 'The Long Table', SPIRE, [29, 38], 'Halfway up the Spire. Somebody dusts it.', since('saw-long-table')),
+  passed('spire-five', 'The Last Door', SPIRE, [39, 7], 'All the way up, next to a purple door. There is a cushion.', since('saw-last-door')),
 ];

@@ -420,4 +420,71 @@ export const SECRETS: readonly Secret[] = [
       heard('heard-of-hearth', 'The keepers scratched it where they would see it whenever it was their turn to clean.'),
     ],
   },
+  {
+    id: 'ember-moor',
+    name: 'The Gorse',
+    place: 'The Moor',
+    about: 'It flowered towards the warmth, and the warmth came from below.',
+    found: 'ember-moor',
+    clues: [
+      rumour('A plant knows where it is warm, and does not keep it to itself.'),
+      heard('saw-moor', 'On the moor there is gorse that flowers on one side only. It is not the side with the sun.'),
+    ],
+  },
+  {
+    id: 'ember-spire',
+    name: 'The Warm Pocket',
+    place: 'The Spire',
+    about: 'She was always cold. So she never went out without it.',
+    found: 'ember-spire',
+    clues: [
+      rumour('Whoever is always cold carries something warm in the left pocket.'),
+      heard('saw-spire', 'The coats in the cloakroom of the Spire have hung there for years, and they are cold. All but one.'),
+    ],
+  },
+  {
+    id: 'oddity-ajar',
+    name: 'When Is a Door Not a Door?',
+    place: 'The Spire',
+    about: 'The oldest joke in the tower. Osric is still not over it.',
+    found: 'oddity-ajar',
+    clues: [
+      rumour('There is a very old riddle about a door. Somebody has stuck it on a label.'),
+      heard('knows-door', 'Among the books in the reading room there is something that is not a book. It would like to hear a certain word.'),
+    ],
+  },
+  {
+    id: 'recipe-last',
+    name: 'The Last Page',
+    place: 'The Spire',
+    about: 'The recipe for the temper Last Word, out of a book that has nothing but an end.',
+    found: 'recipe-last',
+    clues: [
+      rumour('An answer spoils the question, somebody says. So he cuts them out. He has never thrown one away.'),
+      heard('knows-door', 'Every book in the reading room stops two pages before the end. One of them makes up for it.'),
+    ],
+  },
+  {
+    id: 'small-room',
+    name: 'The Room Behind the Wall',
+    place: 'The Spire',
+    about: 'A bed that is too short, a small coat, and a dragon with too many legs.',
+    found: 'found-small-room',
+    clues: [
+      rumour('Whoever puts down a doormat is expecting somebody to come in.'),
+      heard('knows-nothing', 'In the store of nothing there is a wall without a drawing, without a card, and with a doormat.'),
+    ],
+  },
+  {
+    id: 'letter-seven',
+    name: 'The Seventh Letter',
+    place: 'The Spire',
+    about: 'He kept the last one with the only thing that he was fond of: an S.',
+    found: 'fragment-spire',
+    clues: [
+      rumour('Whoever gives everything away keeps the last piece for somebody he is fond of.'),
+      heard('saw-spire', 'The whole Spire hums, from the cloakroom to the roof. It has never been the pipes.'),
+      heard('saw-big-cat', 'Something in the study has no word any more, and does not know where it stops. Its bowl must be standing somewhere.'),
+    ],
+  },
 ];

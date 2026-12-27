@@ -124,5 +124,8 @@ export const CHARACTERS: readonly Character[] = [
   { name: 'Ansel', sprite: 'ansel', about: 'Grows cabbages in warm ground. Three crops a year. Three.' },
   { name: 'Linde', sprite: 'linde', about: 'Ten, and the watch. Knows all the signals.' },
   { name: 'Mother Bramble', sprite: null, about: 'The oldest tree in Thornwood. Every name in the village was whispered to her first.' },
-  { name: 'Vezarin', sprite: null, about: 'A wizard with very good manners. So far, only a voice.' },
+  // The moor, and the Spire
+  { name: 'Mistress Pettibone', sprite: 'pettibone', about: 'Delivers to the Spire on the first of the month: candles, chalk, ink, and four pounds of fish.' },
+  { name: 'Perpetua', sprite: 'perpetua', about: 'Writes the labels, in a very neat hand. Has been asked what she would be without it.' },
+  { name: 'Vezarin', sprite: 'vezarin', about: 'A wizard with very good manners. He would only like to know.' },
 ];

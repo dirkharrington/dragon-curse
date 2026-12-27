@@ -151,6 +151,24 @@ const lavaFlow = (): Canvas =>
     return flow > 0.1 || noise(x, y, 2020) > 0.92 ? 'fire3' : 'fire2';
   });
 
+/** A bay of the lake in the crater, wide enough to hide the edges of the ground below it. */
+const lavaBay = (): Canvas =>
+  new Canvas(46, 54).paint((x, y) => {
+    // Behind it stands the rock: at the top all along, and on the right down to where the lake gets wider
+    if (x > 40 && y < 18) return null;
+    const rim = Math.min(y - 6, y < 24 ? Math.max(38 - x, y - 23) : 9) + Math.sin(x * 0.7) * 0.9;
+    const shore = 52 - y + Math.sin(x * 0.5) * 0.9;
+    if (rim < 0 || shore < 0) return 'ink';
+    if (shore < 1) return 'fire1';
+    if (shore < 2) return 'fire4';
+    if (rim < 1.2) return 'fire0';
+    if (rim < 2.4) return 'fire2';
+    const flow = Math.sin(x * 0.4 + Math.sin(y * 0.8) * 0.9) * 0.5 + Math.sin(y * 0.4 + x * 0.8 + 1) * 0.5;
+    if (flow < -0.72) return 'fire1';
+    if (flow > 0.82) return 'fire4';
+    return flow > 0.1 || noise(x, y, 2020) > 0.92 ? 'fire3' : 'fire2';
+  });
+
 /** The same place, once somebody has turned the wheel. It has gone hard, and it carries. */
 const lavaCrust = (): Canvas =>
   new Canvas(36, 36).paint((x, y) => {
@@ -414,6 +432,7 @@ export function buildPeakProps(): Record<string, Canvas> {
     'keepers-gate': keepersGate(false),
     'keepers-gate-open': keepersGate(true),
     'lava-flow': lavaFlow(),
+    'lava-bay': lavaBay(),
     'lava-crust': lavaCrust(),
     'sluice-wheel': sluiceWheel(false),
     'sluice-wheel-turned': sluiceWheel(true),

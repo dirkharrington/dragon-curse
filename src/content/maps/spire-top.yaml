@@ -29,7 +29,9 @@ ground: |2
 place:
   - { prop: chalk-circle, at: [11, 9] }
   - { prop: stairs-down, at: [13, 19] }
-  - { prop: cindermaw-landed, at: [17, 9], when: [ring-holds, '!dragon-free'] }
+  - { prop: cindermaw-landed, at: [17, 9], when: ring-holds }
+  - { prop: cindermaw-loose, at: [17, 9], when: [ring-fell, '!dragon-asleep'] }
+  - { prop: cindermaw-asleep, at: [17, 9], when: dragon-asleep }
   - { prop: aurelis-landed, at: [4, 9], when: [dragon-free, '!vezarin-gone'] }
   - { prop: aurelis-bowed, at: [4, 9], when: [dragon-free, vezarin-gone] }
 people:

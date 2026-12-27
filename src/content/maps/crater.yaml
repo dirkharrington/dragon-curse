@@ -8,9 +8,9 @@ ground: |2
   333333333333333333333333333333333333
   333333333333333333333333333333333333
   333333333333333333333333333333333333
-  333333333333333322233333333333333333
-  333333333332222222222222233333333333
-  333333332222222222222222222333333333
+  33333333333333332YY33333333333333333
+  33333333333222222YY22222233333333333
+  33333333222222222YY22222222333333333
   33333332222222YYYYYYYY22222223333333
   33333222222YYYYYYYYYYYYYY22222333333
   333322222YYYYYY7777777YYYYY222223333
@@ -73,6 +73,8 @@ place:
   - { prop: cindermaw-bowed, at: [15, 10], when: [beat-cindermaw, '!dawnbrand-whole'] }
   - { prop: shed-scales, at: [12, 12] }
   - { prop: spire-far, at: [16, 2], when: dawnbrand-whole }
+  - { prop: lava-bay, at: [17, 3], when: '!dawnbrand-whole' }
+  - { prop: lava-crust, at: [17, 4], when: dawnbrand-whole }
 exits:
   - { at: [17, 30], to: [peak-three, 26, 1, down] }
   - { at: [18, 30], to: [peak-three, 27, 1, down] }
@@ -91,8 +93,8 @@ spots:
   - { id: spire-view-14, at: [14, 5], on: search, script: spire-view, when: dawnbrand-whole }
   - { id: spire-view-15, at: [15, 5], on: search, script: spire-view, when: dawnbrand-whole }
   - { id: spire-view-16, at: [16, 5], on: search, script: spire-view, when: dawnbrand-whole }
-  - { id: spire-view-17, at: [17, 5], on: search, script: spire-view, when: dawnbrand-whole }
-  - { id: spire-view-18, at: [18, 5], on: search, script: spire-view, when: dawnbrand-whole }
+  - { id: scree-left, at: [17, 3], on: touch, script: scree, when: dawnbrand-whole }
+  - { id: scree-right, at: [18, 3], on: touch, script: scree, when: dawnbrand-whole }
   - { id: spire-view-19, at: [19, 5], on: search, script: spire-view, when: dawnbrand-whole }
   - { id: spire-view-20, at: [20, 5], on: search, script: spire-view, when: dawnbrand-whole }
   - { id: spire-view-21, at: [21, 5], on: search, script: spire-view, when: dawnbrand-whole }

@@ -54,9 +54,15 @@ export const QUESTS: readonly Quest[] = [
       from('found-dragon', 'You stand below the crater. It has stopped singing. It has heard you.'),
       from('beat-cindermaw', 'Rowan has lowered the sword.'),
       from('dawnbrand-whole', 'It knows its tune again, but not its name, and it has to obey. It flew north, to the Spire.'),
+      from('saw-moor', 'Behind the crater lies a moor, and in the middle of it stands the Spire. Somebody has swept the path.'),
+      from('saw-spire', 'In the Spire, things have lost their words. Give them one, and they are something. Take it back, and it will do for something else.'),
+      from('met-morrow', 'Captain Morrow stands at a table for twenty-four. He does whatever the last of you has just done.'),
+      from('beat-morrow', 'Captain Morrow has laid down his sword. Above the long table are the store, the study, and one more door.'),
+      from('saw-last-door', 'This is the last door. Behind it, somebody pushes back a chair.'),
+      from('last-door-open', 'The way to the roof is open. He is waiting up there, and he has a question.'),
+      from('saw-an-ending', 'What would a dragon be, without its name? You have seen what comes of that. The shrine before the last door still stands.'),
     ],
-    // It ends with the last chapter.
-    done: null,
+    done: flags('saw-an-ending'),
   },
   {
     id: 'broken-sword',
@@ -356,5 +362,16 @@ export const QUESTS: readonly Quest[] = [
       from('bottle-done', 'Four more tides. Nat is cutting them into a stick.'),
     ],
     done: flags('bottle-done'),
+  },
+  {
+    id: 'waiter',
+    name: 'The Dumb Waiter',
+    from: 'Tamsin',
+    notes: [
+      from('soup-asked', 'On the third floor of the Spire there is a dumb waiter. It would bring anything, if somebody told it what.'),
+      { when: flags('soup-asked', 'knows-soup'), text: 'There was a word in one of the jars: SOUP. A hatch on the third floor is waiting for that.' },
+      from('soup-done', 'It is leek, and the bread is in it.'),
+    ],
+    done: flags('soup-done'),
   },
 ];
