@@ -4,7 +4,7 @@ import * as fc from 'fast-check';
 
 import { perform } from '../../../src/core/engine';
 import { DIRECTIONS } from '../../../src/core/world/direction';
-import { errandFor, findWay, nearestErrand, switchTowards } from '../../../tools/play/way';
+import { errandFor, findWay, mapsWith, nearestErrand, switchTowards } from '../../../tools/play/way';
 import { parseScripts } from '../../../tools/content/scripts';
 import { map, makeContent, makeState } from '../../helpers/world';
 
@@ -145,6 +145,10 @@ describe('nearestErrand', () => {
 });
 
 describe('errandFor', () => {
+  it('knows on which maps somebody is, and that nobody is anywhere who does not exist', () => {
+    expect(mapsWith(content, ['child', 'nobody at all'])).toEqual(['field']);
+  });
+
   it('leads to people', () => {
     expect(errandFor(content, state, 'child')).toEqual({ way: ['up', 'left', 'left'], facing: 'down' });
     expect(errandFor(content, state, 'smith')).toEqual({ way: ['up', 'right'], facing: 'right' });
