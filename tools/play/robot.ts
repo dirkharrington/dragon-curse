@@ -223,7 +223,7 @@ export class Robot {
           }
           const { defeats } = this.diary;
           this.#do({ type: 'interact' });
-          this.#settle(errand === null ? next.answer : answer);
+          this.#settle(errand === null ? 0 : answer);
           if (this.diary.defeats > defeats) {
             this.#restock();
             continue;

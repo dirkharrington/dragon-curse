@@ -202,7 +202,7 @@ describe('the words of the game', () => {
   /** Every flag that the journal looks at. */
   const everything = Object.fromEntries(
     [
-      ...content.quests.flatMap(({ notes, done }) => [...notes.flatMap(({ when }) => when), ...(done ?? [])]),
+      ...content.quests.flatMap(({ notes, done }) => [...notes.flatMap(({ when }) => when), ...done]),
       ...content.secrets.flatMap(({ found, clues }) => [
         { flag: found },
         ...clues.flatMap(({ when }) => when),

@@ -1,5 +1,4 @@
 import { perform } from '../../src/core/engine';
-import type { Command } from '../../src/core/state/events';
 import { isFree, type Content, type GameState } from '../../src/core/state/state';
 import type { Instruction } from '../../src/core/script/instructions';
 import { meets, type Flags } from '../../src/core/state/conditions';
@@ -18,8 +17,6 @@ export interface Errand {
   readonly way: readonly Direction[];
   /** Null when it happens by itself on arrival. */
   readonly facing: Direction | null;
-  /** Which answer to give there, if it is not the first. */
-  readonly answer?: number;
 }
 
 const same = (a: Point, b: Point): boolean => a.x === b.x && a.y === b.y;
@@ -457,17 +454,8 @@ function isSwitch(script: readonly Instruction[]): boolean {
   );
 }
 
-/** How many answers there are at this moment, or 0 if nobody has asked anything. */
-function answersTo({ scripts }: Content, { script, flags }: GameState): number {
-  const question = script && lookup(scripts, script.scriptId, 'script')[script.line];
-  return question?.op === 'ask' ? question.options.filter(({ when = [] }) => meets(flags, when)).length : 0;
-}
-
-/**
- * How things stand after an errand has been done, and which answer was given to every question
- * there. It is the first one, or if that leaves everything as it was, the first that does not.
- */
-function afterwards(content: Content, state: GameState, { way, facing }: Errand): Required<Pick<Errand, 'answer'>> & { readonly state: GameState } {
+/** How things stand after an errand has been done, with the first answer to every question. */
+function afterwards(content: Content, state: GameState, { way, facing }: Errand): GameState {
   const search = searchFrom(content, state);
   const square = way.reduce(
     (from, direction) => stepInto(search, from, direction),
@@ -475,25 +463,13 @@ function afterwards(content: Content, state: GameState, { way, facing }: Errand)
   );
   const { mapId, x, y } = squareAt(content, square);
   const position = { mapId, x, y, facing: facing as Direction };
-  const begin = perform(content, { ...state, position }, { type: 'interact' }).state;
-  const goOn = (answer: number): GameState => {
-    let next = begin;
-    while (!isFree(next)) {
-      const answers = answersTo(content, next);
-      const command: Command = answers > 0 ? { type: 'choose', option: Math.min(answer, answers - 1) } : { type: 'continue' };
-      next = perform(content, next, command).state;
-    }
-    return next;
-  };
-  const first = goOn(0);
-  const isSame = (after: GameState): boolean => after.flags === begin.flags && after.position === begin.position;
-  for (let answer = 1; isSame(first) && answer < answersTo(content, begin); answer += 1) {
-    const other = goOn(answer);
-    if (!isSame(other)) {
-      return { state: other, answer };
-    }
+  let next = perform(content, { ...state, position }, { type: 'interact' }).state;
+  while (!isFree(next)) {
+    const { scriptId, line } = next.script as NonNullable<GameState['script']>;
+    const isAsked = lookup(content.scripts, scriptId, 'script')[line]?.op === 'ask';
+    next = perform(content, next, isAsked ? { type: 'choose', option: 0 } : { type: 'continue' }).state;
   }
-  return { state: first, answer: 0 };
+  return next;
 }
 
 /** How things stand after some switches have been used, the first of which is known. */
@@ -511,8 +487,6 @@ const leadsTo = (one: Standing, other: Standing): boolean =>
 
 /** Whoever has tried this many ways to set all the switches may stop. The mirrors of Qasr need 36. */
 const MOST_STANDINGS = 120;
-/** The same for the switches on a single map. */
-const MOST_STANDINGS_HERE = 120;
 
 /**
  * What to use first when there is no way to somewhere: the chain, the lever or the
@@ -527,8 +501,8 @@ export function switchTowards(
   const all = switchesOn(content, Object.values(content.maps));
   // Most ways are opened close by, and there are far too many levers in the world to try them all.
   return (
-    tryOut(content, state, isOpen, here, MOST_STANDINGS_HERE) ??
-    (here.length < all.length ? tryOut(content, state, isOpen, all, MOST_STANDINGS) : null)
+    tryOut(content, state, isOpen, here) ??
+    (here.length < all.length ? tryOut(content, state, isOpen, all) : null)
   );
 }
 
@@ -545,7 +519,6 @@ function tryOut(
   state: GameState,
   isOpen: (state: GameState) => boolean,
   ids: readonly string[],
-  most: number,
 ): Errand | null {
   const standing = (at: GameState, first: Errand | null): Standing => {
     const flags = Object.keys(at.flags).filter((flag) => at.flags[flag]);
@@ -558,9 +531,8 @@ function tryOut(
       if (errand === null) {
         continue;
       }
-      const { state: after, answer } = afterwards(content, here.state, errand);
-      const first = here.first ?? (answer > 0 ? { ...errand, answer } : errand);
-      const next = standing(after, first);
+      const first = here.first ?? errand;
+      const next = standing(afterwards(content, here.state, errand), first);
       if (open.some((one) => leadsTo(one, next))) {
         continue;
       }
@@ -568,7 +540,7 @@ function tryOut(
         return first;
       }
       // The loop goes on with whatever is added here.
-      if (open.push(next) === most) {
+      if (open.push(next) === MOST_STANDINGS) {
         return null;
       }
     }

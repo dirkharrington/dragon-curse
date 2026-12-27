@@ -8,6 +8,10 @@ import { content, type Player } from './player';
 export const flags = (...names: readonly string[]): GameState['flags'] =>
   Object.fromEntries(names.map((name) => [name, true]));
 
+/** The same without some of it. */
+export const without = (all: GameState['flags'], ...names: readonly string[]): GameState['flags'] =>
+  Object.fromEntries(Object.entries(all).filter(([name]) => !names.includes(name)));
+
 /** A hero on a level, rested, and in the given gear, which may have been upgraded. */
 export const ready = (
   id: string,

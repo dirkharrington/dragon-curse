@@ -101,4 +101,11 @@ describe('saves from earlier versions', () => {
     expect(flags).toMatchObject({ 'crossed-pass': true, 'saw-camp': true });
     expect(position.mapId).toBe('last-camp');
   });
+
+  it.each(['story', 'secrets'])('from the end of chapter 6 go down to the moor and into the Spire, %s', (route) => {
+    const { chapter, flags, position } = goOn(`chapter-6-${route}`, ['scree-left', 'moor-shrine', 'perpetua']);
+    expect(chapter).toBe(7);
+    expect(flags).toMatchObject({ 'saw-moor': true, 'saw-spire': true, 'met-perpetua': true });
+    expect(position.mapId).toBe('spire-one');
+  });
 });

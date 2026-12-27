@@ -8,6 +8,7 @@ import { countOf } from '../../src/core/items/bag';
 import { worksIn } from '../../src/core/items/use';
 import { powerOf, skillsOf, type GearPiece, type Hero } from '../../src/core/party/hero';
 import { readSave, writeSave } from '../../src/core/save/save';
+import { openSpelling } from '../../src/core/script/spelling';
 import { openShop } from '../../src/core/shop/shop';
 import type { Command, GameEvent } from '../../src/core/state/events';
 import { lookup } from '../../src/core/state/lookup';
@@ -16,15 +17,19 @@ import type { Direction } from '../../src/core/world/direction';
 import { currentMap } from '../../src/core/world/explore';
 import { isHere, isTravelOpen, travelPlaces } from '../../src/core/world/travel';
 import { beatOf } from '../../src/game/presenters/battleWords';
+import { creditsOf, creditsWords } from '../../src/game/presenters/credits';
 import { LINES_PER_PAGE, type Message } from '../../src/game/presenters/dialogue';
 import { messageOf, REST_MS, SLIDE_MS, STEP_MS } from '../../src/game/presenters/field';
 import { pieceName } from '../../src/game/presenters/gear';
+import { SpellPage } from '../../src/game/presenters/pages/spell';
+import { Session } from '../../src/game/presenters/session';
 import { paginate, wrap } from '../../src/game/presenters/text';
 import { DIALOGUE_LINE_WIDTH, THEME } from '../../src/game/ui/theme';
 import { fontWidths, GLYPHS } from '../../tools/art/font';
 import { buildContent } from '../../tools/content/build';
 import { forging, ordersFor, shopping } from '../../tools/play/tactics';
 import { errandFor, findWay, type Place } from '../../tools/play/way';
+import { press } from '../helpers/pages';
 
 const KEYS: Readonly<Record<Direction, string>> = {
   up: 'ArrowUp',
@@ -38,6 +43,12 @@ const STORE = 'dragon-curse/';
 
 export const content = buildContent();
 const WIDTHS = fontWidths(GLYPHS);
+
+/** Which answer to give: its number, counted from 0, or what stands on it. Where that is not on offer it is the first. */
+type Answer = number | string;
+
+const optionOf = (answer: Answer, options: readonly string[]): number =>
+  typeof answer === 'number' ? answer : Math.max(0, options.indexOf(answer));
 
 const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -53,6 +64,8 @@ export class Player {
   solve: (riddle: Riddle) => number = ({ right }) => right;
   /** Where to go from a shrine, when the list of places opens. */
   destination = '';
+  /** What to try when a name has to be spelled, before the right one. */
+  mistakes: readonly string[] = [];
   #state: GameState;
 
   private constructor(
@@ -157,7 +170,7 @@ export class Player {
   }
 
   /** Goes to a person or a thing and uses it. Answers questions as told. */
-  async visit(id: string, answer = 0): Promise<void> {
+  async visit(id: string, answer: Answer = 0): Promise<void> {
     let errand = errandFor(content, this.#state, id);
     while (!(await this.#follow(errand.way, answer))) {
       errand = errandFor(content, this.#state, id);
@@ -181,7 +194,7 @@ export class Player {
   }
 
   /** Takes a step, or turns. */
-  async step(direction: Direction, answer = 0): Promise<void> {
+  async step(direction: Direction, answer: Answer = 0): Promise<void> {
     await this.page.keyboard.press(KEYS[direction], { delay: 40 });
     await this.page.waitForTimeout(170);
     const events = this.do({ type: 'move', direction });
@@ -199,7 +212,7 @@ export class Player {
   }
 
   /** Follows a way until it ends or something else happens. Tells whether it got to the end. */
-  async #follow(way: readonly Direction[], answer = 0): Promise<boolean> {
+  async #follow(way: readonly Direction[], answer: Answer = 0): Promise<boolean> {
     for (const [index, direction] of way.entries()) {
       const { party } = this.#state;
       await this.step(direction, answer);
@@ -211,11 +224,13 @@ export class Player {
   }
 
   /** Checks that the game shows what the rules say, and goes on to the end of the script. */
-  async #listen(events: readonly GameEvent[], answer = 0): Promise<void> {
+  async #listen(events: readonly GameEvent[], answer: Answer = 0): Promise<void> {
+    let option = 0;
     for (const event of events) {
       const message = messageOf(event, content);
       if (message !== null) {
-        await this.#read(message, answer);
+        option = optionOf(answer, message.options ?? []);
+        await this.#read(message, option);
       } else if (event.type === 'rested') {
         await this.page.waitForTimeout(REST_MS);
       } else if (event.type === 'waited') {
@@ -229,6 +244,8 @@ export class Player {
         await expect(this.spoken).toHaveText(`Chapter ${event.chapter}. ${name}.`);
         await this.press('Enter');
         await this.page.waitForTimeout(THEME.time.chapter + CURTAIN_MS);
+      } else if (event.type === 'creditsBegan') {
+        await this.#credits();
       }
     }
     const { battle, script } = this.#state;
@@ -242,10 +259,13 @@ export class Player {
       } else if (isTravelOpen(content, this.#state)) {
         await this.#travel();
         return;
+      } else if (openSpelling(content, this.#state) !== null) {
+        await this.#listen(await this.#spell(), answer);
+        return;
       }
       const line = lookup(content.scripts, script.scriptId, 'script')[script.line];
       await this.#listen(
-        this.do(line?.op === 'ask' ? { type: 'choose', option: answer } : { type: 'continue' }),
+        this.do(line?.op === 'ask' ? { type: 'choose', option } : { type: 'continue' }),
         answer,
       );
     }
@@ -330,9 +350,47 @@ export class Player {
     await this.page.waitForTimeout(CURTAIN_MS);
   }
 
+  /** Spells what has to be spelled, after everything else that was planned. Returns what happens then. */
+  async #spell(): Promise<readonly GameEvent[]> {
+    const { word } = openSpelling(content, this.#state) as NonNullable<ReturnType<typeof openSpelling>>;
+    // The same page runs here as well, so that it is always known where the cursor must be.
+    const page = new SpellPage(new Session(content, this.#state));
+    const pick = async (label: string): Promise<void> => {
+      while (page.view.list?.selected.label !== label) {
+        press(page, 'down');
+        await this.press('ArrowDown');
+      }
+      await expect(this.spoken).toContainText(label);
+      press(page, 'confirm');
+      await this.press('Enter');
+    };
+    await expect(this.spoken).toContainText('A name.');
+    let events: readonly GameEvent[] = [];
+    for (const attempt of [...this.mistakes, word]) {
+      await expect(this.spoken).toContainText(page.view.detail);
+      for (const letter of attempt) {
+        await pick(letter);
+      }
+      await pick('Say it');
+      events = this.do({ type: 'spell', word: attempt });
+    }
+    return events;
+  }
+
+  /** Reads one screen of the credits after the other. */
+  async #credits(): Promise<void> {
+    for (const card of creditsOf(new Session(content, this.#state))) {
+      // Nobody but the game knows how long it has been played.
+      const words = escape(creditsWords(card)).replace(/Time played: 0:00/, 'Time played: \\d+:\\d\\d');
+      await expect(this.spoken).toHaveText(new RegExp(`^${words}$`));
+      await this.press('Enter');
+    }
+    await this.page.waitForTimeout(THEME.time.chapter + CURTAIN_MS);
+  }
+
   // Battles
 
-  async #fight(answer: number): Promise<void> {
+  async #fight(answer: Answer): Promise<void> {
     // Who appears is only said for a moment, before the first question.
     await expect(this.spoken).toHaveText(/((appears?|blocks the way)!|\. Attack)$/);
     let after: readonly GameEvent[] = [];
@@ -422,8 +480,9 @@ export class Player {
   /** Waits until a hero is asked for an order. */
   async #isAsked(index: number): Promise<void> {
     const { name } = lookup(content.heroes, (this.#state.party[index] as Hero).id, 'hero');
-    // Against an enemy in the air it says at once who cannot strike it.
-    const asked = new RegExp(`${name}, .*\\. Attack(\\. ${name} cannot reach that high\\.)?$`);
+    // Against an enemy in the air it says at once who cannot strike it, and also that somebody has the word for it.
+    const but = `(\\. ${name} cannot reach that high\\.|\\. The word for that is gone, .*)?`;
+    const asked = new RegExp(`${name}, .*\\. Attack${but}$`);
     await expect(this.spoken).toHaveText(asked, { timeout: 20_000 });
   }
 
