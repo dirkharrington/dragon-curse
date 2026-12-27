@@ -28,3 +28,7 @@ export function paginate(lines: readonly string[], perPage: number): readonly (r
     lines.slice(index * perPage, (index + 1) * perPage),
   );
 }
+
+/** Writes a list the way people say it: "a, b and c". */
+export const listed = (parts: readonly string[]): string =>
+  parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1) as string}`;

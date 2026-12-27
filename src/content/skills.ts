@@ -5,7 +5,7 @@ const HERO_SKILLS: readonly Skill[] = [
   {
     id: 'hammer-blow',
     name: 'Hammer Blow',
-    description: 'One mighty swing, straight from the anvil. Breaks a raised shield.',
+    description: 'One mighty swing, straight from the anvil. Breaks a raised shield, or a plate of armour.',
     cost: 3,
     target: 'one-foe',
     effects: [{ type: 'strike', power: 1.7, element: null, breaks: true }],

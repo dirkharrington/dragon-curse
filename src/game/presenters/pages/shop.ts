@@ -4,7 +4,7 @@ import { gearOf, newPiece, powerOf, powerWith, type GearPiece, type Power } from
 import { mostToBuy, openShop, sellingPrice, type Shop } from '../../../core/shop/shop';
 import { lookup } from '../../../core/state/lookup';
 import { pieceName, pieceWords } from '../gear';
-import { STAT_WORDS } from '../party';
+import { isCrowded, STAT_WORDS } from '../party';
 import type { Session } from '../session';
 import { goldWords } from './mainMenu';
 import {
@@ -21,8 +21,6 @@ import {
 
 /** Marks the lines for single pieces of gear, which are not in the bag. */
 const PIECE = 'piece-';
-/** For how many heroes there is room for a line about every stat. */
-const LISTED = 3;
 
 /** Buying and selling, in the shop that a script has opened. */
 export class ShopPage extends Page {
@@ -72,7 +70,8 @@ export class ShopPage extends Page {
       return { ...about, facts: [inBag] };
     }
     const wearers = this.#wearers(item, piece);
-    return state.party.length > LISTED
+    // With so many heroes there is no room for a line about every stat.
+    return isCrowded(state.party.length)
       ? { ...about, facts: [inBag], table: wearers }
       : { ...about, facts: [inBag, ...listOf(wearers)] };
   }

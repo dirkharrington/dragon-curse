@@ -4,6 +4,7 @@ import type { GameEvent } from '../../core/state/events';
 import { BattleModel, type BattleSignal } from '../presenters/battle';
 import type { Look } from '../presenters/battleWords';
 import type { MenuModel } from '../presenters/menu';
+import { isCrowded } from '../presenters/party';
 import { beatMs } from '../presenters/settings';
 import { wrap } from '../presenters/text';
 import { spreadOut, VIEW } from '../presenters/view';
@@ -141,7 +142,7 @@ export class BattleScene extends Phaser.Scene {
     const places = spreadOut(widths, LAYOUT.room, LAYOUT.gap);
     this.#foes = foes.map(
       ({ enemyId }, index) =>
-        new FoeFigure(this, places[index] as number, index, enemyId, this.#pointingAt('foe')),
+        new FoeFigure(this, places[index] as number, index, enemyId, this.#pointingAt('foe'), this.#partyTop),
     );
   }
 
@@ -169,12 +170,18 @@ export class BattleScene extends Phaser.Scene {
     return lines * FONT.lineHeight + PADDING * 2 - 3;
   }
 
+  /** Where the window of the party begins. */
+  get #partyTop(): number {
+    const { length } = this.#model.heroes;
+    return LAYOUT.bottom - length * heroSpacing(LAYOUT.party, length) - PADDING * 2 + 4;
+  }
+
   #addParty(): void {
     const { x, width } = LAYOUT.party;
     const { heroes } = this.#model;
     const heroHeight = heroSpacing(LAYOUT.party, heroes.length);
-    const height = heroes.length * heroHeight + PADDING * 2 - 4;
-    this.#party = new Window(this, x, LAYOUT.bottom - height, { width, height });
+    const y = this.#partyTop;
+    this.#party = new Window(this, x, y, { width, height: LAYOUT.bottom - y });
     this.#rows = heroes.map((_hero, index) => {
       const row = new HeroRow(this, PADDING, PADDING + index * heroHeight, 'wide');
       row.listen(index, width - PADDING * 2, heroHeight, this.#pointingAt('hero'));
@@ -334,6 +341,9 @@ export class BattleScene extends Phaser.Scene {
       const tone = TONES[kind] ?? (who.side === 'foes' ? 'normal' : 'worse');
       const rise = isCalm ? 0 : LAYOUT.rise[who.side];
       floatNumber(this, this.#numberAt(who, rise), String(amount), tone, rise);
+      if (who.side === 'party') {
+        this.#rows[who.index]?.makeRoom();
+      }
     }
   }
 
@@ -343,7 +353,9 @@ export class BattleScene extends Phaser.Scene {
       return (this.#foes[index] as FoeFigure).head;
     }
     const { x, y } = (this.#rows[index] as HeroRow).numberAt;
-    return { x: this.#party.x + x, y: this.#party.y + y + rise };
+    // Where the lines are close together, the number on the next one would touch this one.
+    const aside = isCrowded(this.#rows.length) && index % 2 === 1 ? LAYOUT.party.aside : 0;
+    return { x: this.#party.x + x + aside, y: this.#party.y + y + rise };
   }
 
   #leave(events: readonly GameEvent[]): void {

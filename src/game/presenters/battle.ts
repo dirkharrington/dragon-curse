@@ -19,6 +19,7 @@ import { amid, beatOf, type Look } from './battleWords';
 import { MenuModel, wrapAround, type MenuItem } from './menu';
 import { cardOf, cardWords, STATUS_WORDS, type HeroCard } from './party';
 import type { Session } from './session';
+import { listed } from './text';
 
 /** What the player is pressing. */
 export interface BattleInput {
@@ -169,7 +170,7 @@ export class BattleModel {
         return [`For ${this.#cards[index]?.name as string}?`];
       }
       const foe = this.#foes[index] as Told;
-      const what = stance(foe).join(' and ');
+      const what = listed([...words(foe).map((word) => word.toLowerCase()), ...stance(foe)]);
       return [`Aim at ${amid(foe.name)}?`, ...(what === '' ? [] : [`${what[0]?.toUpperCase()}${what.slice(1)}.`])];
     }
     const menu = this.#menus.at(-1);

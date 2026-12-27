@@ -80,7 +80,7 @@ describe('a party of four', () => {
     await open({ mapId: 'mine-two', x: 36, y: 20, facing: 'up' });
     await readTo('Go with it?');
     await play.press('down', 'confirm');
-    await play.hears('Travel. Gallery 14: Here.');
+    await play.hears('Travel. Galleries 7 to 14: Here.');
     // There is no way to where they are already.
     await play.press('confirm');
     expect(play.isActive(SCENES.page)).toBe(true);

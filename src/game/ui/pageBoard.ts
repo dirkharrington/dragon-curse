@@ -10,13 +10,14 @@ import type {
   StepperView,
   Table,
 } from '../presenters/pages/page';
+import { isCrowded } from '../presenters/party';
 import { wrap, type FontWidths } from '../presenters/text';
 import { VIEW } from '../presenters/view';
 import { HeroRow } from './heroRow';
 import { Label } from './label';
 import { MenuList, menuSize, type Pointing } from './menuList';
 import { textBlock } from './textBlock';
-import { heroSpacing, isCrowded, THEME } from './theme';
+import { heroSpacing, THEME } from './theme';
 import { Window } from './window';
 
 const { window: padding, gap } = THEME.space;

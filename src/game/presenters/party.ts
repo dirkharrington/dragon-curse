@@ -64,6 +64,9 @@ export function cardOf(
   };
 }
 
+/** Whether there are so many heroes that they have to stand closer together. */
+export const isCrowded = (count: number): boolean => count > 3;
+
 /** The cards of the whole party, outside a battle. */
 export function partyCards(content: GameContent, { party }: GameState): readonly HeroCard[] {
   return party.map((hero) => cardOf(content, hero));

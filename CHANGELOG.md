@@ -18,6 +18,10 @@ Milestones are listed newest first.
 - Changed: all four chapters were weighed again as a whole. There is more to earn in the mines, new gear costs less there and in the desert, fewer creatures wait in the sand, and Ironmaw has a little less health.
 - Fixed: the thorns on the road to the coast could be walked around, and Mother Bramble with them.
 - Saves from chapter 3 and from the mines go on into the desert.
+- Changed: whoever takes aim now also reads what is wrong with the enemy, and the arrow above it is larger.
+- Changed: before the last step at the forge, you can read what the mark will do.
+- Fixed: with four heroes, the word for what is wrong with an enemy was hidden behind the party.
+- Fixed: with four heroes, the numbers of a blow that hits everybody ran into each other.
 
 ## Milestone 5, first half: chapter 4, The City That Counts
 
@@ -25,7 +29,7 @@ Milestones are listed newest first.
 - Tamsin, who makes lamps, joins for good. She has six skills, and is the first to use lightning. Now the party is complete.
 - Carts that cross the dark, and levers that decide where they go.
 - Ironmaw, the sixth boss. Its armour comes off plate by plate, and every plate makes it faster.
-- Travel from any shrine to any other that you have touched, as soon as Tamsin has joined.
+- Travel from any shrine to any other that you have passed, as soon as Tamsin has joined.
 - Gear at +5 bears Rowan's mark, and can do something new. The material for it lies in the desert, which is not open yet.
 - One more skill each for Rowan, Wren and Osric.
 - Six new wild creatures, twelve new pieces of gear, a stronger potion, and the hidden temper Wellspring.

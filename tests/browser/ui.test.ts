@@ -6,6 +6,8 @@ import type { HeroCard } from '../../src/game/presenters/party';
 import { SCENES } from '../../src/game/scenes/keys';
 import { FoeFigure } from '../../src/game/ui/foeFigure';
 import { HeroRow } from '../../src/game/ui/heroRow';
+import type { Label } from '../../src/game/ui/label';
+import { THEME } from '../../src/game/ui/theme';
 import { Play } from './play';
 
 let play: Play;
@@ -56,6 +58,13 @@ describe('what is wrong with someone', () => {
     expect(wordsIn(row.show({ ...CARD, hp: 0 }, null))).toContain('Fallen');
   });
 
+  it('makes room for a number that floats beside the hero, and comes back', async () => {
+    const row = new HeroRow(scene, 0, 0, 'wide').show({ ...CARD, hp: 0 }, null);
+    row.makeRoom();
+    expect(wordsIn(row)).not.toContain('Fallen');
+    await play.until(() => wordsIn(row).includes('Fallen'));
+  });
+
   it('gives way to a small shield when it is nothing wrong at all', () => {
     const row = new HeroRow(scene, 0, 0, 'wide');
     const shields = () =>
@@ -78,5 +87,28 @@ describe('what is wrong with someone', () => {
     expect(wordsIn(rat)).toEqual([]);
     rat.sync({ ...FOE, ailments: ['Stunned'] }, false);
     expect(wordsIn(rat)).toEqual(['Stunned']);
+  });
+
+  it('does not begin behind the orders, but stays with its enemy', () => {
+    const pointing = { onPoint: () => undefined, onTap: () => undefined };
+    const leftOf = (x: number, ailments: readonly string[]): number => {
+      const foe = new FoeFigure(scene, x, 0, 'cellar-rat', pointing);
+      foe.sync({ ...FOE, ailments }, false);
+      return (foe.list.find((part) => part instanceof Phaser.GameObjects.BitmapText) as Label).getBounds().left;
+    };
+    expect(leftOf(110, ['Poisoned'])).toBeGreaterThanOrEqual(THEME.battle.party.x);
+    expect(leftOf(60, ['Stunned', 'Exposed'])).toBeLessThan(THEME.battle.party.x);
+    expect(leftOf(200, ['Poisoned'])).toBeLessThan(200 - 15);
+  });
+
+  it('is never hidden by the window of the party, however high that reaches', () => {
+    const pointing = { onPoint: () => undefined, onTap: () => undefined };
+    const top = 138;
+    for (const id of ['cellar-rat', 'sphinx', 'drowned-keeper']) {
+      const foe = new FoeFigure(scene, 100, 0, id, pointing, top);
+      foe.sync({ ...FOE, picture: id, ailments: ['Exposed'] }, false);
+      const words = foe.list.find((part) => part instanceof Phaser.GameObjects.BitmapText) as Label;
+      expect(words.getBounds().bottom, id).toBeLessThanOrEqual(top);
+    }
   });
 });

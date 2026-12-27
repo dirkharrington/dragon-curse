@@ -67,7 +67,7 @@ Later on you will have a ship. Search the gangway where she lies to set sail. At
 
 ## From shrine to shrine
 
-Later on, one of your companions knows how the light in the shrines hangs together. From then on every shrine asks whether you want to stay or to travel. It costs nothing, and takes you to any shrine you have touched before. That is the quickest way back to an anvil, or to somebody you promised something.
+Later on, one of your companions knows how the light in the shrines hangs together. From then on every shrine asks whether you want to stay or to travel. It costs nothing, and takes you to any shrine that you have passed on your way so far. That is the quickest way back to an anvil, or to somebody you promised something.
 
 If you leave the ship behind like that, she sails after you.
 

@@ -6,6 +6,7 @@ import type { GameEvent } from '../../core/state/events';
 import { lookup } from '../../core/state/lookup';
 import { messageOf } from './field';
 import { STAT_WORDS } from './party';
+import { listed } from './text';
 
 /** Something to see on one of the fighters. */
 export interface Look {
@@ -92,17 +93,14 @@ const QUIET: Beat = { lines: [], isNew: false, soundId: null, look: null, time: 
 /** A name in the middle of a sentence, where "The Drowned Keeper" begins with a small letter. */
 export const amid = (name: string): string => name.replace(/^The /, 'the ');
 
-const joined = (names: readonly string[]): string =>
-  names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1) as string}`;
-
 const appearing = (content: GameContent, foes: readonly string[], names: readonly string[]): string => {
   if (foes.some((id) => lookup(content.enemies, id, 'enemy').isBoss)) {
-    return `${joined(names)} blocks the way!`;
+    return `${listed(names)} blocks the way!`;
   }
   const [name = ''] = names;
   return names.length === 1
     ? `${/^[AEIOU]/.test(name) ? 'An' : 'A'} ${name} appears!`
-    : `${joined(names)} appear!`;
+    : `${listed(names)} appear!`;
 };
 
 const soundOf = ({ effects }: Skill): string | null => {

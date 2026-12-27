@@ -80,6 +80,10 @@ describe('the content of the game', () => {
   it('leads from every shrine to every other one', () => {
     const shrines = Object.values(content.maps).filter(({ props }) => props.some(({ prop }) => prop === 'shrine'));
     expect(content.travel.map(({ to }) => to.mapId).sort()).toEqual(shrines.map(({ id }) => id).sort());
+    // A place is called the same in the list as in the banner on arriving there.
+    expect(content.travel.map(({ name }) => name)).toEqual(
+      content.travel.map(({ to }) => content.maps[to.mapId]?.name),
+    );
   });
 
   it('writes a base for every prop that is as large as it says', () => {
@@ -283,6 +287,23 @@ describe('the items', () => {
 });
 
 describe('the heroes', () => {
+  it('have room for what they lose, four at once and with three digits each', () => {
+    const { hpGauge, mpGauge, name, ailments, width, aside, numberAt, crowdedHeight } = THEME.battle.party;
+    const { cursor, window, gap } = THEME.space;
+    const widths = fontWidths(GLYPHS);
+    const { large, size, edge } = THEME.font;
+    expect(measure('HP 999/999', widths)).toBeLessThanOrEqual(hpGauge);
+    expect(measure('MP 999/999', widths)).toBeLessThanOrEqual(mpGauge);
+    expect(cursor + name + hpGauge + gap + mpGauge + gap + ailments).toBeLessThanOrEqual(width - window * 2);
+    const number = (measure('999', widths) * large) / size + edge * 2;
+    // It hides nothing on its left, and stays in the window on its right.
+    expect(number / 2).toBeLessThanOrEqual(numberAt);
+    expect(numberAt + aside + number / 2).toBeLessThanOrEqual(gap + ailments);
+    // The next line is too near, so the number there steps aside. The line after that is far enough away.
+    expect(aside).toBeGreaterThanOrEqual(number);
+    expect(crowdedHeight * 2).toBeGreaterThanOrEqual(large + edge * 2);
+  });
+
   it('have names that fit in front of their health', () => {
     const room = THEME.battle.party.name - THEME.space.gap;
     const widths = fontWidths(GLYPHS);

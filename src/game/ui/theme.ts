@@ -1,4 +1,5 @@
 import { PALETTE, type Colour } from '../../content/palette';
+import { isCrowded } from '../presenters/party';
 import { VIEW } from '../presenters/view';
 
 /** A palette colour as the number Phaser wants. */
@@ -9,8 +10,10 @@ const tint = (colour: Colour): number => Number.parseInt(PALETTE[colour].slice(1
  * sizes and distances from here and never write their own.
  */
 export const THEME = {
-  /** `large` is for numbers that have to be seen at a glance. */
-  font: { key: 'font', size: 9, large: 18, lineHeight: 12 },
+  /**
+   * `large` is for numbers that have to be seen at a glance, with a dark `edge` around them.
+   */
+  font: { key: 'font', size: 9, large: 18, lineHeight: 12, edge: 2 },
   text: {
     normal: tint('stone4'),
     quiet: tint('stone2'),
@@ -70,11 +73,23 @@ export const THEME = {
     room: 364,
     gap: 12,
     /**
-     * `number` is where numbers about a hero float, near the health. `name` and
-     * `ailments` are the room for the name and for the words about what is wrong. Four
-     * heroes stand closer together, or their window would reach up to the feet of the enemies.
+     * `name` and `ailments` are the room for the name and for the words about what is wrong.
+     * `numberAt` is how far behind the magic the middle of a floating number is. Four heroes
+     * stand closer together, or their window would reach up to the feet of the enemies. So
+     * that their numbers do not touch, every second one floats further `aside`.
      */
-    party: { x: 98, width: 278, heroHeight: 16, crowdedHeight: 14, name: 40, ailments: 86 },
+    party: {
+      x: 98,
+      width: 278,
+      heroHeight: 16,
+      crowdedHeight: 14,
+      name: 36,
+      hpGauge: 60,
+      mpGauge: 58,
+      ailments: 86,
+      numberAt: 22,
+      aside: 40,
+    },
     /** How many lines of skills and items fit above the party. */
     lines: 5,
     /** How far an enemy leaps when it attacks, and shakes when it is hit. */
@@ -116,9 +131,6 @@ export const THEME = {
     float: 650,
   },
 } as const;
-
-/** Whether there are so many heroes that they have to stand closer together. */
-export const isCrowded = (count: number): boolean => count > 3;
 
 /** How far it is from one hero to the next, when so many of them have to fit. */
 export const heroSpacing = (

@@ -6,7 +6,7 @@ What the heroes learn, and at which level.
 
 | Hero | Level | Skill | MP | Description |
 | --- | --- | --- | --- | --- |
-| Rowan | 2 | Hammer Blow | 3 | One mighty swing, straight from the anvil. Breaks a raised shield. |
+| Rowan | 2 | Hammer Blow | 3 | One mighty swing, straight from the anvil. Breaks a raised shield, or a plate of armour. |
 | Rowan | 4 | Bind Wounds | 4 | Every smith learns how to treat a burn. Restores some HP. |
 | Rowan | 6 | Ringing Strike | 4 | A blow that rings like a bell. Often stuns. |
 | Rowan | 8 | Spark Shower | 6 | Hot sparks for everyone on the other side. |

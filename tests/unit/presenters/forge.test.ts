@@ -126,8 +126,8 @@ describe('the forge', () => {
 
   it('names the mark of the smith before it is made, and says that it is there', () => {
     const { page, session } = open(piece('sword', 4, 'ember'));
-    expect(facts(page.view)).toEqual(['Attack 18 20 up', 'Mark First Blow', 'Gold 50']);
-    expect(page.view.detail).toBe(' Ember: Hot.');
+    expect(facts(page.view)).toEqual(['Attack 18 20 up', 'Mark None First Blow up', 'Gold 50']);
+    expect(page.view.detail).toBe('With its next level it bears a mark. First Blow: Begins well.');
     press(page, 'confirm');
     expect(page.view.question?.text).toBe(
       "Forge it? That takes 50 gold. It will bear Rowan's mark. First Blow: Begins well.",

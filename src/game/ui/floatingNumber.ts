@@ -4,10 +4,10 @@ import { Label, type TextTone } from './label';
 import { THEME } from './theme';
 
 /**
- * The number is written in the dark all around itself first, two pixels wide, so that it
- * can be read on a pale creature as well.
+ * The number is written in the dark all around itself first, so that it can be read on a
+ * pale creature as well.
  */
-const EDGE = [-2, 0, 2];
+const EDGE = [-THEME.font.edge, 0, THEME.font.edge];
 const OUTLINE = EDGE.flatMap((x) => EDGE.map((y) => [x, y] as const)).filter(([x, y]) => x !== 0 || y !== 0);
 
 /**

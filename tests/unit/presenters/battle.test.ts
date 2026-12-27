@@ -637,6 +637,11 @@ describe('a riddle', () => {
     expect(session.state.battle?.riddle).toBeNull();
     expect(model).toMatchObject({ isAsking: false, activeHero: 0 });
     expect(model.foes[0]?.ailments).toEqual(['Stunned', 'Exposed']);
+    // Whoever takes aim reads the same as somebody who listens.
+    go('ok');
+    expect(model.lines).toEqual(['Aim at Rat?', 'Stunned and exposed.']);
+    expect(model.words).toBe('Rat, Stunned, Exposed');
+    go('back');
     expect(labels(model)).toContain('Attack');
   });
 

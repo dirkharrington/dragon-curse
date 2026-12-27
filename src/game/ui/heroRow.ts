@@ -6,17 +6,16 @@ import { Label } from './label';
 import type { Pointing } from './menuList';
 import { THEME } from './theme';
 
-const HP_WIDTH = 60;
-const MP_WIDTH = 50;
 const GAUGE_DROP = 10;
 /** From the top of a line to the middle of the large number beside it. */
 const NUMBER_DROP = 8;
 
-const { space, battle } = THEME;
+const { space } = THEME;
+const { width: WIDTH, name: NAME, hpGauge: HP_WIDTH, mpGauge: MP_WIDTH } = THEME.battle.party;
 /** The right end of the line in a battle. What is wrong with a hero stands there. */
-const END = battle.party.width - space.window * 2;
-const MP_X = END - battle.party.ailments - space.gap - MP_WIDTH;
-const HP_X = space.cursor + battle.party.name;
+const END = WIDTH - space.window * 2;
+const HP_X = space.cursor + NAME;
+const MP_X = HP_X + HP_WIDTH + space.gap;
 
 /** Where the parts of a hero go: on one line in a battle, on two in the menu, and there closer together for four. */
 const LAYOUTS = {
@@ -35,6 +34,7 @@ export class HeroRow extends Phaser.GameObjects.Container {
   readonly #end: Label;
   readonly #cursor: Phaser.GameObjects.Image;
   readonly #shield: Phaser.GameObjects.Image;
+  #pause: Phaser.Time.TimerEvent | null = null;
 
   constructor(
     scene: Phaser.Scene,
@@ -56,9 +56,9 @@ export class HeroRow extends Phaser.GameObjects.Container {
     this.add([this.#shield, this.#cursor, this.#name, this.#hp, this.#mp, this.#hpGauge, this.#mpGauge, this.#end]);
   }
 
-  /** Where numbers about this hero come to rest in a battle, seen from the party's window: right of the magic. */
+  /** Where the middle of a number about this hero comes to rest in a battle, seen from the party's window. */
   get numberAt(): { readonly x: number; readonly y: number } {
-    return { x: this.x + MP_X + MP_WIDTH + space.gap + space.window * 2, y: this.y + NUMBER_DROP };
+    return { x: this.x + MP_X + MP_WIDTH + THEME.battle.party.numberAt, y: this.y + NUMBER_DROP };
   }
 
   /** Shows a hero. The marked one is the one the cursor is on, or whose turn it is. */
@@ -77,6 +77,15 @@ export class HeroRow extends Phaser.GameObjects.Container {
       this.#end.setText(`Level ${level}`);
     }
     return this;
+  }
+
+  /** Hides what is wrong for as long as a number floats in its place. */
+  makeRoom(): void {
+    this.#pause?.remove();
+    this.#end.setVisible(false);
+    this.#pause = this.scene.time.delayedCall(THEME.time.float, () => {
+      this.#end.setVisible(true);
+    });
   }
 
   /** Lets a mouse or a finger pick this hero. */

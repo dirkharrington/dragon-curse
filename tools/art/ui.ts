@@ -11,6 +11,22 @@ export function buildUi(): Record<string, Canvas> {
       ['kkkkkkkkk', 'kFFFFFFfk', '.kFFFFfk.', '..kFFfk..', '...kfk...', '....k....'],
       { k: 'ink', f: 'fire3', F: 'fire4' },
     ),
+    'ui/target': new Canvas(15, 11).letters(
+      [
+        '.kkkkkkkkkkkkk.',
+        'kkFFFFFFFFFFfkk',
+        'kFFFFFFFFFFFffk',
+        'kkFFFFFFFFFFfkk',
+        '.kkFFFFFFFFfkk.',
+        '..kkFFFFFFfkk..',
+        '...kkFFFFfkk...',
+        '....kkFFfkk....',
+        '.....kkfkk.....',
+        '......kkk......',
+        '.......k.......',
+      ],
+      { k: 'ink', f: 'fire2', F: 'fire4' },
+    ),
     'ui/back': new Canvas(6, 9).letters(
       ['....kk', '...kFk', '..kFfk', '.kFFfk', 'kFFFfk', '.kFFfk', '..kFfk', '...kfk', '....kk'],
       { k: 'ink', f: 'fire3', F: 'fire4' },
