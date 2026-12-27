@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import * as fc from 'fast-check';
+
+import { perform } from '../../../src/core/engine';
+import { DIRECTIONS } from '../../../src/core/world/direction';
 import { errandFor, findWay, nearestErrand, switchTowards } from '../../../tools/play/way';
 import { parseScripts } from '../../../tools/content/scripts';
 import { map, makeContent, makeState } from '../../helpers/world';
@@ -66,6 +70,67 @@ describe('findWay', () => {
     const onto = (script: string) => findWay(withGate(script), state, ({ x, y }) => x === 3 && y === 1);
     expect(onto('look')).toEqual(['right']);
     expect(onto('loop')).toBeNull();
+  });
+});
+
+describe('on ice', () => {
+  const pondWith = (ground: readonly string[]) =>
+    makeContent({
+      maps: {
+        ...content.maps,
+        pond: map(`
+id: pond
+name: Pond
+music: calm
+ground: |2
+${ground.map((row) => `  ${row}`).join('\n')}
+place:
+  - { prop: oak, at: [2, 2], when: '!open' }
+exits:
+  - { at: [5, 5], to: [field, 2, 1, up] }
+spots:
+  - { id: crack, at: [4, 1], on: touch, script: look, when: '!found' }
+`),
+      },
+    });
+
+  it('slides wherever the hero would', async () => {
+    const row = fc.string({ unit: fc.constantFrom(',', '-', '-', '-', '~'), minLength: 6, maxLength: 6 });
+    const flags = fc.record({ open: fc.boolean(), found: fc.boolean() });
+    await fc.assert(
+      fc.property(fc.array(row, { minLength: 6, maxLength: 6 }), flags, (ground, { open, found }) => {
+        const world = pondWith(ground);
+        const set = { ...(open ? { open: true as const } : {}), ...(found ? { found: true as const } : {}) };
+        for (let square = 0; square < 36; square += 1) {
+          const at = { mapId: 'pond', x: square % 6, y: Math.floor(square / 6) };
+          if (ground[at.y]?.[at.x] === '~') {
+            continue;
+          }
+          const here = makeState(world, { position: { ...at, facing: 'down' }, flags: set });
+          for (const direction of DIRECTIONS) {
+            const { position } = perform(world, here, { type: 'move', direction }).state;
+            const way = findWay(
+              world,
+              here,
+              ({ mapId, x, y }) => mapId === position.mapId && x === position.x && y === position.y,
+            );
+            expect(way?.length).toBeLessThanOrEqual(1);
+          }
+        }
+      }),
+      { numRuns: 60 },
+    );
+  });
+
+  it('pushes off from where it helps', () => {
+    const world = pondWith([',-----', '------', '------', '------', '------', ',-----']);
+    const start = makeState(world, { position: { mapId: 'pond', x: 0, y: 0, facing: 'down' }, flags: { found: true } });
+    const way = findWay(world, start, ({ mapId }) => mapId === 'field');
+    expect(way).toEqual(['down', 'right']);
+    // The crack is in the way until it has been looked at.
+    const before = { ...start, position: { ...start.position, y: 1 }, flags: {} };
+    expect(findWay(world, before, ({ x, y }) => x === 4 && y === 1)).toEqual(['right']);
+    expect(findWay(world, { ...before, flags: { found: true } }, ({ x, y }) => x === 4 && y === 1)).toBeNull();
   });
 });
 

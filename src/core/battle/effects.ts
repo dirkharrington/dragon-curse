@@ -6,7 +6,7 @@ export type Element = (typeof ELEMENTS)[number];
 
 /** What can be wrong with a fighter for a few rounds, and the two things that can be right. */
 export const STATUSES = [
-  ...(['poison', 'burn', 'sleep', 'silence', 'stun', 'weakened', 'exposed'] as const),
+  ...(['poison', 'burn', 'sleep', 'silence', 'stun', 'frozen', 'weakened', 'exposed', 'bared'] as const),
   ...(['shielded', 'roused'] as const),
 ] as const;
 
@@ -31,6 +31,10 @@ export interface StatusRule {
   readonly takes: number;
   /** Whether it can be given again before it has ended, and then lasts as long as at first. */
   readonly renews: boolean;
+  /** Whether fire ends it, whoever it comes from. */
+  readonly thaws: boolean;
+  /** Whether somebody who defends is safe from it. */
+  readonly isWarded: boolean;
 }
 
 const HARMLESS = {
@@ -41,6 +45,8 @@ const HARMLESS = {
   deals: 1,
   takes: 1,
   renews: false,
+  thaws: false,
+  isWarded: false,
 } as const;
 
 /** The rules for every status. */
@@ -50,20 +56,27 @@ export const STATUS_RULES: Readonly<Record<Status, StatusRule>> = {
   sleep: { ...HARMLESS, rounds: [2, 4], skipsTurn: true, endsWhenHit: true },
   silence: { ...HARMLESS, rounds: [3, 5], mutes: true },
   stun: { ...HARMLESS, rounds: [1, 1], skipsTurn: true },
+  frozen: { ...HARMLESS, rounds: [3, 3], skipsTurn: true, takes: 0.5, thaws: true, isWarded: true },
   weakened: { ...HARMLESS, rounds: [4, 5], deals: 0.75 },
   exposed: { ...HARMLESS, rounds: [2, 2], takes: 1.5 },
+  // What it does is up to the scales, which are open as long as it lasts.
+  bared: { ...HARMLESS, rounds: [2, 2], renews: true },
   shielded: { ...HARMLESS, rounds: [5, 5], takes: 0.75, renews: true },
   roused: { ...HARMLESS, rounds: [3, 3], deals: 1.3, renews: true },
 };
 
 /** One thing that a skill or an item does to its target. */
 export type Effect =
-  /** A blow with the weapon. Defence softens it. One that `breaks` ends any cover, or takes a plate off, at once. */
+  /**
+   * A blow with the weapon. Defence softens it. One that `breaks` ends any cover, or takes a
+   * plate off, at once. One that `reaches` gets to somebody in the air.
+   */
   | {
       readonly type: 'strike';
       readonly power: number;
       readonly element: Element | null;
       readonly breaks?: true;
+      readonly reaches?: true;
     }
   /** Harm that armour does not stop, such as fire. */
   | {

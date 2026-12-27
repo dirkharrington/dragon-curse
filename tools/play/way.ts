@@ -4,7 +4,7 @@ import type { Instruction } from '../../src/core/script/instructions';
 import { meets, type Flags } from '../../src/core/state/conditions';
 import { lookup } from '../../src/core/state/lookup';
 import { DIRECTIONS, stepFrom, type Direction, type Point } from '../../src/core/world/direction';
-import { canEnter, personInFront, visibleActors } from '../../src/core/world/explore';
+import { canEnter, isSlippery, personInFront, visibleActors } from '../../src/core/world/explore';
 import { isInside, type WorldMap } from '../../src/core/world/map';
 
 /** A square on one of the maps. */
@@ -88,8 +88,13 @@ function carriedFrom({ scripts }: Content, map: WorldMap, flags: Flags, at: Poin
 
 /** Nobody can go there. */
 const NOWHERE = -1;
-/** The number of the square where a step onto each square of a map leads, row by row, or `NOWHERE`. */
-type Landings = Int32Array;
+/** What comes of a step onto each square of a map, row by row. */
+export interface Landings {
+  /** The number of the square where it leads, or `NOWHERE`. */
+  readonly to: Int32Array;
+  /** Whether it goes on from there, because of the ice. */
+  readonly slides: Uint8Array;
+}
 
 /** What is known about a map: the flags that open and close ways on it, and its landings so far. */
 interface Survey {
@@ -100,7 +105,7 @@ interface Survey {
 const surveys = new WeakMap<Content, Map<WorldMap, Survey>>();
 
 /** Every flag that decides who or what stands on a map, or where a step onto it leads. */
-const flagsThatMatter = ({ scripts }: Content, map: WorldMap): readonly string[] => {
+export const flagsThatMatter = ({ scripts }: Content, map: WorldMap): readonly string[] => {
   const steps = map.spots
     .filter(({ on }) => on === 'touch')
     .flatMap(({ script }) => lookup(scripts, script, 'script'));
@@ -128,16 +133,49 @@ function landOn(content: Content, map: WorldMap, flags: Flags, at: Point): numbe
 }
 
 /** Works out the landings of a map only once for all times at which they are the same. */
-function landingsOn(content: Content, map: WorldMap, flags: Flags): Landings {
+export function landingsOn(content: Content, map: WorldMap, flags: Flags): Landings {
   const survey = surveyOf(content, map);
   const key = survey.flags.filter((flag) => flags[flag]).join();
-  const landings =
-    survey.landings.get(key) ??
-    Int32Array.from({ length: map.width * map.height }, (_none, index) =>
-      landOn(content, map, flags, { x: index % map.width, y: Math.floor(index / map.width) }),
-    );
+  const landings = survey.landings.get(key) ?? lookAt(content, map, flags);
   survey.landings.set(key, landings);
   return landings;
+}
+
+function lookAt(content: Content, map: WorldMap, flags: Flags): Landings {
+  const squares = Array.from({ length: map.width * map.height }, (_none, index) => ({
+    x: index % map.width,
+    y: Math.floor(index / map.width),
+  }));
+  const to = Int32Array.from(squares, (at) => landOn(content, map, flags, at));
+  const slides = Uint8Array.from(squares, (at) => {
+    const isHeld =
+      map.exits.some((exit) => same(exit, at)) ||
+      map.spots.some((spot) => spot.on === 'touch' && same(spot, at) && meets(flags, spot.when));
+    return isSlippery(content, map, at) && !isHeld ? 1 : 0;
+  });
+  return { to, slides };
+}
+
+/** Whether somebody who comes to a square stays there, and is not led or carried away. */
+export function standsAt(content: Content, map: WorldMap, { to }: Landings, { x, y }: Point): boolean {
+  return to[y * map.width + x] === numberOf(content, { mapId: map.id, x, y });
+}
+
+/**
+ * The square of a map where a step ends, with the whole slide if there is ice, or null if
+ * the way is blocked. What waits there may lead somewhere else.
+ */
+export function glide(map: WorldMap, { to, slides }: Landings, from: Point, direction: Direction): Point | null {
+  const isOpen = (at: Point): boolean => isInside(map, at) && to[at.y * map.width + at.x] !== NOWHERE;
+  let end = stepFrom(from, direction);
+  if (!isOpen(end)) {
+    return null;
+  }
+  for (let next = stepFrom(end, direction); slides[end.y * map.width + end.x] === 1 && isOpen(next); ) {
+    end = next;
+    next = stepFrom(end, direction);
+  }
+  return end;
 }
 
 /** Everywhere somebody can go from one place, the nearest first, as far as anybody has looked. */
@@ -160,10 +198,10 @@ interface Search {
 function stepInto(search: Search, square: number, direction: Direction): number {
   const { content, flags, landings } = search;
   const { map, ...from } = squareAt(content, square);
-  const to = stepFrom(from, direction);
   const known = landings.get(map) ?? landingsOn(content, map, flags);
   landings.set(map, known);
-  return isInside(map, to) ? (known[to.y * map.width + to.x] as number) : NOWHERE;
+  const end = glide(map, known, from, direction);
+  return end === null ? NOWHERE : (known.to[end.y * map.width + end.x] as number);
 }
 
 /** The last search, so that somebody who looks for several things from one place looks only once. */

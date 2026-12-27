@@ -10,6 +10,9 @@ import { lookup } from '../../src/core/state/lookup';
 import { newGame, type Content, type GameState } from '../../src/core/state/state';
 import { replyTo } from './tactics';
 
+/** A kind of blow or help that heroes may have to do without. */
+export type Avoided = Element | 'breaking' | 'thawing' | 'piercing';
+
 /** What somebody wears. Empty places stay empty. */
 export type Wardrobe = Readonly<Partial<Record<GearSlot, string>>>;
 
@@ -22,7 +25,7 @@ export interface Trial {
   readonly forged?: number;
   readonly bag: Bag;
   /** Something the heroes do not use, to see how much depends on it. */
-  readonly avoid?: Element | 'breaking';
+  readonly avoid?: Avoided;
   /** Whether they fight on as if nothing about their enemy ever changed. */
   readonly isHeedless?: boolean;
   /** Whether they answer riddles without knowing anything. */
@@ -65,36 +68,68 @@ const healthAfter = ({ state, events }: Outcome): number => {
 };
 
 /** Whether a part of a skill uses an element, or breaks what somebody hides behind. */
-const isPartOf = (effect: Effect, avoided: Element | 'breaking'): boolean =>
+const isPartOf = (effect: Effect, avoided: Avoided): boolean =>
   avoided === 'breaking'
     ? 'breaks' in effect
     : 'element' in effect && effect.element === avoided;
 
-/** The same world, but no hero has ever learned one kind of blow. */
-const without = (content: Content, avoided: Element | 'breaking'): Content => ({
-  ...content,
-  heroes: Object.fromEntries(
-    Object.entries(content.heroes).map(([id, plan]) => [
-      id,
-      {
-        ...plan,
-        skills: plan.skills.filter(({ skillId }) =>
-          !lookup(content.skills, skillId, 'skill').effects.some((effect) => isPartOf(effect, avoided)),
-        ),
-      },
-    ]),
+/** The same thing to use, but it does nothing against frost. */
+const withoutWarmth = <T extends { readonly effects: readonly Effect[] }>(thing: T): T => ({
+  ...thing,
+  effects: thing.effects.map((effect) =>
+    effect.type === 'cure'
+      ? { ...effect, statuses: effect.statuses.filter((status) => status !== 'frozen') }
+      : effect,
   ),
 });
+
+/** Every entry of a table with something changed. */
+const mapped = <T>(table: Readonly<Record<string, T>>, change: (entry: T) => T): Record<string, T> =>
+  Object.fromEntries(Object.entries(table).map(([id, entry]) => [id, change(entry)]));
+
+/** The same world, but nobody has something that ends frost, or a blade that cuts through scales. */
+const withoutHelp = (content: Content, avoided: 'thawing' | 'piercing'): Content =>
+  avoided === 'thawing'
+    ? {
+        ...content,
+        skills: mapped(content.skills, withoutWarmth),
+        items: mapped(content.items, (item) => (item.kind === 'potion' ? withoutWarmth(item) : item)),
+      }
+    : {
+        ...content,
+        items: mapped(content.items, (item) => {
+          if (item.kind !== 'gear') {
+            return item;
+          }
+          const { pierces: _pierces, ...blunt } = item;
+          return blunt;
+        }),
+      };
+
+/** The same world, but no hero has ever learned one kind of blow. */
+const withoutBlows = (content: Content, avoided: Avoided): Content => ({
+  ...content,
+  heroes: mapped(content.heroes, (plan) => ({
+    ...plan,
+    skills: plan.skills.filter(
+      ({ skillId }) =>
+        !lookup(content.skills, skillId, 'skill').effects.some((effect) => isPartOf(effect, avoided)),
+    ),
+  })),
+});
+
+const without = (content: Content, avoided: Avoided): Content =>
+  avoided === 'thawing' || avoided === 'piercing'
+    ? withoutHelp(content, avoided)
+    : withoutBlows(content, avoided);
 
 /** The world as it looks to somebody who does not notice that an enemy fights in several ways. */
 const heedless = (content: Content): Content => ({
   ...content,
-  enemies: Object.fromEntries(
-    Object.entries(content.enemies).map(([id, { phases, ...enemy }]) => [
-      id,
-      { ...enemy, moves: [...enemy.moves, ...(phases?.list ?? []).flatMap(({ moves }) => moves)] },
-    ]),
-  ),
+  enemies: mapped(content.enemies, ({ phases, ...enemy }) => ({
+    ...enemy,
+    moves: [...enemy.moves, ...(phases?.list ?? []).flatMap(({ moves }) => moves)],
+  })),
 });
 
 /** Fights the same battle many times over. The same number of fights always goes the same way. */

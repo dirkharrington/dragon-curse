@@ -224,6 +224,28 @@ describe('findProblems', () => {
     expect(found).toEqual([]);
   });
 
+  it('notices ice that nobody gets away from, and creatures that live on it', () => {
+    const pond = map(`
+id: shed
+name: Pond
+music: calm
+zones: { ice: wilds, grass: wilds }
+ground: |2
+  ~~~-~
+  ,,--~
+  ,~~-~
+exits:
+  - { at: [0, 2], to: [field, 0, 2, up] }
+`);
+    const { wilds } = base.zones;
+    const found = problems({ maps: { ...base.maps, shed: pond }, zones: { wilds } as never, enemies: pick(base.enemies, 'Rat') });
+    expect(found).toEqual([
+      'map shed: nobody gets away from 3, 0 any more',
+      'map shed: nobody gets away from 3, 2 any more',
+      'map shed: has creatures on ice, where nobody comes to a stop',
+    ]);
+  });
+
   it('notices props that do not exist or stick out', () => {
     const { oak: _oak, ...rest } = makeContent().props;
     expect(problems({ props: rest }).join('\n')).toContain('has a "oak", which does not exist');

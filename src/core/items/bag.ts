@@ -44,6 +44,10 @@ export interface Gear extends ItemBase {
   readonly bonus: Partial<Power>;
   /** The heroes who can use it, or null for everyone. */
   readonly wearers: readonly string[] | null;
+  /** Whether its blows get to somebody in the air, as arrows do. */
+  readonly reaches?: true;
+  /** Whether it cuts through scales, and leaves them open for the others. */
+  readonly pierces?: true;
 }
 
 /** One kind of item. */

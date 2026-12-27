@@ -161,3 +161,79 @@ describe('maps', () => {
     expect(terrainAt({ ...map, terrain: [] }, { x: 0, y: 0 })).toBeNull();
   });
 });
+
+describe('ice', () => {
+  // Snow on the left and in one corner: a tree in the third row, a door in the fourth, a crack in the last.
+  const pond = map(`
+id: pond
+name: Pond
+music: calm
+zones: { grass: wilds }
+ground: |2
+  ,-----,
+  ,------
+  ,------
+  ,------
+  ,------
+props: |2
+  .......
+  .......
+  ....T..
+  .......
+  .......
+people:
+  - { id: child, sprite: pip, at: [5, 4], script: talk, when: '!child-left' }
+exits:
+  - { at: [3, 3], to: [field, 2, 1, up] }
+spots:
+  - { id: crack, at: [2, 4], on: touch, script: look, when: '!found' }
+`);
+  const world = makeContent({ maps: { ...content.maps, pond } });
+  const slide = (x: number, y: number, direction: Direction, flags = {}) => {
+    const position = { mapId: 'pond', x, y, facing: 'down' } as const;
+    const { state, events } = perform(world, makeState(world, { position, flags }), { type: 'move', direction });
+    const { mapId, x: endX, y: endY, facing } = state.position;
+    return { state, at: [mapId, endX, endY, facing], types: events.map(({ type }) => type) };
+  };
+
+  it('ends where there is something else underfoot', () => {
+    const { state, at, types } = slide(0, 0, 'right');
+    expect(at).toEqual(['pond', 6, 0, 'right']);
+    expect(types).toEqual(Array.from({ length: 6 }, () => 'moved'));
+    expect(state.steps).toBe(6);
+  });
+
+  it('ends in front of whatever is in the way, without a bump', () => {
+    expect(slide(0, 2, 'right')).toMatchObject({ at: ['pond', 3, 2, 'right'], types: ['moved', 'moved', 'moved'] });
+    expect(slide(0, 1, 'right').at).toEqual(['pond', 6, 1, 'right']);
+    // Whoever cannot even set out only turns.
+    expect(slide(3, 2, 'right')).toMatchObject({ at: ['pond', 3, 2, 'right'], types: ['blocked'] });
+  });
+
+  it('begins anew from where somebody has stopped', () => {
+    expect(slide(3, 2, 'up').at).toEqual(['pond', 3, 0, 'up']);
+  });
+
+  it('leads through doors and into whatever waits on the way', () => {
+    expect(slide(0, 3, 'right')).toMatchObject({
+      at: ['field', 2, 1, 'up'],
+      types: ['moved', 'moved', 'moved', 'mapChanged'],
+    });
+    const { state, at, types } = slide(0, 4, 'right');
+    expect(at).toEqual(['pond', 2, 4, 'right']);
+    expect(types.slice(0, 3)).toEqual(['moved', 'moved', 'scriptStarted']);
+    expect(state.script?.scriptId).toBe('look');
+    // Once it is over, there is only the child in the way.
+    expect(slide(0, 4, 'right', { found: true }).at).toEqual(['pond', 4, 4, 'right']);
+    expect(slide(0, 4, 'right', { found: true, 'child-left': true }).at).toEqual(['pond', 6, 4, 'right']);
+  });
+
+  it('is empty, but the snow behind it is not', () => {
+    const { events } = perform(
+      world,
+      makeState(world, { position: { mapId: 'pond', x: 5, y: 0, facing: 'down' }, untilBattle: 1 }),
+      { type: 'move', direction: 'right' },
+    );
+    expect(events.map(({ type }) => type)).toEqual(['moved', 'battleStarted']);
+  });
+});

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { movesOf, phaseIn, type Battle, type Conditions, type Enemy } from '../../../src/core/battle/battle';
+import { movesOf, stanceIn, type Battle, type Conditions, type Enemy } from '../../../src/core/battle/battle';
 import type { Skill } from '../../../src/core/battle/effects';
 import { fight } from '../../../src/core/battle/fight';
 import type { TemperId } from '../../../src/core/forge/tempers';
@@ -268,12 +268,22 @@ describe('what grows back', () => {
 });
 
 describe('ways of fighting that take turns', () => {
-  const inRound = (round: number, seed = 0) =>
-    changed(battleWith(content, ['Keeper'], { party, rng: seeded(seed) }), { round });
+  /** The battle as it stands when all rounds before this one are over. */
+  const inRound = (round: number, seed = 0) => {
+    const start = battleWith(content, ['Keeper'], { party, rng: seeded(seed) });
+    const stance = { phase: Math.floor((round - 1) / 3) % 2, left: 3 - ((round - 1) % 3), lift: 0 };
+    return changed(start, { round, foes: inBattle(start).foes.map((foe) => ({ ...foe, ...stance })) });
+  };
 
   it('last for their rounds and begin again', () => {
-    expect([1, 2, 3, 4, 5, 6, 7].map((round) => phaseIn(keeper, round))).toEqual([0, 0, 0, 1, 1, 1, 0]);
-    expect(phaseIn(rat, 5)).toBe(-1);
+    let state = inRound(1);
+    const seen: number[] = [];
+    for (let round = 1; round <= 7; round += 1) {
+      seen.push(inBattle(state).foes[0]?.phase as number);
+      state = { ...fight(content, state, [GUARD_UP, GUARD_UP]).state, party };
+    }
+    expect(seen).toEqual([0, 0, 0, 1, 1, 1, 0]);
+    expect(stanceIn(rat.phases, 0)).toEqual({ phase: -1, left: 0, lift: 0 });
   });
 
   it('list all their moves for whoever wants to know', () => {

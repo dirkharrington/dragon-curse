@@ -1,15 +1,15 @@
 import {
   movesOf,
-  phaseIn,
   type Battle,
   type Conditions,
   type Enemy,
   type Foe,
   type Order,
+  type Phase,
   type Riddle,
 } from '../../src/core/battle/battle';
 import { ATTACK, STATUS_RULES, type Element, type Skill, type Status } from '../../src/core/battle/effects';
-import { traitsOf } from '../../src/core/forge/tempers';
+import { traitsOf, type Traits } from '../../src/core/forge/tempers';
 import { canPay, gearPlaces, missingFor, nextUpgrade, pieceAt, type GearPlace, type Price } from '../../src/core/forge/forge';
 import { countOf, type Gear, type Material, type Potion } from '../../src/core/items/bag';
 import { canWear, worksIn } from '../../src/core/items/use';
@@ -118,25 +118,48 @@ const helpsFor = (
 
 const isForOne = ({ target }: Skill): boolean => target !== 'all-allies';
 
+/** What an enemy is like at a moment of the battle. */
+interface Moment {
+  readonly phase: Phase | undefined;
+  /** Whether nothing keeps blows out. */
+  readonly isBare: boolean;
+}
+
+/** Whether a part of a skill gets to somebody in the air, and how much it counts up there. */
+const liftOf = (effect: Skill['effects'][number], traits: Traits): number => {
+  if (effect.type !== 'strike' && effect.type !== 'blast') {
+    return 0;
+  }
+  const isStrike = effect.type === 'strike';
+  if ((effect.element ?? (isStrike ? traits.element : null)) === 'storm') {
+    return 2;
+  }
+  return !isStrike || traits.reaches || effect.reaches === true ? 1 : 0;
+};
+
 /** What every part of a skill does to an enemy, as well as a player can guess it, and with what. */
 const harms = (
   skill: Skill,
   power: Power,
-  blade: Element | null,
+  traits: Traits,
   enemy: Enemy,
-  round: number,
+  { phase, isBare }: Moment,
 ): readonly { readonly amount: number; readonly element: Element | null }[] => {
-  const { steel = 1, magic = 1 } = enemy.phases?.list[phaseIn(enemy, round)] ?? {};
+  const { steel = 1, magic = 1, high } = phase ?? {};
   return skill.effects.flatMap((effect) => {
     if (effect.type !== 'strike' && effect.type !== 'blast') {
       return [];
     }
-    const element = effect.element ?? (effect.type === 'strike' ? blade : null);
+    const element = effect.element ?? (effect.type === 'strike' ? traits.element : null);
     const force =
       effect.type === 'strike'
         ? Math.max(1, power.attack / 2 - enemy.defence / 4) * effect.power * steel
         : (effect.amount + effect.perWisdom * power.wisdom) * magic;
-    return [{ element, amount: force * ((element === null ? undefined : enemy.elements[element]) ?? 1) }];
+    const isOpen = isBare || (effect.type === 'strike' && traits.pierces);
+    const passes =
+      high !== undefined && liftOf(effect, traits) === 0 ? 0 : isOpen ? 1 : (enemy.scales ?? 1);
+    const match = (element === null ? undefined : enemy.elements[element]) ?? 1;
+    return [{ element, amount: force * passes * match }];
   });
 };
 
@@ -150,10 +173,14 @@ const attackWith = (
   canCast: boolean,
   /** Whether somebody already burns something in this round. */
   isBurning: boolean,
+  /** Whether somebody can open scales, so that it is worth waiting for that. */
+  isOpening: boolean,
 ): { readonly order: Order; readonly isInVain: boolean } => {
-  const standing = battle.foes.flatMap(({ enemyId, hp }, index) =>
-    hp > 0 ? [{ index, hp, enemy: lookup(content.enemies, enemyId, 'enemy') }] : [],
-  );
+  const standing = battle.foes.flatMap(({ enemyId, hp, phase, conditions }, index) => {
+    const enemy = lookup(content.enemies, enemyId, 'enemy');
+    const moment = { phase: enemy.phases?.list[phase], isBare: conditions.bared !== undefined };
+    return hp > 0 ? [{ index, hp, enemy, moment }] : [];
+  });
   const weakest = standing.reduce((a, b) => (b.hp < a.hp ? b : a));
   const isBig = standing.some(({ enemy }) => enemy.isBoss);
   const isCrowd = standing.length >= CROWD;
@@ -172,8 +199,8 @@ const attackWith = (
       hero.mp - cost >= kept &&
       ((isBig && target === 'one-foe') || ((isBig || isCrowd) && target === 'all-foes')),
   );
-  const harmOf = (skill: Skill, round: number): number => {
-    const parts = harmsBy(content, hero, skill, weakest.enemy, round);
+  const harmOf = (skill: Skill, moment: Moment): number => {
+    const parts = harmsBy(content, hero, skill, weakest.enemy, moment);
     // What does not grow back does not have to be struck again.
     const isSaving = !isBurning && parts.some(({ element }) => element === 'fire');
     return (
@@ -183,23 +210,24 @@ const attackWith = (
     );
   };
   const blow = lookup(content.skills, ATTACK, 'skill');
-  const bestIn = (round: number): Skill =>
-    [blow, ...special].reduce((a, b) => (harmOf(b, round) > harmOf(a, round) ? b : a));
-  const { round } = battle;
-  const best = bestIn(round);
-  const { rounds = 0, list = [] } = weakest.enemy.phases ?? {};
-  const later = list.map((_phase, index) => index * rounds + 1);
-  const couldBe = Math.max(0, ...later.map((other) => harmOf(bestIn(other), other)));
+  const bestIn = (moment: Moment): Skill =>
+    [blow, ...special].reduce((a, b) => (harmOf(b, moment) > harmOf(a, moment) ? b : a));
+  const { moment } = weakest;
+  const best = bestIn(moment);
+  const later = (weakest.enemy.phases?.list ?? [moment.phase]).map(
+    (phase): Moment => ({ phase, isBare: moment.isBare || isOpening }),
+  );
+  const couldBe = Math.max(...later.map((other) => harmOf(bestIn(other), other)));
   const strikeWith = (skill: Skill): Order => ({
     type: 'skill',
     skillId: skill.id,
     target: weakest.index,
   });
-  if (harmOf(best, round) >= couldBe * IN_VAIN) {
+  if (harmOf(best, moment) >= couldBe * IN_VAIN) {
     return { order: strikeWith(best), isInVain: false };
   }
   return {
-    order: harmOf(blow, round) >= couldBe * HOPELESS ? strikeWith(blow) : { type: 'guard' },
+    order: harmOf(blow, moment) >= couldBe * HOPELESS ? strikeWith(blow) : { type: 'guard' },
     isInVain: true,
   };
 };
@@ -209,16 +237,16 @@ const harmsBy = (
   hero: Hero,
   skill: Skill,
   enemy: Enemy,
-  round: number,
+  moment: Moment,
 ): ReturnType<typeof harms> =>
-  harms(skill, powerOf(content, hero), traitsOf(hero.gear).element, enemy, round);
+  harms(skill, powerOf(content, hero), traitsOf(content.items, hero.gear), enemy, moment);
 
 /** Whether an order burns whoever it hits. */
 const burns = (content: Content, hero: Hero, order: Order): boolean =>
   order.type === 'skill' &&
   lookup(content.skills, order.skillId, 'skill').effects.some(
     (effect) =>
-      (effect.type === 'strike' && (effect.element ?? traitsOf(hero.gear).element) === 'fire') ||
+      (effect.type === 'strike' && (effect.element ?? traitsOf(content.items, hero.gear).element) === 'fire') ||
       (effect.type === 'blast' && effect.element === 'fire'),
   );
 
@@ -243,6 +271,54 @@ const platingOrder = (content: Content, hero: Hero, battle: Battle, canCast: boo
   const target = battle.foes.findIndex(({ hp, plates }) => hp > 0 && plates > 0);
   const breaker = (canCast ? skillsWith(content, hero) : []).find(breaks);
   return target < 0 || breaker === undefined ? undefined : { type: 'skill', skillId: breaker.id, target };
+};
+
+/**
+ * How to bring down somebody in the air, if there is one and the hero has something that gets
+ * there. Lightning counts double, and otherwise the least magic will do.
+ */
+const skyOrder = (content: Content, hero: Hero, battle: Battle, canCast: boolean): Order | undefined => {
+  const target = battle.foes.findIndex(({ hp, lift }) => hp > 0 && lift > 0);
+  if (target < 0) {
+    return undefined;
+  }
+  const traits = traitsOf(content.items, hero.gear);
+  const strengthOf = ({ effects }: Skill): number =>
+    effects.reduce((sum, effect) => sum + liftOf(effect, traits), 0);
+  const [best] = [lookup(content.skills, ATTACK, 'skill'), ...(canCast ? skillsWith(content, hero) : [])]
+    .filter((skill) => strengthOf(skill) > 0)
+    .sort((a, b) => strengthOf(b) - strengthOf(a) || a.cost - b.cost);
+  return best && { type: 'skill', skillId: best.id, target };
+};
+
+/** Whether something ends frost. */
+const thaws = (effect: Skill['effects'][number]): boolean =>
+  effect.type === 'cure' && effect.statuses.includes('frozen');
+
+/** How to free somebody from frost: all at once if there are several, and with an item before magic. */
+const thawingOrder = (
+  content: Content,
+  state: GameState,
+  hero: Hero,
+  frozen: readonly number[],
+  isLeft: (itemId: string) => boolean,
+  canCast: boolean,
+): Order | undefined => {
+  const [target] = frozen;
+  if (target === undefined) {
+    return undefined;
+  }
+  const warm = canCast ? skillsWith(content, hero).filter(({ effects }) => effects.some(thaws)) : [];
+  const forAll = warm.filter((skill) => !isForOne(skill));
+  const items = potionsIn(content, state).filter(({ id, effects }) => effects.some(thaws) && isLeft(id));
+  const spell = ({ id }: Skill): Order => ({ type: 'skill', skillId: id, target });
+  const [best] = [
+    ...(frozen.length > 1 ? forAll.map(spell) : []),
+    ...items.map(({ id }): Order => ({ type: 'item', itemId: id, target })),
+    ...warm.filter(isForOne).map(spell),
+    ...forAll.map(spell),
+  ];
+  return best;
 };
 
 /** The first skill of a hero that is for the whole party and does something in particular. */
@@ -277,6 +353,13 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
         order.type !== 'guard' &&
         (order.target === index || isForAll(content, order)) &&
         isHelp(content, order),
+    );
+  const isThawed = (index: number): boolean =>
+    orders.some(
+      (order) =>
+        order.type !== 'guard' &&
+        (order.target === index || isForAll(content, order)) &&
+        effectsOf(content, order).some(thaws),
     );
   const isBig = battle.foes.some(({ enemyId }) => lookup(content.enemies, enemyId, 'enemy').isBoss);
   const isSheltered = (): boolean =>
@@ -324,13 +407,19 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
         bestHelp(helpsFor(content, state, hero, worst.at, isLeft, canCast), worst.missing)?.order
       );
     };
+    // Whoever thaws in this round anyway needs no help.
+    const frozen = party.flatMap((one, at) =>
+      one.hp > 0 && (battle.conditions[at]?.frozen ?? 0) > 1 && !isThawed(at) ? [at] : [],
+    );
     const shelter =
       isBig && canCast && !isSheltered() ? forEveryone(content, hero, shields) : undefined;
     const urgent =
       helpBelow(HELP_BELOW) ??
+      thawingOrder(content, state, hero, frozen, isLeft, canCast) ??
       breakingOrder(content, hero, battle, canCast) ??
       shelter ??
-      platingOrder(content, hero, battle, canCast);
+      platingOrder(content, hero, battle, canCast) ??
+      skyOrder(content, hero, battle, canCast);
     if (urgent !== undefined) {
       orders.push(urgent);
       return;
@@ -341,6 +430,7 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
       battle,
       canCast,
       orders.some((one, at) => burns(content, party[at] as Hero, one)),
+      party.some(({ hp, gear }) => hp > 0 && traitsOf(content.items, gear).pierces),
     );
     orders.push((isInVain ? helpBelow(TEND_BELOW) : undefined) ?? order);
   });
@@ -383,12 +473,14 @@ const isShelter = (content: Content, order: Order): boolean =>
 const isForAll = (content: Content, order: Help['order']): boolean =>
   order.type === 'skill' && !isForOne(lookup(content.skills, order.skillId, 'skill'));
 
+const effectsOf = (content: Content, order: Help['order']): Skill['effects'] =>
+  order.type === 'item'
+    ? (lookup(content.items, order.itemId, 'item') as Potion).effects
+    : lookup(content.skills, order.skillId, 'skill').effects;
+
 /** Whether an order gives health to a hero, or wakes one. */
 const isHelp = (content: Content, order: Help['order']): boolean => {
-  const { effects } =
-    order.type === 'item'
-      ? (lookup(content.items, order.itemId, 'item') as Potion)
-      : lookup(content.skills, order.skillId, 'skill');
+  const effects = effectsOf(content, order);
   return wakes(effects) || effects.some(({ type }) => type === 'heal');
 };
 

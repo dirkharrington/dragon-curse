@@ -70,9 +70,15 @@ const spotAt = (
 ): Spot | undefined =>
   map.spots.find((spot) => spot.on === on && isAt(spot, at) && meets(flags, spot.when));
 
+/** Whether nobody can stop on a square before something is in the way. */
+export function isSlippery(content: Content, map: WorldMap, at: Point): boolean {
+  return lookup(content.terrains, terrainAt(map, at) as string, 'terrain').slippery === true;
+}
+
 /**
- * Takes one step, or only turns when the way is blocked. `encounterRate` is how
- * much the step counts towards the next battle.
+ * Takes one step, or only turns when the way is blocked. On ice, one step leads to the
+ * next until something is in the way. `encounterRate` is how much a step counts towards
+ * the next battle.
  */
 export function move(
   content: Content,
@@ -111,6 +117,13 @@ export function move(
   if (spot !== undefined) {
     const outcome = startScript(content, walked, spot.script);
     return { state: outcome.state, events: [...events, ...outcome.events] };
+  }
+
+  if (isSlippery(content, map, to)) {
+    // Whoever comes to a stop here has not run into anything that would be worth a sound.
+    const isStopped = !canEnter(content, map, state.flags, stepFrom(to, direction));
+    const further = isStopped ? { state: walked, events: [] } : move(content, walked, direction, encounterRate);
+    return { state: further.state, events: [...events, ...further.events] };
   }
 
   const zoneId = map.zones[terrainAt(map, to) as string];

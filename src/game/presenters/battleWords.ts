@@ -45,8 +45,10 @@ const FELL_ILL: Readonly<Record<Status, string>> = {
   sleep: 'falls asleep!',
   silence: 'cannot make a sound any more!',
   stun: 'is stunned!',
+  frozen: 'is frozen solid!',
   weakened: 'feels weaker!',
   exposed: 'is wide open!',
+  bared: 'has a gap in its scales!',
   shielded: 'is shielded!',
   roused: 'grows stronger!',
 };
@@ -57,8 +59,10 @@ const GOT_WELL: Readonly<Record<Status, string>> = {
   sleep: 'wakes up.',
   silence: 'can speak again.',
   stun: 'can move again.',
+  frozen: 'has thawed.',
   weakened: 'is as strong as before.',
   exposed: 'is on guard again.',
+  bared: 'closes its scales again.',
   shielded: 'is no longer shielded.',
   roused: 'calms down.',
 };
@@ -69,6 +73,7 @@ const HELPS: ReadonlySet<Status> = new Set<Status>(['shielded', 'roused']);
 const LOST_TURN: Partial<Readonly<Record<Status, string>>> = {
   sleep: 'is fast asleep.',
   stun: 'is stunned and cannot move.',
+  frozen: 'is frozen and cannot move.',
 };
 
 /** What costs health without a blow. */
@@ -213,6 +218,9 @@ export function beatOf(
       };
     }
     case 'healed':
+      if (event.by === 'hearth') {
+        return { ...QUIET, look: at(event.who, 'heal', event.amount) };
+      }
       return {
         lines: [
           event.by === 'tide'
@@ -321,6 +329,38 @@ export function beatOf(
         soundId: 'break',
         look: at(event.who, 'critical'),
         time: 1.2,
+      };
+    case 'broughtDown':
+      return {
+        lines: [`${nameOf(event.who)} is brought down, and lies there stunned!`],
+        isNew: false,
+        soundId: 'break',
+        look: at(event.who, 'critical'),
+        time: 1.5,
+      };
+    case 'outOfReach':
+      return {
+        lines: [`${nameOf(event.who)} is too high up for that.`],
+        isNew: false,
+        soundId: 'no-effect',
+        look: at(event.who, 'nothing'),
+        time: 1,
+      };
+    case 'echoed':
+      return {
+        ...QUIET,
+        lines: ['The blade rings on, and strikes again!'],
+        soundId: null,
+        look: at(event.who, 'act'),
+        time: 0.7,
+      };
+    case 'withstood':
+      return {
+        lines: [`${nameOf(event.who)} was ready for the cold.`],
+        isNew: false,
+        soundId: 'guard',
+        look: at(event.who, 'guard'),
+        time: 1,
       };
     case 'missed':
       return {

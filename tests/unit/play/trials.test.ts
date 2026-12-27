@@ -86,6 +86,35 @@ describe('outlook', () => {
     expect(guessed.hurt).toBeGreaterThan(wise.hurt);
   });
 
+  it('can do without warmth, and without a blade that cuts through scales', () => {
+    const boss = small.enemies['Boss'] as Enemy;
+    const attack = small.skills['attack'] as NonNullable<(typeof small.skills)[string]>;
+    const antidote = small.items['antidote'] as NonNullable<(typeof small.items)[string]>;
+    const warm = [{ type: 'cure', statuses: ['frozen', 'poison'] }];
+    const worldWith = (special: Partial<Enemy>) =>
+      makeContent({
+        items: {
+          ...small.items,
+          stone: { ...antidote, id: 'stone', effects: warm } as never,
+          blade: { ...small.items['sword'], id: 'blade', pierces: true } as never,
+        },
+        skills: {
+          ...small.skills,
+          freeze: { ...attack, id: 'freeze', effects: [{ type: 'afflict', status: 'frozen', chance: 0.7 }] },
+        },
+        enemies: { ...small.enemies, Boss: { ...boss, ...special } },
+      });
+    const party = { rowan: { weapon: 'blade' }, wren: { weapon: 'bow' } };
+    const strong = { ...ready, level: 12, party };
+    const cold = worldWith({ hp: 400, moves: [{ skillId: 'freeze', weight: 1 }, { skillId: 'attack', weight: 1 }] });
+    const stones = { ...strong, bag: { stone: 40 } };
+    const quick = outlook(cold, stones, against('Boss'), 20);
+    expect(outlook(cold, { ...stones, avoid: 'thawing' }, against('Boss'), 20).rounds).toBeGreaterThan(quick.rounds);
+    const scaly = worldWith({ hp: 300, scales: 0.1 });
+    const open = outlook(scaly, strong, against('Boss'), 20);
+    expect(outlook(scaly, { ...strong, avoid: 'piercing' }, against('Boss'), 20).rounds).toBeGreaterThan(open.rounds * 2);
+  });
+
   it('can be hopeless, or endless', () => {
     const hopeless = outlook(small, { level: 1, party: { rowan: {} }, bag: {} }, against('Boss', 'Boss', 'Boss'), 5);
     expect(hopeless).toMatchObject({ won: 0, hurt: 0 });

@@ -33,10 +33,21 @@ export interface Phase {
   readonly steel: number;
   /** The share of a spell that gets through. */
   readonly magic: number;
+  /**
+   * If set, the enemy is in the air meanwhile. Only arrows, lightning and spells get there, and so
+   * many of them bring it down before its time.
+   */
+  readonly high?: number;
   /** What is said a round before it begins. */
   readonly nears: string;
   /** What is said when it begins. */
   readonly begins: string;
+}
+
+/** Ways of fighting that take turns, each for so many rounds. Their moves replace the others. */
+export interface Phases {
+  readonly rounds: number;
+  readonly list: readonly Phase[];
 }
 
 /** Armour that comes off piece by piece. */
@@ -89,20 +100,33 @@ export interface Enemy {
   readonly gold: number;
   readonly drop: { readonly itemId: string; readonly chance: number } | null;
   readonly moves: readonly Move[];
-  /** Ways of fighting that take turns, each for so many rounds. Their moves replace the others. */
-  readonly phases?: { readonly rounds: number; readonly list: readonly Phase[] };
+  readonly phases?: Phases;
   /** The share of all health that grows back every round, unless fire has touched it. */
   readonly regrowth?: number;
   readonly plates?: Plates;
+  /** The share of all harm that its scales let through until a blade has opened them. */
+  readonly scales?: number;
   readonly riddles?: Riddler;
   readonly isBoss: boolean;
   /** Whether the journal has a line for it. */
   readonly isListed: boolean;
 }
 
-/** Which of its ways of fighting an enemy has in a round, or -1 if it only has one. */
-export function phaseIn({ phases }: Enemy, round: number): number {
-  return phases === undefined ? -1 : Math.floor((round - 1) / phases.rounds) % phases.list.length;
+/** How somebody fights at the moment, if there are several ways. */
+export interface Stance {
+  /** Which of the ways it is, or -1 if there is only one. */
+  readonly phase: number;
+  /** How many rounds it still lasts. */
+  readonly left: number;
+  /** How many more blows bring them down from the air, or 0 on the ground. */
+  readonly lift: number;
+}
+
+/** How an enemy stands when one of its ways of fighting begins. */
+export function stanceIn(phases: Phases | undefined, phase: number): Stance {
+  return phases === undefined
+    ? { phase: -1, left: 0, lift: 0 }
+    : { phase, left: phases.rounds, lift: phases.list[phase]?.high ?? 0 };
 }
 
 /** Everything an enemy may ever do. */
@@ -129,7 +153,7 @@ export interface Zone {
 }
 
 /** An enemy in a battle. */
-export interface Foe {
+export interface Foe extends Stance {
   readonly enemyId: string;
   /** The name with a letter when there are several of a kind. */
   readonly name: string;
@@ -211,8 +235,8 @@ export type BattleEvent =
       readonly who: Who;
       readonly amount: number;
       readonly hp: number;
-      /** Set when it came out of a blow, with the tide in the blade. */
-      readonly by?: 'tide';
+      /** Set when it came out of a blow with the tide in the blade, or from a hearth in the gear. */
+      readonly by?: 'tide' | 'hearth';
     }
   | {
       readonly type: 'magicRestored';
@@ -239,12 +263,20 @@ export type BattleEvent =
   | { readonly type: 'coverBroken'; readonly who: Who }
   /** A plate of armour came off, and so many are left. */
   | { readonly type: 'plateLost'; readonly who: Who; readonly left: number }
+  /** What was in the air is on the ground again, before its time and stunned. */
+  | { readonly type: 'broughtDown'; readonly who: Who }
+  /** A blow does not get to somebody in the air. */
+  | { readonly type: 'outOfReach'; readonly who: Who }
+  /** The blade of whoever struck rings on, and strikes once more. */
+  | { readonly type: 'echoed'; readonly who: Who }
   /** A blow went through a mirage. */
   | { readonly type: 'missed'; readonly who: Who }
   /** Marked armour held against what would have been the last blow. */
   | { readonly type: 'endured'; readonly who: Who }
   /** A status bounced off a marked shield. */
   | { readonly type: 'shrugged'; readonly who: Who; readonly status: Status }
+  /** Somebody who defends does not get a status. */
+  | { readonly type: 'withstood'; readonly who: Who; readonly status: Status }
   | { readonly type: 'riddleAsked'; readonly who: Who; readonly enemyId: string; readonly riddle: number }
   | { readonly type: 'riddleAnswered'; readonly who: Who; readonly enemyId: string; readonly isRight: boolean }
   /** Nothing about them needed changing. */

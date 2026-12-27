@@ -11,6 +11,8 @@ export interface Terrain {
   readonly walkable: boolean;
   /** Whether a ship can sail here. */
   readonly sailable?: true;
+  /** Whether nobody can stop here before something is in the way. */
+  readonly slippery?: true;
 }
 
 /** Something that stands on the ground, such as a tree, a table or a house. */

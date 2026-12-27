@@ -11,7 +11,7 @@ import { parseMap, type Legend } from '../../tools/content/maps';
 import { parseScripts } from '../../tools/content/scripts';
 
 const LEGEND: Legend = {
-  terrains: { ',': 'grass', '~': 'water' },
+  terrains: { ',': 'grass', '~': 'water', '-': 'ice' },
   props: { T: 'oak', C: 'counter', F: 'flowers-red' },
 };
 
@@ -222,7 +222,7 @@ const ITEMS = [
   material('fang'),
   gear('hammer', 'weapon', { attack: 4 }, { price: null }),
   gear('sword', 'weapon', { attack: 10 }),
-  gear('bow', 'weapon', { attack: 12 }, { wearers: ['wren'] }),
+  gear('bow', 'weapon', { attack: 12 }, { wearers: ['wren'], reaches: true }),
   gear('vest', 'armour', { defence: 6, maxHp: 10 }),
 ];
 
@@ -357,6 +357,7 @@ export function makeContent(changes: Partial<GameContent> = {}): GameContent {
     terrains: {
       grass: { id: 'grass', kind: 'plain', walkable: true },
       water: { id: 'water', kind: 'blob', walkable: false, sailable: true },
+      ice: { id: 'ice', kind: 'plain', walkable: true, slippery: true },
     },
     props: {
       oak: { id: 'oak', width: 1, height: 1, solid: ['#'], counter: false, flat: false },

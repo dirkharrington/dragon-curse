@@ -170,6 +170,32 @@ describe('beatOf', () => {
     expect(line({ type: 'shrugged', who: rowan, status: 'sleep' })).toBe("Rowan's shield turns it away.");
   });
 
+  it('tells what happens in the air, and to whom', () => {
+    expect(tell({ type: 'broughtDown', who: rat })).toMatchObject({
+      lines: ['Rat is brought down, and lies there stunned!'],
+      isNew: false,
+      soundId: 'break',
+    });
+    expect(tell({ type: 'outOfReach', who: rat })).toMatchObject({
+      lines: ['Rat is too high up for that.'],
+      look: { kind: 'nothing' },
+    });
+  });
+
+  it('tells what frost, an echo and a hearth did', () => {
+    expect(line({ type: 'withstood', who: rowan, status: 'frozen' })).toBe('Rowan was ready for the cold.');
+    expect(line({ type: 'afflicted', who: rat, status: 'bared' })).toBe('Rat has a gap in its scales!');
+    expect(tell({ type: 'echoed', who: rowan })).toMatchObject({
+      lines: ['The blade rings on, and strikes again!'],
+      look: { kind: 'act' },
+    });
+    expect(tell({ type: 'healed', who: rowan, amount: 5, hp: 40, by: 'hearth' })).toMatchObject({
+      lines: [],
+      time: 0,
+      look: { kind: 'heal', amount: 5 },
+    });
+  });
+
   it('lets magic that trickles back pass without a word', () => {
     const magic = { type: 'magicRestored', who: rowan, amount: 2, mp: 9 } as const;
     expect(tell(magic)).toMatchObject({ lines: ['Rowan recovers 2 MP.'], soundId: 'heal', time: 1 });

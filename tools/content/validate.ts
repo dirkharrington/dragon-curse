@@ -7,6 +7,7 @@ import { lookup } from '../../src/core/state/lookup';
 import { DIRECTIONS, stepFrom, type Point } from '../../src/core/world/direction';
 import { isOpenGround } from '../../src/core/world/explore';
 import { isInside, terrainAt, type Position, type WorldMap } from '../../src/core/world/map';
+import { hasIce, surveyIce } from './ice';
 import { findRuleProblems } from './validateRules';
 import { checkStory } from './validateStory';
 
@@ -39,12 +40,22 @@ function isEverOpen(content: GameContent, map: WorldMap, point: Point): boolean 
   return moments.some((set) => isOpenGround(content, map, set, point));
 }
 
-/** Every square that can be walked to from the given ones, sooner or later. People do not block. */
+/** Every square that can be walked to from the given ones, sooner or later. People only block on ice. */
 function reachableFrom(
   content: GameContent,
   map: WorldMap,
   starts: readonly Point[],
+  report: (what: string) => void,
 ): ReadonlySet<string> {
+  if (hasIce(content, map)) {
+    const { reach, traps } = surveyIce(content, map, starts);
+    const nameOf = (square: number): string =>
+      at({ x: square % map.width, y: Math.floor(square / map.width) });
+    for (const trap of traps) {
+      report(`nobody gets away from ${nameOf(trap)} any more`);
+    }
+    return new Set([...reach].map(nameOf));
+  }
   const seen = new Set(starts.map(at));
   const queue = [...starts];
   for (let here = queue.pop(); here !== undefined; here = queue.pop()) {
@@ -200,7 +211,14 @@ export function findProblems(content: GameContent, art: ArtFacts): readonly stri
       }
     }
 
-    const reach = reachableFrom(content, map, arrivals.get(map.id) ?? []);
+    const reach = reachableFrom(content, map, arrivals.get(map.id) ?? [], (what) => {
+      report(where, what);
+    });
+    for (const id of Object.keys(map.zones)) {
+      if (content.terrains[id]?.slippery === true) {
+        report(where, `has creatures on ${id}, where nobody comes to a stop`);
+      }
+    }
     const besideReach = (point: Point): boolean =>
       DIRECTIONS.some((direction) => reach.has(at(stepFrom(point, direction))));
     const overCounter = (point: Point): boolean =>

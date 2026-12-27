@@ -1,7 +1,7 @@
 import type { Traits } from '../forge/tempers';
 import type { Power } from '../party/hero';
 import type { Dice } from '../rng/rng';
-import type { BattleEvent, Plates, Resistance, Who } from './battle';
+import { stanceIn, type BattleEvent, type Phase, type Phases, type Plates, type Resistance, type Who } from './battle';
 import { STATUS_RULES, STATUSES, type Effect, type Element, type Status } from './effects';
 
 /** Damage lies this far above or below its middle. */
@@ -32,13 +32,26 @@ export interface Fighter {
   wasSaved: boolean;
   /** Whether this one stands in front of the others in this round. */
   isInFront: boolean;
-  /** The share of a blow with a weapon, and of a spell, that gets through. */
-  readonly steel: number;
-  readonly magic: number;
+  /** Its ways of fighting, if there are several, and how it stands at the moment. */
+  readonly phases: Phases | undefined;
+  phase: number;
+  left: number;
+  lift: number;
+  /** The share of all harm that closed scales let through, or 1 without any. */
+  readonly scales: number;
   /** The share of all health that grows back every round. */
   readonly regrowth: number;
   /** Whether fire has touched this one in this round. */
   isScorched: boolean;
+}
+
+/** The way of fighting that somebody has at the moment, if there are several. */
+export const phaseOf = ({ phases, phase }: Pick<Fighter, 'phases' | 'phase'>): Phase | undefined =>
+  phases?.list[phase];
+
+/** Begins the next way of fighting. */
+export function changePhase(fighter: Fighter, { list }: Phases): void {
+  Object.assign(fighter, stanceIn(fighter.phases, (fighter.phase + 1) % list.length));
 }
 
 /**
@@ -114,6 +127,9 @@ export class Arena {
     }
     for (const hero of this.isOver ? [] : this.living('party')) {
       const { traits, power } = hero;
+      if (traits.hearth > 0) {
+        this.#heal(hero, Math.max(1, Math.round(power.maxHp * traits.hearth)), { by: 'hearth' });
+      }
       if (traits.spring > 0) {
         this.#restore(hero, Math.max(1, Math.round(power.maxMp * traits.spring)), { by: 'spring' });
       }
@@ -146,31 +162,21 @@ export class Arena {
   #apply(user: Fighter, effect: Effect, target: Fighter): boolean {
     switch (effect.type) {
       case 'strike': {
-        const { critical, element, opens } = user.traits;
-        if (target.traits.mirage > 0 && this.dice.chance('battle', target.traits.mirage)) {
-          this.events.push({ type: 'missed', who: target.who });
-          return true;
+        this.#strike(user, effect, target);
+        const { echo } = user.traits;
+        if (echo > 0 && user.hp > 0 && target.hp > 0 && this.dice.chance('battle', echo)) {
+          this.events.push({ type: 'echoed', who: user.who });
+          this.#strike(user, effect, target);
         }
-        const isCritical =
-          (opens && !user.hasStruck) || (critical > 0 && this.dice.chance('battle', critical));
-        user.hasStruck = true;
-        const force = isCritical
-          ? user.power.attack
-          : user.power.attack / 2 - target.power.defence / 4;
-        const dealt = this.#hit(user, target, force * effect.power, effect.element ?? element, {
-          passes: target.steel,
-          isCritical,
-          doesBreak: effect.breaks === true,
-        });
-        this.#answer(user, target, dealt);
         return true;
       }
       case 'blast': {
         const force = effect.amount + effect.perWisdom * user.power.wisdom;
         this.#hit(user, target, force, effect.element, {
-          passes: target.magic,
+          passes: phaseOf(target)?.magic ?? 1,
           isCritical: false,
           doesBreak: false,
+          pierces: false,
         });
         return true;
       }
@@ -189,6 +195,10 @@ export class Arena {
         return true;
       case 'afflict': {
         const { status, chance } = effect;
+        if (target.isGuarding && STATUS_RULES[status].isWarded) {
+          this.events.push({ type: 'withstood', who: target.who, status });
+          return true;
+        }
         const isLasting = target.conditions[status] !== undefined && !STATUS_RULES[status].renews;
         const isSafe = target.immune.includes(status) || isLasting;
         if (isSafe || !this.dice.chance('battle', chance)) {
@@ -226,8 +236,35 @@ export class Arena {
     }
   }
 
+  /** One blow with a weapon, if it gets to its target at all. */
+  #strike(user: Fighter, effect: Extract<Effect, { type: 'strike' }>, target: Fighter): void {
+    const { critical, opens, pierces, reaches } = user.traits;
+    const element = effect.element ?? user.traits.element;
+    if (target.lift > 0 && effect.reaches !== true && !reaches && element !== 'storm') {
+      this.events.push({ type: 'outOfReach', who: target.who });
+      return;
+    }
+    if (target.traits.mirage > 0 && this.dice.chance('battle', target.traits.mirage)) {
+      this.events.push({ type: 'missed', who: target.who });
+      return;
+    }
+    const isCritical =
+      (opens && !user.hasStruck) || (critical > 0 && this.dice.chance('battle', critical));
+    user.hasStruck = true;
+    const force = isCritical
+      ? user.power.attack
+      : user.power.attack / 2 - target.power.defence / 4;
+    const dealt = this.#hit(user, target, force * effect.power, element, {
+      passes: phaseOf(target)?.steel ?? 1,
+      isCritical,
+      doesBreak: effect.breaks === true,
+      pierces,
+    });
+    this.#answer(user, target, dealt);
+  }
+
   /** Gives back health. Returns whether any was missing. */
-  #heal(target: Fighter, most: number, why: { readonly by?: 'tide' } = {}): boolean {
+  #heal(target: Fighter, most: number, why: { readonly by?: 'tide' | 'hearth' } = {}): boolean {
     const amount = Math.min(target.power.maxHp - target.hp, most);
     if (amount === 0) {
       return false;
@@ -274,7 +311,13 @@ export class Arena {
       passes,
       isCritical,
       doesBreak,
-    }: { readonly passes: number; readonly isCritical: boolean; readonly doesBreak: boolean },
+      pierces,
+    }: {
+      readonly passes: number;
+      readonly isCritical: boolean;
+      readonly doesBreak: boolean;
+      readonly pierces: boolean;
+    },
   ): number {
     const share = (fighter: Fighter, what: 'deals' | 'takes'): number =>
       STATUSES.reduce(
@@ -283,8 +326,9 @@ export class Arena {
         1,
       );
     const plating = 1 - target.plates * (target.armour?.blocks ?? 0);
+    const scales = pierces || target.conditions.bared !== undefined ? 1 : target.scales;
     const factor =
-      passes * plating * ((element === null ? undefined : target.elements[element]) ?? 1);
+      passes * plating * scales * ((element === null ? undefined : target.elements[element]) ?? 1);
     const spread = 1 - SPREAD + this.dice.fraction('battle') * SPREAD * 2;
     const { traits } = target;
     const guard = (target.isGuarding ? traits.guard : 1) * (target.cover > 0 ? COVER : 1);
@@ -298,7 +342,8 @@ export class Arena {
       by: null,
     });
     for (const status of STATUSES) {
-      if (target.conditions[status] !== undefined && STATUS_RULES[status].endsWhenHit) {
+      const { endsWhenHit, thaws } = STATUS_RULES[status];
+      if (target.conditions[status] !== undefined && (endsWhenHit || (thaws && element === 'fire'))) {
         this.#cure(target, status);
       }
     }
@@ -308,7 +353,32 @@ export class Arena {
     if (target.plates > 0 && target.hp > 0) {
       this.#wearPlate(target, doesBreak ? target.wear : element === 'storm' ? 2 : 1);
     }
+    if (target.scales < 1 && pierces && target.hp > 0) {
+      this.#bare(target);
+    }
+    if (target.lift > 0 && target.hp > 0) {
+      this.#wearLift(target, element === 'storm' ? 2 : 1);
+    }
     return amount;
+  }
+
+  /** Opens scales, or keeps them open for longer. */
+  #bare(target: Fighter): void {
+    if (target.conditions.bared === undefined) {
+      this.events.push({ type: 'afflicted', who: target.who, status: 'bared' });
+    }
+    target.conditions.bared = STATUS_RULES.bared.rounds[1];
+  }
+
+  /** Brings somebody in the air closer to the ground. When they get there, whatever they planned is off. */
+  #wearLift(target: Fighter, blows: number): void {
+    target.lift = Math.max(0, target.lift - blows);
+    if (target.lift === 0) {
+      changePhase(target, target.phases as Phases);
+      target.prepared = null;
+      target.conditions.stun = 1;
+      this.events.push({ type: 'broughtDown', who: target.who });
+    }
   }
 
   /** Takes a blow off a raised shield. When it breaks, so does whatever was planned behind it. */

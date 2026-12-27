@@ -273,6 +273,117 @@ describe('ordersFor', () => {
     });
   });
 
+  describe('in the north', () => {
+    const plan = content.heroes['wren'] as NonNullable<(typeof content.heroes)[string]>;
+    const smash = content.skills['smash'] as Skill;
+    const warmth: Skill['effects'] = [{ type: 'cure', statuses: ['frozen'] }];
+    /** A world in which both heroes know the same skills, with a stone that keeps warm. */
+    const worldWhere = (skills: readonly string[], boss: Partial<Enemy> = {}) => {
+      const known = skills.map((skillId) => ({ level: 1, skillId }));
+      return makeContent({
+        heroes: { rowan: { ...plan, id: 'rowan', skills: known }, wren: { ...plan, skills: known } },
+        skills: {
+          ...content.skills,
+          thaw: { ...smash, id: 'thaw', target: 'one-ally', effects: warmth },
+          'thaw-all': { ...smash, id: 'thaw-all', target: 'all-allies', effects: warmth },
+          bolt: { ...smash, id: 'bolt', effects: [{ type: 'blast', amount: 9, perWisdom: 0, element: 'storm' }] },
+          wave: { ...smash, id: 'wave', effects: [{ type: 'blast', amount: 9, perWisdom: 0, element: null }] },
+          leap: { ...smash, id: 'leap', effects: [{ type: 'strike', power: 1, element: null, reaches: true }] },
+        },
+        items: {
+          ...content.items,
+          'hot-stone': { ...content.items['antidote'], id: 'hot-stone', effects: warmth } as never,
+          blade: { ...content.items['sword'], id: 'blade', pierces: true } as never,
+        },
+        enemies: { ...content.enemies, Boss: { ...content.enemies['Boss'], ...boss } as never },
+      });
+    };
+    const namesOf = (orders: ReturnType<typeof ordersFor>) =>
+      orders.map((order) =>
+        order.type === 'guard' ? 'guard' : `${order.type === 'item' ? order.itemId : order.skillId} ${order.target}`,
+      );
+    const party = (world: typeof content, ids: readonly string[], weapon = 'hammer', temper: TemperId | null = null) =>
+      ids.map((id) => {
+        const one = hero(world, id, 1, { mp: 9 });
+        return { ...one, gear: { ...one.gear, weapon: { ...newPiece(weapon), temper } } };
+      });
+
+    describe('with somebody frozen', () => {
+      const thawing = (skills: readonly string[], stones: number, conditions: readonly Conditions[]) => {
+        const world = worldWhere(skills);
+        const ids = conditions.map((_one, index) => (index === 0 ? 'rowan' : 'wren'));
+        const start = battleWith(world, ['Rat'], { party: party(world, ids), bag: { 'hot-stone': stones } });
+        return namesOf(ordersFor(world, suffering(start, ...conditions)));
+      };
+
+      it('uses a warm stone, or else magic, and only once', () => {
+        const one = [{}, { frozen: 3 }, {}];
+        expect(thawing([], 2, one)).toEqual(['hot-stone 1', 'guard', 'attack 0']);
+        expect(thawing(['thaw'], 1, one)).toEqual(['hot-stone 1', 'guard', 'attack 0']);
+        expect(thawing(['thaw-all', 'thaw'], 0, one)).toEqual(['thaw 1', 'guard', 'attack 0']);
+        expect(thawing(['thaw-all'], 0, one)).toEqual(['thaw-all 1', 'guard', 'attack 0']);
+        expect(thawing([], 0, one)).toEqual(['attack 0', 'guard', 'attack 0']);
+        expect(thawing(['thaw'], 0, [{ silence: 2 }, { frozen: 3 }])).toEqual(['attack 0', 'guard']);
+      });
+
+      it('frees several at once, or one after the other', () => {
+        const two = [{}, { frozen: 3 }, { frozen: 2 }, {}];
+        expect(thawing(['thaw', 'thaw-all'], 2, two)).toEqual(['thaw-all 1', 'guard', 'guard', 'attack 0']);
+        expect(thawing([], 1, two)).toEqual(['hot-stone 1', 'guard', 'guard', 'attack 0']);
+        expect(thawing([], 2, two)).toEqual(['hot-stone 1', 'guard', 'guard', 'hot-stone 2']);
+      });
+
+      it('waits for whoever is about to thaw anyway', () => {
+        expect(thawing(['thaw'], 1, [{}, { frozen: 1 }])).toEqual(['attack 0', 'guard']);
+      });
+    });
+
+    describe('with somebody in the air', () => {
+      const PHASE = { background: 'cellar', moves: [], steel: 1, magic: 1, nears: '', begins: '' };
+      const phases = { rounds: 3, list: [PHASE, { ...PHASE, high: 4 }] };
+      const high = (skills: readonly string[], weapon = 'hammer', temper: TemperId | null = null) => {
+        const world = worldWhere(skills, { phases });
+        const start = battleWith(world, ['Boss'], { party: party(world, ['rowan'], weapon, temper) });
+        const up = changed(start, ({ foes }) => ({
+          foes: foes.map((foe) => ({ ...foe, phase: 1, left: 3, lift: 4 })),
+        }));
+        return namesOf(ordersFor(world, up));
+      };
+
+      it('brings them down with whatever counts most up there', () => {
+        expect(high(['smash', 'wave', 'bolt'])).toEqual(['bolt 0']);
+        expect(high(['smash', 'mend', 'wave'])).toEqual(['wave 0']);
+        expect(high(['smash', 'leap'])).toEqual(['leap 0']);
+        // A bow does it without any magic, and so does a storm in the blade.
+        expect(high(['wave'], 'bow')).toEqual(['attack 0']);
+        expect(high(['wave'], 'hammer', 'storm')).toEqual(['attack 0']);
+      });
+
+      it('waits behind its guard without anything that gets there', () => {
+        expect(high([])).toEqual(['guard']);
+        expect(high(['smash'])).toEqual(['guard']);
+      });
+    });
+
+    it('waits for somebody to open the scales, unless it can do so itself', () => {
+      const against = (weapon: string, isOpen: boolean, hp = 30) => {
+        const world = worldWhere(['smash'], { scales: 0.05 });
+        const wren = { ...hero(world, 'wren', 1, { hp }), gear: party(world, ['wren'], 'blade')[0]?.gear as never };
+        const start = battleWith(world, ['Boss'], { party: [...party(world, ['rowan'], weapon), wren] });
+        const foes = (start.battle as Battle).foes.map((foe) => ({
+          ...foe,
+          conditions: isOpen ? { bared: 2 } : {},
+        }));
+        return namesOf(ordersFor(world, changed(start, () => ({ foes }))))[0];
+      };
+      expect(against('hammer', false)).toBe('guard');
+      expect(against('hammer', true)).toBe('smash 0');
+      expect(against('blade', false)).toBe('smash 0');
+      // If nobody can open them, there is nothing to wait for.
+      expect(against('hammer', false, 0)).toBe('smash 0');
+    });
+  });
+
   it('wakes whoever has fallen, once', () => {
     const party = [
       hero(content, 'rowan', 1, { hp: 4 }),

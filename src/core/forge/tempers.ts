@@ -1,5 +1,5 @@
 import type { Element } from '../battle/effects';
-import type { GearSlot, Outfit } from '../party/hero';
+import { gearOf, type GearSlot, type HeroContent, type Outfit } from '../party/hero';
 
 /** What a finished piece can be tempered with, once it is good enough. */
 export const TEMPERS = [
@@ -13,6 +13,8 @@ export const TEMPERS = [
   'tide',
   'mirage',
   'wellspring',
+  'echo',
+  'hearth',
 ] as const;
 
 /** One of the tempers. A piece holds a single one. */
@@ -37,6 +39,11 @@ export const TIDE = 0.125;
 export const MIRAGE = 0.1;
 /** The magic that every blow gives back to a weapon with a wellspring in it. */
 export const WELLSPRING = 3;
+
+/** How often a blow with an echo in the blade lands twice. */
+export const ECHO = 1 / 6;
+/** The share of all health that a hearth in the gear gives back every round. */
+export const HEARTH = 0.04;
 
 /** The level from which the smith puts a mark on a piece, which then does something of its own. */
 export const MARKED_FROM = 5;
@@ -63,6 +70,14 @@ export interface Traits {
   readonly mirage: number;
   /** The magic that every blow gives back to whoever struck it. */
   readonly wellspring: number;
+  /** How often a blow lands twice. */
+  readonly echo: number;
+  /** The share of all health that comes back every round. */
+  readonly hearth: number;
+  /** Whether every blow gets to somebody in the air. */
+  readonly reaches: boolean;
+  /** Whether every blow cuts through scales. */
+  readonly pierces: boolean;
   /** Whether the first blow of a battle is always a critical hit. */
   readonly opens: boolean;
   /** Whether what would be the last blow leaves one health, once in a battle. */
@@ -83,6 +98,10 @@ export const NO_TRAITS: Traits = {
   tide: 0,
   mirage: 0,
   wellspring: 0,
+  echo: 0,
+  hearth: 0,
+  reaches: false,
+  pierces: false,
   opens: false,
   endures: false,
   sheds: 0,
@@ -96,7 +115,8 @@ const ELEMENT_OF: Partial<Readonly<Record<TemperId, Element>>> = {
 };
 
 /** What an outfit does apart from its numbers. The same temper twice does not count twice. */
-export function traitsOf(outfit: Outfit): Traits {
+export function traitsOf(items: HeroContent['items'], outfit: Outfit): Traits {
+  const weapon = outfit.weapon === null ? null : gearOf(items, outfit.weapon);
   const inWeapon = outfit.weapon?.temper ?? null;
   const worn = [outfit.armour, outfit.shield, outfit.charm].map((piece) => piece?.temper);
   const isMarked = (slot: GearSlot): boolean => (outfit[slot]?.level ?? 0) >= MARKED_FROM;
@@ -109,6 +129,10 @@ export function traitsOf(outfit: Outfit): Traits {
     tide: inWeapon === 'tide' ? TIDE : 0,
     mirage: worn.includes('mirage') ? MIRAGE : 0,
     wellspring: inWeapon === 'wellspring' ? WELLSPRING : 0,
+    echo: inWeapon === 'echo' ? ECHO : 0,
+    hearth: worn.includes('hearth') ? HEARTH : 0,
+    reaches: weapon?.reaches === true,
+    pierces: weapon?.pierces === true,
     opens: isMarked('weapon'),
     endures: isMarked('armour'),
     sheds: isMarked('shield') ? SHEDS : 0,

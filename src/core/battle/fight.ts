@@ -6,9 +6,9 @@ import { Dice } from '../rng/rng';
 import { lookup } from '../state/lookup';
 import type { GameEvent, Outcome } from '../state/events';
 import { MOST_GOLD, type Content, type GameState } from '../state/state';
-import { Arena, type Fighter } from './arena';
+import { Arena, changePhase, phaseOf, type Fighter } from './arena';
 import {
-  phaseIn,
+  stanceIn,
   type Battle,
   type BattleResult,
   type Enemy,
@@ -44,7 +44,7 @@ export function startBattle(content: Content, state: GameState, formation: Forma
     formation,
     round: 1,
     foes: formation.foes.map((enemyId, index) => {
-      const { hp, plates } = lookup(content.enemies, enemyId, 'enemy');
+      const { hp, plates, phases } = lookup(content.enemies, enemyId, 'enemy');
       return {
         enemyId,
         name: names[index] as string,
@@ -54,6 +54,7 @@ export function startBattle(content: Content, state: GameState, formation: Forma
         cover: 0,
         plates: plates?.count ?? 0,
         wear: plates?.blows ?? 0,
+        ...stanceIn(phases, 0),
       };
     }),
     conditions: state.party.map(() => ({})),
@@ -85,7 +86,7 @@ export function enterArena(content: Content, state: GameState, battle: Battle | 
       power: powerOf(content, hero),
       elements: {},
       immune: [],
-      traits: traitsOf(hero.gear),
+      traits: traitsOf(content.items, hero.gear),
       hp: hero.hp,
       mp: hero.mp,
       conditions: { ...battle?.conditions[index] },
@@ -96,16 +97,15 @@ export function enterArena(content: Content, state: GameState, battle: Battle | 
       wear: 0,
       hasStruck: battle?.used[index]?.firstBlow ?? false,
       wasSaved: battle?.used[index]?.rescue ?? false,
-      steel: 1,
-      magic: 1,
+      phases: undefined,
+      ...stanceIn(undefined, 0),
+      scales: 1,
       regrowth: 0,
       ...READY,
     }),
   );
   const foes = (battle?.foes ?? []).map((foe, index): Fighter => {
     const enemy = lookup(content.enemies, foe.enemyId, 'enemy');
-    const { steel = 1, magic = 1 } =
-      enemy.phases?.list[phaseIn(enemy, (battle as Battle).round)] ?? {};
     return {
       who: { side: 'foes', index },
       power: powerOfEnemy(enemy),
@@ -122,8 +122,11 @@ export function enterArena(content: Content, state: GameState, battle: Battle | 
       wear: foe.wear,
       hasStruck: false,
       wasSaved: false,
-      steel,
-      magic,
+      phases: enemy.phases,
+      phase: foe.phase,
+      left: foe.left,
+      lift: foe.lift,
+      scales: enemy.scales ?? 1,
       regrowth: enemy.regrowth ?? 0,
       ...READY,
     };
@@ -262,19 +265,20 @@ class Round {
 
   /** Says which way of fighting comes next, and warns a round before that. */
   #announcePhases(): void {
-    const { round } = this.battle;
-    for (const { who } of this.#arena.isOver ? [] : this.#arena.living('foes')) {
-      const enemy = this.#enemyOf(who);
-      const [now, next, after] = [0, 1, 2].map((later) => phaseIn(enemy, round + later)) as [
-        number,
-        number,
-        number,
-      ];
-      if (next !== now) {
-        this.#arena.events.push({ type: 'phaseBegan', enemyId: enemy.id, phase: next });
+    const { events } = this.#arena;
+    for (const foe of this.#arena.isOver ? [] : this.#arena.living('foes')) {
+      const { id: enemyId } = this.#enemyOf(foe.who);
+      const { phases } = foe;
+      if (phases === undefined) {
+        continue;
       }
-      if (after !== next) {
-        this.#arena.events.push({ type: 'phaseNears', enemyId: enemy.id, phase: after });
+      foe.left -= 1;
+      if (foe.left === 0) {
+        changePhase(foe, phases);
+        events.push({ type: 'phaseBegan', enemyId, phase: foe.phase });
+      }
+      if (foe.left === 1) {
+        events.push({ type: 'phaseNears', enemyId, phase: (foe.phase + 1) % phases.list.length });
       }
     }
   }
@@ -346,7 +350,7 @@ class Round {
       foe.prepared = null;
     } else {
       const share = foe.hp / foe.power.maxHp;
-      const moves = enemy.phases?.list[phaseIn(enemy, round)]?.moves ?? enemy.moves;
+      const moves = phaseOf(foe)?.moves ?? enemy.moves;
       const open = moves.filter(
         ({ skillId, below }) =>
           share <= (below ?? 1) && !(this.#isMute(foe) && skillNamed(skillId).cost > 0),
@@ -424,8 +428,8 @@ const nextRound = (
     conditions: arena.party.map(({ conditions }) => conditions),
     used: arena.party.map(({ hasStruck, wasSaved }) => ({ firstBlow: hasStruck, rescue: wasSaved })),
     foes: battle.foes.map((foe, index) => {
-      const { hp, conditions, prepared, cover, plates, wear } = arena.foes[index] as Fighter;
-      return { ...foe, hp, conditions, prepared, cover, plates, wear };
+      const { hp, conditions, prepared, cover, plates, wear, phase, left, lift } = arena.foes[index] as Fighter;
+      return { ...foe, hp, conditions, prepared, cover, plates, wear, phase, left, lift };
     }),
     riddle,
     asked: riddle === null ? battle.asked : askedAfter(content, battle, riddle),

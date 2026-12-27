@@ -1,12 +1,11 @@
-import {
-  phaseIn,
-  type Battle,
-  type Conditions,
-  type OpenRiddle,
-  type Order,
-  type Phase,
-  type Riddle,
-  type Who,
+import type {
+  Battle,
+  Conditions,
+  OpenRiddle,
+  Order,
+  Phase,
+  Riddle,
+  Who,
 } from '../../core/battle/battle';
 import { ATTACK, STATUS_RULES, type Status, type Target } from '../../core/battle/effects';
 import { countOf, type Potion } from '../../core/items/bag';
@@ -156,8 +155,8 @@ export class BattleModel {
     this.#foes = battle.foes.map(untold);
     this.#heroes = this.#cards.map(untold);
     this.#background =
-      this.#enemyIds
-        .map((id) => this.#phaseOf(id, phaseIn(lookup(content.enemies, id, 'enemy'), battle.round)))
+      battle.foes
+        .map(({ enemyId, phase }) => this.#phaseOf(enemyId, phase))
         .find((phase) => phase !== undefined)?.background ?? battle.formation.background;
     this.#queue = [start];
   }
