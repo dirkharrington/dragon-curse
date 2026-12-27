@@ -16,7 +16,7 @@ export const kept = (content: GameContent, name: string): GameState => {
 };
 
 /** What somebody has seen on the way up. */
-const SEEN = ['saw-moor', 'saw-spire', 'saw-long-table', 'met-morrow', 'beat-morrow', 'saw-last-door'];
+const SEEN = ['saw-moor', 'saw-tower', 'saw-spire', 'saw-long-table', 'met-morrow', 'beat-morrow', 'saw-last-door'];
 const WORDS = ['bridge', 'door', 'lamp', 'nothing'];
 
 /**

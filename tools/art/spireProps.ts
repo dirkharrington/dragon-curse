@@ -278,6 +278,7 @@ const nothingSign = (isWhole: boolean): Canvas => {
 
 /** What the dragon looks like without the ring, and with its name: the colour of a copper kettle in the morning. */
 const FREE: Readonly<Partial<Record<Colour, Colour>>> = {
+  plum0: 'bark0',
   fire0: 'bark1',
   fire1: 'bark2',
   fire2: 'bark3',

@@ -69,6 +69,11 @@ export function cindermaw(isBowed = false, hasRing = true): Canvas {
   const canvas = new Canvas(132, 112);
   const back = new Canvas(132, 112);
   wing(back, [68, 52], [50, 8], [[22, 14], [16, 34], [30, 50]], true);
+  if (isBowed) {
+    // With the neck down, one can see what holds that wing up, and that the light falls on it.
+    back.paint((x, y, current) => (current === 'plum0' && noise(x, y, 7) + Math.hypot(x - 50, y - 8) / 90 > 0.5 ? 'fire0' : current));
+    back.draw(sculpt(132, 112, [{ ramp: FAR_HIDE, balls: limb([68, 56, 0, 6], [58, 32, 2, 3.8], [50, 8, 2, 2.4]), rough: 0.05 }]), 0, 0);
+  }
 
   const claws = (x: number, y: number): Part => ({
     ramp: HORN,

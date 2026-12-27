@@ -110,7 +110,7 @@ export const THEME = {
   /** The two lines on the card between chapters. */
   chapter: { numberY: 84, nameY: 100 },
   /** The title of a screen of credits, its lines, how wide they are, and where the party walks. */
-  credits: { titleY: 34, linesY: 70, width: 270, partyY: 178, partyGap: 24 },
+  credits: { titleY: 34, linesY: 70, width: 270, partyY: 190, partyGap: 24 },
   /** What lies in front of what. Things on the map use their lower edge instead. */
   depth: {
     ground: -20_000,

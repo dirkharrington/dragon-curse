@@ -5,6 +5,8 @@
 # `seen-tune` and `seen-name`. A test compares the flags before and after.
 
 summit:
+  # Neither he nor the dragon would be in the picture otherwise.
+  - look: up 2
   - if: '!met-vezarin'
     then:
       - music: none
@@ -182,7 +184,8 @@ summit:
                   - Brannoc: "I was just leaving."
                   - wait: 900
                   - On foot it's three weeks. Like this, it's an hour and a half. Rowan would have liked it to be longer.
-                  - warp: [after-hall, 10, 14, up]
+                  - warp: [after-hall, 10, 13, up]
+                  - look: up 2
                   - music: none
                   - wait: 900
                   - It comes in by the same way as on the day of the jubilee. This time it's careful. It doesn't even knock down a bucket.

@@ -24,16 +24,19 @@ moor-first:
   - set: saw-moor
   - chapter: 7
   - Heather. It goes on until it stops. Where nobody has looked for a while, there isn't anything at all.
+  - Wren has got an arrow on the string, and doesn't know what to point it at.
+
+moor-tower:
+  - set: saw-tower
   - look: up 9
   - wait: 1100
   - In the middle stands a tower. It's very clean. Somebody has swept the moor in front of it.
-  - look: hero
   - Tamsin: "He does that himself. Thursdays."
   - Osric: "It's humming. Do you hear that? The whole thing's humming."
   - Tamsin: "It always does. It's the pipes. ...I've always thought that it was the pipes."
-  - Wren has got an arrow on the string, and doesn't know what to point it at.
   - Wren: "How do we go in?"
   - Osric: "I said so. We knock."
+  - look: hero
 
 moor-sign:
   - '"THE SPIRE. If you have a question, please follow the path. If you have an answer, please wait here."'
@@ -138,12 +141,14 @@ moor-anvil:
 
 spire-first:
   - set: saw-spire
+  - look: up 4
   - The door isn't locked. Behind it there's a cloakroom.
   - Coats are hanging there, row upon row. There's a small white card on each of them, and on each card there's a name.
   - Osric has stopped at the first row. He's reading the cards. His lips are moving.
   - wait: 900
   - Osric: "There's dust on the shoulders. Nobody ever came back for them."
   - Tamsin: "I used to think that they were visitors."
+  - look: hero
   - Perpetua: "Do come in! And mind the gap. It's nothing in particular."
 
 perpetua:
@@ -359,6 +364,7 @@ morrow-table:
   - if: '!met-morrow'
     then:
       - music: none
+      - look: down 3
       - wait: 700
       - The table goes on and on. There are twenty-four chairs, and all of them are empty. At the end somebody's standing.
       - Captain Morrow: "You are late. I had reckoned with Tuesday."
@@ -602,6 +608,7 @@ spire-chest-eleven:
 
 last-room-first:
   - set: saw-last-door
+  - look: up 5
   - A long blue carpet, and a purple door at the end of it. Next to it stands a small stone figure. It's the last one.
   - Somebody has put a cushion under it. It must have been rather cold for it, up here.
 
