@@ -341,11 +341,17 @@ describe('ordersFor', () => {
     describe('with somebody in the air', () => {
       const PHASE = { background: 'cellar', moves: [], steel: 1, magic: 1, nears: '', begins: '' };
       const phases = { rounds: 3, list: [PHASE, { ...PHASE, high: 4 }] };
-      const high = (skills: readonly string[], weapon = 'hammer', temper: TemperId | null = null) => {
+      const high = (
+        skills: readonly string[],
+        weapon = 'hammer',
+        temper: TemperId | null = null,
+        conditions: Conditions = {},
+      ) => {
         const world = worldWhere(skills, { phases });
         const start = battleWith(world, ['Boss'], { party: party(world, ['rowan'], weapon, temper) });
         const up = changed(start, ({ foes }) => ({
           foes: foes.map((foe) => ({ ...foe, phase: 1, left: 3, lift: 4 })),
+          conditions: [conditions],
         }));
         return namesOf(ordersFor(world, up));
       };
@@ -362,6 +368,7 @@ describe('ordersFor', () => {
       it('waits behind its guard without anything that gets there', () => {
         expect(high([])).toEqual(['guard']);
         expect(high(['smash'])).toEqual(['guard']);
+        expect(high(['bolt'], 'hammer', null, { silence: 2 })).toEqual(['guard']);
       });
     });
 

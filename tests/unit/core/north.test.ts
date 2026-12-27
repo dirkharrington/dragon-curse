@@ -33,6 +33,14 @@ const skills: Record<string, Skill> = {
   wave: blast('wave', null),
   throw: { ...attack, id: 'throw', effects: [{ type: 'strike', power: 1, element: null, reaches: true }] },
   'storm-blow': { ...attack, id: 'storm-blow', effects: [{ type: 'strike', power: 1, element: 'storm' }] },
+  stunner: {
+    ...attack,
+    id: 'stunner',
+    effects: [
+      { type: 'strike', power: 1, element: null },
+      { type: 'afflict', status: 'stun', chance: 1 },
+    ],
+  },
   freeze: { ...attack, id: 'freeze', effects: [{ type: 'afflict', status: 'frozen', chance: 1 }] },
   curse: { ...attack, id: 'curse', effects: [{ type: 'afflict', status: 'poison', chance: 1 }] },
 };
@@ -71,7 +79,7 @@ const world = makeContent({
   heroes: {
     rowan: {
       ...rowan,
-      skills: ['smash', 'flame', 'bolt', 'wave', 'throw', 'storm-blow'].map((skillId) => ({ level: 1, skillId })),
+      skills: ['smash', 'flame', 'bolt', 'wave', 'throw', 'storm-blow', 'stunner'].map((skillId) => ({ level: 1, skillId })),
     },
     wren: { ...wren, skills: [] },
   },
@@ -206,6 +214,13 @@ describe('an enemy in the air', () => {
     expect(foeOf(fight(world, inTheAir([archer]), [ATTACK_FIRST]).state).lift).toBe(3);
     expect(foeOf(fight(world, inTheAir([wielding('sword', 'storm')]), [ATTACK_FIRST]).state).lift).toBe(2);
     expect(foeOf(fight(world, inTheAir([wielding('sword', 'ember')]), [ATTACK_FIRST]).state).lift).toBe(4);
+  });
+
+  it('is spared everything else that comes with a blow it is out of reach of', () => {
+    const { state, events } = fight(world, inTheAir([smith]), [cast('stunner')]);
+    expect(eventsOf(events, 'outOfReach')).toHaveLength(1);
+    expect(eventsOf(events, 'afflicted')).toEqual([]);
+    expect(foeOf(state).conditions).toEqual({});
   });
 
   it.each([
