@@ -9,10 +9,13 @@ Every area, with its size in tiles.
 | Aldercrest | 43 x 46 | 5 | The Great Hall, The Royal Forge, Hobb's Armoury, Nettie's Apothecary, The House of Embers, The Sleeping Lion, Aldermere Vale | `aldercrest` |
 | Nettie's Apothecary | 11 x 9 | 1 | Aldercrest | `apothecary` |
 | Hobb's Armoury | 13 x 9 | 1 | Aldercrest | `armoury` |
+| The Pass | 46 x 40 | 0 | The Snowfield, The Last Camp | `ash-pass` |
+| The Slopes of Ashen Peak | 58 x 54 | 0 | The Keepers' Stair, The Last Camp | `ash-slopes` |
 | The Nest | 17 x 13 | 0 | The Old Barrow | `barrow-nest` |
 | Bell Rock | 27 x 22 | 0 | The Grey Sound | `bell-rock` |
 | The Candle Store | 17 x 9 | 0 | The Keeper's Rooms | `candle-store` |
 | The Counting House | 15 x 10 | 2 | Dunmarrow | `counting-house` |
+| The Crater | 36 x 31 | 0 | Under the Fire | `crater` |
 | The Long Sand | 68 x 58 | 3 | Dunmarrow, Nine Palms, The Sea of Glass | `desert` |
 | The Mole of Dunmarrow | 30 x 20 | 2 | Dunmarrow, The Grey Sound | `dunmarrow-mole` |
 | Dunmarrow | 46 x 40 | 18 | The Long Sand, The Mole of Dunmarrow, The Pit Head, The Counting House, The Glassworks, Number Nine, Works No. 5, Tull's House | `dunmarrow` |
@@ -40,6 +43,7 @@ Every area, with its size in tiles.
 | Isvarra's Hall | 25 x 24 | 3 | Where It Is Quiet | `isvarras-hall` |
 | Keeper's Head | 32 x 34 | 0 | Foot of the Lighthouse, Saltwick | `keepers-head` |
 | The Lamp | 23 x 15 | 1 | Under the Lamp | `lamp-room` |
+| The Last Camp | 34 x 28 | 4 | The Pass, The Slopes of Ashen Peak | `last-camp` |
 | The Castle Library | 19 x 14 | 1 | The Great Hall | `library` |
 | Foot of the Lighthouse | 25 x 19 | 0 | Keeper's Head, The Keeper's Rooms | `lighthouse-foot` |
 | The Keeper's Rooms | 25 x 17 | 0 | The Candle Store, Foot of the Lighthouse, Under the Lamp | `lighthouse-rooms` |
@@ -64,6 +68,9 @@ Every area, with its size in tiles.
 | The Shifting Paths | 26 x 18 | 0 | The Shifting Paths, The Hollow Oak | `paths-brook` |
 | The Shifting Paths | 26 x 18 | 0 | The Shifting Paths, Where Lost Things Go | `paths-flowers` |
 | The Shifting Paths | 26 x 18 | 0 | Thornhollow, The Shifting Paths | `paths-stones` |
+| The Keepers' Stair | 50 x 45 | 0 | The Slopes of Ashen Peak | `peak-one` |
+| Under the Fire | 58 x 50 | 0 | The Crater | `peak-three` |
+| The Listening Halls | 56 x 47 | 0 |  | `peak-two` |
 | The Pit Head | 32 x 24 | 4 | Dunmarrow, Galleries 1 to 6 | `pit-head` |
 | The Hall Without Hours | 44 x 39 | 0 | The Asking Place | `qasr-lower` |
 | The Hall of Hours | 42 x 37 | 0 | The Sea of Glass | `qasr-upper` |
@@ -71,6 +78,7 @@ Every area, with its size in tiles.
 | Saltwick | 54 x 40 | 8 | The Grey Coast, Keeper's Head, The Sailors' Infirmary, The Harbour Office, The Low Tide, Thora's Slip | `saltwick` |
 | The Patient Seal | 16 x 11 | 1 | Frostgate | `seal-inn-room` |
 | Seal Islet | 20 x 15 | 0 | The North Sea | `seal-islet` |
+| Sefa's House | 13 x 10 | 1 | The Warm Valley | `sefas-house` |
 | The Sleeping Lion | 14 x 9 | 1 | Aldercrest | `sleeping-lion` |
 | Thora's Slip | 14 x 10 | 1 | Saltwick | `slip` |
 | Hearthmere Smithy | 13 x 9 | 1 | Hearthmere | `smithy` |
@@ -86,5 +94,6 @@ Every area, with its size in tiles.
 | The Undercroft | 30 x 25 | 0 | The Great Hall, The Deep Undercroft | `undercroft-upper` |
 | Aldermere Vale | 64 x 48 | 0 | Hearthmere, Aldercrest, Thornwood | `vale` |
 | The Waiting House | 12 x 10 | 1 | Frostgate | `waiting-room` |
+| The Warm Valley | 42 x 34 | 4 | The Slopes of Ashen Peak, Sefa's House | `warm-valley` |
 | Works No. 5 | 14 x 10 | 1 | Dunmarrow | `works-five` |
 | Sorrel's House | 12 x 8 | 1 | Thornhollow | `wrens-home` |

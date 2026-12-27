@@ -24,6 +24,7 @@ Each number is the share of 1000 fights that were won.
 | Ironmaw | 26 | Rowan: Dawnbrand +3, Pit Coat +3, Oven Door +3. Wren: Crank Bow +3, Seal Coat +3, Whalebone Shield +3. Osric: Pit Crook +3, Pit Coat +3, Whalebone Shield +3. Tamsin: Copper Rod +3, Glassblower's Coat +3, Round of Oak +3. 5 × Potion. 3 × Strong Potion. 2 × Waking Salts | 80% | 10 | 60% without upgrades, 51% without blows that break plates | 98% |
 | Sphinx | 31 | Rowan: Dawnbrand +3, Jackal Plate +3, Sand Buckler +3. Wren: Sirocco Bow +3, Dune Cloak +3, Boiler Plate +3. Osric: Staff of Hours +3, Dune Cloak +3, Boiler Plate +3. Tamsin: Sun Prism +3, Dune Cloak +3, Sand Buckler +3. 6 × Strong Potion. 2 × Waking Salts | 83% | 10 | 56% without upgrades, 26% without the answers | 100% |
 | Isvarra | 36 | Rowan: Dawnbrand at Noon +3, Rime Mail +3, Floe Shield +3. Wren: Rimewood Bow +3, Reindeer Coat +3, Floe Shield +3. Osric: Narwhal Staff +3, Reindeer Coat +3, Floe Shield +3. Tamsin: Aurora Rod +3, Reindeer Coat +3, Floe Shield +3. 4 × Great Potion. 4 × Strong Potion. 5 × Hot Stone. 2 × Waking Salts | 80% | 15 | 53% without upgrades, 50% without anything that thaws | 96% |
+| Cindermaw | 42 | Rowan: Dawnbrand at Noon +3, Basalt Plate +3, Scale Shield +3. Wren: Cinder Bow +3, Keeper's Felt +3, Scale Shield +3. Osric: Keeper's Crook +3, Keeper's Felt +3, Scale Shield +3. Tamsin: Obsidian Rod +3, Keeper's Felt +3, Scale Shield +3. 4 × Great Potion. 4 × Strong Potion. 2 × Waking Salts. 3 × Salve | 78% | 24 | 50% without upgrades, 0% without Dawnbrand | 99% |
 
 ## Wild creatures
 
@@ -133,6 +134,21 @@ For a party that has just arrived, without potions, in 300 fights each. At least
 | glacier-lower | 36 | Bearer, Pale Moth | 100% | 23% | 5.9 |
 | glacier-lower | 36 | Frost Lantern, Frost Lantern | 98% | 41% | 4.9 |
 | glacier-lower | 36 | Bearer, Frost Lantern | 100% | 20% | 6.2 |
+| ash-pass | 37 | Cinder Hare, Cinder Hare | 100% | 25% | 3.3 |
+| ash-pass | 37 | Smut, Smut, Smut | 99% | 12% | 1.1 |
+| ash-pass | 37 | Cinder Hare, Smut | 100% | 27% | 3.1 |
+| ash-slopes | 38 | Ember Adder, Cinder Hare | 100% | 26% | 4.3 |
+| ash-slopes | 38 | Slagback | 100% | 16% | 3.8 |
+| ash-slopes | 38 | Slagback, Smut | 100% | 24% | 5.5 |
+| ash-slopes | 38 | Ember Adder, Ember Adder | 100% | 26% | 4.8 |
+| peak-upper | 39 | Smoke Warden, Smut | 99% | 36% | 3.9 |
+| peak-upper | 39 | Bell Ram | 100% | 22% | 4.3 |
+| peak-upper | 39 | Smut, Smut, Smut | 100% | 8% | 1.0 |
+| peak-upper | 39 | Bell Ram, Smut | 100% | 27% | 6.7 |
+| peak-lower | 40 | Smoke Warden, Ember Adder | 100% | 36% | 4.7 |
+| peak-lower | 40 | Bell Ram, Smoke Warden | 98% | 27% | 8.5 |
+| peak-lower | 40 | Slagback, Ember Adder | 100% | 24% | 5.8 |
+| peak-lower | 40 | Smoke Warden, Smoke Warden | 96% | 42% | 5.0 |
 
 ## Whole games
 
@@ -151,8 +167,10 @@ The minutes are those of somebody who never hesitates.
 | The story and nothing else | 3 | 23 | 29 | 18 | 0 | 66% | 2562 | 2044 | 1348 |
 | The story and nothing else | 4 | 33 | 105 | 51 | 2 | 50% | 19290 | 18176 | 2042 |
 | The story and nothing else | 5 | 38 | 59 | 22 | 0 | 47% | 16530 | 14000 | 4139 |
+| The story and nothing else | 6 | 44 | 67 | 33 | 0 | 47% | 16770 | 15010 | 5212 |
 | Every secret and every chest | 1 | 12 | 63 | 84 | 0 | 84% | 2981 | 2164 | 923 |
 | Every secret and every chest | 2 | 18 | 35 | 30 | 0 | 66% | 2930 | 2515 | 1151 |
 | Every secret and every chest | 3 | 26 | 59 | 47 | 0 | 70% | 7118 | 6256 | 2059 |
 | Every secret and every chest | 4 | 37 | 130 | 74 | 0 | 71% | 24909 | 25684 | 1080 |
 | Every secret and every chest | 5 | 42 | 50 | 23 | 0 | 67% | 16154 | 12590 | 4677 |
+| Every secret and every chest | 6 | 48 | 80 | 45 | 0 | 56% | 25005 | 17200 | 12686 |

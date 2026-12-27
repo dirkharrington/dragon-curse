@@ -107,5 +107,12 @@ Everyone who can speak.
 | Fisher | One of those who go out on the ice, when there is any. | `fisher` |
 | Isvarra | The healer of Frostgate. Went up into the ice forty years ago, only for a while. | `isvarra` |
 | Signe | Isvarra's daughter. Nine, and she has thought about it. | `signe` |
+| Sigge | Sells umbrellas below a mountain that rains ash. Has sold two. | `sigge` |
+| Hadda | A smith who moved to where the fire is free. | `hadda` |
+| Quill | Has perfect pitch. It is not his fault. | `quill` |
+| Ottilie | Paints the mountain, in eleven colours. They have all turned grey. | `ottilie` |
+| Sefa | The last of the dragonkeepers. Maud's elder sister. | `sefa` |
+| Ansel | Grows cabbages in warm ground. Three crops a year. Three. | `ansel` |
+| Linde | Ten, and the watch. Knows all the signals. | `linde` |
 | Mother Bramble | The oldest tree in Thornwood. Every name in the village was whispered to her first. | `null` |
 | Vezarin | A wizard with very good manners. So far, only a voice. | `null` |
