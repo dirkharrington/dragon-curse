@@ -422,7 +422,9 @@ export class Player {
   /** Waits until a hero is asked for an order. */
   async #isAsked(index: number): Promise<void> {
     const { name } = lookup(content.heroes, (this.#state.party[index] as Hero).id, 'hero');
-    await expect(this.spoken).toHaveText(new RegExp(`${name}, .*\\. Attack$`), { timeout: 20_000 });
+    // Against an enemy in the air it says at once who cannot strike it.
+    const asked = new RegExp(`${name}, .*\\. Attack(\\. ${name} cannot reach that high\\.)?$`);
+    await expect(this.spoken).toHaveText(asked, { timeout: 20_000 });
   }
 
   /**

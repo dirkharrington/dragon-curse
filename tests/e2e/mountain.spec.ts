@@ -4,11 +4,11 @@ import { ordersFor } from '../../tools/play/tactics';
 import { comeBack, flags, ready } from './party';
 import { content, Player } from './player';
 
-const party = (level: number) => [
-  ready('rowan', level, { weapon: 'dawnbrand-noon', armour: 'basalt-plate', shield: 'scale-shield' }),
-  ready('wren', level, { weapon: 'cinder-bow', armour: 'keepers-felt', shield: 'scale-shield' }),
-  ready('osric', level, { weapon: 'keepers-crook', armour: 'keepers-felt', shield: 'scale-shield' }),
-  ready('tamsin', level, { weapon: 'obsidian-rod', armour: 'keepers-felt', shield: 'scale-shield' }),
+const party = (level: number, forged = 0) => [
+  ready('rowan', level, { weapon: 'dawnbrand-noon', armour: 'basalt-plate', shield: 'scale-shield' }, forged),
+  ready('wren', level, { weapon: 'cinder-bow', armour: 'keepers-felt', shield: 'scale-shield' }, forged),
+  ready('osric', level, { weapon: 'keepers-crook', armour: 'keepers-felt', shield: 'scale-shield' }, forged),
+  ready('tamsin', level, { weapon: 'obsidian-rod', armour: 'keepers-felt', shield: 'scale-shield' }, forged),
 ];
 
 const AFTER_THE_ICE = {
@@ -69,7 +69,8 @@ test('the dragon takes off and is brought down, and the sword is made whole', as
     chapter: 6,
     position: { mapId: 'crater', x: 17, y: 22, facing: 'up' },
     flags: { ...ON_THE_MOUNTAIN, ...flags('gate-open', 'saw-halls', 'stair-open', 'halls-open', 'fire-open', 'found-dragon') },
-    party: party(47),
+    // Strong enough to get to the end in a reasonable time. It still has to be brought down.
+    party: party(50, 5),
     bag: { 'great-potion': 6, 'strong-potion': 4, 'waking-salts': 2 },
     gold: 100,
   });
