@@ -7,7 +7,7 @@ export interface House {
   /** Height of the part that stands on solid squares, and of everything. */
   readonly height: number;
   readonly wall: number;
-  readonly walls: 'plaster' | 'stone';
+  readonly walls: 'plaster' | 'stone' | 'logs';
   readonly roof: Ramp;
   readonly door: number;
   readonly windows: readonly number[];
@@ -74,7 +74,15 @@ export const house = (plan: House): Canvas => {
     const row = y - wallTop;
     if (row < 4) return row < 2 ? 'bark0' : plan.walls === 'stone' ? 'stone0' : 'bark2';
     const foot = height - 1 - y;
-    if (plan.walls === 'stone' || foot < 6) {
+    if (plan.walls === 'logs' && foot >= 4) {
+      // Round trunks, one on top of the other, with moss in between
+      const log = foot % 6;
+      const isEnd = x < 7 || x > width - 8;
+      if (log === 0) return 'bark0';
+      if (isEnd) return log === 3 ? 'bark4' : 'bark3';
+      return log === 5 ? 'bark3' : log === 1 ? 'bark1' : noise(x >> 3, foot, 93) > 0.72 ? 'bark1' : 'bark2';
+    }
+    if (plan.walls !== 'plaster' || foot < 6) {
       const course = y >> 2;
       const joint = y % 4 === 3 || (x + course * 5) % 9 === 0;
       const grain = noise(x >> 2, course, 90);

@@ -7,6 +7,7 @@ import { buildTownProps } from './townProps';
 import { buildCaravanProps } from './caravanProps';
 import { buildCoastProps } from './coastProps';
 import { buildDesertProps } from './desertProps';
+import { buildIceProps } from './iceProps';
 import { buildMineProps } from './mineProps';
 import { buildTempleProps } from './templeProps';
 import { buildValeProps } from './valeProps';
@@ -748,5 +749,6 @@ export function buildProps(): Record<string, Canvas> {
     ...buildMineProps(),
     ...buildCaravanProps(desert['palm'] as Canvas),
     ...buildTempleProps(),
+    ...buildIceProps(),
   };
 }

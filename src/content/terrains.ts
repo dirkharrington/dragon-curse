@@ -66,5 +66,15 @@ export const TERRAINS: readonly TerrainEntry[] = [
   { id: 'temple-floor', letter: 'e', kind: 'plain', walkable: true },
   { id: 'temple-wall', letter: 'E', kind: 'wall', walkable: false },
   { id: 'sand-drift', letter: 'v', kind: 'blob', walkable: true },
+  // The north: snow, ice that holds nobody's foot, and a sea with ice on it
+  { id: 'snow', letter: 'j', kind: 'plain', walkable: true },
+  { id: 'snow-path', letter: 'h', kind: 'blob', walkable: true },
+  { id: 'drift', letter: 'Q', kind: 'blob', walkable: true },
+  { id: 'ice', letter: 'I', kind: 'blob', walkable: true, slippery: true },
+  { id: 'ice-floor', letter: 'J', kind: 'plain', walkable: true },
+  { id: 'ice-wall', letter: 'N', kind: 'wall', walkable: false },
+  { id: 'snow-cliff', letter: 'P', kind: 'wall', walkable: false },
+  { id: 'pack-ice', letter: 'L', kind: 'plain', walkable: false },
+  { id: 'cold-sea', letter: '1', kind: 'blob', walkable: false, sailable: true },
   { id: 'void', letter: ' ', kind: 'plain', walkable: false },
 ];

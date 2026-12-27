@@ -202,6 +202,8 @@ describe('the menu', () => {
     expect(model.canGoBack).toBe(false);
     listen();
     expect(model.canGoBack).toBe(false);
+    // Nobody is being picked yet.
+    expect(model.picking).toBeNull();
     go('down', 'down', 'ok');
     expect(model.canGoBack).toBe(true);
     go('back', 'up', 'up', 'ok');

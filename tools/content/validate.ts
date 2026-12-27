@@ -20,7 +20,7 @@ export interface ArtFacts {
 }
 
 /** Ground that things can float on. */
-const WATERS: readonly string[] = ['water', 'brook', 'sea'];
+const WATERS: readonly string[] = ['water', 'brook', 'sea', 'cold-sea'];
 
 const at = ({ x, y }: Point): string => `${x}, ${y}`;
 
