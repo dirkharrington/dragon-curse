@@ -30,6 +30,9 @@ stair-door:
 
 stair-places:
   - Three hollows in the stone, as big as a hand. This door knows its tune. It just doesn't say it to everybody.
+  - if: saw-relief
+    then:
+      - Three empty places. In the east wing three keepers are holding up three bells. Gold, white, brown.
 
 keepers-bunks:
   - Bunks for three, one above the other. The blankets are folded. Whoever left last thought about coming back.
@@ -149,6 +152,9 @@ halls-door:
 
 halls-signs:
   - A brown plate, a green one, a gold one. And then comes the fourth.
+  - if: saw-slate
+    then:
+      - On the slate in the school, a child has coloured in the fourth one. It's red.
 
 chiselled:
   - The fourth plate has been chiselled off, down to the bare stone. It was done slowly, and with a good tool.
@@ -245,6 +251,9 @@ last-book:
 
 fire-signs:
   - Brown, green, gold. Then one that's been chiselled off. Then gold again, and white, and brown.
+  - if: saw-slate
+    then:
+      - On the slate in the school, a child has coloured in the one in the middle. It's red.
 
 fire-door:
   - The last door. The wood is warm, and it trembles a little, like a dog that has heard somebody on the path.
@@ -259,6 +268,12 @@ peak-chest-five:
 peak-chest-six:
   - sound: chest
   - { give: great-potion, count: 3, once: peak-chest-six }
+
+peak-chest-seven:
+  - 'On the lid it says, in very old chalk: "FOR AFTERWARDS." Somebody has thought of everybody who comes back down from there.'
+  - sound: chest
+  - { give: great-potion, count: 4, once: peak-chest-seven }
+  - Osric puts them right at the top of the pack. He has never understood why one should wait with that.
 
 before-crater:
   - At the top of the stairs there's daylight, and it's red.

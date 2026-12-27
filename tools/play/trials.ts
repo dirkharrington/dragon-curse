@@ -60,6 +60,14 @@ const IN_THE_NORTH = {
   tamsin: { weapon: 'aurora-rod', armour: 'reindeer-coat', shield: 'floe-shield' },
 } as const;
 
+/** What Hadda sells next to her hole in the ground. */
+const IN_THE_MOUNTAIN = {
+  rowan: { weapon: 'dawnbrand-noon', armour: 'basalt-plate', shield: 'scale-shield' },
+  wren: { weapon: 'cinder-bow', armour: 'keepers-felt', shield: 'scale-shield' },
+  osric: { weapon: 'keepers-crook', armour: 'keepers-felt', shield: 'scale-shield' },
+  tamsin: { weapon: 'obsidian-rod', armour: 'keepers-felt', shield: 'scale-shield' },
+} as const;
+
 /** Every boss of the game so far. */
 export const BOSS_TRIALS: readonly BossTrial[] = [
   {
@@ -140,6 +148,19 @@ export const BOSS_TRIALS: readonly BossTrial[] = [
     without: [
       { what: 'upgrades', changes: { forged: 0 } },
       { what: 'anything that thaws', changes: { avoid: 'thawing' } },
+    ],
+  },
+  {
+    id: 'cindermaw-bound',
+    ready: {
+      level: 42,
+      party: IN_THE_MOUNTAIN,
+      forged: 3,
+      bag: { 'great-potion': 4, 'strong-potion': 4, 'waking-salts': 2, salve: 3 },
+    },
+    without: [
+      { what: 'upgrades', changes: { forged: 0 } },
+      { what: 'Dawnbrand', changes: { avoid: 'piercing' } },
     ],
   },
 ];
@@ -251,6 +272,10 @@ export const ZONE_TRIALS: readonly { readonly id: string; readonly ready: Trial 
   ...['north-sea', 'snowfield', 'glacier-upper', 'glacier-lower'].map((id, part) => ({
     id,
     ready: { level: 33 + part, party: FROM_THE_TEMPLE, forged: 3, bag: {} },
+  })),
+  ...['ash-pass', 'ash-slopes', 'peak-upper', 'peak-lower'].map((id, part) => ({
+    id,
+    ready: { level: 37 + part, party: IN_THE_NORTH, forged: 3, bag: {} },
   })),
 ];
 

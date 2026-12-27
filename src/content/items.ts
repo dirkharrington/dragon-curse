@@ -261,7 +261,7 @@ const GEARS: readonly Gear[] = [
     reaches: true,
     wearers: ['wren'],
     bonus: { attack: 87 },
-    price: 2300,
+    price: 1900,
   },
   {
     ...GEAR,
@@ -331,7 +331,7 @@ const GEARS: readonly Gear[] = [
     slot: 'weapon',
     wearers: ['osric'],
     bonus: { attack: 66, wisdom: 57 },
-    price: 2300,
+    price: 1900,
   },
   {
     ...GEAR,
@@ -391,7 +391,7 @@ const GEARS: readonly Gear[] = [
     slot: 'weapon',
     wearers: ['tamsin'],
     bonus: { attack: 62, wisdom: 67 },
-    price: 2500,
+    price: 2200,
   },
   {
     ...GEAR,
@@ -535,7 +535,7 @@ const GEARS: readonly Gear[] = [
     description: 'Thick, grey and completely silent. You can hear yourself think.',
     slot: 'armour',
     bonus: { defence: 73 },
-    price: 1800,
+    price: 1400,
   },
   {
     ...GEAR,
@@ -544,7 +544,7 @@ const GEARS: readonly Gear[] = [
     description: 'Six-sided, like everything that the mountain makes by itself.',
     slot: 'armour',
     bonus: { defence: 81, agility: -3 },
-    price: 3200,
+    price: 2600,
   },
   {
     ...GEAR,
@@ -652,7 +652,7 @@ const GEARS: readonly Gear[] = [
     description: 'One single scale. The dragon lost it all by itself, and nobody was hurt.',
     slot: 'shield',
     bonus: { defence: 51 },
-    price: 1700,
+    price: 1350,
   },
   {
     ...GEAR,
@@ -778,7 +778,7 @@ const GEARS: readonly Gear[] = [
     description: 'Quill had a second pair. Quill had a second pair of everything.',
     slot: 'charm',
     bonus: { defence: 18, agility: 8 },
-    price: 1300,
+    price: 1000,
   },
   {
     ...GEAR,

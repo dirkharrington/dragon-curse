@@ -58,11 +58,19 @@ brannoc:
                       - Brannoc: "I gave you that to carry. If anybody is to blame, it isn't you."
                       - set: brannoc-knows
                     else:
-                      - if: dawnbrand-mended
+                      - if: dawnbrand-whole
                         then:
-                          - Brannoc: "Let me see it. ...I couldn't have done that weld. I'm saying it once, so I hope you were listening."
+                          - He holds it up to his ear, and strikes it with his fingernail. He keeps his eyes shut for a long time.
+                          - Brannoc: "Whose fire was that?"
+                          - Wren tells him.
+                          - Brannoc: "...Hm. I've always said, when something draws breath, it's never to sing."
+                          - Brannoc: "I won't be saying that any more."
                         else:
-                          - Brannoc: "The fire's lit, whenever you need it. It always was."
+                          - if: dawnbrand-mended
+                            then:
+                              - Brannoc: "Let me see it. ...I couldn't have done that weld. I'm saying it once, so I hope you were listening."
+                            else:
+                              - Brannoc: "The fire's lit, whenever you need it. It always was."
       - if: '!king-cursed'
         then:
           - ask: "Anything from the rack before you go?"
@@ -288,16 +296,17 @@ maud:
       - wait: 900
       - Elder Maud: "Seventy-six years old, and I have spent fifty of them being angry with a stone."
       - take: sefas-letter
-      - if: '!maud-thanked'
         then:
-          - Elder Maud: "This was hers. It gives only one note. Take it with you. It has been in a drawer for long enough."
-          - sound: item
-          - { give: silver-bell, once: maud-thanked }
-      - Elder Maud: "Hand me my chisel. No. The SMALL one. I have to stop on the way."
-      - Osric: "It's a long climb, ma'am. It's all snow, and then it's all fire."
-      - Elder Maud: "Young man, I have been to market in February."
-      - She is out of the door before you are.
-      - set: maud-left
+          - if: '!maud-thanked'
+            then:
+              - Elder Maud: "This was hers. It gives only one note. Take it with you. It has been in a drawer for long enough."
+              - sound: item
+              - { give: silver-bell, once: maud-thanked }
+          - Elder Maud: "Hand me my chisel. No. The SMALL one. I have to stop on the way."
+          - Osric: "It's a long climb, ma'am. It's all snow, and then it's all fire."
+          - Elder Maud: "Young man, I have been to market in February."
+          - She is out of the door before you are.
+          - set: maud-left
     else:
       - if: '!met-maud'
         then:

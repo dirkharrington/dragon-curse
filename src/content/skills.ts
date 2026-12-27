@@ -1275,8 +1275,8 @@ const ENEMY_SKILLS: readonly Skill[] = [
   },
   {
     ...ENEMY,
-    id: 'lower-horns',
-    name: 'Lower the Horns',
+    id: 'ring-the-horns',
+    name: 'Run-up',
     target: 'self',
     effects: [{ type: 'windUp', next: 'toll' }],
     says: '{name} lowers its horns, and scrapes the ground...',
@@ -1294,7 +1294,7 @@ const ENEMY_SKILLS: readonly Skill[] = [
     id: 'hot-ash',
     name: 'Hot Ash',
     target: 'all-foes',
-    effects: [{ type: 'blast', amount: 34, perWisdom: 0.7, element: 'fire' }],
+    effects: [{ type: 'blast', amount: 28, perWisdom: 0.45, element: 'fire' }],
     says: '{name} shakes out its sleeves. They are full of hot ash!',
   },
   {

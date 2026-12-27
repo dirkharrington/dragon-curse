@@ -38,6 +38,10 @@ ansel:
       - if: '!met-ansel'
         then:
           - Ansel: "Cabbage? It's the soil. It's warm underneath. We get three crops a year."
+          - if: heard-cabbages
+            then:
+              - Wren: "It's always been the soil."
+              - Ansel: "It IS! That's what I always... Have you been listening at a pipe?"
           - He looks along the rows, and sighs.
           - Ansel: "Three."
           - Ansel: "The ash goes round us. They arranged that in my grandfather's time, the keepers, with whoever was lying up there. A favour, among neighbours. It still holds to it. It doesn't know what it's called any more, but it knows about the cabbages."
@@ -109,12 +113,12 @@ sefa:
 maud-valley:
   - if: '!name-done'
     then:
-      - Elder Maud: "It ROARED. I was there."
-      - Sefa: "You were six, and you were under the table. It sang."
-      - Elder Maud: "I have been telling everyone for seventy years that it SANG!"
-      - Sefa: "Then what are we arguing about?"
-      - Elder Maud thinks about it.
-      - Elder Maud: "I have fifty years to catch up on."
+      - Elder Maud: "It sang ONE note. Over and over. I was there."
+      - Sefa: "It sang seven. You were six, and you were under the table, and Mother had her hands over your ears."
+      - Elder Maud thinks about it for quite a while.
+      - Elder Maud: "...That would explain a good deal."
+      - Sefa: "You are giving in? You?"
+      - Elder Maud: "I have fifty years to catch up on. I have to start somewhere."
       - Sefa: "She has put my name back on that stone, has she told you? On my GRAVE."
       - Elder Maud: "It is very good lettering."
       - Something is pressed into Rowan's hand. It's small, and round, and it has been carried in a great many pockets.

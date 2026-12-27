@@ -65,9 +65,9 @@ props: |2
   ..........................................................
   ..........................................................
   ..........................................................
-  .....................................'....................
-  .........".........................:.....".....`..`.......
-  ...........................................:........`.....
+  .....................................'..........`.........
+  .........".........................:....."....`...........
+  ...........................................:.........`....
   ...'............'.........................................
   ................:.......................'.................
   ............"....'...................'....................
@@ -160,6 +160,18 @@ exits:
   - { at: [30, 53], to: [last-camp, 17, 1, down] }
   - { at: [31, 53], to: [last-camp, 17, 1, down] }
 spots:
+  - { id: sluice-one-bank-0, at: [28, 35], on: search, script: lava-crossing, when: '!sluice-one' }
+  - { id: sluice-one-bank-1, at: [29, 35], on: search, script: lava-crossing, when: '!sluice-one' }
+  - { id: sluice-one-bank-2, at: [28, 36], on: search, script: lava-crossing, when: '!sluice-one' }
+  - { id: sluice-one-bank-3, at: [29, 36], on: search, script: lava-crossing, when: '!sluice-one' }
+  - { id: sluice-two-bank-0, at: [14, 18], on: search, script: lava-crossing, when: '!sluice-two' }
+  - { id: sluice-two-bank-1, at: [15, 18], on: search, script: lava-crossing, when: '!sluice-two' }
+  - { id: sluice-two-bank-2, at: [14, 19], on: search, script: lava-crossing, when: '!sluice-two' }
+  - { id: sluice-two-bank-3, at: [15, 19], on: search, script: lava-crossing, when: '!sluice-two' }
+  - { id: sluice-three-bank-0, at: [43, 18], on: search, script: lava-crossing, when: '!sluice-three' }
+  - { id: sluice-three-bank-1, at: [44, 18], on: search, script: lava-crossing, when: '!sluice-three' }
+  - { id: sluice-three-bank-2, at: [43, 19], on: search, script: lava-crossing, when: '!sluice-three' }
+  - { id: sluice-three-bank-3, at: [44, 19], on: search, script: lava-crossing, when: '!sluice-three' }
   - { id: sluice-one, at: [6, 41], on: search, script: sluice-one }
   - { id: sluice-two, at: [50, 24], on: search, script: sluice-two }
   - { id: sluice-three, at: [43, 14], on: search, script: sluice-three }
@@ -191,7 +203,6 @@ spots:
   - { id: slopes-first-2, at: [27, 48], on: touch, script: slopes-first, when: '!saw-slopes' }
   - { id: slopes-first-3, at: [26, 48], on: touch, script: slopes-first, when: '!saw-slopes' }
   - { id: slopes-first-4, at: [30, 48], on: touch, script: slopes-first, when: '!saw-slopes' }
-  - { id: slopes-first-5, at: [31, 48], on: touch, script: slopes-first, when: '!saw-slopes' }
   - { id: gate-first-0, at: [27, 11], on: touch, script: gate-first, when: '!saw-gate' }
   - { id: gate-first-1, at: [28, 11], on: touch, script: gate-first, when: '!saw-gate' }
   - { id: gate-first-2, at: [26, 11], on: touch, script: gate-first, when: '!saw-gate' }

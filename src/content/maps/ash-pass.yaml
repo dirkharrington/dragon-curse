@@ -123,4 +123,3 @@ spots:
   - { id: first-song-4, at: [26, 28], on: touch, script: first-song, when: '!heard-dragon' }
   - { id: first-song-5, at: [31, 28], on: touch, script: first-song, when: '!heard-dragon' }
   - { id: first-song-6, at: [25, 28], on: touch, script: first-song, when: '!heard-dragon' }
-  - { id: first-song-7, at: [32, 28], on: touch, script: first-song, when: '!heard-dragon' }

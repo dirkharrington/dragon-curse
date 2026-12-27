@@ -7,6 +7,7 @@ const COAST = 'The Grey Coast';
 const SOUTH = 'Dunmarrow';
 const DESERT = 'The Long Sand';
 const NORTH = 'The North';
+const PEAK = 'Ashen Peak';
 
 /** A shrine that everybody has passed by the time the first journey begins. */
 const passed = (
@@ -44,4 +45,8 @@ export const TRAVEL: readonly TravelPlace[] = [
   passed('snowfield', 'The Snowfield', NORTH, [28, 9], 'In front of the glacier, where the path to the pass turns off.', since('saw-glacier')),
   passed('glacier-two', 'Deeper in the Ice', NORTH, [26, 13], 'Halfway down, in a long hall with a cup of tea in it.', since('saw-long-hall')),
   passed('glacier-three', 'Where It Is Quiet', NORTH, [25, 5], 'Deep in the ice, in front of a hall full of beds.', since('found-isvarra')),
+  passed('last-camp', 'The Last Camp', PEAK, [21, 13], 'Three tents, a smith, and a man who sells umbrellas.', since('saw-camp')),
+  passed('peak-two', 'The Listening Halls', PEAK, [27, 41], 'Inside the mountain, below pipes that go up to the crater.', since('saw-listening-halls')),
+  passed('peak-three', 'Under the Fire', PEAK, [26, 39], 'So close below the crater that the walls tick.', since('saw-fire')),
+  passed('warm-valley', 'The Warm Valley', PEAK, [18, 20], 'It is not on any map. The goat has eaten the map.', since('saw-valley')),
 ];

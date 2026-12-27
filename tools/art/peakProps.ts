@@ -380,14 +380,14 @@ const oldHearth = (): Canvas => {
 /** A gap in the rock, as wide as a goat. The steam goes in here, and something green comes out. */
 const warmCrack = (): Canvas => {
   const canvas = new Canvas(16, 20);
-  ['.......k........', '......kk........', '......kgk.......', '.....kkgk.......', '.....kdgkk......', '....kkdggk......', '....kddggkk.....', '....kddgggk.....', '...kkddgggk.....', '...kdddggLk.....', '...kddgggLkk....', '..kkddgggLgk....', '..kdddggLLgk....', '..kddgggLLgk....', '..kddgggLLgkk...', '.kkddggLLLggk...', '.kddgggLLLggk...', '.kddgggLLLggk...', '.kkkkkkkkkkkk...'].forEach((row, y) =>
+  ['.......k........', '......kk........', '......kgk.......', '.....kkgk.......', '.....kdgkk......', '....kkdggk......', '....kddggkk.....', '....kddgggk.....', '...kkddgggk.....', '...kdddggLk.....', '...kddgggLkk....', '..kkddgggLgk....', '..kdddggLLgk....', '..kddgggLLgk....', '..kddgggLLgkk...', '.kkddggLLLggk...', '.kddgggLLLggk...', '.kddgggLLLggk...', '.kkkkkkkkkkkk...'].forEach((row, y) => {
     Array.from(row).forEach((letter, x) => {
       const colour = ({ k: 'ink', d: 'leaf0', g: 'leaf1', L: 'leaf2' } as const)[letter];
       if (colour !== undefined) {
         canvas.set(x, y, colour);
       }
-    }),
-  );
+    });
+  });
   return canvas;
 };
 

@@ -100,6 +100,20 @@ const keeperFloor = (variant: number): Canvas =>
     return worn > 0.9 ? 'bark1' : worn < 0.14 ? 'dusk' : 'bark0';
   });
 
+/** Felt, as thick as a thumb, so that nobody up there hears a step. The hem is sewn with copper thread. */
+const felt = blob(
+  1.2,
+  (x, y, depth) => {
+    if (depth < 3) return 'leaf0';
+    const wool = noise(x, y, 1980);
+    if ((x + y) % 8 === 0 && (x - y + 16) % 8 === 0) return 'leaf2';
+    return wool > 0.93 ? 'leaf1' : wool < 0.12 ? 'dusk' : 'leaf0';
+  },
+  (depth) => (depth < 1 ? 'ink' : depth < 2.2 ? 'bark3' : null),
+  () => keeperFloor(0),
+  'ink',
+);
+
 /** Their walls. A line of copper runs through all of them, up and down, with a stud wherever it turns. */
 const keeperFace = (): Canvas =>
   new Canvas(TILE, TILE).paint((x, y) => {
@@ -120,5 +134,6 @@ export const PEAK_TILES: Readonly<Record<string, Drawing>> = {
   lava: { tiles: [0, 1, 2].flatMap((frame) => eachMask(lavaAt(frame))), perFrame: BLOB_MASKS.length },
   'basalt-wall': still([basaltFace(), ...eachMask(basaltTop)]),
   'keeper-floor': still([0, 1, 2, 3, 4, 5].map(keeperFloor)),
+  felt: still(eachMask(felt)),
   'keeper-wall': still([keeperFace(), ...eachMask(wallTop('bark2'))]),
 };

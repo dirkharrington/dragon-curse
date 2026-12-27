@@ -364,4 +364,60 @@ export const SECRETS: readonly Secret[] = [
       heard('beat-isvarra', 'The letter on her apron has gone out. Isvarra would like to have it out of the house.'),
     ],
   },
+  {
+    id: 'ember-pass',
+    name: 'The Tidy Hearth',
+    place: 'The Pass',
+    about: 'A hut without a roof, and a fire that had been waiting for a hundred years.',
+    found: 'ember-pass',
+    clues: [
+      rumour('Whoever leaves a house for good does not sweep the hearth. Whoever is only out for wood does.'),
+      heard('saw-ash', 'On the pass there is a beam, a stool and a hearth. That is all that is left, and it is very tidy.'),
+    ],
+  },
+  {
+    id: 'the-bath',
+    name: 'The Truce',
+    place: 'The Slopes',
+    about: 'Hot water, a wolf, a hare and something with a shell. Nobody bites.',
+    found: 'the-bath',
+    clues: [
+      rumour('There is a place where even wolves take a day off.'),
+      heard('saw-slopes', 'Some of the steam on the slopes does not smell of smoke. It smells of a Saturday evening.'),
+    ],
+  },
+  {
+    id: 'warm-valley',
+    name: 'The Valley Behind the Mountain',
+    place: 'The Slopes',
+    about: 'Four houses, a brook, a goat, and more cabbage than anybody can bear.',
+    found: 'warm-valley',
+    clues: [
+      rumour('The dragonkeepers did not all go away. Somebody has to ring for dinner.'),
+      heard('heard-valley-bell', 'Every evening a bell with a crack in it rings in the east of the mountain, where there is nothing but rock and steam.'),
+      heard('saw-leaf', 'A fresh cabbage leaf is lying on the slopes. It must have come from somewhere, and so must the goat.'),
+    ],
+  },
+  {
+    id: 'ember-peak',
+    name: 'The Left Slipper',
+    place: 'Ashen Peak',
+    about: 'A hot coal in the toe, so that nobody had cold feet on the night watch.',
+    found: 'ember-peak',
+    clues: [
+      rumour('Whoever walks past a sleeping dragon needs warm feet.'),
+      heard('heard-of-slippers', 'The keepers put a hot coal into the left slipper in winter. The slippers are still hanging there.'),
+    ],
+  },
+  {
+    id: 'recipe-hearth',
+    name: 'Forty Loaves',
+    place: 'Ashen Peak',
+    about: 'The recipe for the temper Hearth, where only somebody would see it who was cleaning.',
+    found: 'recipe-hearth',
+    clues: [
+      rumour('The best place for a secret is one that somebody has to scrub every week.'),
+      heard('heard-of-hearth', 'The keepers scratched it where they would see it whenever it was their turn to clean.'),
+    ],
+  },
 ];

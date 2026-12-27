@@ -72,6 +72,7 @@ place:
   - { prop: cindermaw-landed, at: [15, 10], when: '!beat-cindermaw' }
   - { prop: cindermaw-bowed, at: [15, 10], when: [beat-cindermaw, '!dawnbrand-whole'] }
   - { prop: shed-scales, at: [12, 12] }
+  - { prop: spire-far, at: [16, 2], when: dawnbrand-whole }
 exits:
   - { at: [17, 30], to: [peak-three, 26, 1, down] }
   - { at: [18, 30], to: [peak-three, 27, 1, down] }
@@ -84,6 +85,14 @@ spots:
   - { id: dragon-3, at: [18, 12], on: search, script: dragon, when: '!dawnbrand-whole' }
   - { id: dragon-4, at: [19, 12], on: search, script: dragon, when: '!dawnbrand-whole' }
   - { id: dragon-5, at: [20, 12], on: search, script: dragon, when: '!dawnbrand-whole' }
-  - { id: crater-first-1, at: [17, 18], on: touch, script: dragon, when: '!met-dragon' }
-  - { id: crater-first-2, at: [18, 18], on: touch, script: dragon, when: '!met-dragon' }
+  - { id: dragon-near-1, at: [17, 18], on: touch, script: dragon, when: '!dawnbrand-whole' }
+  - { id: dragon-near-2, at: [18, 18], on: touch, script: dragon, when: '!dawnbrand-whole' }
   - { id: shed-scales, at: [12, 12], on: search, script: shed-scales }
+  - { id: spire-view-14, at: [14, 5], on: search, script: spire-view, when: dawnbrand-whole }
+  - { id: spire-view-15, at: [15, 5], on: search, script: spire-view, when: dawnbrand-whole }
+  - { id: spire-view-16, at: [16, 5], on: search, script: spire-view, when: dawnbrand-whole }
+  - { id: spire-view-17, at: [17, 5], on: search, script: spire-view, when: dawnbrand-whole }
+  - { id: spire-view-18, at: [18, 5], on: search, script: spire-view, when: dawnbrand-whole }
+  - { id: spire-view-19, at: [19, 5], on: search, script: spire-view, when: dawnbrand-whole }
+  - { id: spire-view-20, at: [20, 5], on: search, script: spire-view, when: dawnbrand-whole }
+  - { id: spire-view-21, at: [21, 5], on: search, script: spire-view, when: dawnbrand-whole }

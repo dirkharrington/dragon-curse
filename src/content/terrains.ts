@@ -83,6 +83,7 @@ export const TERRAINS: readonly TerrainEntry[] = [
   { id: 'lava', letter: '2', kind: 'blob', walkable: false },
   { id: 'basalt-wall', letter: '3', kind: 'wall', walkable: false },
   { id: 'keeper-floor', letter: '4', kind: 'plain', walkable: true },
+  { id: 'felt', letter: '8', kind: 'blob', walkable: true },
   { id: 'keeper-wall', letter: '5', kind: 'wall', walkable: false },
   { id: 'void', letter: ' ', kind: 'plain', walkable: false },
 ];

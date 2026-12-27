@@ -199,9 +199,18 @@ queen:
                               - sound: coin
                               - gold: 1500
                             else:
-                              - Queen Maren: "Fifty-nine. Sixty."
-                              - She does not look up, but she smiles.
-                              - Queen Maren: "Go on. I will count."
+                              - if: dawnbrand-whole
+                                then:
+                                  - Queen Maren: "Fifty-nine. Sixty. Sixty-one."
+                                  - She looks up.
+                                  - Queen Maren: "On the evening before last it was sixty-one, all at once. I thought that I had miscounted. I do not miscount."
+                                  - Wren: "He had it lying in front of his sword. And he put the sword down."
+                                  - The queen looks at Rowan, and then at the man in stone, who once stepped in front of a boy.
+                                  - Queen Maren: "He would have done the same. He did."
+                                else:
+                                  - Queen Maren: "Fifty-nine. Sixty."
+                                  - She does not look up, but she smiles.
+                                  - Queen Maren: "Go on. I will count."
                         else:
                           - if: ice-broken
                             then:

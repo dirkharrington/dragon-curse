@@ -80,7 +80,6 @@ sigge:
         then:
           - Sigge: "Ashen Peak. The dragonkeepers used to live in it. Then the last dragon went away, and there they were, with nobody to keep."
           - Sigge: "Their door's still up there. It hasn't got a handle, and it hasn't got a keyhole. They say it only opens for music. Ask Quill about music. He'll love that."
-          - set: heard-of-gate
       - label: Not now
         then:
           - Sigge: "I'm here. Where else would I be? Look at it."
@@ -143,7 +142,6 @@ quill:
       - Quill: "If I knew that, I could SLEEP!"
       - set: met-quill
       - He gives you a sheet of paper. He's tried to write it down. In the middle he's rubbed it out so often that there's a hole.
-      - set: heard-line
     else:
       - if: dawnbrand-whole
         then:
@@ -198,7 +196,7 @@ ottilie:
               - You look at the mountain, and at the picture, and at the mountain again. It was that colour the whole time. You'd only stopped looking.
               - Ottilie: "Take the palette. No, take it. It's oak, it's as thick as a door. I've got what I need, and I can mix the rest on a plate."
               - sound: item
-              - { give: ottilies-palette, once: colours-paid }
+              - give: ottilies-palette
         else:
           - Ottilie: "Where the fire's gone cold, that's what they say. Up on the slopes. It's the only thing there that isn't grey, so you won't need a description."
 

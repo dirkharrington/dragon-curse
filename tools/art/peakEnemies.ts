@@ -1,7 +1,7 @@
 import { Canvas, dither, noise } from './canvas';
 import { eye } from './creatureKit';
 import type { Colour, Ramp } from './palette';
-import { limb, sculpt, type Part } from './sculpt';
+import { limb, sculpt, type Ball, type Part } from './sculpt';
 
 const EMBER_FUR: Ramp = ['ink', 'dusk', 'stone0', 'stone1', 'stone2'];
 const GLOW: Ramp = ['fire1', 'fire2', 'fire3', 'fire4'];
@@ -91,12 +91,12 @@ const emberAdder = (): Canvas => {
 /** The keepers' sheep had bells on, so that nobody would step on them. This one has kept its own, and does the stepping. */
 const bellRam = (): Canvas => {
   const leg = (x: number, z: number, step: number): Part => ({ ramp: LEATHER, balls: limb([x, 50, z, 4.4], [x + step, 60, z, 2.8], [x + step - 1, 70, z + 1, 3]) });
-  const curls = (cx: number, cy: number, z: number, count: number): Part['balls'] => Array.from({ length: count }, (_, at) => ({ x: cx + Math.cos(at * 2.4) * 13 * Math.sqrt(at / count) * 1.6, y: cy + Math.sin(at * 2.4) * 9 * Math.sqrt(at / count) * 1.4, z: z - at * 0.2, r: 6.4 }));
+  const curls = (cx: number, cy: number, z: number, count: number): readonly Ball[] => Array.from({ length: count }, (_, at) => ({ x: cx + Math.cos(at * 2.4) * 13 * Math.sqrt(at / count) * 1.6, y: cy + Math.sin(at * 2.4) * 9 * Math.sqrt(at / count) * 1.4, z: z - at * 0.2, r: 6.4 }));
   const horn = (z: number, dx: number): Part => ({ ramp: ['bark0', 'bark2', 'bark3', 'bark4'], balls: Array.from({ length: 34 }, (_, at) => ({ x: 28 + dx + Math.cos(-1.6 + at * 0.17) * (13 - at * 0.2), y: 30 + Math.sin(-1.6 + at * 0.17) * (12 - at * 0.18), z, r: 4.8 - at * 0.11 })), rough: 0.2 });
   const canvas = sculpt(96, 78, [
     leg(44, -4, -1),
     leg(74, -4, 2),
-    { ramp: WOOL, balls: [...limb([46, 40, 0, 14], [74, 40, 0, 14]), ...(curls(48, 36, 10, 12) ?? []), ...(curls(72, 36, 10, 12) ?? [])], rough: 0.4 },
+    { ramp: WOOL, balls: [...limb([46, 40, 0, 14], [74, 40, 0, 14]), ...curls(48, 36, 10, 12), ...curls(72, 36, 10, 12)], rough: 0.4 },
     leg(38, 8, -3),
     leg(68, 8, 1),
     { ramp: LEATHER, balls: [...limb([32, 32, 12, 9], [20, 38, 16, 7], [13, 46, 17, 5])], rough: 0.16 },

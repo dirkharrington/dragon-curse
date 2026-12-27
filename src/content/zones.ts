@@ -301,7 +301,7 @@ export const ZONES: readonly Zone[] = [
   },
   {
     id: 'ash-pass',
-    steps: [24, 38],
+    steps: [18, 30],
     background: 'ash',
     groups: [
       { weight: 3, foes: ['cinder-hare', 'cinder-hare'] },
@@ -311,7 +311,7 @@ export const ZONES: readonly Zone[] = [
   },
   {
     id: 'ash-slopes',
-    steps: [24, 38],
+    steps: [18, 30],
     background: 'ash',
     groups: [
       { weight: 3, foes: ['ember-adder', 'cinder-hare'] },
@@ -322,7 +322,7 @@ export const ZONES: readonly Zone[] = [
   },
   {
     id: 'peak-upper',
-    steps: [24, 36],
+    steps: [18, 30],
     background: 'halls',
     groups: [
       { weight: 3, foes: ['smoke-warden', 'smut'] },
@@ -333,7 +333,7 @@ export const ZONES: readonly Zone[] = [
   },
   {
     id: 'peak-lower',
-    steps: [24, 36],
+    steps: [18, 30],
     background: 'halls',
     groups: [
       { weight: 3, foes: ['smoke-warden', 'ember-adder'] },

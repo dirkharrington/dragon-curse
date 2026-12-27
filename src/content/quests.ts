@@ -43,7 +43,17 @@ export const QUESTS: readonly Quest[] = [
       from('saw-frostgate', 'In Frostgate there is ice that never melts. Whatever lies in it waits. The king could use some of that.'),
       from('has-ever-ice', 'You have the ice. Take it to the great hall of Aldercrest, quickly.'),
       from('king-steady', "The ice holds the curse back, for a while. The dragon was taken over the pass, behind Frostgate's snowfield."),
-      from('asked-pass', 'What falls on the pass is not snow. It is ash.'),
+      from('asked-pass', 'What falls on the pass is not snow. It is ash. The mountain it comes from is called Ashen Peak.'),
+      from('saw-camp', 'Behind the last camp a path goes up over the slopes, to the gate of the dragonkeepers.'),
+      from('saw-gate', 'The gate has no handle and no lock. It has bells, and signs, and it listens.'),
+      {
+        when: flags('saw-gate', 'heard-of-bells'),
+        text: 'Moor is brown, Fern is green, Salt is white, Amber is gold, Rose is red. The gate wants brown, green, gold.',
+      },
+      from('saw-halls', 'The halls of the keepers. Every door in them wants a tune, and the dragon sings above you.'),
+      from('found-dragon', 'You stand below the crater. It has stopped singing. It has heard you.'),
+      from('beat-cindermaw', 'Rowan has lowered the sword.'),
+      from('dawnbrand-whole', 'It knows its tune again, but not its name, and it has to obey. It flew north, to the Spire.'),
     ],
     // It ends with the last chapter.
     done: null,
@@ -283,6 +293,28 @@ export const QUESTS: readonly Quest[] = [
       from('mittens-done', 'Eleven pairs. She is keeping ten.'),
     ],
     done: flags('mittens-done'),
+  },
+  {
+    id: 'eleven-colours',
+    name: 'Eleven Colours',
+    from: 'Ottilie',
+    notes: [
+      from('colours-asked', 'The ash has turned all of Ottilie\'s colours grey. A rose grows on the slopes, where the fire has gone cold.'),
+      from('has-cinder-rose', 'You have the rose. Take it to Ottilie, at the last camp.'),
+      from('colours-done', 'Number twenty is red. It was the whole time.'),
+    ],
+    done: flags('colours-done'),
+  },
+  {
+    id: 'black-to-move',
+    name: 'The Name on the Stone',
+    from: 'Sefa',
+    notes: [
+      from('stone-asked', 'Sefa has written one line to her sister. Elder Maud lives in Hearthmere, near the green.'),
+      from('maud-left', 'Maud is on her way to the valley, with the small chisel. She wanted to stop somewhere first.'),
+      from('name-done', 'Fifty years late, and both of them are talking at once.'),
+    ],
+    done: flags('name-done'),
   },
   {
     id: 'three-names',
