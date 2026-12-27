@@ -318,7 +318,7 @@ A piece as it comes from the shop.
 function powerOf(content, __namedParameters): Power;
 ```
 
-What a hero brings to a battle right now.
+What a hero brings to a battle right now. Battles ask many times, and it seldom changes.
 
 #### Parameters
 

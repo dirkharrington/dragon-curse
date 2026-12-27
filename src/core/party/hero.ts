@@ -150,9 +150,21 @@ export function powerWith(content: HeroContent, heroId: string, xp: number, outf
   };
 }
 
-/** What a hero brings to a battle right now. */
+/** What powers were last worked out for, by the gear that somebody wore. */
+const powers = new WeakMap<
+  Outfit,
+  { readonly content: HeroContent; readonly id: string; readonly xp: number; readonly power: Power }
+>();
+
+/** What a hero brings to a battle right now. Battles ask many times, and it seldom changes. */
 export function powerOf(content: HeroContent, { id, xp, gear }: Hero): Power {
-  return powerWith(content, id, xp, gear);
+  const last = powers.get(gear);
+  if (last?.content === content && last.id === id && last.xp === xp) {
+    return last.power;
+  }
+  const power = powerWith(content, id, xp, gear);
+  powers.set(gear, { content, id, xp, power });
+  return power;
 }
 
 /** The skills a hero has learned, in the order they were learned. */

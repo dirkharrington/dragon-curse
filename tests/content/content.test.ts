@@ -17,7 +17,10 @@ import { planGround } from '../../src/game/presenters/tiles';
 import { THEME } from '../../src/game/ui/theme';
 import { movesOf, type Enemy } from '../../src/core/battle/battle';
 import type { TemperId } from '../../src/core/forge/tempers';
+import { perform } from '../../src/core/engine';
+import { countOf } from '../../src/core/items/bag';
 import { newHero, xpForLevel } from '../../src/core/party/hero';
+import { startScript } from '../../src/core/script/run';
 import { lookup } from '../../src/core/state/lookup';
 import { newGame, type GameState } from '../../src/core/state/state';
 import { canEnter, personInFront, visibleProps } from '../../src/core/world/explore';
@@ -376,5 +379,26 @@ describe('the enemies', () => {
       const width = foes.reduce((sum, id) => sum + (sprites[`enemy/${id}`]?.width ?? Infinity), 0);
       expect(width + gap * (foes.length - 1), foes.join()).toBeLessThanOrEqual(room);
     }
+  });
+});
+
+describe('the people', () => {
+  /** What somebody has said and given by the time they ask a question. */
+  const visit = (state: GameState, scriptId: string): GameState => {
+    let next = startScript(content, state, scriptId).state;
+    while (next.script !== null && content.scripts[scriptId]?.[next.script.line]?.op !== 'ask') {
+      next = perform(content, next, { type: 'continue' }).state;
+    }
+    return { ...next, script: null };
+  };
+
+  it('of Thornhollow forget what they have given away, but only once', () => {
+    const start = newGame(content, 1);
+    const potions = ({ bag }: GameState): number => countOf(bag, 'potion');
+    const first = visit(start, 'sorrel');
+    const again = visit(first, 'sorrel');
+    const later = visit({ ...again, flags: { ...again.flags, 'lamp-roots': true } }, 'sorrel');
+    const last = visit(later, 'sorrel');
+    expect([start, first, again, later, last].map(potions)).toEqual([0, 2, 2, 5, 5]);
   });
 });

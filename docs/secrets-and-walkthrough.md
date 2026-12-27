@@ -31,7 +31,7 @@
 | 23 | The shifting paths | Leave by the north gate. Go past the stone with **moss** (north), where the **sunflowers** look (west), and along the **water** (north) |
 | 24 | The Hollow Oak | Touch the shrine outside. Light the lamps on the west and the east side, and the thorns let go of the stairs |
 | 25 | Among the Roots | Light the lamp in the south-west. Touch the shrine in the middle |
-| 26 | Among the Roots | Beat Mother Bramble at about level 16 |
+| 26 | Among the Roots | Go and see Sorrel once more. She has forgotten that she has given you potions. Then beat Mother Bramble at about level 16 |
 | 27 | Thornhollow | Go home and see Sorrel. She sends you to the coast. The thorns in the east are gone |
 | 28 | Thornhollow | Take the road east. **Chapter 3** begins |
 | 29 | The Grey Coast | Touch the shrine, and follow the road east to Saltwick |

@@ -22,18 +22,18 @@ Everything that fights back. **Bosses are listed too**, so this page spoils who 
 | Shiver | You know the feeling when somebody walks over your grave? This is that somebody. | 40 | 32 | 20 | 14 | resists frost, weak to fire | Cold Breath, Attack | 36 | 26 | `shiver` |
 | Strongbox | It was told to guard the gold. It was not told against whom. | 74 | 47 | 34 | 6 | weak to storm | Attack, Open Wide | 60 | 140 | `strongbox` |
 | Sir Halvard (boss) | Swore not to leave his post until he was relieved. For two hundred years nobody came. | 210 | 92 | 30 | 8 | resists frost | Raise Shield, Attack, Long Watch, Grave Chill | 240 | 200 | `halvard` |
-| Thornling | Cut off an arm, and it grows two. Only fire makes it think twice. | 68 | 62 | 16 | 16 | weak to fire | Attack, Thorn Lash | 48 | 30 | `thornling` |
-| Wayward Sign | It has sent people the right way for ninety years. Nobody ever said thank you. | 80 | 66 | 32 | 9 | weak to fire | Attack, Wrong Way | 52 | 40 | `wayward-sign` |
-| Whisper Moth | Eats words. It likes the long ones best, but it will take a name. | 56 | 60 | 14 | 32 | weak to fire | Attack, Swallow Words | 44 | 34 | `whisper-moth` |
-| Moss Boar | It lay down for a nap, and got up as a small hill. | 124 | 74 | 26 | 14 | weak to frost | Attack, Paw the Ground | 84 | 56 | `moss-boar` |
-| Acorn Knight | Sworn to protect the oak. So far it has mostly protected it from squirrels. | 78 | 74 | 44 | 14 | resists frost, weak to storm | Attack, Acorn Helmet | 66 | 54 | `acorn-knight` |
-| Hollow Owl | It knew everybody in the forest. Now it asks, and nobody can tell it. | 88 | 66 | 22 | 28 | resists storm, weak to fire | Attack, Who? | 68 | 50 | `hollow-owl` |
+| Thornling | Cut off an arm, and it grows two. Only fire makes it think twice. | 68 | 62 | 16 | 16 | weak to fire | Attack, Thorn Lash | 48 | 38 | `thornling` |
+| Wayward Sign | It has sent people the right way for ninety years. Nobody ever said thank you. | 80 | 66 | 32 | 9 | weak to fire | Attack, Wrong Way | 52 | 50 | `wayward-sign` |
+| Whisper Moth | Eats words. It likes the long ones best, but it will take a name. | 56 | 60 | 14 | 32 | weak to fire | Attack, Swallow Words | 44 | 44 | `whisper-moth` |
+| Moss Boar | It lay down for a nap, and got up as a small hill. | 124 | 74 | 26 | 14 | weak to frost | Attack, Paw the Ground | 84 | 72 | `moss-boar` |
+| Acorn Knight | Sworn to protect the oak. So far it has mostly protected it from squirrels. | 78 | 74 | 44 | 14 | resists frost, weak to storm | Attack, Acorn Helmet | 66 | 70 | `acorn-knight` |
+| Hollow Owl | It knew everybody in the forest. Now it asks, and nobody can tell it. | 88 | 66 | 22 | 28 | resists storm, weak to fire | Attack, Who? | 68 | 64 | `hollow-owl` |
 | Mother Bramble (boss) | The oldest tree of Thornwood. She keeps every name that was ever whispered to her. | 700 | 116 | 34 | 18 | weak to fire | Raise Roots, Attack, Rain of Thorns, Forgotten | 620 | 500 | `mother-bramble` |
-| Squatter Crab | Lives in a knight's helmet. Nobody has dared to ask about the knight. | 112 | 92 | 42 | 14 | weak to storm, resists frost | Attack, Shut the Visor | 70 | 58 | `squatter-crab` |
-| Bold Gull | It has never paid for a meal, and it is not going to begin with yours. | 82 | 88 | 20 | 42 | weak to storm | Attack, Screech | 64 | 64 | `bold-gull` |
-| Oilskin | A coat that came home without anybody in it. The sea has moved in instead. | 126 | 94 | 28 | 20 | weak to storm, resists frost | Attack, Wet Embrace | 78 | 60 | `oilskin` |
-| Wickling | It fell out of the lamp one evening and has made its own way since. | 88 | 86 | 24 | 30 | resists fire, weak to frost | Attack, Hot Wax | 66 | 52 | `wickling` |
-| Lantern Jelly | It has swallowed the moon, or believes so. Sailors steer by it once. | 104 | 82 | 18 | 22 | resists storm, weak to fire | Attack, Sting of Light | 75 | 56 | `lantern-jelly` |
+| Squatter Crab | Lives in a knight's helmet. Nobody has dared to ask about the knight. | 112 | 92 | 42 | 14 | weak to storm, resists frost | Attack, Shut the Visor | 70 | 74 | `squatter-crab` |
+| Bold Gull | It has never paid for a meal, and it is not going to begin with yours. | 82 | 88 | 20 | 42 | weak to storm | Attack, Screech | 64 | 78 | `bold-gull` |
+| Oilskin | A coat that came home without anybody in it. The sea has moved in instead. | 126 | 94 | 28 | 20 | weak to storm, resists frost | Attack, Wet Embrace | 78 | 78 | `oilskin` |
+| Wickling | It fell out of the lamp one evening and has made its own way since. | 88 | 86 | 24 | 30 | resists fire, weak to frost | Attack, Hot Wax | 66 | 68 | `wickling` |
+| Lantern Jelly | It has swallowed the moon, or believes so. Sailors steer by it once. | 104 | 82 | 18 | 22 | resists storm, weak to fire | Attack, Sting of Light | 75 | 70 | `lantern-jelly` |
 | Timber Shark | Whoever builds a raft out there should ask first whose back it is. | 240 | 108 | 36 | 26 | weak to storm | Attack, Circle | 155 | 130 | `timber-shark` |
 | The Drowned Keeper (boss) | Josiah Vane, who kept the light for forty years, and then kept everybody from it. | 1400 | 185 | 44 | 24 |  | Call the Tide, Attack, Boathook, Cold Hands, Undertow | 900 | 800 | `drowned-keeper` |
 | The Tallow Ghost (boss) | A hundred years of candle ends that nobody ever let burn down. | 1800 | 150 | 36 | 26 | weak to fire, resists frost | Breathe In, Attack, Every Wick, Wax Over, Burn Low | 800 | 900 | `tallow-ghost` |
@@ -52,11 +52,11 @@ Everything that fights back. **Bosses are listed too**, so this page spoils who 
 | Unravelled | He was wrapped up for a very long journey. Now he is looking for the end of himself. | 260 | 138 | 36 | 26 | weak to fire | Attack, Loose End | 120 | 150 | `unravelled` |
 | Sphinx (boss) | She has asked every traveller something for two thousand years. Then somebody asked her. | 3350 | 398 | 58 | 36 | resists fire, resists storm | Raise a Paw, Attack, Long Look, Both Wings | 1500 | 2000 | `sphinx` |
 | Tusker | A walrus with the right of way. He has never met anybody who had it instead. | 400 | 160 | 60 | 20 | weak to storm, resists frost | Attack, Right of Way, Lean Back | 195 | 240 | `tusker` |
-| Rime Wolf | It has ice in its coat. When it shakes itself, it sounds like a drawer full of spoons. | 280 | 164 | 44 | 66 | weak to fire, resists frost | Attack, Snap at the Heels, Long Howl | 160 | 195 | `rime-wolf` |
-| Snowdrift | A heap of snow that has been waiting for you since Tuesday. The hat belonged to somebody else. | 350 | 156 | 72 | 16 | weak to fire, resists frost | Attack, Pile Up | 175 | 225 | `snowdrift` |
-| Pale Moth | It has lived inside the ice for so long that the light goes straight through it. | 250 | 152 | 32 | 62 | weak to storm, resists frost | Attack, Pale Dust | 165 | 215 | `pale-moth` |
-| Frost Lantern | People hung it up for somebody who went in. One day it went in after them. | 290 | 140 | 66 | 38 | weak to fire, resists frost | Attack, Cold Light, Flicker | 185 | 260 | `frost-lantern` |
-| Bearer | It carries people up, very carefully. It has never carried anybody down. | 480 | 178 | 88 | 14 | weak to fire, resists frost | Attack, Hold Out a Blanket | 235 | 315 | `bearer` |
+| Rime Wolf | It has ice in its coat. When it shakes itself, it sounds like a drawer full of spoons. | 280 | 164 | 44 | 66 | weak to fire, resists frost | Attack, Snap at the Heels, Long Howl | 160 | 225 | `rime-wolf` |
+| Snowdrift | A heap of snow that has been waiting for you since Tuesday. The hat belonged to somebody else. | 350 | 156 | 72 | 16 | weak to fire, resists frost | Attack, Pile Up | 175 | 260 | `snowdrift` |
+| Pale Moth | It has lived inside the ice for so long that the light goes straight through it. | 250 | 152 | 32 | 62 | weak to storm, resists frost | Attack, Pale Dust | 165 | 250 | `pale-moth` |
+| Frost Lantern | People hung it up for somebody who went in. One day it went in after them. | 290 | 140 | 66 | 38 | weak to fire, resists frost | Attack, Cold Light, Flicker | 185 | 300 | `frost-lantern` |
+| Bearer | It carries people up, very carefully. It has never carried anybody down. | 480 | 178 | 88 | 14 | weak to fire, resists frost | Attack, Hold Out a Blanket | 235 | 360 | `bearer` |
 | Isvarra (boss) | The healer of Frostgate. She could not bear to lose anybody, and so she has never let anybody go. | 4050 | 375 | 150 | 18 | weak to fire, resists frost | Hush, Still a Healer, Cool Hand, White Wind | 2300 | 2600 | `isvarra` |
 | Cinder Hare | Only ever half of it is on fire. The other half is in a hurry. | 330 | 182 | 48 | 80 | weak to frost, resists fire | Attack, Hot Feet | 125 | 190 | `cinder-hare` |
 | Smut | Soot with eyes. They settle on everything, and then argue about who was there first. | 270 | 164 | 34 | 58 | weak to frost, resists fire | Attack, Soot Cloud | 110 | 170 | `smut` |

@@ -2,6 +2,14 @@
 
 Milestones are listed newest first.
 
+## Milestone 6, afterwards: all six chapters weighed together
+
+- Whole games were played 24 times over, to see where parties fail. Mother Bramble beat 19 of them at the first try, because nobody could pay for what they needed by then. The creatures of the forest, the coast and the glacier now leave more gold.
+- Sorrel gives away potions a second time, before the last stretch. She doesn't know that she has done it before.
+- Two Frost Lanterns together beat as many parties as the boss of their chapter. They now strike everybody at once less often.
+- The table of whole games in the docs shows twelve games on each route instead of three, and how far they are apart.
+- Checking the game takes less time: whole games are played three times as fast, move for move the same.
+
 ## Milestone 6, second half: chapter 6, The Wrong Note
 
 - The way over the pass is open: snow turns into ash, and behind the last camp stands Ashen Peak, with three floors of halls that the dragonkeepers built into it. Nine new places, one of which is not on any map.

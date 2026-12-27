@@ -66,7 +66,7 @@ export const ROUTES: readonly Route[] = [
       ...visit('coast-shrine', 'saltwick-shrine', 'posy', 'osric'),
       { visit: 'thora', answer: 1 },
       ...visit('thora', 'pell', 'tower-door', 'keepers-log-one', 'chain-foot', 'rooms-chest'),
-      { train: 19, on: 'lighthouse-stair' },
+      { train: 20, on: 'lighthouse-stair' },
       { visit: 'thora', answer: 1 },
       ...visit('thora', 'posy', 'lamp-shrine', 'keeper-near-3', 'tarn', 'thora', 'saltwick-shrine'),
       // Chapter 4
@@ -193,7 +193,7 @@ export const ROUTES: readonly Route[] = [
       ...visit('chain-foot', 'rose-foot', 'foot-chest', 'ember-stove', 'rooms-chest', 'keepers-log-two'),
       { until: 'candle-store', stops: visit('chain-rooms-south', 'loose-boards') },
       ...visit('candle-chest', 'stair-chest-north', 'keepers-log-three', 'stair-chest-south'),
-      { train: 19, on: 'lighthouse-stair' },
+      { train: 20, on: 'lighthouse-stair' },
       { visit: 'thora', answer: 1 },
       ...visit('thora', 'posy', 'lamp-shrine', 'keeper-near-3', 'great-lamp-2', 'tarn', 'thora'),
       // Over the sea

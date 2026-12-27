@@ -13,8 +13,9 @@ import {
   type GearPlace,
 } from '../../../src/core/forge/forge';
 import { traitsOf, type TemperId } from '../../../src/core/forge/tempers';
-import { bonusOf, newPiece, powerOf, type GearPiece, type Outfit } from '../../../src/core/party/hero';
+import { bonusOf, newPiece, powerOf, powerWith, type GearPiece, type Outfit } from '../../../src/core/party/hero';
 import { startScript } from '../../../src/core/script/run';
+import { lookup } from '../../../src/core/state/lookup';
 import type { GameState } from '../../../src/core/state/state';
 import { hero } from '../../helpers/battle';
 import { makeContent, makeState } from '../../helpers/world';
@@ -199,6 +200,26 @@ describe('what gear does apart from its numbers', () => {
 });
 
 describe('gear', () => {
+  it('makes everybody as strong as they are, whoever wore it last', () => {
+    const rowan = hero(content, 'rowan');
+    const { id, xp, gear } = rowan;
+    const plan = lookup(content.heroes, id, 'hero');
+    const base = { ...plan.base, strength: plan.base.strength + 7 };
+    const twins = { ...content, heroes: { ...content.heroes, twin: { ...plan, id: 'twin', base } } };
+    const others = { ...content, heroes: { ...content.heroes, [id]: { ...plan, base } } };
+    const first = powerOf(content, rowan);
+    // It is worked out only once, for as long as nothing changes.
+    expect(powerOf(content, { ...rowan, hp: 1 })).toBe(first);
+
+    const grown = powerOf(content, { ...rowan, xp: xp + 100_000 });
+    expect(grown).toEqual(powerWith(content, id, xp + 100_000, gear));
+    expect(grown.attack).toBeGreaterThan(first.attack);
+    expect(powerOf(content, rowan)).toEqual(first);
+    expect(powerOf(others, rowan).attack).toBe(first.attack + 7);
+    expect(powerOf(twins, rowan)).toEqual(first);
+    expect(powerOf(twins, { ...rowan, id: 'twin' }).attack).toBe(first.attack + 7);
+  });
+
   it('is listed with what is worn first', () => {
     const state = visit({ armoury: [newPiece('vest'), newPiece('sword')] });
     expect(gearPlaces(state)).toEqual([WEAPON, { piece: 0 }, { piece: 1 }]);

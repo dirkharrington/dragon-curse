@@ -4,7 +4,7 @@ import { buildContent } from '../../tools/content/build';
 import { BOSS_TRIALS, complaints, weigh, ZONE_TRIALS } from '../../tools/play/trials';
 
 /** How many files share the bosses. */
-const PARTS = 2;
+const PARTS = 3;
 
 /**
  * Fights many battles against some bosses, or against everything that lives in the wild.

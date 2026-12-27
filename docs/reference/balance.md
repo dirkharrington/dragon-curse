@@ -128,11 +128,11 @@ For a party that has just arrived, without potions, in 300 fights each. At least
 | snowfield | 34 | Snowdrift, Rime Wolf | 100% | 18% | 4.6 |
 | snowfield | 34 | Snowdrift, Snowdrift | 100% | 20% | 5.8 |
 | snowfield | 34 | Rime Wolf, Rime Wolf, Rime Wolf | 100% | 6% | 1.0 |
-| glacier-upper | 35 | Pale Moth, Frost Lantern | 100% | 39% | 4.2 |
+| glacier-upper | 35 | Pale Moth, Frost Lantern | 100% | 32% | 4.1 |
 | glacier-upper | 35 | Pale Moth, Pale Moth | 100% | 33% | 3.5 |
 | glacier-upper | 35 | Bearer | 100% | 11% | 3.6 |
 | glacier-lower | 36 | Bearer, Pale Moth | 100% | 23% | 5.9 |
-| glacier-lower | 36 | Frost Lantern, Frost Lantern | 98% | 41% | 4.9 |
+| glacier-lower | 36 | Frost Lantern, Frost Lantern | 99% | 37% | 4.8 |
 | glacier-lower | 36 | Bearer, Frost Lantern | 100% | 20% | 6.2 |
 | ash-pass | 37 | Cinder Hare, Cinder Hare | 100% | 25% | 3.3 |
 | ash-pass | 37 | Smut, Smut, Smut | 99% | 12% | 1.1 |
@@ -152,9 +152,9 @@ For a party that has just arrived, without potions, in 300 fights each. At least
 
 ## Whole games
 
-The robot also plays the game from beginning to end, on every route here. Each number is the one in
-the middle of 3 games. `npm run playthrough` plays 12 of them, and looks at the defeats as well.
-The minutes are those of somebody who never hesitates.
+The robot also plays the game from beginning to end, 12 times on every route here, each time with
+different luck. Each number is the one in the middle of these games. The least and the most are in
+brackets. The minutes are those of somebody who never hesitates.
 
 - **Level** and **Left** are how things stand at the end of the chapter.
 - **Only blows** is the share of rounds in which everybody just strikes, so that "All attack" would do.
@@ -162,15 +162,15 @@ The minutes are those of somebody who never hesitates.
 
 | Route | Chapter | Level | Minutes | Battles | Defeats | Only blows | Gold earned | Spent | Left |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| The story and nothing else | 1 | 13 | 63 | 81 | 2 | 85% | 2924 | 2284 | 617 |
-| The story and nothing else | 2 | 20 | 43 | 37 | 1 | 63% | 3348 | 2966 | 966 |
-| The story and nothing else | 3 | 23 | 29 | 18 | 0 | 66% | 2562 | 2044 | 1348 |
-| The story and nothing else | 4 | 33 | 105 | 51 | 2 | 50% | 19290 | 18176 | 2042 |
-| The story and nothing else | 5 | 38 | 59 | 22 | 0 | 47% | 16530 | 14000 | 4139 |
-| The story and nothing else | 6 | 44 | 67 | 33 | 0 | 47% | 16770 | 15010 | 5212 |
-| Every secret and every chest | 1 | 12 | 63 | 84 | 0 | 84% | 2981 | 2164 | 923 |
-| Every secret and every chest | 2 | 18 | 35 | 30 | 0 | 66% | 2930 | 2515 | 1151 |
-| Every secret and every chest | 3 | 26 | 59 | 47 | 0 | 70% | 7118 | 6256 | 2059 |
-| Every secret and every chest | 4 | 37 | 130 | 74 | 0 | 71% | 24909 | 25684 | 1080 |
-| Every secret and every chest | 5 | 42 | 50 | 23 | 0 | 67% | 16154 | 12590 | 4677 |
-| Every secret and every chest | 6 | 48 | 80 | 45 | 0 | 56% | 25005 | 17200 | 12686 |
+| The story and nothing else | 1 | 12 | 53 (50 to 65) | 74 | 1 (0 to 2) | 84% | 2499 | 1620 | 822 |
+| The story and nothing else | 2 | 18 | 33 (27 to 49) | 25 | 0 (0 to 1) | 60% | 3122 | 3070 | 883 |
+| The story and nothing else | 3 | 23 | 38 (27 to 72) | 27 | 0 (0 to 1) | 66% | 4432 | 3532 | 2187 |
+| The story and nothing else | 4 | 33 | 96 (66 to 110) | 48 | 0 (0 to 1) | 56% | 19165 | 18980 | 2064 |
+| The story and nothing else | 5 | 38 | 60 (49 to 99) | 23 | 0 (0 to 2) | 56% | 18180 | 15660 | 4454 |
+| The story and nothing else | 6 | 44 | 73 (60 to 124) | 34 | 0 (0 to 2) | 44% | 18025 | 16170 | 5555 |
+| Every secret and every chest | 1 | 13 | 65 (59 to 75) | 85 | 0 (0 to 1) | 84% | 3087 | 2202 | 827 |
+| Every secret and every chest | 2 | 18 | 34 (33 to 37) | 29 | 0 | 69% | 3472 | 2955 | 1349 |
+| Every secret and every chest | 3 | 26 | 58 (57 to 60) | 46 | 0 | 70% | 8284 | 7376 | 2326 |
+| Every secret and every chest | 4 | 37 | 131 (128 to 140) | 74 | 0 | 72% | 24951 | 25758 | 1702 |
+| Every secret and every chest | 5 | 42 | 53 (50 to 54) | 23 | 0 | 63% | 17846 | 12950 | 6660 |
+| Every secret and every chest | 6 | 48 | 78 (67 to 81) | 46 | 0 | 64% | 24955 | 16900 | 15193 |

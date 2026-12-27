@@ -316,7 +316,7 @@ export const ENEMIES: readonly Enemy[] = [
     elements: { fire: 1.5 },
     regrowth: 0.12,
     xp: 48,
-    gold: 30,
+    gold: 38,
     drop: { itemId: 'heartwood', chance: 1 / 8 },
     moves: [
       { skillId: ATTACK, weight: 2 },
@@ -335,7 +335,7 @@ export const ENEMIES: readonly Enemy[] = [
     elements: { fire: 1.5 },
     immune: ['poison', 'sleep'],
     xp: 52,
-    gold: 40,
+    gold: 50,
     drop: { itemId: 'iron-scrap', chance: 1 / 2 },
     moves: [
       { skillId: ATTACK, weight: 3 },
@@ -353,7 +353,7 @@ export const ENEMIES: readonly Enemy[] = [
     agility: 32,
     elements: { fire: 1.5 },
     xp: 44,
-    gold: 34,
+    gold: 44,
     drop: { itemId: 'storm-glass', chance: 1 / 6 },
     moves: [
       { skillId: ATTACK, weight: 3 },
@@ -371,7 +371,7 @@ export const ENEMIES: readonly Enemy[] = [
     agility: 14,
     elements: { frost: 1.5 },
     xp: 84,
-    gold: 56,
+    gold: 72,
     drop: { itemId: 'sharp-fang', chance: 1 / 2 },
     moves: [
       { skillId: ATTACK, weight: 3 },
@@ -390,7 +390,7 @@ export const ENEMIES: readonly Enemy[] = [
     elements: { frost: 0.5, storm: 1.5 },
     immune: ['poison'],
     xp: 66,
-    gold: 54,
+    gold: 70,
     drop: { itemId: 'old-steel', chance: 1 / 3 },
     moves: [
       { skillId: ATTACK, weight: 4 },
@@ -410,7 +410,7 @@ export const ENEMIES: readonly Enemy[] = [
     elements: { storm: 0.5, fire: 1.5 },
     immune: ['sleep'],
     xp: 68,
-    gold: 50,
+    gold: 64,
     drop: { itemId: 'heartwood', chance: 1 / 6 },
     moves: [
       { skillId: ATTACK, weight: 3 },
@@ -450,7 +450,7 @@ export const ENEMIES: readonly Enemy[] = [
     agility: 14,
     elements: { storm: 1.5, frost: 0.5 },
     xp: 70,
-    gold: 58,
+    gold: 74,
     drop: { itemId: 'pearl', chance: 1 / 6 },
     moves: [
       { skillId: ATTACK, weight: 4 },
@@ -468,7 +468,7 @@ export const ENEMIES: readonly Enemy[] = [
     agility: 42,
     elements: { storm: 1.5 },
     xp: 64,
-    gold: 64,
+    gold: 78,
     drop: { itemId: 'sharp-fang', chance: 1 / 4 },
     moves: [
       { skillId: ATTACK, weight: 3 },
@@ -488,7 +488,7 @@ export const ENEMIES: readonly Enemy[] = [
     elements: { storm: 1.5, frost: 0.5 },
     immune: ['poison', 'sleep'],
     xp: 78,
-    gold: 60,
+    gold: 78,
     drop: { itemId: 'frost-glass', chance: 1 / 5 },
     moves: [
       { skillId: ATTACK, weight: 3 },
@@ -508,7 +508,7 @@ export const ENEMIES: readonly Enemy[] = [
     elements: { fire: 0.5, frost: 1.5 },
     immune: ['burn'],
     xp: 66,
-    gold: 52,
+    gold: 68,
     drop: { itemId: 'ember-glass', chance: 1 / 5 },
     moves: [
       { skillId: ATTACK, weight: 2 },
@@ -527,7 +527,7 @@ export const ENEMIES: readonly Enemy[] = [
     wisdom: 32,
     elements: { storm: 0.5, fire: 1.5 },
     xp: 75,
-    gold: 56,
+    gold: 70,
     drop: { itemId: 'storm-glass', chance: 1 / 4 },
     moves: [
       { skillId: ATTACK, weight: 2 },
@@ -946,7 +946,7 @@ export const ENEMIES: readonly Enemy[] = [
     agility: 66,
     elements: { fire: 1.5, frost: 0.5 },
     xp: 160,
-    gold: 195,
+    gold: 225,
     drop: { itemId: 'sharp-fang', chance: 1 / 2 },
     moves: [
       { skillId: ATTACK, weight: 3 },
@@ -967,7 +967,7 @@ export const ENEMIES: readonly Enemy[] = [
     elements: { fire: 1.5, frost: 0.5 },
     immune: ['poison', 'sleep', 'stun'],
     xp: 175,
-    gold: 225,
+    gold: 260,
     drop: { itemId: 'frost-glass', chance: 1 / 3 },
     moves: [
       { skillId: ATTACK, weight: 3 },
@@ -987,7 +987,7 @@ export const ENEMIES: readonly Enemy[] = [
     elements: { storm: 1.5, frost: 0.5 },
     immune: ['sleep'],
     xp: 165,
-    gold: 215,
+    gold: 250,
     drop: { itemId: 'mana-tonic', chance: 1 / 6 },
     moves: [
       { skillId: ATTACK, weight: 2 },
@@ -1007,11 +1007,11 @@ export const ENEMIES: readonly Enemy[] = [
     elements: { fire: 1.5, frost: 0.5 },
     immune: ['poison', 'burn', 'sleep'],
     xp: 185,
-    gold: 260,
+    gold: 300,
     drop: { itemId: 'hot-stone', chance: 1 / 3 },
     moves: [
-      { skillId: ATTACK, weight: 1 },
-      { skillId: 'cold-light', weight: 3 },
+      { skillId: ATTACK, weight: 2 },
+      { skillId: 'cold-light', weight: 2 },
       { skillId: 'flicker', weight: 1 },
     ],
   },
@@ -1027,7 +1027,7 @@ export const ENEMIES: readonly Enemy[] = [
     elements: { fire: 1.5, frost: 0.5 },
     immune: ['poison', 'sleep', 'silence'],
     xp: 235,
-    gold: 315,
+    gold: 360,
     drop: { itemId: 'heartwood', chance: 1 / 3 },
     moves: [
       { skillId: ATTACK, weight: 3 },

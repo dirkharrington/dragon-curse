@@ -272,6 +272,15 @@ sorrel:
               - Sorrel: "{hero}, is it? The oak has got you now. So there will always be somebody who knows."
             else:
               - Sorrel: "Is that you, dear? ...No, don't say it. I'll have it in a moment."
+              - if: [lamp-roots, '!sorrel-gave-twice']
+                then:
+                  - She doesn't have it in a moment. She has something else, from the shelf behind her.
+                  - set: sorrel-gave-twice
+                  - Sorrel: "Take these, whoever you are. You look as if you never eat."
+                  - sound: item
+                  - { give: potion, count: 3 }
+                  - Wren: "You gave us some already, Gran."
+                  - Sorrel: "Did I? Then I must like you."
   - ask: "Something for the road?"
     by: Sorrel
     options:

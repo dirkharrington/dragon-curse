@@ -189,8 +189,10 @@ const attackWith = (
       hero.mp - cost >= kept &&
       ((isBig && target === 'one-foe') || ((isBig || isCrowd) && target === 'all-foes')),
   );
+  const power = powerOf(content, hero);
+  const traits = traitsOf(content.items, hero.gear);
   const harmOf = (skill: Skill, moment: Moment): number => {
-    const parts = harmsBy(content, hero, skill, weakest.enemy, moment);
+    const parts = harms(skill, power, traits, weakest.enemy, moment);
     // What does not grow back does not have to be struck again.
     const isSaving = !isBurning && parts.some(({ element }) => element === 'fire');
     return (
@@ -221,15 +223,6 @@ const attackWith = (
     isInVain: true,
   };
 };
-
-const harmsBy = (
-  content: Content,
-  hero: Hero,
-  skill: Skill,
-  enemy: Enemy,
-  moment: Moment,
-): ReturnType<typeof harms> =>
-  harms(skill, powerOf(content, hero), traitsOf(content.items, hero.gear), enemy, moment);
 
 /** Whether an order burns whoever it hits. */
 const burns = (content: Content, hero: Hero, order: Order): boolean =>
