@@ -9,6 +9,7 @@ import { VALE_TILES } from './valeTiles';
 import { COAST_TILES } from './coastTiles';
 import { DESERT_TILES } from './desertTiles';
 import { ICE_TILES } from './iceTiles';
+import { PEAK_TILES } from './peakTiles';
 import { MINE_TILES } from './mineTiles';
 import { TEMPLE_TILES } from './templeTiles';
 import { WOOD_TILES } from './woodTiles';
@@ -172,6 +173,7 @@ const DRAWINGS: Readonly<Record<string, Drawing>> = {
   ...MINE_TILES,
   ...TEMPLE_TILES,
   ...ICE_TILES,
+  ...PEAK_TILES,
   void: still([new Canvas(TILE, TILE).rect(0, 0, TILE, TILE, 'ink')]),
 };
 

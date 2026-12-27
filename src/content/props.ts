@@ -16,6 +16,9 @@ const HANGING = { width: 1, height: 1, solid: ['#'], counter: false, flat: true,
 /** The galleries of the mine that have a sign on the wall. */
 export const GALLERY_NUMBERS = ['1', '3', '5', '7', '9', '10', '11', '12', '13', '14'] as const;
 
+/** The bells of the dragonkeepers, from the deepest to the highest. */
+export const KEEPERS_BELLS = ['moor', 'fern', 'salt', 'amber', 'rose'] as const;
+
 /** The base of a building: solid all over, but for the door in the bottom row. */
 const building = (width: number, height: number, door: number): Pick<Prop, 'width' | 'height' | 'solid'> => ({
   width,
@@ -144,6 +147,7 @@ export const PROPS: readonly PropEntry[] = [
   { ...SOLID, id: 'ember-case', width: 2, height: 1, solid: ['##'] },
   { ...SOLID, id: 'desk', width: 2, height: 1, solid: ['##'], counter: true },
   { ...SOLID, id: 'cindermaw-landed', width: 6, height: 3, solid: ['######', '######', '######'] },
+  { ...SOLID, id: 'cindermaw-bowed', width: 6, height: 3, solid: ['######', '######', '######'] },
 
   // The Undercroft
   { ...SOLID, id: 'sarcophagus', width: 2, height: 1, solid: ['##'] },
@@ -393,4 +397,49 @@ export const PROPS: readonly PropEntry[] = [
   { ...OPEN, id: 'kings-ice', width: 3, height: 2, solid: ['...', '...'] },
   { ...SOLID, id: 'frostgate-far', width: 3, height: 1, solid: ['###'] },
   { ...SOLID, id: 'glacier-mouth', ...building(5, 2, 2) },
+
+  // Ashen Peak, and the halls of the dragonkeepers
+  { ...SOLID, id: 'burnt-pine', letter: '"' },
+  { ...SOLID, id: 'ash-rock', letter: "'" },
+  { ...SOLID, id: 'basalt-column', letter: '@' },
+  { ...OPEN, id: 'ash-embers', letter: ':' },
+  { ...SOLID, id: 'steam-vent', letter: '`' },
+  { ...SOLID, id: 'cinder-rose' },
+  ...KEEPERS_BELLS.map((bell) => ({ ...SOLID, id: `bell-${bell}` })),
+  ...[...KEEPERS_BELLS, 'gone'].flatMap((bell) => [
+    { ...HANGING, id: `sign-${bell}` },
+    { ...HANGING, id: `sign-${bell}-lit` },
+  ]),
+  { ...SOLID, id: 'listening-door' },
+  { ...OPEN, id: 'listening-door-open' },
+  { ...SOLID, id: 'keepers-gate', width: 5, height: 2, solid: ['#####', '#####'] },
+  { ...SOLID, id: 'keepers-gate-open', width: 5, height: 2, solid: ['##.##', '##.##'] },
+  { ...SOLID, id: 'lava-flow', width: 2, height: 2, solid: ['##', '##'], flat: true },
+  { ...OPEN, id: 'lava-crust', width: 2, height: 2, solid: ['..', '..'] },
+  { ...SOLID, id: 'sluice-wheel' },
+  { ...SOLID, id: 'sluice-wheel-turned' },
+  { ...SOLID, id: 'keeper-statue' },
+  { ...HANGING, id: 'felt-slippers', width: 2, solid: ['##'] },
+  { ...HANGING, id: 'keepers-slate', width: 3, solid: ['###'] },
+  { ...HANGING, id: 'listening-pipe' },
+  { ...SOLID, id: 'keepers-oven', width: 2, height: 1, solid: ['##'] },
+  { ...SOLID, id: 'keepers-oven-warm', width: 2, height: 1, solid: ['##'] },
+  { ...SOLID, id: 'feeding-bowl', width: 2, height: 1, solid: ['##'] },
+  { ...SOLID, id: 'keepers-bunks', width: 2, height: 1, solid: ['##'] },
+  { ...SOLID, id: 'shed-scales' },
+  { ...SOLID, id: 'keepers-lamp', letter: '{' },
+  { ...SOLID, id: 'keepers-pillar', letter: '}' },
+  { ...HANGING, id: 'keepers-relief', width: 3, solid: ['###'] },
+  { ...SOLID, id: 'easel' },
+  { ...SOLID, id: 'easel-bright' },
+  { ...SOLID, id: 'umbrellas', width: 2, height: 1, solid: ['##'] },
+  { ...SOLID, id: 'horse', width: 3, height: 1, solid: ['###'] },
+  { ...SOLID, id: 'goat', width: 2, height: 1, solid: ['##'] },
+  { ...SOLID, id: 'hot-spring', width: 4, height: 2, solid: ['####', '####'] },
+  { ...SOLID, id: 'keepers-house', ...building(6, 3, 2) },
+  { ...SOLID, id: 'sefas-house', ...building(7, 3, 3) },
+  { ...SOLID, id: 'valley-bell', width: 2, height: 1, solid: ['##'] },
+  { ...OPEN, id: 'dragons-hollow', width: 7, height: 3, solid: ['.......', '.......', '.......'] },
+  { ...SOLID, id: 'spire-far', width: 4, height: 1, solid: ['####'] },
+  { ...SOLID, id: 'old-hearth', width: 2, height: 1, solid: ['##'] },
 ];

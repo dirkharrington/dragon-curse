@@ -382,5 +382,6 @@ export function buildCastleProps(): Record<string, Canvas> {
     'stairs-up': stairs(false),
     desk: deskWithLetter(),
     'cindermaw-landed': cindermaw(),
+    'cindermaw-bowed': cindermaw(true),
   };
 }

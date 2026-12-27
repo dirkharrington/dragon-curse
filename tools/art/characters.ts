@@ -211,6 +211,12 @@ const PIECES = {
     back: half('.....kkk', '....kttT', '...kttTT', '...ktttt', '..kttttt', '..kttttt', '...kttkt'),
     side: ['.....kkkkkk.....', '....kttTTttk....', '...kttTTttttk...', '...ktTtttttttk..', '..ktttttttttttk.', '..........ktttk.', '...........kkk..'],
   },
+  earmuffs: {
+    top: 0,
+    front: half('.....RRR', '....R...', '...R....', '...R....', '..R.....', '..R.....', '.kRR....', '.kRRR...', '.kRR....', '..kk....'),
+    back: half('.....RRR', '....R...', '...R....', '...R....', '..R.....', '..R.....', '.kRR....', '.kRRR...', '.kRR....', '..kk....'),
+    side: ['.......RR.......', '.......RR.......', '.......RR.......', '.......RR.......', '.......RR.......', '......kRRk......', '.....kRRRRk.....', '.....kRRRRk.....', '......kRRk......'],
+  },
   moustache: {
     top: 10,
     front: half('.....hhh', '....hh.k'),
@@ -907,6 +913,60 @@ const LOOKS: Readonly<Record<string, Look>> = {
     clothes: ['plum0', 'plum1', 'plum2'],
     trim: 'fire4',
     pieces: ['longHair', 'skirt'],
+    without: [13, 16, 18, 21],
+  },
+
+  // The last camp, where everybody has ash on the collar
+  quill: {
+    hair: ['stone1', 'stone2', 'stone3'],
+    clothes: ['dusk', 'plum0', 'plum1'],
+    trim: 'stone4',
+    trousers: ['dusk', 'stone0'],
+    pieces: ['earmuffs', 'glasses', 'scarf'],
+  },
+  ottilie: {
+    hair: ['fire0', 'fire1', 'fire2'],
+    clothes: ['stone2', 'stone3', 'stone4'],
+    trim: 'plum2',
+    apron: ['leaf1', 'leaf2'],
+    pieces: ['bun', 'skirt', 'apron'],
+  },
+  sigge: {
+    hair: ['bark2', 'bark3', 'bark4'],
+    clothes: ['leaf0', 'leaf1', 'leaf2'],
+    trim: 'fire3',
+    trousers: ['bark0', 'bark1'],
+    pieces: ['cap', 'moustache', 'scarf'],
+  },
+  hadda: {
+    hair: ['stone0', 'stone1', 'stone2'],
+    clothes: ['fire0', 'fire1', 'fire2'],
+    trim: 'fire4',
+    apron: ['bark0', 'bark1'],
+    pieces: ['bun', 'apron'],
+  },
+
+  // The warm valley
+  sefa: {
+    hair: ['stone3', 'stone4', 'stone4'],
+    clothes: ['leaf0', 'leaf1', 'leaf2'],
+    trim: 'fire3',
+    trimLight: 'fire4',
+    pieces: ['bun', 'skirt', 'scarf'],
+  },
+  ansel: {
+    hair: ['stone2', 'stone3', 'stone4'],
+    clothes: ['bark1', 'bark2', 'bark3'],
+    trim: 'leaf3',
+    trousers: ['leaf0', 'leaf1'],
+    apron: ['leaf1', 'leaf2'],
+    pieces: ['hood', 'beard'],
+  },
+  linde: {
+    hair: ['bark3', 'bark4', 'fire4'],
+    clothes: ['fire1', 'fire2', 'fire3'],
+    trim: 'leaf2',
+    pieces: ['longHair', 'scarf'],
     without: [13, 16, 18, 21],
   },
 };

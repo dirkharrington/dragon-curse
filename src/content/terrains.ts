@@ -76,5 +76,13 @@ export const TERRAINS: readonly TerrainEntry[] = [
   { id: 'snow-cliff', letter: 'P', kind: 'wall', walkable: false },
   { id: 'pack-ice', letter: 'L', kind: 'plain', walkable: false },
   { id: 'cold-sea', letter: '1', kind: 'blob', walkable: false, sailable: true },
+  // Ashen Peak, outside and inside
+  { id: 'ash', letter: 'Y', kind: 'plain', walkable: true },
+  { id: 'ash-fall', letter: '7', kind: 'blob', walkable: true },
+  { id: 'cinder-path', letter: '6', kind: 'blob', walkable: true },
+  { id: 'lava', letter: '2', kind: 'blob', walkable: false },
+  { id: 'basalt-wall', letter: '3', kind: 'wall', walkable: false },
+  { id: 'keeper-floor', letter: '4', kind: 'plain', walkable: true },
+  { id: 'keeper-wall', letter: '5', kind: 'wall', walkable: false },
   { id: 'void', letter: ' ', kind: 'plain', walkable: false },
 ];

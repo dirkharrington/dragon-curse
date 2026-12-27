@@ -2,6 +2,7 @@ import { buildBosses } from './bosses';
 import { buildCoastEnemies } from './coastEnemies';
 import { buildEnemies } from './enemies';
 import { buildIceEnemies } from './iceEnemies';
+import { buildPeakEnemies } from './peakEnemies';
 import { buildMineEnemies } from './mineEnemies';
 import type { Canvas } from './canvas';
 import { buildTempleEnemies } from './templeEnemies';
@@ -16,6 +17,7 @@ export function buildAllEnemies(): Record<string, Canvas> {
     ...buildMineEnemies(),
     ...buildTempleEnemies(),
     ...buildIceEnemies(),
+    ...buildPeakEnemies(),
     ...buildBosses(),
   };
 }
