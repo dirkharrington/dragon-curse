@@ -22,7 +22,8 @@ Each number is the share of 1000 fights that were won.
 | The Drowned Keeper | 20 | Rowan: Dawnbrand +2, Seal Coat +2, Whalebone Shield +2. Wren: Briar Bow +2, Seal Coat +2, Round of Oak +2. Osric: Whalebone Staff +2, Bark Mail +2, Round of Oak +2. 5 × Potion. 1 × Waking Salts | 73% | 17 | 43% without upgrades, 41% without an eye on the light | 100% |
 | The Tallow Ghost | 22 | Rowan: Dawnbrand +2, Seal Coat +2, Whalebone Shield +2. Wren: Briar Bow +2, Seal Coat +2, Round of Oak +2. Osric: Whalebone Staff +2, Bark Mail +2, Round of Oak +2. 5 × Potion. 1 × Waking Salts | 73% | 20 | 47% without upgrades, 40% without fire | 100% |
 | Ironmaw | 26 | Rowan: Dawnbrand +3, Pit Coat +3, Oven Door +3. Wren: Crank Bow +3, Seal Coat +3, Whalebone Shield +3. Osric: Pit Crook +3, Pit Coat +3, Whalebone Shield +3. Tamsin: Copper Rod +3, Glassblower's Coat +3, Round of Oak +3. 5 × Potion. 3 × Strong Potion. 2 × Waking Salts | 80% | 10 | 60% without upgrades, 51% without blows that break plates | 98% |
-| Sphinx | 31 | Rowan: Dawnbrand +3, Jackal Plate +3, Sand Buckler +3. Wren: Sirocco Bow +3, Dune Cloak +3, Boiler Plate +3. Osric: Staff of Hours +3, Dune Cloak +3, Boiler Plate +3. Tamsin: Sun Prism +3, Dune Cloak +3, Sand Buckler +3. 6 × Strong Potion. 2 × Waking Salts | 83% | 10 | 56% without upgrades, 26% without the answers | 99% |
+| Sphinx | 31 | Rowan: Dawnbrand +3, Jackal Plate +3, Sand Buckler +3. Wren: Sirocco Bow +3, Dune Cloak +3, Boiler Plate +3. Osric: Staff of Hours +3, Dune Cloak +3, Boiler Plate +3. Tamsin: Sun Prism +3, Dune Cloak +3, Sand Buckler +3. 6 × Strong Potion. 2 × Waking Salts | 83% | 10 | 56% without upgrades, 26% without the answers | 100% |
+| Isvarra | 36 | Rowan: Dawnbrand at Noon +3, Rime Mail +3, Floe Shield +3. Wren: Rimewood Bow +3, Reindeer Coat +3, Floe Shield +3. Osric: Narwhal Staff +3, Reindeer Coat +3, Floe Shield +3. Tamsin: Aurora Rod +3, Reindeer Coat +3, Floe Shield +3. 4 × Great Potion. 4 × Strong Potion. 5 × Hot Stone. 2 × Waking Salts | 80% | 15 | 53% without upgrades, 50% without anything that thaws | 96% |
 
 ## Wild creatures
 
@@ -120,6 +121,18 @@ For a party that has just arrived, without potions, in 300 fights each. At least
 | qasr-lower | 32 | Stone Jackal, Hour Scarab | 100% | 31% | 5.7 |
 | qasr-lower | 32 | Stone Jackal, Unravelled | 100% | 25% | 4.6 |
 | qasr-lower | 32 | Unravelled, Hour Scarab, Unravelled | 100% | 0% | 1.0 |
+| north-sea | 33 | Tusker | 100% | 13% | 3.1 |
+| north-sea | 33 | Tusker, Tusker | 100% | 30% | 6.3 |
+| snowfield | 34 | Rime Wolf, Rime Wolf | 100% | 20% | 3.2 |
+| snowfield | 34 | Snowdrift, Rime Wolf | 100% | 18% | 4.6 |
+| snowfield | 34 | Snowdrift, Snowdrift | 100% | 20% | 5.8 |
+| snowfield | 34 | Rime Wolf, Rime Wolf, Rime Wolf | 100% | 6% | 1.0 |
+| glacier-upper | 35 | Pale Moth, Frost Lantern | 100% | 39% | 4.2 |
+| glacier-upper | 35 | Pale Moth, Pale Moth | 100% | 33% | 3.5 |
+| glacier-upper | 35 | Bearer | 100% | 11% | 3.6 |
+| glacier-lower | 36 | Bearer, Pale Moth | 100% | 23% | 5.9 |
+| glacier-lower | 36 | Frost Lantern, Frost Lantern | 98% | 41% | 4.9 |
+| glacier-lower | 36 | Bearer, Frost Lantern | 100% | 20% | 6.2 |
 
 ## Whole games
 
@@ -133,11 +146,13 @@ The minutes are those of somebody who never hesitates.
 
 | Route | Chapter | Level | Minutes | Battles | Defeats | Only blows | Gold earned | Spent | Left |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| The story and nothing else | 1 | 12 | 59 | 76 | 2 | 83% | 2771 | 1910 | 798 |
-| The story and nothing else | 2 | 18 | 35 | 26 | 0 | 58% | 2628 | 2483 | 715 |
-| The story and nothing else | 3 | 26 | 75 | 62 | 2 | 65% | 6646 | 5376 | 1645 |
-| The story and nothing else | 4 | 33 | 69 | 32 | 1 | 54% | 14060 | 13716 | 2073 |
-| Every secret and every chest | 1 | 12 | 63 | 84 | 0 | 84% | 2974 | 2164 | 923 |
-| Every secret and every chest | 2 | 18 | 36 | 30 | 0 | 67% | 2930 | 2629 | 1061 |
-| Every secret and every chest | 3 | 26 | 58 | 47 | 0 | 71% | 7118 | 6252 | 2056 |
-| Every secret and every chest | 4 | 37 | 130 | 73 | 0 | 70% | 24890 | 25450 | 1208 |
+| The story and nothing else | 1 | 13 | 63 | 81 | 2 | 85% | 2924 | 2284 | 617 |
+| The story and nothing else | 2 | 20 | 43 | 37 | 1 | 63% | 3348 | 2966 | 966 |
+| The story and nothing else | 3 | 23 | 29 | 18 | 0 | 66% | 2562 | 2044 | 1348 |
+| The story and nothing else | 4 | 33 | 105 | 51 | 2 | 50% | 19290 | 18176 | 2042 |
+| The story and nothing else | 5 | 38 | 60 | 22 | 0 | 46% | 16575 | 14460 | 4132 |
+| Every secret and every chest | 1 | 12 | 63 | 84 | 0 | 84% | 2981 | 2164 | 923 |
+| Every secret and every chest | 2 | 18 | 35 | 30 | 0 | 66% | 2930 | 2515 | 1151 |
+| Every secret and every chest | 3 | 26 | 59 | 47 | 0 | 70% | 7118 | 6256 | 2059 |
+| Every secret and every chest | 4 | 37 | 130 | 74 | 0 | 71% | 24909 | 25684 | 1080 |
+| Every secret and every chest | 5 | 42 | 50 | 23 | 0 | 67% | 16154 | 12610 | 4657 |

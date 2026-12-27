@@ -100,6 +100,32 @@ Whether the ground and the props leave a square free, ignoring people.
 
 ***
 
+### isSlippery()
+
+```ts
+function isSlippery(
+   content, 
+   map, 
+   at
+): boolean;
+```
+
+Whether nobody can stop on a square before something is in the way.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `content` | [`Content`](../state/state.md#content) |
+| `map` | [`WorldMap`](map.md#worldmap) |
+| `at` | [`Point`](direction.md#point) |
+
+#### Returns
+
+`boolean`
+
+***
+
 ### move()
 
 ```ts
@@ -111,8 +137,9 @@ function move(
 ): Outcome;
 ```
 
-Takes one step, or only turns when the way is blocked. `encounterRate` is how
-much the step counts towards the next battle.
+Takes one step, or only turns when the way is blocked. On ice, one step leads to the
+next until something is in the way. `encounterRate` is how much a step counts towards
+the next battle.
 
 #### Parameters
 

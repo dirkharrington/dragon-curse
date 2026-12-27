@@ -149,7 +149,7 @@ Takes a round off a status, and ends it when none are left.
 | Parameter | Type |
 | ------ | ------ |
 | `fighter` | [`Fighter`](#fighter) |
-| `status` | \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"weakened"` \| `"exposed"` \| `"shielded"` \| `"roused"` |
+| `status` | \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"frozen"` \| `"weakened"` \| `"exposed"` \| `"bared"` \| `"shielded"` \| `"roused"` |
 | `left` | `number` |
 
 ###### Returns
@@ -172,17 +172,20 @@ Someone who takes part, with everything about them that a round can change.
 | <a id="property-elements"></a> `elements` | `readonly` | [`Resistance`](battle.md#resistance) | - |
 | <a id="property-hasstruck"></a> `hasStruck` | `public` | `boolean` | What its gear has already done in this battle. |
 | <a id="property-hp"></a> `hp` | `public` | `number` | - |
-| <a id="property-immune"></a> `immune` | `readonly` | readonly ( \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"weakened"` \| `"exposed"` \| `"shielded"` \| `"roused"`)[] | - |
+| <a id="property-immune"></a> `immune` | `readonly` | readonly ( \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"frozen"` \| `"weakened"` \| `"exposed"` \| `"bared"` \| `"shielded"` \| `"roused"`)[] | - |
 | <a id="property-isguarding"></a> `isGuarding` | `public` | `boolean` | - |
 | <a id="property-isinfront"></a> `isInFront` | `public` | `boolean` | Whether this one stands in front of the others in this round. |
 | <a id="property-isscorched"></a> `isScorched` | `public` | `boolean` | Whether fire has touched this one in this round. |
-| <a id="property-magic"></a> `magic` | `readonly` | `number` | - |
+| <a id="property-left"></a> `left` | `public` | `number` | - |
+| <a id="property-lift"></a> `lift` | `public` | `number` | - |
 | <a id="property-mp"></a> `mp` | `public` | `number` | - |
+| <a id="property-phase"></a> `phase` | `public` | `number` | - |
+| <a id="property-phases"></a> `phases` | `readonly` | [`Phases`](battle.md#phases) \| `undefined` | Its ways of fighting, if there are several, and how it stands at the moment. |
 | <a id="property-plates"></a> `plates` | `public` | `number` | - |
 | <a id="property-power"></a> `power` | `readonly` | [`Power`](../party/hero.md#power) | - |
 | <a id="property-prepared"></a> `prepared` | `public` | `string` \| `null` | - |
 | <a id="property-regrowth"></a> `regrowth` | `readonly` | `number` | The share of all health that grows back every round. |
-| <a id="property-steel"></a> `steel` | `readonly` | `number` | The share of a blow with a weapon, and of a spell, that gets through. |
+| <a id="property-scales"></a> `scales` | `readonly` | `number` | The share of all harm that closed scales let through, or 1 without any. |
 | <a id="property-traits"></a> `traits` | `readonly` | [`Traits`](../forge/tempers.md#traits) | - |
 | <a id="property-wassaved"></a> `wasSaved` | `public` | `boolean` | - |
 | <a id="property-wear"></a> `wear` | `public` | `number` | - |
@@ -207,3 +210,44 @@ const SPREAD: 0.125 = 0.125;
 ```
 
 Damage lies this far above or below its middle.
+
+## Functions
+
+### changePhase()
+
+```ts
+function changePhase(fighter, __namedParameters): void;
+```
+
+Begins the next way of fighting.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `fighter` | [`Fighter`](#fighter) |
+| `__namedParameters` | [`Phases`](battle.md#phases) |
+
+#### Returns
+
+`void`
+
+***
+
+### phaseOf()
+
+```ts
+function phaseOf(__namedParameters): Phase | undefined;
+```
+
+The way of fighting that somebody has at the moment, if there are several.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `__namedParameters` | `Pick`\<[`Fighter`](#fighter), `"phases"` \| `"phase"`\> |
+
+#### Returns
+
+[`Phase`](battle.md#phase) \| `undefined`

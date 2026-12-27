@@ -351,11 +351,12 @@ export class Player {
           await this.#give(index, orders, awake.length > 1 && index === awake[0] ? 1 : 0);
         }
       }
+      const against = this.#state.battle.foes.map(({ enemyId }) => lookup(content.enemies, enemyId, 'enemy'));
       const before = (await this.heard()).length;
       const events = this.do({ type: 'fight', orders });
       const end = events.findIndex(({ type }) => type === 'battleEnded');
       after = end < 0 ? [] : events.slice(end + 1);
-      await this.#watch(events, before);
+      await this.#watch(events, before, against);
     }
     await this.page.waitForTimeout(CURTAIN_MS);
     await this.#listen(after, answer);
@@ -380,7 +381,7 @@ export class Player {
   }
 
   /** Checks all damage that is done, and reads everything that waits for a button. */
-  async #watch(events: readonly GameEvent[], since: number): Promise<void> {
+  async #watch(events: readonly GameEvent[], since: number, against: readonly Enemy[]): Promise<void> {
     for (const event of events) {
       if (event.type === 'hurt') {
         const words = `${event.amount} ${event.by === null ? 'damage' : 'HP'}.`;
@@ -389,10 +390,11 @@ export class Player {
           .toContain(words);
       }
       // Only heroes are named in what waits for a button.
-      const beat = beatOf(content, event, ({ index }) => {
+      const nameOf = ({ index }: { readonly index: number }): string => {
         const { id } = this.#state.party[index] ?? { id: 'rowan' };
         return lookup(content.heroes, id, 'hero').name;
-      });
+      };
+      const beat = beatOf(content, event, nameOf, ({ index }) => against[index]);
       if (beat.time === 'press') {
         await expect(this.spoken).toHaveText(beat.lines.join(' '), { timeout: 20_000 });
         await this.press('Enter');

@@ -9,9 +9,11 @@ Everything the party can carry. Shops pay half the price.
 | Minor Potion | Potion | A bitter red draught. Restores 40 HP. | Up to 9 | 10 | `minor-potion` |
 | Potion | Potion | Twice as bitter, so it must be good. Restores 100 HP. | Up to 9 | 40 | `potion` |
 | Strong Potion | Potion | The spoon stands up in it by itself. Restores 220 HP. | Up to 9 | 140 | `strong-potion` |
+| Great Potion | Potion | It is served with a fork. Restores 420 HP. | Up to 9 | 320 | `great-potion` |
 | Mana Tonic | Potion | Blue, cold and slightly loud. Restores 40 MP. | Up to 9 | 120 | `mana-tonic` |
 | Antidote | Potion | Chalk and mint. Cures poison. | Up to 9 | 8 | `antidote` |
-| Salve | Potion | Smells of pine. Cures burns, poison, sleep, silence and stun. | Up to 9 | 30 | `salve` |
+| Salve | Potion | Smells of pine. Cures burns, poison, sleep, silence, stun and frost. | Up to 9 | 30 | `salve` |
+| Hot Stone | Potion | Out of the fire, and into a sock. Thaws somebody who is frozen. | Up to 9 | 40 | `hot-stone` |
 | Waking Salts | Potion | Wakes somebody who has fallen, with half of all HP. And everyone nearby. | Up to 9 | 120 | `waking-salts` |
 | Bitterroot | Potion | Smells so bad that wild creatures stay away for 100 steps. | Up to 9 | 20 | `bitterroot` |
 | Smith's Hammer | Gear | Made for horseshoes. It does not know the difference. | weapon: attack +5 | 20 | `smiths-hammer` |
@@ -28,15 +30,18 @@ Everything the party can carry. Shops pay half the price.
 | Gullfeather Bow | Gear | Light, white, and always hungry. The arrows come back wet. | weapon: attack +42, agility +4 | 880 | `gullfeather-bow` |
 | Crank Bow | Gear | It draws itself, if you turn the handle. Wren does not talk to it. | weapon: attack +50 | 980 | `crank-bow` |
 | Sirocco Bow | Gear | Horn, sinew and hot air. The arrows arrive a little before they are shot. | weapon: attack +62, agility +3 | 1700 | `sirocco-bow` |
+| Rimewood Bow | Gear | It stood in the frost for ninety years. It has learned to wait for the right moment. | weapon: attack +74 | 1900 | `rimewood-bow` |
 | Driftwood Staff | Gear | The sea worked on it for years, and then gave it to somebody who would look after it. | weapon: attack +18, wisdom +6 | 320 | `driftwood-staff` |
 | Whalebone Staff | Gear | If you put your ear to it, you can hear somebody singing, a long way down. | weapon: attack +24, wisdom +14 | 640 | `whalebone-staff` |
 | Lamplighter's Pole | Gear | It has lit every lamp in Saltwick. The flame at the end has never quite gone out. | weapon: attack +30, wisdom +22 | 980 | `lamplighters-pole` |
 | Pit Crook | Gear | For pulling people out of places. It has a notch for every one of them. | weapon: attack +37, wisdom +28 | 980 | `pit-crook` |
 | Staff of Hours | Gear | Twelve rings, one for every hour. The one for lunch is worn quite thin. | weapon: attack +45, wisdom +37 | 1700 | `hour-staff` |
+| Narwhal Staff | Gear | Turned like a candle, and just as white. Its first owner lost it in an argument. | weapon: attack +56, wisdom +48 | 1900 | `narwhal-staff` |
 | Glass Rod | Gear | Hollow, and as long as an arm. Something in it would like to get out. | weapon: attack +22, wisdom +18 | 720 | `glass-rod` |
 | Copper Rod | Gear | Lightning takes the shortest way. This is the shortest way. | weapon: attack +28, wisdom +27 | 980 | `copper-rod` |
 | Bottled Storm | Gear | The cork is wired down. If you shake it, it shakes you. | weapon: attack +34, wisdom +35 | 1700 | `bottled-storm` |
 | Sun Prism | Gear | White goes in, and all the others come out. | weapon: attack +42, wisdom +44 | 1800 | `sun-prism` |
+| Aurora Rod | Gear | Green at one end, on clear nights. The sky wants it back, but it is not in a hurry. | weapon: attack +52, wisdom +56 | 2400 | `aurora-rod` |
 | Leather Apron | Gear | Has stopped a thousand sparks and one angry goat. | armour: defence +3 | 10 | `leather-apron` |
 | Padded Coat | Gear | Wool, linen and more wool. Warm in summer, sadly. | armour: defence +8 | 70 | `padded-coat` |
 | Chain Shirt | Gear | Eleven thousand rings. Somebody counted, and then lay down. | armour: defence +14 | 260 | `chain-shirt` |
@@ -50,6 +55,8 @@ Everything the party can carry. Shops pay half the price.
 | Dune Cloak | Gear | Lie down in it, and you are a dune. Camels have been known to complain. | armour: defence +49, agility +4 | 1250 | `dune-cloak` |
 | Windbound Robe | Gear | Sewn by a woman who did not trust anybody. The wind lets it have its way. | armour: defence +47, agility +9 | 1650 | `windbound-robe` |
 | Jackal Plate | Gear | Black stone, thin as a leaf, and on duty for two thousand years. | armour: defence +56 | 1900 | `jackal-plate` |
+| Reindeer Coat | Gear | So warm that you can sleep in the snow. The reindeer did, every night. | armour: defence +62 | 1500 | `reindeer-coat` |
+| Rime Mail | Gear | Rings of ice that never melts. It chimes when you shiver, and you shiver. | armour: defence +69, agility +-2 | 2700 | `rime-mail` |
 | Fenn's Waistcoat | Gear | He wore it for thirty years, just in case. Pockets for twenty embers. | armour: defence +52, wisdom +8 | - | `fenns-waistcoat` |
 | Pot Lid | Gear | A lid from a very large pot. Rings when it is hit. | shield: defence +3 | 16 | `pot-lid` |
 | Oak Shield | Gear | Oak planks with an iron rim. Heavier than it looks. | shield: defence +7 | 60 | `oak-shield` |
@@ -60,6 +67,8 @@ Everything the party can carry. Shops pay half the price.
 | Boiler Plate | Gear | A piece of Ironmaw. She would have wanted it to be useful. | shield: defence +30 | 1100 | `boiler-plate` |
 | Sand Buckler | Gear | It weighs very little until somebody hits it. | shield: defence +34, agility +2 | 1050 | `sand-buckler` |
 | Noon Shield | Gear | Polished like a mirror. It shows attackers what they look like just then. | shield: defence +38 | 1500 | `noon-shield` |
+| Floe Shield | Gear | A piece of the sea, taught to stand upright. It still leans a little with the tide. | shield: defence +44 | 1350 | `floe-shield` |
+| Fenn's Firescreen | Gear | It stood between him and his own hearth for thirty years. It is used to heat. | shield: defence +47, wisdom +10 | - | `fenns-firescreen` |
 | Silver Bell | Gear | It gives one clear note. A dragonkeeper once wore it on her belt. | charm: maxMp +12, wisdom +6 | 200 | `silver-bell` |
 | Lucky Horseshoe | Gear | The horse was very fast. Some of that is left. | charm: agility +6 | 90 | `lucky-horseshoe` |
 | Plaited Ring | Gear | Bark and red thread, made by hands that did not know what for. | charm: defence +6, agility +4 | 260 | `plaited-ring` |
@@ -69,6 +78,9 @@ Everything the party can carry. Shops pay half the price.
 | Knucklebones | Gear | Five of them, won fairly. The rules take longer to explain than the game. | charm: attack +11, agility +4 | 620 | `knucklebones` |
 | Camel Bell | Gear | If you ring it, nobody comes. You feel better all the same. | charm: defence +12, maxMp +16 | 740 | `camel-bell` |
 | Date Stone | Gear | In the right light, it is not there. Neither are you. | charm: agility +14, attack +6 | 800 | `date-stone` |
+| Bear's Tooth | Gear | The bear has others. He came back twice to say so. | charm: attack +16, defence +6 | 1000 | `bears-tooth` |
+| Snow Goggles | Gear | A strip of bone with two slits in it. You see less, and that is the point. | charm: agility +12, defence +12 | 1100 | `snow-goggles` |
+| The Eleventh Pair | Gear | Red mittens, knitted for this winter. He has finally got the snowflake right. | charm: defence +16, maxMp +20 | - | `eleventh-pair` |
 | Ember Brooch | Gear | Room for one ember. It is empty, and it is warm all the same. | charm: attack +8, maxMp +10 | - | `ember-brooch` |
 | Iron Scrap | Material | Bent nails and half a hinge. A smith sees a sword in it. | Up to 99 | 12 | `iron-scrap` |
 | Sharp Fang | Material | Ground to powder, it gives steel its bite. | Up to 99 | 24 | `sharp-fang` |
@@ -91,6 +103,9 @@ Everything the party can carry. Shops pay half the price.
 | Plain Ring | Key item | Worn thin on the inside. Somebody has turned it a great deal. | Up to 1 | - | `plain-ring` |
 | A Word on a Board | Key item | INN, it says. Somebody in Thornhollow is looking for this. | Up to 1 | - | `inn-board` |
 | Smoked Herring | Key item | From the Low Tide in Saltwick. Meant for an admiral. | Up to 1 | - | `smoked-herring` |
+| Snow Honey | Key item | Nine days of July, in a jar. For a cough. | Up to 1 | - | `snow-honey` |
+| Red Mittens | Key item | The first pair. A stitch has been dropped at the thumb, and she would know them by that. | Up to 1 | - | `red-mittens` |
+| Ice That Never Melts | Key item | It holds whatever it touches, just as it is. Only for a while. | Up to 1 | - | `ever-ice` |
 | A Letter in a Bottle | Key item | Number seven. It is for Dov, who sails on the Petrel, and who is quite tall. | Up to 1 | - | `nats-letter` |
 | Dov's Answer | Key item | For Nat, in Saltwick. The N is the wrong way round. | Up to 1 | - | `dovs-answer` |
 | Key to the Mines | Key item | As long as a hand, and black with lamp oil. Only one person ever asked for it. | Up to 1 | - | `pit-key` |

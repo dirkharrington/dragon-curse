@@ -19,7 +19,9 @@ Something to wear or to wield.
 | <a id="property-id"></a> `id` | `readonly` | `string` | - | `ItemBase.id` |
 | <a id="property-kind"></a> `kind` | `readonly` | `"gear"` | - | - |
 | <a id="property-name"></a> `name` | `readonly` | `string` | - | `ItemBase.name` |
+| <a id="property-pierces"></a> `pierces?` | `readonly` | `true` | Whether it cuts through scales, and leaves them open for the others. | - |
 | <a id="property-price"></a> `price` | `readonly` | `number` \| `null` | What it costs in a shop, or null for things that are never traded. | `ItemBase.price` |
+| <a id="property-reaches"></a> `reaches?` | `readonly` | `true` | Whether its blows get to somebody in the air, as arrows do. | - |
 | <a id="property-slot"></a> `slot` | `readonly` | `"weapon"` \| `"armour"` \| `"shield"` \| `"charm"` | - | - |
 | <a id="property-wearers"></a> `wearers` | `readonly` | readonly `string`[] \| `null` | The heroes who can use it, or null for everyone. | - |
 

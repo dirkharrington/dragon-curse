@@ -11,7 +11,7 @@ A battle between two rounds, waiting for orders.
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
 | <a id="property-asked"></a> `asked` | `readonly` | readonly `number`[] | The riddles that were asked since the last time all of them had been. |
-| <a id="property-conditions"></a> `conditions` | `readonly` | readonly `Readonly`\<`Partial`\<`Record`\< \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"weakened"` \| `"exposed"` \| `"shielded"` \| `"roused"`, `number`\>\>\>[] | What each hero suffers from, in the order of the party. |
+| <a id="property-conditions"></a> `conditions` | `readonly` | readonly `Readonly`\<`Partial`\<`Record`\< \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"frozen"` \| `"weakened"` \| `"exposed"` \| `"bared"` \| `"shielded"` \| `"roused"`, `number`\>\>\>[] | What each hero suffers from, in the order of the party. |
 | <a id="property-escapes"></a> `escapes` | `readonly` | `number` | - |
 | <a id="property-foes"></a> `foes` | `readonly` | readonly [`Foe`](#foe)[] | - |
 | <a id="property-formation"></a> `formation` | `readonly` | [`Formation`](#formation) | - |
@@ -38,19 +38,19 @@ One kind of enemy.
 | <a id="property-gold"></a> `gold` | `readonly` | `number` | - |
 | <a id="property-hp"></a> `hp` | `readonly` | `number` | - |
 | <a id="property-id"></a> `id` | `readonly` | `string` | - |
-| <a id="property-immune"></a> `immune` | `readonly` | readonly ( \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"weakened"` \| `"exposed"` \| `"shielded"` \| `"roused"`)[] | - |
+| <a id="property-immune"></a> `immune` | `readonly` | readonly ( \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"frozen"` \| `"weakened"` \| `"exposed"` \| `"bared"` \| `"shielded"` \| `"roused"`)[] | - |
 | <a id="property-isboss"></a> `isBoss` | `readonly` | `boolean` | - |
 | <a id="property-islisted"></a> `isListed` | `readonly` | `boolean` | Whether the journal has a line for it. |
 | <a id="property-moves"></a> `moves` | `readonly` | readonly [`Move`](#move)[] | - |
 | <a id="property-name"></a> `name` | `readonly` | `string` | - |
-| <a id="property-phases"></a> `phases?` | `readonly` | `object` | Ways of fighting that take turns, each for so many rounds. Their moves replace the others. |
-| `phases.list` | `readonly` | readonly [`Phase`](#phase)[] | - |
-| `phases.rounds` | `readonly` | `number` | - |
+| <a id="property-phases"></a> `phases?` | `readonly` | [`Phases`](#phases) | - |
 | <a id="property-plates"></a> `plates?` | `readonly` | [`Plates`](#plates) | - |
 | <a id="property-regrowth"></a> `regrowth?` | `readonly` | `number` | The share of all health that grows back every round, unless fire has touched it. |
 | <a id="property-riddles"></a> `riddles?` | `readonly` | [`Riddler`](#riddler) | - |
+| <a id="property-scales"></a> `scales?` | `readonly` | `number` | The share of all harm that its scales let through until a blade has opened them. |
 | <a id="property-wisdom"></a> `wisdom` | `readonly` | `number` | - |
 | <a id="property-xp"></a> `xp` | `readonly` | `number` | - |
+| <a id="property-yields"></a> `yields?` | `readonly` | `string` | What is told of somebody who gives in where others fall. |
 
 ***
 
@@ -58,18 +58,25 @@ One kind of enemy.
 
 An enemy in a battle.
 
+#### Extends
+
+- [`Stance`](#stance)
+
 #### Properties
 
-| Property | Modifier | Type | Description |
-| ------ | ------ | ------ | ------ |
-| <a id="property-conditions-1"></a> `conditions` | `readonly` | [`Conditions`](#conditions) | - |
-| <a id="property-cover"></a> `cover` | `readonly` | `number` | How many more blows its shield can take, or 0 without one. |
-| <a id="property-enemyid-1"></a> `enemyId` | `readonly` | `string` | - |
-| <a id="property-hp-1"></a> `hp` | `readonly` | `number` | - |
-| <a id="property-name-1"></a> `name` | `readonly` | `string` | The name with a letter when there are several of a kind. |
-| <a id="property-plates-1"></a> `plates` | `readonly` | `number` | How many plates of its armour are left. |
-| <a id="property-prepared"></a> `prepared` | `readonly` | `string` \| `null` | The skill it has prepared, if it gave a warning. |
-| <a id="property-wear"></a> `wear` | `readonly` | `number` | How many more blows the next of them can take. |
+| Property | Modifier | Type | Description | Inherited from |
+| ------ | ------ | ------ | ------ | ------ |
+| <a id="property-conditions-1"></a> `conditions` | `readonly` | [`Conditions`](#conditions) | - | - |
+| <a id="property-cover"></a> `cover` | `readonly` | `number` | How many more blows its shield can take, or 0 without one. | - |
+| <a id="property-enemyid-1"></a> `enemyId` | `readonly` | `string` | - | - |
+| <a id="property-hp-1"></a> `hp` | `readonly` | `number` | - | - |
+| <a id="property-left"></a> `left` | `readonly` | `number` | How many rounds it still lasts. | [`Stance`](#stance).[`left`](#property-left-1) |
+| <a id="property-lift"></a> `lift` | `readonly` | `number` | How many more blows bring them down from the air, or 0 on the ground. | [`Stance`](#stance).[`lift`](#property-lift-1) |
+| <a id="property-name-1"></a> `name` | `readonly` | `string` | The name with a letter when there are several of a kind. | - |
+| <a id="property-phase"></a> `phase` | `readonly` | `number` | Which of the ways it is, or -1 if there is only one. | [`Stance`](#stance).[`phase`](#property-phase-1) |
+| <a id="property-plates-1"></a> `plates` | `readonly` | `number` | How many plates of its armour are left. | - |
+| <a id="property-prepared"></a> `prepared` | `readonly` | `string` \| `null` | The skill it has prepared, if it gave a warning. | - |
+| <a id="property-wear"></a> `wear` | `readonly` | `number` | How many more blows the next of them can take. | - |
 
 ***
 
@@ -126,10 +133,24 @@ A way of fighting that lasts for some rounds, until the next one begins.
 | ------ | ------ | ------ | ------ |
 | <a id="property-background-1"></a> `background` | `readonly` | `string` | What is seen behind the fighters meanwhile. |
 | <a id="property-begins"></a> `begins` | `readonly` | `string` | What is said when it begins. |
+| <a id="property-high"></a> `high?` | `readonly` | `number` | If set, the enemy is in the air meanwhile. Only arrows, lightning and spells get there, and so many of them bring it down before its time. |
 | <a id="property-magic"></a> `magic` | `readonly` | `number` | The share of a spell that gets through. |
 | <a id="property-moves-1"></a> `moves` | `readonly` | readonly [`Move`](#move)[] | - |
 | <a id="property-nears"></a> `nears` | `readonly` | `string` | What is said a round before it begins. |
 | <a id="property-steel"></a> `steel` | `readonly` | `number` | The share of a blow with a weapon that gets through. |
+
+***
+
+### Phases
+
+Ways of fighting that take turns, each for so many rounds. Their moves replace the others.
+
+#### Properties
+
+| Property | Modifier | Type |
+| ------ | ------ | ------ |
+| <a id="property-list"></a> `list` | `readonly` | readonly [`Phase`](#phase)[] |
+| <a id="property-rounds-1"></a> `rounds` | `readonly` | `number` |
 
 ***
 
@@ -171,9 +192,27 @@ An enemy that asks before every round that a number divides.
 | Property | Modifier | Type |
 | ------ | ------ | ------ |
 | <a id="property-every-1"></a> `every` | `readonly` | `number` |
-| <a id="property-list"></a> `list` | `readonly` | readonly [`Riddle`](#riddle)[] |
+| <a id="property-list-1"></a> `list` | `readonly` | readonly [`Riddle`](#riddle)[] |
 | <a id="property-right-1"></a> `right` | `readonly` | [`Verdict`](#verdict) |
 | <a id="property-wrong"></a> `wrong` | `readonly` | [`Verdict`](#verdict) |
+
+***
+
+### Stance
+
+How somebody fights at the moment, if there are several ways.
+
+#### Extended by
+
+- [`Foe`](#foe)
+
+#### Properties
+
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-left-1"></a> `left` | `readonly` | `number` | How many rounds it still lasts. |
+| <a id="property-lift-1"></a> `lift` | `readonly` | `number` | How many more blows bring them down from the air, or 0 on the ground. |
+| <a id="property-phase-1"></a> `phase` | `readonly` | `number` | Which of the ways it is, or -1 if there is only one. |
 
 ***
 
@@ -198,7 +237,7 @@ What comes of an answer: what is said, and what the asker has from it.
 
 | Property | Modifier | Type |
 | ------ | ------ | ------ |
-| <a id="property-gives"></a> `gives` | `readonly` | readonly ( \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"weakened"` \| `"exposed"` \| `"shielded"` \| `"roused"`)[] |
+| <a id="property-gives"></a> `gives` | `readonly` | readonly ( \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"frozen"` \| `"weakened"` \| `"exposed"` \| `"bared"` \| `"shielded"` \| `"roused"`)[] |
 | <a id="property-says"></a> `says` | `readonly` | `string` |
 
 ***
@@ -275,7 +314,7 @@ type BattleEvent =
 }
   | {
   amount: number;
-  by?: "tide";
+  by?: "tide" | "hearth";
   hp: number;
   type: "healed";
   who: Who;
@@ -347,6 +386,18 @@ type BattleEvent =
   who: Who;
 }
   | {
+  type: "broughtDown";
+  who: Who;
+}
+  | {
+  type: "outOfReach";
+  who: Who;
+}
+  | {
+  type: "echoed";
+  who: Who;
+}
+  | {
   type: "missed";
   who: Who;
 }
@@ -357,6 +408,11 @@ type BattleEvent =
   | {
   status: Status;
   type: "shrugged";
+  who: Who;
+}
+  | {
+  status: Status;
+  type: "withstood";
   who: Who;
 }
   | {
@@ -512,7 +568,7 @@ Something in the same round made the order impossible.
 ```ts
 {
   amount: number;
-  by?: "tide";
+  by?: "tide" | "hearth";
   hp: number;
   type: "healed";
   who: Who;
@@ -522,7 +578,7 @@ Something in the same round made the order impossible.
 | Name | Type | Description |
 | ------ | ------ | ------ |
 | `amount` | `number` | - |
-| `by?` | `"tide"` | Set when it came out of a blow, with the tide in the blade. |
+| `by?` | `"tide"` \| `"hearth"` | Set when it came out of a blow with the tide in the blade, or from a hearth in the gear. |
 | `hp` | `number` | - |
 | `type` | `"healed"` | - |
 | `who` | [`Who`](#who) | - |
@@ -708,6 +764,45 @@ A plate of armour came off, and so many are left.
 
 ```ts
 {
+  type: "broughtDown";
+  who: Who;
+}
+```
+
+What was in the air is on the ground again, before its time and stunned.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  type: "outOfReach";
+  who: Who;
+}
+```
+
+A blow does not get to somebody in the air.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  type: "echoed";
+  who: Who;
+}
+```
+
+The blade of whoever struck rings on, and strikes once more.
+
+***
+
+##### Type Literal
+
+```ts
+{
   type: "missed";
   who: Who;
 }
@@ -741,6 +836,20 @@ Marked armour held against what would have been the last blow.
 ```
 
 A status bounced off a marked shield.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  status: Status;
+  type: "withstood";
+  who: Who;
+}
+```
+
+Somebody who defends does not get a status.
 
 ***
 
@@ -925,21 +1034,21 @@ readonly [`Move`](#move)[]
 
 ***
 
-### phaseIn()
+### stanceIn()
 
 ```ts
-function phaseIn(__namedParameters, round): number;
+function stanceIn(phases, phase): Stance;
 ```
 
-Which of its ways of fighting an enemy has in a round, or -1 if it only has one.
+How an enemy stands when one of its ways of fighting begins.
 
 #### Parameters
 
 | Parameter | Type |
 | ------ | ------ |
-| `__namedParameters` | [`Enemy`](#enemy) |
-| `round` | `number` |
+| `phases` | [`Phases`](#phases) \| `undefined` |
+| `phase` | `number` |
 
 #### Returns
 
-`number`
+[`Stance`](#stance)

@@ -11,11 +11,15 @@ What the gear of a fighter does apart from its numbers.
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
 | <a id="property-critical"></a> `critical` | `readonly` | `number` | How often a blow is a critical hit. |
+| <a id="property-echo"></a> `echo` | `readonly` | `number` | How often a blow lands twice. |
 | <a id="property-element"></a> `element` | `readonly` | `"fire"` \| `"frost"` \| `"storm"` \| `null` | What the weapon is made of, apart from plain steel. |
 | <a id="property-endures"></a> `endures` | `readonly` | `boolean` | Whether what would be the last blow leaves one health, once in a battle. |
 | <a id="property-guard"></a> `guard` | `readonly` | `number` | The share of the damage that a guard lets through. |
+| <a id="property-hearth"></a> `hearth` | `readonly` | `number` | The share of all health that comes back every round. |
 | <a id="property-mirage"></a> `mirage` | `readonly` | `number` | How often a blow misses. |
 | <a id="property-opens"></a> `opens` | `readonly` | `boolean` | Whether the first blow of a battle is always a critical hit. |
+| <a id="property-pierces"></a> `pierces` | `readonly` | `boolean` | Whether every blow cuts through scales. |
+| <a id="property-reaches"></a> `reaches` | `readonly` | `boolean` | Whether every blow gets to somebody in the air. |
 | <a id="property-sheds"></a> `sheds` | `readonly` | `number` | How often a condition bounces off. |
 | <a id="property-spring"></a> `spring` | `readonly` | `number` | The share of all magic that comes back every round. |
 | <a id="property-thorns"></a> `thorns` | `readonly` | `number` | The share of every blow that hurts whoever struck it. |
@@ -45,6 +49,16 @@ How often a hero lands a critical hit.
 
 ***
 
+### ECHO
+
+```ts
+const ECHO: number;
+```
+
+How often a blow with an echo in the blade lands twice.
+
+***
+
 ### GUARD
 
 ```ts
@@ -52,6 +66,16 @@ const GUARD: 0.5 = 0.5;
 ```
 
 The share of the damage that a guard lets through.
+
+***
+
+### HEARTH
+
+```ts
+const HEARTH: 0.04 = 0.04;
+```
+
+The share of all health that a hearth in the gear gives back every round.
 
 ***
 
@@ -128,7 +152,7 @@ The same in steadfast gear.
 ### TEMPERS
 
 ```ts
-const TEMPERS: readonly ["keen", "ember", "frost", "storm", "ward", "steadfast", "thorn", "tide", "mirage", "wellspring"];
+const TEMPERS: readonly ["keen", "ember", "frost", "storm", "ward", "steadfast", "thorn", "tide", "mirage", "wellspring", "echo", "hearth"];
 ```
 
 What a finished piece can be tempered with, once it is good enough.
@@ -175,10 +199,52 @@ The magic that every blow gives back to a weapon with a wellspring in it.
 
 ## Functions
 
+### getsUp()
+
+```ts
+function getsUp(effects, traits): boolean;
+```
+
+Whether something gets to somebody in the air. Only a blow can be too short for that.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `effects` | readonly [`Effect`](../battle/effects.md#effect)[] |
+| `traits` | [`Traits`](#traits) |
+
+#### Returns
+
+`boolean`
+
+***
+
+### liftOf()
+
+```ts
+function liftOf(effect, __namedParameters): number;
+```
+
+How much a part of a skill does to keep somebody from flying: lightning counts twice, steel not at all.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `effect` | [`Effect`](../battle/effects.md#effect) |
+| `__namedParameters` | [`Traits`](#traits) |
+
+#### Returns
+
+`number`
+
+***
+
 ### traitsOf()
 
 ```ts
-function traitsOf(outfit): Traits;
+function traitsOf(items, outfit): Traits;
 ```
 
 What an outfit does apart from its numbers. The same temper twice does not count twice.
@@ -187,6 +253,7 @@ What an outfit does apart from its numbers. The same temper twice does not count
 
 | Parameter | Type |
 | ------ | ------ |
+| `items` | `Readonly`\<`Record`\<`string`, [`Item`](../items/bag.md#item)\>\> |
 | `outfit` | [`Outfit`](../party/hero.md#outfit) |
 
 #### Returns

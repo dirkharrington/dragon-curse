@@ -19,8 +19,9 @@ export class WeatherLayer extends Phaser.GameObjects.Graphics {
     if (weather === null) {
       return;
     }
-    const { colours, ...speed } = THEME.weather[weather];
+    const { colours, shade: dark, ...speed } = THEME.weather[weather];
     for (const { x, y, size, shade } of flakesAt(ms / 1000, speed, scroll)) {
+      this.fillStyle(dark).fillRect(x + 1, y + 1, size, size);
       this.fillStyle(colours[Math.floor(shade * colours.length)] as number).fillRect(x, y, size, size);
     }
   }

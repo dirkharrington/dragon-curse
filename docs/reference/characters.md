@@ -94,5 +94,18 @@ Everyone who can speak.
 | Nour | Baraka's wife. Was thirsty once. | `nour` |
 | Somebody | Lives under a palm that is not there. Only to be met from behind. | `nobody` |
 | The Sphinx | Lies in front of a door in Qasr, and asks. Two thousand years, and never the same traveller twice. | `null` |
+| Dagny | Keeps the waiting house of Frostgate, and the list. | `dagny` |
+| Hjalmar | Keeps the gate, as his father did. It is a very good gate. | `hjalmar` |
+| Birna | Runs the Patient Seal, and heats the stones. | `birna` |
+| Gyda | The smith of Frostgate. Hammers slowly, so as not to wake anybody. | `gyda` |
+| Runa | Knew Isvarra when both of them were young. Has an arm that can tell the weather. | `runa` |
+| Torvald | Knits. A pair every winter, and always red. | `torvald` |
+| Liv | Torvald's wife. Fell asleep in the middle of a sentence. | `liv` |
+| Inge | Ulf's sister. Writes things down for next time. | `inge` |
+| Ulf | Has a cough, and can do it quite quietly. | `ulf` |
+| Olaf | Keeps bees in a snowfield. The bees seem to know why. | `olaf` |
+| Fisher | One of those who go out on the ice, when there is any. | `fisher` |
+| Isvarra | The healer of Frostgate. Went up into the ice forty years ago, only for a while. | `isvarra` |
+| Signe | Isvarra's daughter. Nine, and she has thought about it. | `signe` |
 | Mother Bramble | The oldest tree in Thornwood. Every name in the village was whispered to her first. | `null` |
 | Vezarin | A wizard with very good manners. So far, only a voice. | `null` |

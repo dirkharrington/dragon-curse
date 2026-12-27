@@ -129,6 +129,7 @@ One type of ground.
 | <a id="property-id-3"></a> `id` | `readonly` | `string` | - |
 | <a id="property-kind"></a> `kind` | `readonly` | [`TerrainKind`](#terrainkind) | - |
 | <a id="property-sailable"></a> `sailable?` | `readonly` | `true` | Whether a ship can sail here. |
+| <a id="property-slippery"></a> `slippery?` | `readonly` | `true` | Whether nobody can stop here before something is in the way. |
 | <a id="property-walkable"></a> `walkable` | `readonly` | `boolean` | - |
 
 ***
@@ -152,6 +153,7 @@ One area of the game, ready to be walked on.
 | <a id="property-spots"></a> `spots` | `readonly` | readonly [`Spot`](#spot)[] | - |
 | <a id="property-terrain"></a> `terrain` | `readonly` | readonly `string`[] | The terrain of every square, row by row. |
 | <a id="property-travel"></a> `travel` | `readonly` | `"foot"` \| `"ship"` | How the party gets around. At sea the water is open, and the land is not. |
+| <a id="property-weather"></a> `weather` | `readonly` | [`Weather`](#weather) \| `null` | What falls from the sky here, if anything does. |
 | <a id="property-width-1"></a> `width` | `readonly` | `number` | - |
 | <a id="property-zones"></a> `zones` | `readonly` | `Readonly`\<`Record`\<`string`, `string`\>\> | Where wild creatures live: the area for each terrain that has any. |
 
@@ -164,6 +166,16 @@ type TerrainKind = "plain" | "blob" | "wall";
 ```
 
 How a terrain is drawn: loose tiles, a shape with soft edges, or a wall.
+
+***
+
+### Weather
+
+```ts
+type Weather = "snow" | "ash";
+```
+
+Something that falls from the sky.
 
 ## Functions
 

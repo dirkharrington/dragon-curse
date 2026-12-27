@@ -119,8 +119,9 @@ export const THEME = {
   },
   /** What falls from the sky: how it looks, and how far it falls and drifts in a second. */
   weather: {
-    snow: { colours: [tint('stone4'), tint('stone4'), tint('stone3')], fall: 26, drift: 9 },
-    ash: { colours: [tint('stone1'), tint('stone2'), tint('fire2')], fall: 14, drift: 16 },
+    // Every flake has a dark side, or it would be lost above ground of its own colour.
+    snow: { colours: [tint('stone4'), tint('stone4'), tint('stone3')], shade: tint('sky2'), fall: 26, drift: 9 },
+    ash: { colours: [tint('stone1'), tint('stone2'), tint('fire2')], shade: tint('ink'), fall: 14, drift: 16 },
   },
   /** How dark shadows are, and what lies behind a page or behind a question on it. */
   alpha: { shadow: 0.45, veil: 0.92, dim: 0.6 },

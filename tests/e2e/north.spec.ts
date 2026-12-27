@@ -12,9 +12,9 @@ const party = (level: number) => [
 ];
 
 const AFTER_THE_DESERT = {
-  ...flags('has-blade', 'king-cursed', 'dawnbrand-mended', 'wren-joined', 'names-back', 'chapter-three'),
+  ...flags('has-blade', 'dragon-landed', 'king-cursed', 'knows-dawnbrand', 'has-heart', 'dawnbrand-mended', 'sent-east', 'wren-joined', 'names-back', 'chapter-three'),
   ...flags('saw-the-sea', 'saw-saltwick', 'met-osric', 'osric-joined', 'light-burns', 'ship-yours', 'sailed'),
-  ...flags('saw-dunmarrow', 'dunmarrow-open', 'chapter-four', 'tamsin-joined', 'beat-ironmaw', 'miners-home'),
+  ...flags('saw-dunmarrow', 'dunmarrow-open', 'chapter-four', 'tamsin-joined', 'tamsin-told', 'beat-ironmaw', 'miners-home'),
   ...flags('beat-sphinx', 'noon-struck', 'dawnbrand-noon', 'asked-north'),
 };
 const IN_THE_NORTH = {
@@ -32,10 +32,11 @@ test('the ice breaks in the night, and the Homeward sails north', async ({ page 
     party: party(36),
     untilBattle: 999,
   });
+  // First she says that there is no way, and then she offers a bed.
   await player.visit('tarn-aboard');
   expect(player.state.chapter).toBe(5);
   expect((await player.heard()).join(' ')).toContain('From the queen!');
-  await player.walkTo('north-sea');
+  await player.visit('gangway');
   await player.visit('frostgate-shrine');
   expect(player.state.position.mapId).toBe('frostgate');
   await comeBack(page, player, 'Frostgate');
