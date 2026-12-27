@@ -1,6 +1,6 @@
 import { beginGame, perform } from '../../src/core/engine';
 import { countOf } from '../../src/core/items/bag';
-import { levelAt } from '../../src/core/party/hero';
+import { levelAt, MAX_LEVEL } from '../../src/core/party/hero';
 import type { Instruction } from '../../src/core/script/instructions';
 import { openSpelling } from '../../src/core/script/spelling';
 import { meets } from '../../src/core/state/conditions';
@@ -157,10 +157,10 @@ export class Robot {
     this.#knowsShrines = true;
   }
 
-  /** Fights on a map until the hero in front has reached a level. */
+  /** Fights on a map until the hero in front has reached a level, or the highest one that there is. */
   train(level: number, mapId: string): void {
     this.#trainingGround = mapId;
-    while (this.level < level) {
+    while (this.level < Math.min(level, MAX_LEVEL)) {
       const { position } = this.#state;
       const to = position.mapId === mapId ? this.#prowl(position) : undefined;
       if (to !== undefined) {

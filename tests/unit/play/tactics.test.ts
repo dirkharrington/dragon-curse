@@ -118,6 +118,24 @@ describe('ordersFor', () => {
     expect(ordersWith({ prepared: 'big-bite' })).toEqual([GUARD]);
   });
 
+  it('lets the last one who can act do nothing worth copying', () => {
+    const mirror = makeContent({
+      enemies: { ...content.enemies, Boss: { ...(content.enemies['Boss'] as Enemy), mirrors: true } },
+    });
+    const strong = (id: string, changes = {}) => hero(mirror, id, 9, { hp: 60, mp: 20, ...changes });
+    const orders = (party: GameState['party'], ...conditions: Conditions[]) => {
+      const start = battleWith(mirror, ['Boss'], { party });
+      return ordersFor(mirror, conditions.length === 0 ? start : suffering(start, ...conditions)).map(({ type }) => type);
+    };
+    expect(orders([strong('wren'), strong('rowan')])).toEqual(['skill', 'guard']);
+    // Somebody who sleeps or has fallen is not copied.
+    expect(orders([strong('rowan'), strong('wren'), strong('wren', { hp: 0 })])).toEqual(['skill', 'guard', 'guard']);
+    expect(orders([strong('rowan'), strong('wren'), strong('wren')], {}, {}, { sleep: 2 })).toEqual(['skill', 'guard', 'guard']);
+    // Whoever is alone has to do something all the same.
+    expect(orders([strong('rowan')])).toEqual(['skill']);
+    expect(orders([strong('rowan'), strong('wren', { hp: 0 })])).toEqual(['skill', 'guard']);
+  });
+
   it('makes do without the word that somebody has taken', () => {
     const party = [hero(content, 'rowan', 9, { hp: 60, mp: 20 })];
     const ordersWithout = (gone: OrderWord, one = party, changes: Partial<Battle['foes'][number]> = {}, foe = 'Boss') =>
@@ -133,6 +151,8 @@ describe('ordersFor', () => {
     // A blow would do against a rat, but there is no word for it.
     expect(ordersWithout('attack', party, {}, 'Rat')).toMatchObject([{ type: 'skill', skillId: 'smash' }]);
     expect(ordersWithout('attack', [hero(content, 'wren')])).toEqual([GUARD]);
+    const mute = suffering(battleWith(content, ['Boss'], { party }), { silence: 2 });
+    expect(ordersFor(content, changed(mute, () => ({ words: { nears: null, gone: 'attack', left: 1, last: 'attack' } })))).toEqual([GUARD]);
     expect(ordersWithout('guard', party, { prepared: 'big-bite' })).toEqual([HIT]);
     const weak = [hero(content, 'wren', 9, { hp: 5 })];
     expect(ordersWithout('guard', weak)).toEqual([{ type: 'item', itemId: 'minor-potion', target: 0 }]);

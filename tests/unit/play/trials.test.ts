@@ -60,6 +60,26 @@ describe('outlook', () => {
     expect(outlook(small, { ...strong, isHeedless: true }, against('Rat'), 5).won).toBe(1);
   });
 
+  it('can let somebody help, or leave that out', () => {
+    const strong = { ...ready, level: 9 };
+    const alone = against('Boss');
+    const helped = { ...alone, helper: { enemyId: 'Boss', side: 'party', every: 1, nears: 'Soon.' } } as const;
+    const together = outlook(small, strong, helped, 20);
+    const byThemselves = outlook(small, strong, alone, 20);
+    expect(together.rounds).toBeLessThan(byThemselves.rounds);
+    expect(outlook(small, { ...strong, isAlone: true }, helped, 20)).toEqual(byThemselves);
+  });
+
+  it('can forget about somebody who copies', () => {
+    const boss = { ...(small.enemies['Boss'] as Enemy), mirrors: true } as const;
+    const world = makeContent({ enemies: { ...small.enemies, Boss: boss } });
+    const pair = { ...ready, level: 9, party: { rowan: { weapon: 'sword' }, wren: { weapon: 'bow' } } };
+    const careful = outlook(world, pair, against('Boss'), 20);
+    const heedless = outlook(world, { ...pair, isHeedless: true }, against('Boss'), 20);
+    // Somebody who only stands guard does no harm, and so it takes longer.
+    expect(careful.rounds).toBeGreaterThan(heedless.rounds);
+  });
+
   it('can leave plates on, and guess at riddles', () => {
     const boss = small.enemies['Boss'] as Enemy;
     const riddles: Enemy['riddles'] = {

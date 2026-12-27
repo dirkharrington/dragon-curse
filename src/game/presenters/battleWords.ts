@@ -1,6 +1,7 @@
 import type { GameContent } from '../../content/types';
 import type { Deed, Enemy, OrderWord, Phase, Riddle, Riddler, Thief, Who } from '../../core/battle/battle';
 import type { Skill, Status } from '../../core/battle/effects';
+import type { TemperPlan } from '../../core/forge/forge';
 import type { TemperId } from '../../core/forge/tempers';
 import type { Power, Stats } from '../../core/party/hero';
 import type { GameEvent } from '../../core/state/events';
@@ -111,7 +112,11 @@ const ADDS_TO: Readonly<Record<keyof Stats, keyof Power>> = {
 
 /** What a temper is called. */
 export const temperName = ({ forge }: GameContent, temper: TemperId): string =>
-  forge.tempers.find(({ id }) => id === temper)?.name ?? temper;
+  (forge.tempers.find(({ id }) => id === temper) as TemperPlan).name;
+
+/** What is told of a skill, with the name of whoever uses it. */
+const saidOf = ({ says }: Skill, name: string): string =>
+  says.replaceAll('{name}', (_name, place: number) => (place === 0 ? name : amid(name)));
 
 /** What somebody did, as it is told of whoever copies it. */
 const copyOf = ({ skills, items }: GameContent, deed: Deed): string => {
@@ -175,11 +180,7 @@ export function beatOf(
       const skill = lookup(content.skills, event.skillId, 'skill');
       const isWarning = skill.effects.some(({ type }) => type === 'windUp');
       return {
-        lines: [
-          skill.says.replaceAll('{name}', (_name, at: number) =>
-            at === 0 ? nameOf(event.who) : amid(nameOf(event.who)),
-          ),
-        ],
+        lines: [saidOf(skill, nameOf(event.who))],
         isNew: true,
         soundId: soundOf(skill),
         look: at(event.who, isWarning ? 'warn' : 'act'),
@@ -196,10 +197,9 @@ export function beatOf(
       };
     case 'helped': {
       const skill = lookup(content.skills, event.skillId, 'skill');
-      const { name } = lookup(content.enemies, event.enemyId, 'enemy');
       return {
         ...QUIET,
-        lines: [skill.says.replaceAll('{name}', (_name, place: number) => (place === 0 ? name : amid(name)))],
+        lines: [saidOf(skill, lookup(content.enemies, event.enemyId, 'enemy').name)],
         isNew: true,
         soundId: soundOf(skill),
         time: 1.2,

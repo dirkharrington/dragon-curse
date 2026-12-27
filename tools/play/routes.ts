@@ -34,7 +34,7 @@ const forgeWith = (smith: string): readonly Stop[] =>
   Array.from({ length: 3 }, () => [{ visit: smith, answer: 1 }, { visit: smith }]).flat();
 
 /** The day after the last fight: a word with the king, a walk home, and back to work. */
-const DAY_AFTER: readonly Stop[] = visit('after-ilse', 'after-hobb', 'after-nettie', 'after-joss', 'after-work');
+export const DAY_AFTER: readonly Stop[] = visit('after-ilse', 'after-hobb', 'after-nettie', 'after-joss', 'after-work');
 
 /** Every way through the game that has to work. */
 export const ROUTES: readonly Route[] = [
@@ -327,9 +327,9 @@ export const ROUTES: readonly Route[] = [
       ...visit('scree-left', 'moor-shrine', 'moor-chest-one', 'moor-chest-two', 'ember-moor', 'pettibone'),
       ...forgeWith('brannoc-moor'),
       ...visit('perpetua', 'coats-bridge', 'spire-chest-two', 'coats-warm-0', 'spire-chest-one', 'one-up'),
-      ...visit('book-door', 'spire-chest-three', 'name-list'),
+      ...visit('book-door', 'spire-chest-three', 'read-door-far'),
       { visit: 'jar-ajar-0', answer: '"Door"' },
-      ...visit('last-page-0', 'spire-chest-four', 'two-up'),
+      ...visit('name-list', 'last-page-0', 'spire-chest-four', 'two-up'),
       ...visit('table-shrine', 'hook-lamp', 'waiter', 'spire-chest-five'),
       { travel: 'spire-moor' },
       ...visit('pettibone'),

@@ -140,8 +140,10 @@ exits:
   - { at: [19, 43], to: [spire-moor, 21, 16, down] }
   - { at: [20, 43], to: [spire-moor, 21, 16, down] }
 spots:
-  - { id: spire-first-0, at: [19, 41], on: touch, script: spire-first, when: '!saw-spire' }
-  - { id: spire-first-1, at: [20, 41], on: touch, script: spire-first, when: '!saw-spire' }
+  - { id: spire-first-0, at: [18, 40], on: touch, script: spire-first, when: '!saw-spire' }
+  - { id: spire-first-1, at: [20, 40], on: touch, script: spire-first, when: '!saw-spire' }
+  - { id: spire-first-2, at: [19, 39], on: touch, script: spire-first, when: '!saw-spire' }
+  - { id: spire-first-3, at: [19, 41], on: touch, script: spire-first, when: '!saw-spire' }
   - { id: coats-bridge, at: [15, 34], on: search, script: coats-bridge }
   - { id: coats-bridge-b, at: [16, 34], on: search, script: coats-bridge }
   - { id: coats-0, at: [23, 34], on: search, script: coats }

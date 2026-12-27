@@ -1447,21 +1447,21 @@ const ENEMY_SKILLS: readonly Skill[] = [
     name: 'Pass It On',
     target: 'all-foes',
     effects: [{ type: 'blast', amount: 30, perWisdom: 0.45, element: null }],
-    says: '{name} has heard something about you, and is telling everybody!',
+    says: '{name} is telling everybody about you!',
   },
   {
     ...ENEMY,
     id: 'so-they-say',
     name: 'So They Say',
     effects: [{ type: 'strike', power: 1.0, element: null }, { type: 'afflict', status: 'weakened', chance: 0.45 }],
-    says: '{name} says that you are not up to this. It has it from somebody who knows.',
+    says: '{name} says that you are not up to this.',
   },
   {
     ...ENEMY,
     id: 'nearly-home',
     name: 'Nearly Home',
     effects: [{ type: 'strike', power: 1.1, element: null }, { type: 'afflict', status: 'sleep', chance: 0.3 }],
-    says: '{name} opens its door. It smells almost like home in there.',
+    says: '{name} opens its door. It smells of home.',
   },
   {
     ...ENEMY,
@@ -1505,7 +1505,7 @@ const ENEMY_SKILLS: readonly Skill[] = [
     ...ENEMY,
     id: 'is-something',
     name: 'It Is Something',
-    effects: [{ type: 'strike', power: 1.2, element: null }, { type: 'afflict', status: 'exposed', chance: 0.45 }],
+    effects: [{ type: 'strike', power: 1.4, element: null }],
     says: '{name} is something, and it is standing on your foot!',
   },
   {
@@ -1513,14 +1513,14 @@ const ENEMY_SKILLS: readonly Skill[] = [
     id: 'what-was-it',
     name: 'What Was It Again',
     effects: [{ type: 'blast', amount: 40, perWisdom: 0.6, element: null }, { type: 'afflict', status: 'silence', chance: 0.5 }],
-    says: '{name} looks at you, and you forget what you were going to say.',
+    says: '{name} looks at you. What was it you wanted?',
   },
   {
     ...ENEMY,
     id: 'in-brackets',
     name: 'In Brackets',
     effects: [{ type: 'strike', power: 1.15, element: null }, { type: 'afflict', status: 'silence', chance: 0.5 }],
-    says: '{name} closes round somebody (and whatever they say now does not count).',
+    says: '{name} closes round somebody (like this).',
   },
   {
     ...ENEMY,
@@ -1536,14 +1536,14 @@ const ENEMY_SKILLS: readonly Skill[] = [
     name: 'Word for Word',
     target: 'all-foes',
     effects: [{ type: 'blast', amount: 32, perWisdom: 0.45, element: 'storm' }],
-    says: '{name} repeats everything that you have said, only louder!',
+    says: '{name} repeats it all, only louder!',
   },
   {
     ...ENEMY,
     id: 'out-of-context',
     name: 'Out of Context',
     effects: [{ type: 'strike', power: 1.05, element: null }, { type: 'afflict', status: 'weakened', chance: 0.5 }],
-    says: '{name} takes half a sentence of yours, and flies off with it.',
+    says: '{name} takes half a sentence of yours.',
   },
   {
     ...ENEMY,
@@ -1581,7 +1581,7 @@ const ENEMY_SKILLS: readonly Skill[] = [
     id: 'correct-stance',
     name: 'Correct Your Stance',
     effects: [{ type: 'strike', power: 3.6, element: null }],
-    says: '{name} corrects somebody\'s stance, with the flat of his sword. That one is his own, too.',
+    says: '{name} corrects how somebody is standing.',
   },
   {
     ...ENEMY,
@@ -1596,7 +1596,7 @@ const ENEMY_SKILLS: readonly Skill[] = [
     id: 'small-question',
     name: 'A Small Question',
     effects: [{ type: 'strike', power: 2.0, element: null }],
-    says: '{name} asks something very small. It hits you right between the ribs.',
+    says: '{name} asks something small. It goes deep.',
   },
   {
     ...ENEMY,
@@ -1620,14 +1620,14 @@ const ENEMY_SKILLS: readonly Skill[] = [
     name: 'Conclusion',
     target: 'all-foes',
     effects: [{ type: 'strike', power: 2.0, element: 'storm' }],
-    says: '{name} says, "And from that it follows," and the whole sky follows!',
+    says: '{name} says: "It follows." And the sky does!',
   },
   {
     ...ENEMY,
     id: 'chalk-circle',
     name: 'Chalk Circle',
     effects: [{ type: 'strike', power: 1.3, element: null }, { type: 'afflict', status: 'weakened', chance: 0.5 }],
-    says: '{name} draws a circle round somebody, and everything in it gets smaller.',
+    says: '{name} draws a circle round somebody.',
   },
   {
     ...ENEMY,
@@ -1667,7 +1667,7 @@ const ENEMY_SKILLS: readonly Skill[] = [
     name: 'Warm Breath',
     target: 'all-allies',
     effects: [{ type: 'heal', amount: 130, perWisdom: 0 }],
-    says: '{name} breathes on you, very carefully. It is like sitting by the stove.',
+    says: '{name} breathes on you, very carefully.',
   },
   {
     ...ENEMY,
@@ -1675,7 +1675,7 @@ const ENEMY_SKILLS: readonly Skill[] = [
     name: 'Made to Breathe',
     target: 'all-foes',
     effects: [{ type: 'strike', power: 0.7, element: 'fire' }],
-    says: '{name} breathes fire, because it has to. It has shut its eyes!',
+    says: '{name} breathes fire, and shuts its eyes!',
   },
 
   {

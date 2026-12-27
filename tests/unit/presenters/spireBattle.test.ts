@@ -120,6 +120,13 @@ describe('somebody who takes words', () => {
     expect(model.menu?.items.find((item) => item.label === label)?.reason).toBe('The word for that is gone, for one more round.');
   });
 
+  it('can be told from whoever stands next to him', () => {
+    const { model, listen, pick } = start({ foes: ['Rat', 'Thief'] }, { party: strong });
+    pick('guard');
+    listen();
+    expect(model.foes.map(({ ailments }) => ailments.length)).toEqual([0, 1]);
+  });
+
   it('gives them back', () => {
     const { model, session, listen, pick, go } = start({ foes: ['Thief'] }, { party: strong });
     const seen: string[] = [];

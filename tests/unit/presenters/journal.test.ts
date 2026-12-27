@@ -71,17 +71,6 @@ describe('the journal', () => {
     expect(sounds(press(page, 'confirm'))).toEqual(['bump']);
   });
 
-  it('never ends a quest whose end is not written yet', () => {
-    const page = new JournalPage(
-      new Session(
-        { ...content, quests: content.quests.map((quest) => ({ ...quest, done: null })) },
-        makeState(content, { flags: { 'goose-asked': true, 'goose-done': true } }),
-      ),
-    );
-    expect(page.view.corner).toBe('0 of 1 done');
-    expect(rows(page.view)).toEqual([['The goose', undefined]]);
-  });
-
   it('describes the creatures that were beaten, and hides the others', () => {
     const page = open({ beaten: { Rat: 3, Moth: 1 } });
     press(page, 'right');

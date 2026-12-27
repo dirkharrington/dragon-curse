@@ -57,10 +57,13 @@ const GOALS: Readonly<Record<string, (robot: Robot) => void>> = {
       'asked-pass': true,
       'gate-open': true,
       'dawnbrand-whole': true,
+      'beat-morrow': true,
+      'saw-an-ending': true,
     });
     expect(state.party.map(({ id }) => id)).toEqual(['rowan', 'wren', 'osric', 'tamsin']);
-    expect(state.position.mapId).toBe('crater');
-    expect(state.chapter).toBe(6);
+    // Back at the last shrine, as if nothing had happened, so that there is more to do.
+    expect(state.position.mapId).toBe('spire-five');
+    expect(state.chapter).toBe(7);
   },
   secrets: (robot) => {
     const found = [...Object.keys(robot.state.flags), ...potionsLeft(robot)];

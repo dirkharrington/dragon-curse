@@ -444,7 +444,7 @@ export const SECRETS: readonly Secret[] = [
   },
   {
     id: 'oddity-ajar',
-    name: 'When Is a Door Not a Door?',
+    name: 'Not Quite a Door',
     place: 'The Spire',
     about: 'The oldest joke in the tower. Osric is still not over it.',
     found: 'oddity-ajar',
@@ -466,7 +466,7 @@ export const SECRETS: readonly Secret[] = [
   },
   {
     id: 'small-room',
-    name: 'The Room Behind the Wall',
+    name: 'A Room Left Over',
     place: 'The Spire',
     about: 'A bed that is too short, a small coat, and a dragon with too many legs.',
     found: 'found-small-room',

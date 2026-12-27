@@ -19,7 +19,7 @@ export function checkStory(content: GameContent, checks: Checks): void {
   for (const { id, name, from, notes, done } of quests) {
     const where = `quest ${id}`;
     checkText(where, [name, from, ...notes.map(({ text }) => text)].join(' '));
-    checkConditions(where, [...notes.flatMap(({ when }) => when), ...(done ?? [])]);
+    checkConditions(where, [...notes.flatMap(({ when }) => when), ...done]);
   }
   for (const { id, name, place, about, found, clues } of secrets) {
     const where = `secret ${id}`;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Enemy } from '../../../src/core/battle/battle';
-import { newHero, newPiece, xpForLevel } from '../../../src/core/party/hero';
+import { MAX_LEVEL, newHero, newPiece, xpForLevel } from '../../../src/core/party/hero';
 import { Robot } from '../../../tools/play/robot';
 import { follow } from '../../../tools/play/routes';
 import { map, makeContent, makeState } from '../../helpers/world';
@@ -69,6 +69,12 @@ describe('Robot', () => {
     expect(robot.diary.battles).toBeGreaterThan(3);
     expect(robot.diary.rests).toBeGreaterThan(0);
     expect(robot.diary.seconds).toBeGreaterThan(60);
+  });
+
+  it('has nothing left to learn at the highest level', () => {
+    const robot = new Robot(world, makeState(world, { party: [{ ...newHero(world, 'rowan'), xp: xpForLevel(MAX_LEVEL) }] }), 50);
+    robot.train(MAX_LEVEL + 1, 'field');
+    expect(robot.diary.battles).toBe(0);
   });
 
   it('goes to other maps, and comes back to fight', () => {

@@ -14,8 +14,8 @@ export interface Quest {
   readonly from: string;
   /** What to do next. The last one that fits counts, and the quest is known from the first one on. */
   readonly notes: readonly Note[];
-  /** What ends it, or null while its end has not been written yet. */
-  readonly done: readonly Condition[] | null;
+  /** What ends it. */
+  readonly done: readonly Condition[];
 }
 
 /** Something hidden. */
@@ -63,7 +63,7 @@ export interface QuestEntry {
 export function knownQuests(flags: Flags, quests: readonly Quest[]): readonly QuestEntry[] {
   const entries = quests.flatMap((quest): QuestEntry[] => {
     const note = lastNote(flags, quest.notes);
-    return note === null ? [] : [{ quest, isDone: quest.done !== null && meets(flags, quest.done), note }];
+    return note === null ? [] : [{ quest, isDone: meets(flags, quest.done), note }];
   });
   return [...entries.filter(({ isDone }) => !isDone), ...entries.filter(({ isDone }) => isDone)];
 }
