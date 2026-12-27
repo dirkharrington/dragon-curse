@@ -85,5 +85,14 @@ export const TERRAINS: readonly TerrainEntry[] = [
   { id: 'keeper-floor', letter: '4', kind: 'plain', walkable: true },
   { id: 'felt', letter: '8', kind: 'blob', walkable: true },
   { id: 'keeper-wall', letter: '5', kind: 'wall', walkable: false },
+  // The moor, and the Spire on it
+  { id: 'moor', letter: '0', kind: 'plain', walkable: true },
+  { id: 'moor-path', letter: '9', kind: 'blob', walkable: true },
+  { id: 'spire-floor', letter: '$', kind: 'plain', walkable: true },
+  { id: 'spire-rug', letter: '@', kind: 'blob', walkable: true },
+  { id: 'spire-wall', letter: '&', kind: 'wall', walkable: false },
+  // Where somebody has taken the word away
+  { id: 'nothing', letter: '*', kind: 'blob', walkable: false },
+  { id: 'spire-roof', letter: '+', kind: 'plain', walkable: true },
   { id: 'void', letter: ' ', kind: 'plain', walkable: false },
 ];

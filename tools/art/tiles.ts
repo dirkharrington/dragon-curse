@@ -11,6 +11,7 @@ import { DESERT_TILES } from './desertTiles';
 import { ICE_TILES } from './iceTiles';
 import { PEAK_TILES } from './peakTiles';
 import { MINE_TILES } from './mineTiles';
+import { SPIRE_TILES } from './spireTiles';
 import { TEMPLE_TILES } from './templeTiles';
 import { WOOD_TILES } from './woodTiles';
 
@@ -174,6 +175,7 @@ const DRAWINGS: Readonly<Record<string, Drawing>> = {
   ...TEMPLE_TILES,
   ...ICE_TILES,
   ...PEAK_TILES,
+  ...SPIRE_TILES,
   void: still([new Canvas(TILE, TILE).rect(0, 0, TILE, TILE, 'ink')]),
 };
 

@@ -64,8 +64,8 @@ const BOWED: readonly Part[] = [
   { ramp: HORN, balls: limb([33, 80, 18, 2.8], [42, 73, 16, 2], [51, 71, 14, 0.8]), glow: -0.2 },
 ];
 
-/** Cindermaw, the dragon. The iron collar holds the wizard's spell. */
-export function cindermaw(isBowed = false): Canvas {
+/** Cindermaw, the dragon. The iron collar holds the wizard's spell, for as long as there is one. */
+export function cindermaw(isBowed = false, hasRing = true): Canvas {
   const canvas = new Canvas(132, 112);
   const back = new Canvas(132, 112);
   wing(back, [68, 52], [50, 8], [[22, 14], [16, 34], [30, 50]], true);
@@ -92,7 +92,7 @@ export function cindermaw(isBowed = false): Canvas {
     claws(83, 106),
     claws(57, 105),
     // The collar
-    { ramp: IRON, balls: Array.from({ length: 15 }, (_, index) => {
+    { ramp: IRON, balls: Array.from({ length: hasRing ? 15 : 0 }, (_, index) => {
         const t = index / 14;
         if (isBowed) return { x: 43 + t * 14 - Math.sin(t * Math.PI) * 4, y: 57 + t * 24, z: 20 + Math.sin(t * Math.PI) * 6, r: 2.8 };
         return { x: 36 + t * 24, y: 47 + Math.sin(t * Math.PI) * 5 - t * 6, z: 22 + Math.sin(t * Math.PI) * 4, r: 2.9 };
@@ -121,7 +121,7 @@ export function cindermaw(isBowed = false): Canvas {
   // Mouth, teeth, eye and nostril
   if (isBowed) {
     canvas.line(6, 103, 25, 98, 'ink').line(20, 92, 26, 91, 'ink').line(20, 93, 25, 92, 'fire4').rect(5, 97, 2, 1, 'ink');
-    canvas.box(41, 65, 8, 8, 'plum0', 'ink').rect(43, 67, 4, 4, 'plum1');
+    if (hasRing) canvas.box(41, 65, 8, 8, 'plum0', 'ink').rect(43, 67, 4, 4, 'plum1');
   } else {
     canvas.polygon([[14, 32], [33, 30], [34, 34], [18, 37]], 'fire0').line(20, 34, 32, 32, 'fire3').line(22, 35, 31, 33, 'fire4');
     for (const x of [14, 18, 22, 26, 30]) canvas.rect(x, 31, 2, 2, 'stone4').set(x, 33, 'stone4');
@@ -129,7 +129,7 @@ export function cindermaw(isBowed = false): Canvas {
     canvas.rect(28, 20, 5, 3, 'ink').rect(29, 20, 3, 2, 'fire4').set(30, 21, 'ink').line(26, 18, 34, 19, 'ink');
     canvas.rect(13, 25, 2, 1, 'ink').set(15, 24, 'ink');
     // The rune on the collar
-    canvas.box(43, 47, 8, 8, 'plum1', 'ink').rect(45, 49, 4, 4, 'plum2').set(46, 50, 'stone4').set(47, 51, 'stone4');
+    if (hasRing) canvas.box(43, 47, 8, 8, 'plum1', 'ink').rect(45, 49, 4, 4, 'plum2').set(46, 50, 'stone4').set(47, 51, 'stone4');
   }
 
   const front = new Canvas(132, 112);

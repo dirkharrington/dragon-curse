@@ -962,6 +962,27 @@ const LOOKS: Readonly<Record<string, Look>> = {
     apron: ['leaf1', 'leaf2'],
     pieces: ['hood', 'beard'],
   },
+  // The moor, the Spire, and whoever comes down from it
+  pettibone: {
+    hair: ['stone1', 'stone2', 'stone3'],
+    clothes: ['plum0', 'plum1', 'plum2'],
+    trim: 'fire4',
+    trimLight: 'stone4',
+    apron: ['bark2', 'bark4'],
+    pieces: ['headscarf', 'skirt', 'apron'],
+  },
+  perpetua: {
+    hair: ['ink', 'dusk', 'stone0'],
+    clothes: ['stone1', 'stone3', 'stone4'],
+    trim: 'plum1',
+    pieces: ['bun', 'skirt', 'glasses'],
+  },
+  vezarin: {
+    hair: ['stone2', 'stone3', 'stone4'],
+    clothes: ['dusk', 'plum0', 'plum1'],
+    trim: 'fire4',
+    pieces: ['longHair', 'skirt', 'beard'],
+  },
   linde: {
     hair: ['bark3', 'bark4', 'fire4'],
     clothes: ['fire1', 'fire2', 'fire3'],
