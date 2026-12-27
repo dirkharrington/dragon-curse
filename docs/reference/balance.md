@@ -21,7 +21,8 @@ Each number is the share of 1000 fights that were won.
 | Mother Bramble | 16 | Rowan: Dawnbrand +2, Bark Mail +2, Round of Oak +2. Wren: Yew Bow +2, Bark Mail +2, Round of Oak +2. 5 × Potion. 1 × Waking Salts | 82% | 14 | 28% without upgrades, 0% without fire | 100% |
 | The Drowned Keeper | 20 | Rowan: Dawnbrand +2, Seal Coat +2, Whalebone Shield +2. Wren: Briar Bow +2, Seal Coat +2, Round of Oak +2. Osric: Whalebone Staff +2, Bark Mail +2, Round of Oak +2. 5 × Potion. 1 × Waking Salts | 73% | 17 | 43% without upgrades, 41% without an eye on the light | 100% |
 | The Tallow Ghost | 22 | Rowan: Dawnbrand +2, Seal Coat +2, Whalebone Shield +2. Wren: Briar Bow +2, Seal Coat +2, Round of Oak +2. Osric: Whalebone Staff +2, Bark Mail +2, Round of Oak +2. 5 × Potion. 1 × Waking Salts | 73% | 20 | 47% without upgrades, 40% without fire | 100% |
-| Ironmaw | 26 | Rowan: Dawnbrand +3, Pit Coat +3, Oven Door +3. Wren: Crank Bow +3, Seal Coat +3, Whalebone Shield +3. Osric: Pit Crook +3, Pit Coat +3, Whalebone Shield +3. Tamsin: Copper Rod +3, Glassblower's Coat +3, Round of Oak +3. 5 × Potion. 3 × Strong Potion. 2 × Waking Salts | 73% | 11 | 47% without upgrades, 36% without blows that break plates | 97% |
+| Ironmaw | 26 | Rowan: Dawnbrand +3, Pit Coat +3, Oven Door +3. Wren: Crank Bow +3, Seal Coat +3, Whalebone Shield +3. Osric: Pit Crook +3, Pit Coat +3, Whalebone Shield +3. Tamsin: Copper Rod +3, Glassblower's Coat +3, Round of Oak +3. 5 × Potion. 3 × Strong Potion. 2 × Waking Salts | 80% | 10 | 60% without upgrades, 51% without blows that break plates | 98% |
+| Sphinx | 31 | Rowan: Dawnbrand +3, Jackal Plate +3, Sand Buckler +3. Wren: Sirocco Bow +3, Dune Cloak +3, Boiler Plate +3. Osric: Staff of Hours +3, Dune Cloak +3, Boiler Plate +3. Tamsin: Sun Prism +3, Dune Cloak +3, Sand Buckler +3. 6 × Strong Potion. 2 × Waking Salts | 83% | 10 | 56% without upgrades, 26% without the answers | 99% |
 
 ## Wild creatures
 
@@ -105,3 +106,38 @@ For a party that has just arrived, without potions, in 300 fights each. At least
 | mine-deep | 25 | Firedamp, Grumblestone | 100% | 28% | 5.2 |
 | mine-deep | 25 | Runaway, Overtime Mole | 100% | 23% | 4.9 |
 | mine-deep | 25 | Firedamp, Firedamp | 99% | 39% | 3.6 |
+| long-sand | 29 | Sand Skate, Dust Devil | 100% | 32% | 3.0 |
+| long-sand | 29 | Glass Scorpion | 100% | 9% | 2.0 |
+| long-sand | 29 | Sand Skate, Sand Skate | 100% | 20% | 3.3 |
+| long-sand | 29 | Dust Devil, Dust Devil | 100% | 49% | 3.1 |
+| glass-sea | 30 | Glass Scorpion, Dust Devil | 100% | 31% | 3.6 |
+| glass-sea | 30 | Glass Scorpion, Sand Skate | 100% | 22% | 3.9 |
+| glass-sea | 30 | Glass Scorpion, Glass Scorpion | 100% | 25% | 4.4 |
+| qasr-upper | 31 | Hour Scarab, Unravelled | 100% | 26% | 4.9 |
+| qasr-upper | 31 | Unravelled, Unravelled | 100% | 19% | 3.9 |
+| qasr-upper | 31 | Stone Jackal | 100% | 14% | 2.8 |
+| qasr-upper | 31 | Hour Scarab, Hour Scarab | 100% | 30% | 6.8 |
+| qasr-lower | 32 | Stone Jackal, Hour Scarab | 100% | 31% | 5.7 |
+| qasr-lower | 32 | Stone Jackal, Unravelled | 100% | 25% | 4.6 |
+| qasr-lower | 32 | Unravelled, Hour Scarab, Unravelled | 100% | 0% | 1.0 |
+
+## Whole games
+
+The robot also plays the game from beginning to end, on every route here. Each number is the one in
+the middle of 3 games. `npm run playthrough` plays 12 of them, and looks at the defeats as well.
+The minutes are those of somebody who never hesitates.
+
+- **Level** and **Left** are how things stand at the end of the chapter.
+- **Only blows** is the share of rounds in which everybody just strikes, so that "All attack" would do.
+- **Gold earned** and **Spent** leave out what a defeat costs.
+
+| Route | Chapter | Level | Minutes | Battles | Defeats | Only blows | Gold earned | Spent | Left |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| The story and nothing else | 1 | 12 | 59 | 76 | 2 | 83% | 2771 | 1910 | 798 |
+| The story and nothing else | 2 | 18 | 35 | 26 | 0 | 58% | 2628 | 2483 | 715 |
+| The story and nothing else | 3 | 26 | 75 | 62 | 2 | 65% | 6646 | 5376 | 1645 |
+| The story and nothing else | 4 | 33 | 69 | 32 | 1 | 54% | 14060 | 13716 | 2073 |
+| Every secret and every chest | 1 | 12 | 63 | 84 | 0 | 84% | 2974 | 2164 | 923 |
+| Every secret and every chest | 2 | 18 | 36 | 30 | 0 | 67% | 2930 | 2629 | 1061 |
+| Every secret and every chest | 3 | 26 | 58 | 47 | 0 | 71% | 7118 | 6252 | 2056 |
+| Every secret and every chest | 4 | 37 | 130 | 73 | 0 | 70% | 24890 | 25450 | 1208 |

@@ -108,6 +108,10 @@ These make a scene:
 | `music` | Plays another song, or `none`. It lasts until the script ends or the map changes |
 | `shake`, `flash` | Shakes or lights up the screen for a number of milliseconds. Neither happens with gentle effects |
 
+### Levers, mirrors and other things that open a way
+
+Each of them is a spot to search that sets or clears a flag of its own. Everything it changes asks for that flag in `when`: the picture of the lever, the picture of the door, and the spot in the doorway that blocks the way. `mirror-one` in `qasr.yaml` and the map `qasr-upper` show how. If a door depends on several flags, it needs one shut door for every way in which they can fail, because a list in `when` always means "all of these". The robot finds out by itself which lever it needs.
+
 **The first option of every question has to lead on.** The robot that [plays the game](testing.md#the-robot) always takes it.
 
 ## Items and gear
@@ -190,7 +194,7 @@ These belong to the enemy itself, and suit a boss:
 |---|---|
 | `regrowth` | The share of its health that it gets back in every round, unless fire has touched it |
 | `plates` | Armour that comes off. `count` plates, each of which takes `blows` blows and `blocks` a share of the damage. `hastens` says how much of a further turn every lost plate brings. Each stage needs a picture of its own: `ironmaw` for the full number, then `ironmaw-3` down to `ironmaw-0` |
-| `riddles` | Questions in the middle of the fight, `every` so many rounds. Each has a `question`, three `answers`, and the place of the one that is `right`, counted from 0. What the enemy `says` and `gives` itself after a right and a wrong answer stands beside the list |
+| `riddles` | Questions in the middle of the fight, `every` so many rounds. Each has a `question`, three `answers`, and the place of the one that is `right`, counted from 0. What the enemy `says` and `gives` itself after a right and a wrong answer stands beside the list. Let the world teach every answer before the fight, and put the right one in a different place each time |
 | `phases` | States that take turns, such as a lamp that is lit and dark. Each has its own `moves`, its own picture behind the battle, and how much `steel` and `magic` get through. `nears` is said a round before |
 
 The journal lists every creature. An enemy that nobody can beat yet needs `isListed: false`, or the list could never be completed.

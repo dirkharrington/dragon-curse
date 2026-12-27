@@ -1,23 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildContent } from '../../tools/content/build';
-import { costOfChapters, Robot } from '../../tools/play/robot';
-import { follow, ROUTES } from '../../tools/play/routes';
+import { play } from '../../tools/play/journeys';
+import type { Robot } from '../../tools/play/robot';
 
 const content = buildContent();
 
 /** Somebody who takes the time to prepare should hardly ever lose. */
 const MOST_DEFEATS = 3;
-
-const play = (id: string, seed: number): Robot => {
-  const robot = new Robot(content, seed);
-  const route = ROUTES.find((one) => one.id === id);
-  if (route === undefined) {
-    throw new Error(`There is no route "${id}"`);
-  }
-  follow(robot, route);
-  return robot;
-};
 
 /** Whatever goes on and off again, such as a lever. How it stands at the end means nothing. */
 const SWITCHES = new Set(
@@ -67,9 +57,9 @@ const GOALS: Readonly<Record<string, (robot: Robot) => void>> = {
 export function playToTheEnd(route: string, games: readonly number[]): void {
   describe(`the route "${route}"`, () => {
     it.each(games)('leads through the whole game, game %i', (seed) => {
-      const robot = play(route, seed);
+      const robot = play(content, route, seed);
       GOALS[route]?.(robot);
-      for (const { defeats } of costOfChapters(robot.diary)) {
+      for (const { defeats } of robot.chapters) {
         expect(defeats).toBeLessThanOrEqual(MOST_DEFEATS);
       }
     });

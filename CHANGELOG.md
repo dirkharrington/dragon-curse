@@ -2,6 +2,23 @@
 
 Milestones are listed newest first.
 
+## Milestone 5, second half: chapter 4, The Sea of Glass
+
+- The south gate of Dunmarrow opens: a desert to get lost in, a camp under nine palms, a sea of glass, and the Sunken Temple of Qasr below it. Eight new places.
+- A wind that somebody has to call by its name.
+- Mirrors that lead the sunlight down into the temple, and doors that open where it falls.
+- The Sphinx, the seventh boss. She asks riddles in the middle of the fight, and it matters what you answer.
+- Dawnbrand is mended for the second time.
+- Sunsteel, the material for +5. There is enough for four pieces, so you have to choose.
+- Tamsin tells what she has been keeping to herself.
+- Six new wild creatures, eleven new pieces of gear, and the hidden temper Mirage.
+- Fenn has a second reward, for ten Lost Embers.
+- Two side quests and five secrets, so twelve and thirty in all.
+- Three new songs.
+- Changed: all four chapters were weighed again as a whole. There is more to earn in the mines, new gear costs less there and in the desert, fewer creatures wait in the sand, and Ironmaw has a little less health.
+- Fixed: the thorns on the road to the coast could be walked around, and Mother Bramble with them.
+- Saves from chapter 3 and from the mines go on into the desert.
+
 ## Milestone 5, first half: chapter 4, The City That Counts
 
 - The gate of Dunmarrow opens: a white city in the desert where everybody has a number instead of a name, and the mines below it. Twelve new places.

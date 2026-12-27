@@ -44,7 +44,7 @@
 | 36 | Saltwick, far pier | Talk to Captain Tarn. Now the ship is yours. Search the gangway to set sail |
 | 37 | The Grey Sound | Sail south to Dunmarrow, between the red buoys. Gull Skerry lies in the west, Bell Rock in the east |
 | 38 | Dunmarrow, the gate | Wait in the shade until evening, then go in. **Chapter 4** begins |
-| 39 | Dunmarrow, counting house | Talk to Provost Halla. Twenty-three people are missing, and nobody can say who |
+| 39 | Dunmarrow, counting house | Talk to Provost Halla. Twenty-three people are missing, and nobody can say who. She gives you 1,840 gold for bringing them back |
 | 40 | Dunmarrow, glassworks | Talk to Tamsin, and take her along. From now on every shrine asks whether you want to **travel** to another one |
 | 41 | Dunmarrow, Works No. 5 | Buy from the smith, first a shield called Oven Door for everyone. The anvil is there as well |
 | 42 | The Pit Head, outside the east gate | Touch the shrine, and go down |
@@ -55,7 +55,19 @@
 | 47 | Works No. 5 | Go back by shrine, and upgrade everything three times |
 | 48 | The Engine Hall | Beat Ironmaw at about level 26, then take the lift |
 | 49 | Dunmarrow, east gate | Bring the miners home |
-| 50 | Dunmarrow, south gate | The way into the desert opens in the next version |
+| 50 | Dunmarrow, south gate | If the guard will not let you out, read the wall behind Ironmaw first |
+| 51 | The Long Sand | Walk south, and then east to the camp. On the way read the stone in the north-west if you like |
+| 52 | Nine Palms | Talk to Samira on the carpet, and touch the shrine. Buy a Sun Prism for Tamsin from Qadir, then a Dune Cloak for everyone but Rowan |
+| 53 | The Long Sand | Read all three stones. They stand in the north-west (one line), in the south-east (two lines) and in the west (three lines) |
+| 54 | The wall of sand in the south | Put the pieces together in the order of the lines: **Selima** |
+| 55 | The Sea of Glass | Follow the black road to the gate. The first path to the east ends at the Noon Shield, and the last one to the west at a bar of Sunsteel |
+| 56 | The Hall of Hours | Touch the shrine. **Look at every picture on the walls: they hold the answers for later.** The door in the north-west is open already. Behind it lies the Jackal Plate. Then turn the mirror in the middle, and the one in the east. That opens the way down |
+| 57 | The Hall Without Hours | The door in the north-west is open already. Behind it lies the Sirocco Bow. Turn the mirror in the middle and the one in the east for the room in the north, with Sunsteel in it |
+| 58 | The Hall Without Hours | Turn the middle one back. Turn the mirror in the west, go through the door in the south, take the Staff of Hours, and turn the mirror you find there. Now the light goes right across, and the last door opens |
+| 59 | The shrine in the south-east | Travel to Works No. 5, upgrade everything three times, and come back |
+| 60 | The Asking Place | Beat the Sphinx at about level 32 |
+| 61 | The Noon Forge | Lay Dawnbrand on the anvil. **Take the Sunsteel from the shelf in the north-west.** You can work on this anvil as well |
+| 62 | Saltwick | Go up the new stairs, travel to Saltwick, and talk to Captain Tarn. The way to the north opens in the next version |
 
 ## Side quests
 
@@ -70,11 +82,13 @@
 | Number Seven | Talk to Nat at the harbour. Pick up his bottle on Bell Rock, take it to Dov in Dunmarrow, and bring Nat the answer | Three Pearls |
 | Ready or Not | Talk to Juno on the square in Dunmarrow. Bo is in the big jar in the north-west corner, Mab in the cart with the sacks, and the dog Biscuit under the tipped cart at the Pit Head | Knucklebones, a charm |
 | The Twenty-Fourth | Ask Grandfather Tull in Dunmarrow about the empty cage. His canary sits in the gallery where the third cart in Galleries 7 to 14 ends as long as the lever by the kettle has not been pulled. Give her the seed, and take her home | Canary Feather, a charm |
+| What He Comes To | Promise Lulu at the Nine Palms to look for the camel. He lies in the south-west of the Long Sand. Call him **Butterfly**, and go back to Lulu | Camel Bell, a charm |
+| Forty Years in Spring | Talk to Baraka, who is digging in the west of the Long Sand, then to Nour at the Nine Palms, and to Baraka again | Two Sunsteel, and a well where you can rest for nothing |
 | Flowers for Nobody | After Gnawbrand, talk to Elder Maud. Pick the dawnbells in the northern hills of the Vale, lay them on the stone without a name in the Old Barrow, and tell her | Silver Bell, a charm |
 
 ## Secrets
 
-The Journal counts 50, which is how many the finished game will have. Twenty-five of them can be found now.
+The Journal counts 50, which is how many the finished game will have. Thirty of them can be found now.
 
 | Secret | Where | Clue |
 |---|---|---|
@@ -103,8 +117,13 @@ The Journal counts 50, which is how many the finished game will have. Twenty-fiv
 | The Kettle Nobody Lit | The kettle in Gallery Thirteen | The best tea in the south |
 | Behind the Water | Below Gallery 14, reach in behind the spring. It holds the recipe for the temper Wellspring | The smith of Works No. 5, if you ask for secrets |
 | The Fourth Letter | After the fight, search Ironmaw, and take the letter | What burned in her fire |
+| Under the Tongue | In the north of the Long Sand, search the ribs that have no skull | The lizards all sleep beside them |
+| The Tenth Palm | The palms in the north-east of the Long Sand step back when you come from the front. Go round the dunes to the north of them, and come from behind | Lulu counts the palms every evening |
+| The Other Smith | In the Hall of Hours, let the light fall into the hole: leave the mirror in the middle as you found it, and turn the one in the west. The door with the moon opens. It holds the recipe for the temper Mirage | "I open when the light falls on nothing" |
+| Ten Past Four | In the Hall Without Hours, search the sundial in the room in the north | It has a shadow, and there is no light |
+| The Fifth Letter | After the fight, search the Sphinx, and take the letter | What glowed on her forehead |
 
-Fenn in Aldercrest collects Lost Embers. **Five at once earn you the Ember Brooch**, a charm. There are eleven so far. Ten will be worth something, too, in the next version.
+Fenn in Aldercrest collects Lost Embers. **Five at once earn you the Ember Brooch**, a charm, and **five more his waistcoat**, which anyone can wear. There are thirteen so far.
 
 ## Bosses
 
@@ -169,6 +188,29 @@ She wears four plates, and while they are on, hardly anything gets through. **So
 With every plate she gets lighter. When the third one is off, she acts twice in a round, so do not begin the rest with everyone half healthy.
 
 Every fourth round her fire goes white, and in the round after that she runs into everyone. Defend with all four. Hot steam goes through armour: Osric's shelter helps.
+
+### The Sphinx
+
+| | |
+|---|---|
+| **Where** | The Asking Place, at the bottom of the temple |
+| **Ready at** | Level 31. Rowan with Dawnbrand and the Jackal Plate, Wren with the Sirocco Bow, Osric with the Staff of Hours, Tamsin with a Sun Prism, the last three in Dune Cloaks, everything upgraded three times. Six Strong Potions and two Waking Salts |
+| **Resists** | Fire and storm |
+
+Every three rounds she asks a riddle, and waits until you have answered. **After a right answer every blow does half as much again for two rounds**, so save your best skills for then. A wrong one makes her strike harder for three rounds. All the answers are on the walls of the temple:
+
+| She says | Answer |
+|---|---|
+| The first thing that you were ever given | Your name |
+| It follows the king himself | His shadow |
+| Feed it, and it lives | Fire |
+| It has no hands | The wind |
+| You give it away, and then you have to keep it | A promise |
+| Say what it is called, and it is gone | Silence |
+| It was sand, and it was fire | Glass |
+| The more you take away from it | A hole |
+
+Every fourth round she lifts a paw, and in the round after that it comes down on everyone. Defend with all four. When she spreads her wings, the wind goes straight through armour, so do not let anyone go into a round with less than half of their health.
 
 ### The Tallow Ghost
 

@@ -4,7 +4,7 @@ import { complaints, FIGHTS, weigh } from './play/trials';
 
 const content = buildContent();
 const balance = weigh(content, FIGHTS);
-const lines = balancePage(content, balance).split('\n');
+const lines = balancePage(content, balance, []).split('\n');
 console.log(lines.filter((line) => /^(#|\|)/.test(line)).join('\n'));
 
 const problems = complaints(balance);

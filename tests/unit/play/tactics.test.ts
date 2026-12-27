@@ -5,7 +5,7 @@ import type { Skill } from '../../../src/core/battle/effects';
 import type { TemperId } from '../../../src/core/forge/tempers';
 import { newPiece } from '../../../src/core/party/hero';
 import type { GameState } from '../../../src/core/state/state';
-import { careFor, dressing, forging, needsRest, ordersFor, replyTo, shopping } from '../../../tools/play/tactics';
+import { careFor, dressing, forging, isPlain, needsRest, ordersFor, replyTo, shopping } from '../../../tools/play/tactics';
 import { battleWith, hero } from '../../helpers/battle';
 import { makeContent, makeState } from '../../helpers/world';
 
@@ -320,6 +320,21 @@ describe('ordersFor', () => {
   });
 });
 
+describe('isPlain', () => {
+  const party = [hero(content, 'rowan'), { ...hero(content, 'wren'), hp: 0 }];
+  const state = makeState(content, { party });
+
+  it('is a round in which everybody who stands just strikes', () => {
+    expect(isPlain(state, [HIT, GUARD] as never)).toBe(true);
+    expect(isPlain(state, [BREAK, HIT] as never)).toBe(false);
+    expect(isPlain(state, [GUARD, HIT] as never)).toBe(false);
+  });
+
+  it('takes somebody who can strike', () => {
+    expect(isPlain(state, [])).toBe(false);
+  });
+});
+
 describe('replyTo', () => {
   const riddles: Enemy['riddles'] = {
     every: 2,
@@ -469,6 +484,8 @@ describe('shopping', () => {
     expect(buying({ gold: 55 }, ['emberwake'])).toBeNull();
     expect(buying({ gold: 55, party }, ['emberwake'])).toMatchObject({ itemId: 'emberwake' });
     expect(buying({ gold: 55, party, bag: { emberwake: 1 } }, ['emberwake'])).toBeNull();
+    const four = [...party, hero(content, 'wren'), hero(content, 'wren')];
+    expect(buying({ gold: 55, party: four, bag: { emberwake: 1 } }, ['emberwake'])).not.toBeNull();
   });
 
   it('buys what the next step at the forge still lacks', () => {

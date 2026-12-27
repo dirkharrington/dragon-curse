@@ -35,6 +35,8 @@ Wild creatures turn up in cellars, caves and open country. You are safe on a roa
 
 **When an enemy wears plates, take them off.** Behind them hardly anything gets through. Every blow wears one down, lightning twice as fast, and a Hammer Blow takes one off at once. But something heavy gets faster with every plate it loses.
 
+**When an enemy asks you something, think.** It waits for as long as you like. A right answer leaves it open to your blows for two rounds, a wrong one makes it stronger for a while. Whoever has looked at the walls on the way there knows the answers.
+
 Some creatures cannot stand fire, frost or storm, and some hardly notice them. The game says so when you try.
 
 | Status | What it does |
@@ -86,7 +88,7 @@ Gear matters more than a level or two. If a boss keeps beating you, visit a shop
 
 The first forge you can use is in the capital. Later Brannoc lets you work at his as well. Both do the same.
 
-- **Upgrade** takes gold and materials, from +0 to +5. Every level adds 8% to what a piece does, and at least 2 points. The last level needs a material that only turns up in a later chapter.
+- **Upgrade** takes gold and materials, from +0 to +5. Every level adds 8% to what a piece does, and at least 2 points. The last level needs a material that is rare. There is not enough of it for everything, so choose well.
 - **At +5 a piece bears Rowan's mark**, and does something it could not do before. Weapons, armour, shields and charms each have a mark of their own. The forge says which before you pay.
 - **Temper** gives a piece from +3 on something of its own, such as a blade that burns. A piece holds one temper. A new one replaces the old one.
 - **Materials** come from creatures, from chests, from the scrap crate in the capital, and from other smiths. The Journal says what a creature drops once you have beaten it.

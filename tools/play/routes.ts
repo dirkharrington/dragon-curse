@@ -26,6 +26,15 @@ export interface Route {
 
 const visit = (...ids: readonly string[]): readonly Stop[] => ids.map((id) => ({ visit: id }));
 
+/**
+ * Buys material from Idris and has it worked in. One round is one level for each piece,
+ * so whoever has the money stays for a few.
+ */
+const forgeWithIdris: readonly Stop[] = Array.from({ length: 3 }, () => [
+  { visit: 'idris', answer: 1 },
+  { visit: 'idris' },
+]).flat();
+
 /** Every way through the game that has to work. */
 export const ROUTES: readonly Route[] = [
   {
@@ -69,16 +78,21 @@ export const ROUTES: readonly Route[] = [
       { train: 24, on: 'mine-one' },
       ...visit('ada', 'mine-shrine', 'mine-scrap', 'miners-anvil', 'timber'),
       { train: 26, on: 'mine-deep' },
-      { visit: 'idris', answer: 1 },
-      ...visit('idris', 'mine-shrine', 'oske-beam', 'ironmaw', 'lift-up', 'coming-home-1', 'sand-gate'),
+      { travel: 'pit-head' },
+      ...visit('nima'),
+      ...forgeWithIdris,
+      { travel: 'mine-two' },
+      ...visit('oske-beam', 'ironmaw', 'lift-up'),
+      // On the way back to a bed or a shop it may have brought them home already.
+      { until: 'miners-home', stops: visit('coming-home-1') },
+      ...visit('sand-gate'),
       // The Sea of Glass
       ...visit('first-sand-34', 'samira', 'qadir', 'oasis-shrine', 'stone-two', 'stone-one', 'stone-three'),
       ...visit('storm-3', 'new-glass-1', 'qasr-shrine', 'qasr-down', 'deep-shrine'),
-      { train: 34, on: 'qasr-lower' },
+      { train: 32, on: 'qasr-lower' },
       { travel: 'oasis' },
       ...visit('qadir', 'oasis-shrine'),
-      { visit: 'idris', answer: 1 },
-      ...visit('idris'),
+      ...forgeWithIdris,
       { travel: 'qasr-lower' },
       ...visit('sphinx-2', 'noon-anvil-1', 'noon-way-out'),
       { travel: 'saltwick' },
@@ -157,9 +171,14 @@ export const ROUTES: readonly Route[] = [
       ...visit('bassett', 'mine-scrap', 'miners-anvil', 'deep-chest-west', 'hatty', 'mine-spring', 'timber'),
       ...visit('deep-chest-spring', 'deep-chest-north', 'oske-beam', 'deep-chest-hall', 'mine-shrine'),
       { train: 26, on: 'mine-deep' },
-      ...visit('tull'),
-      { visit: 'idris', answer: 1 },
-      ...visit('idris', 'mine-shrine', 'ironmaw', 'ironmaw-rest-0', 'lift-up', 'coming-home-1', 'sand-gate'),
+      { travel: 'pit-head' },
+      ...visit('tull', 'nima'),
+      ...forgeWithIdris,
+      { travel: 'mine-two' },
+      ...visit('ironmaw', 'ironmaw-rest-0', 'lift-up'),
+      // On the way back to a bed or a shop it may have brought them home already.
+      { until: 'miners-home', stops: visit('coming-home-1') },
+      ...visit('sand-gate'),
       // The Sea of Glass
       ...visit('first-sand-34', 'stone-one', 'mirage-1', 'tenth-palm', 'nobody', 'ribs-2'),
       ...visit('lulu', 'samira', 'nour', 'qadir', 'oasis-chest', 'oasis-shrine', 'desert-chest-one', 'skull-1'),
@@ -173,10 +192,9 @@ export const ROUTES: readonly Route[] = [
       { train: 30, on: 'qasr-lower' },
       { travel: 'oasis' },
       ...visit('samira', 'qadir', 'oasis-shrine'),
-      { visit: 'idris', answer: 1 },
-      ...visit('idris'),
+      ...forgeWithIdris,
       { travel: 'qasr-lower' },
-      ...visit('sphinx-2', 'sphinx-2', 'noon-anvil-1', 'smiths-shelf', 'noon-way-out'),
+      ...visit('sphinx-2', 'sphinx-2', 'noon-anvil-1', 'smiths-shelf', 'noon-anvil-1', 'noon-way-out'),
       { travel: 'aldercrest' },
       ...visit('fenn'),
       { travel: 'saltwick' },

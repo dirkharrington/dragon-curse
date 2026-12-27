@@ -219,7 +219,7 @@ export const ZONES: readonly Zone[] = [
   },
   {
     id: 'long-sand',
-    steps: [22, 34],
+    steps: [28, 42],
     background: 'long-sand',
     groups: [
       { weight: 3, foes: ['sand-skate', 'dust-devil'] },
@@ -230,7 +230,7 @@ export const ZONES: readonly Zone[] = [
   },
   {
     id: 'glass-sea',
-    steps: [20, 32],
+    steps: [26, 40],
     background: 'glass-sea',
     groups: [
       { weight: 3, foes: ['glass-scorpion', 'dust-devil'] },
@@ -240,7 +240,7 @@ export const ZONES: readonly Zone[] = [
   },
   {
     id: 'qasr-upper',
-    steps: [20, 32],
+    steps: [26, 40],
     background: 'temple',
     groups: [
       { weight: 3, foes: ['hour-scarab', 'unravelled'] },
@@ -251,7 +251,7 @@ export const ZONES: readonly Zone[] = [
   },
   {
     id: 'qasr-lower',
-    steps: [20, 32],
+    steps: [26, 40],
     background: 'temple',
     groups: [
       { weight: 3, foes: ['stone-jackal', 'hour-scarab'] },

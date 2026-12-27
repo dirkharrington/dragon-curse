@@ -114,6 +114,22 @@ describe('Robot', () => {
     expect(robot.state.flags).toEqual({ won: true });
   });
 
+  it('gets stronger when trying again does not help', () => {
+    const Boss = { ...world.enemies['Boss'], hp: 150 } as Enemy;
+    const hard = { ...world, enemies: { ...world.enemies, Boss } };
+    const robot = new Robot(hard, 1);
+    robot.train(2, 'field');
+    // This one has the same start, but nobody has told it where to train.
+    const stubborn = new Robot(hard, robot.state);
+    const { battles, defeats } = robot.diary;
+    robot.visit('rats-nest');
+    stubborn.visit('rats-nest');
+    expect(stubborn.diary.defeats).toBeGreaterThan(2);
+    expect(robot.diary.defeats - defeats).toBeLessThan(stubborn.diary.defeats);
+    // It fought something else in between.
+    expect(robot.diary.battles - battles).toBeGreaterThan(robot.diary.defeats - defeats + 1);
+  });
+
   it('goes shopping after a defeat, before it tries again', () => {
     const robot = new Robot(world, 1);
     robot.train(3, 'field');
@@ -341,6 +357,43 @@ bed:
     expect(robot.diary.defeats).toBeGreaterThan(0);
     expect(robot.state.party[0]?.gear.weapon).toEqual(newPiece('sword'));
     expect(robot.state).toMatchObject({ flags: { won: true }, position: { mapId: 'field' } });
+  });
+
+  it('keeps accounts for every chapter', () => {
+    const story = `
+book:
+  - gold: 50
+  - chapter: 2
+`;
+    const field = world.maps['field'];
+    const page = { ...field?.spots[0], id: 'page', x: 1, y: 2, on: 'search', script: 'book', when: [] };
+    const told = {
+      ...world,
+      maps: { ...world.maps, field: { ...field, zones: {}, spots: [...(field?.spots ?? []), page] } as never },
+      scripts: { ...world.scripts, ...parseScripts('story.yaml', story) },
+      chapters: { ...world.chapters, 2: 'More Rats' },
+    };
+    const robot = new Robot(told, 1);
+    const { gold } = robot.state;
+    robot.visit('page');
+    robot.visit('trader');
+    const [first, second] = robot.chapters;
+    expect(first).toMatchObject({ earned: 50, spent: 0, gold: gold + 50, level: 1, battles: 0 });
+    expect(second).toMatchObject({ earned: 0, gold: robot.state.gold, level: 1, rounds: 0 });
+    expect(second?.spent).toBe(gold + 50 - robot.state.gold);
+    expect(second?.spent).toBeGreaterThan(0);
+  });
+
+  it('counts its rounds, and does not take a defeat for something it has bought', () => {
+    const robot = new Robot(world, 1);
+    const { gold } = robot.state;
+    robot.train(3, 'field');
+    const { battles, defeats, rounds, plainRounds, earned, spent } = robot.diary;
+    expect(rounds).toBeGreaterThan(battles);
+    expect(plainRounds).toBeGreaterThan(0);
+    expect(plainRounds).toBeLessThanOrEqual(rounds);
+    expect(defeats).toBeGreaterThan(0);
+    expect(gold + earned - spent).toBeGreaterThan(robot.state.gold);
   });
 
   it('gives up when it gets nowhere', () => {

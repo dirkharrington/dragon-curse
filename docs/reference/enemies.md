@@ -37,11 +37,18 @@ Everything that fights back. **Bosses are listed too**, so this page spoils who 
 | Timber Shark | Whoever builds a raft out there should ask first whose back it is. | 240 | 108 | 36 | 26 | weak to storm | Attack, Circle | 155 | 130 | `timber-shark` |
 | The Drowned Keeper (boss) | Josiah Vane, who kept the light for forty years, and then kept everybody from it. | 1400 | 185 | 44 | 24 |  | Call the Tide, Attack, Boathook, Cold Hands, Undertow | 900 | 800 | `drowned-keeper` |
 | The Tallow Ghost (boss) | A hundred years of candle ends that nobody ever let burn down. | 1800 | 150 | 36 | 26 | weak to fire, resists frost | Breathe In, Attack, Every Wick, Wax Over, Burn Low | 800 | 900 | `tallow-ghost` |
-| Lamp Bug | It ate a miner's lamp once, and has been very pleased with itself ever since. | 120 | 104 | 26 | 34 | weak to frost, resists fire | Attack, Light Snack | 85 | 60 | `lamp-bug` |
-| Grumblestone | Three hundred years in one place, and then somebody takes a pickaxe to it. | 230 | 116 | 62 | 8 | weak to frost, resists storm | Attack, Grumble | 140 | 105 | `grumblestone` |
-| Overtime Mole | Nobody has told him that the shift is over. Nobody has dared. | 175 | 118 | 34 | 28 | weak to storm | Attack, Dig In | 110 | 90 | `overtime-mole` |
-| Runaway | It slipped its brake one evening, and found out that it liked that. | 205 | 122 | 50 | 40 | weak to storm, resists fire | Attack, Pick Up Speed | 140 | 110 | `runaway` |
-| Firedamp | Miners call it by its first name, very quietly, and leave the room. | 150 | 100 | 12 | 24 | resists fire, weak to frost | Bad Air, Going Off | 130 | 80 | `firedamp` |
-| Tallyman | Lost tags add up. This is what they come to. | 260 | 128 | 44 | 30 | weak to storm | Attack, Strike Off, One, Two | 190 | 190 | `tallyman` |
-| Ironmaw (boss) | The digging engine of Dunmarrow. For nineteen years she was the best-loved colleague of the whole shift. | 2500 | 202 | 48 | 26 | weak to storm, resists fire | Stoke the Fire, Attack, Teeth of Iron, Hot Steam | 1500 | 1600 | `ironmaw` |
+| Lamp Bug | It ate a miner's lamp once, and has been very pleased with itself ever since. | 120 | 104 | 26 | 34 | weak to frost, resists fire | Attack, Light Snack | 85 | 80 | `lamp-bug` |
+| Grumblestone | Three hundred years in one place, and then somebody takes a pickaxe to it. | 230 | 116 | 62 | 8 | weak to frost, resists storm | Attack, Grumble | 140 | 140 | `grumblestone` |
+| Overtime Mole | Nobody has told him that the shift is over. Nobody has dared. | 175 | 118 | 34 | 28 | weak to storm | Attack, Dig In | 110 | 120 | `overtime-mole` |
+| Runaway | It slipped its brake one evening, and found out that it liked that. | 205 | 122 | 50 | 40 | weak to storm, resists fire | Attack, Pick Up Speed | 140 | 145 | `runaway` |
+| Firedamp | Miners call it by its first name, very quietly, and leave the room. | 150 | 100 | 12 | 24 | resists fire, weak to frost | Bad Air, Going Off | 130 | 125 | `firedamp` |
+| Tallyman | Lost tags add up. This is what they come to. | 260 | 128 | 44 | 30 | weak to storm | Attack, Strike Off, One, Two | 190 | 245 | `tallyman` |
+| Ironmaw (boss) | The digging engine of Dunmarrow. For nineteen years she was the best-loved colleague of the whole shift. | 2220 | 199 | 48 | 26 | weak to storm, resists fire | Stoke the Fire, Attack, Teeth of Iron, Hot Steam | 1500 | 1600 | `ironmaw` |
+| Sand Skate | When the sea went away, it stayed. It has never regretted it, and never understood it either. | 215 | 136 | 44 | 46 | weak to storm | Attack, Throw Sand | 90 | 115 | `sand-skate` |
+| Glass Scorpion | One can see what it has eaten, and what it thinks of you. | 235 | 144 | 76 | 30 | weak to frost, resists storm | Attack, See Through You | 115 | 140 | `glass-scorpion` |
+| Dust Devil | A small wind that has picked up a hat, a letter and an opinion. | 170 | 112 | 16 | 60 | weak to frost, resists storm | Round and Round, Word Snatcher | 85 | 95 | `dust-devil` |
+| Hour Scarab | It pushes an hour along in front of it. It might be yours. | 250 | 134 | 92 | 18 | weak to storm, resists fire | Attack, Turn the Glass | 115 | 150 | `hour-scarab` |
+| Stone Jackal | It was told to guard a door. The door is gone. Nobody has told it that. | 320 | 152 | 72 | 42 | weak to frost, resists fire | Attack, On Duty | 145 | 170 | `stone-jackal` |
+| Unravelled | He was wrapped up for a very long journey. Now he is looking for the end of himself. | 260 | 138 | 36 | 26 | weak to fire | Attack, Loose End | 120 | 150 | `unravelled` |
+| Sphinx (boss) | She has asked every traveller something for two thousand years. Then somebody asked her. | 3350 | 398 | 58 | 36 | resists fire, resists storm | Raise a Paw, Attack, Long Look, Both Wings | 1500 | 2000 | `sphinx` |
 | Cindermaw (boss) | A dragon with an iron ring around its neck. It sings one note, over and over, and it is always the same wrong one. | 9000 | 90 | 400 | 60 | resists fire | Draw Breath, Tail Sweep, Attack | 0 | 0 | `cindermaw` |

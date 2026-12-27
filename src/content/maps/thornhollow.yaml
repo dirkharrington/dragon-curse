@@ -77,6 +77,9 @@ place:
   - { prop: note-post, at: [18, 14] }
   - { prop: thorns, at: [40, 16], when: '!names-back' }
   - { prop: thorns, at: [40, 17], when: '!names-back' }
+  # Whoever got past before these two grew here has to be able to come back.
+  - { prop: thorns, at: [40, 15], when: ['!names-back', '!chapter-three'] }
+  - { prop: thorns, at: [40, 18], when: ['!names-back', '!chapter-three'] }
   - { prop: chest, at: [36, 11], when: '!thornhollow-chest' }
   - { prop: chest-open, at: [36, 11], when: thornhollow-chest }
 people:
@@ -104,6 +107,8 @@ spots:
   - { id: locked-hut, at: [32, 22], on: search, script: locked-hut }
   - { id: east-thorns, at: [40, 16], on: search, script: east-thorns, when: '!names-back' }
   - { id: east-thorns-below, at: [40, 17], on: search, script: east-thorns, when: '!names-back' }
+  - { id: east-thorns-left, at: [40, 15], on: search, script: east-thorns, when: ['!names-back', '!chapter-three'] }
+  - { id: east-thorns-right, at: [40, 18], on: search, script: east-thorns, when: ['!names-back', '!chapter-three'] }
   - { id: home-at-last-15, at: [5, 15], on: touch, script: home-at-last, when: '!saw-thornhollow' }
   - { id: home-at-last-16, at: [5, 16], on: touch, script: home-at-last, when: '!saw-thornhollow' }
   - { id: home-at-last-17, at: [5, 17], on: touch, script: home-at-last, when: '!saw-thornhollow' }

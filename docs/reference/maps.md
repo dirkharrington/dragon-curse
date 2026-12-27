@@ -13,11 +13,13 @@ Every area, with its size in tiles.
 | Bell Rock | 27 x 22 | 0 | The Grey Sound | `bell-rock` |
 | The Candle Store | 17 x 9 | 0 | The Keeper's Rooms | `candle-store` |
 | The Counting House | 15 x 10 | 2 | Dunmarrow | `counting-house` |
+| The Long Sand | 68 x 58 | 3 | Dunmarrow, Nine Palms, The Sea of Glass | `desert` |
 | The Mole of Dunmarrow | 30 x 20 | 2 | Dunmarrow, The Grey Sound | `dunmarrow-mole` |
-| Dunmarrow | 46 x 40 | 18 | The Mole of Dunmarrow, The Pit Head, The Counting House, The Glassworks, Number Nine, Works No. 5, Tull's House | `dunmarrow` |
+| Dunmarrow | 46 x 40 | 18 | The Long Sand, The Mole of Dunmarrow, The Pit Head, The Counting House, The Glassworks, Number Nine, Works No. 5, Tull's House | `dunmarrow` |
 | The House of Embers | 11 x 9 | 1 | Aldercrest | `ember-house` |
 | The Last Gallery | 26 x 22 | 6 | Below the Galleries | `engine-hall` |
 | Gallery 13 | 13 x 10 | 0 | Galleries 7 to 14 | `gallery-thirteen` |
+| The Sea of Glass | 50 x 54 | 0 | The Long Sand, The Hall of Hours | `glass-dunes` |
 | The Glassworks | 15 x 10 | 1 | Dunmarrow | `glass-works` |
 | The Great Hall | 22 x 20 | 10 | Aldercrest, The Castle Library, The Undercroft | `great-hall` |
 | The Grey Coast | 60 x 32 | 0 | Thornhollow, Saltwick | `grey-coast` |
@@ -44,18 +46,24 @@ Every area, with its size in tiles.
 | Galleries 1 to 6 | 38 x 30 | 2 | The Pit Head, Galleries 7 to 14 | `mine-one` |
 | Galleries 7 to 14 | 44 x 35 | 2 | Galleries 1 to 6, Below the Galleries, Gallery 13 | `mine-two` |
 | Number Nine | 14 x 10 | 1 | Dunmarrow | `ninth-house` |
+| The Noon Forge | 23 x 19 | 0 | The Asking Place | `noon-forge` |
 | The Hollow Oak | 30 x 24 | 0 | Inside the Hollow Oak, The Shifting Paths | `oak-clearing` |
 | Among the Roots | 30 x 29 | 0 | Inside the Hollow Oak | `oak-roots` |
+| Nine Palms | 38 x 28 | 5 | The Long Sand | `oasis` |
 | The Old Barrow | 28 x 23 | 0 | Mill Cellars, The Nest | `old-barrow` |
 | The Shifting Paths | 26 x 18 | 0 | The Shifting Paths, The Hollow Oak | `paths-brook` |
 | The Shifting Paths | 26 x 18 | 0 | The Shifting Paths, Where Lost Things Go | `paths-flowers` |
 | The Shifting Paths | 26 x 18 | 0 | Thornhollow, The Shifting Paths | `paths-stones` |
 | The Pit Head | 32 x 24 | 4 | Dunmarrow, Galleries 1 to 6 | `pit-head` |
+| The Hall Without Hours | 44 x 39 | 0 | The Asking Place | `qasr-lower` |
+| The Hall of Hours | 42 x 37 | 0 | The Sea of Glass | `qasr-upper` |
 | The Royal Forge | 14 x 9 | 1 | Aldercrest | `royal-forge` |
 | Saltwick | 54 x 40 | 8 | The Grey Coast, Keeper's Head, The Sailors' Infirmary, The Harbour Office, The Low Tide, Thora's Slip | `saltwick` |
 | The Sleeping Lion | 14 x 9 | 1 | Aldercrest | `sleeping-lion` |
 | Thora's Slip | 14 x 10 | 1 | Saltwick | `slip` |
 | Hearthmere Smithy | 13 x 9 | 1 | Hearthmere | `smithy` |
+| The Asking Place | 27 x 22 | 0 | The Hall Without Hours, The Noon Forge | `sphinx-hall` |
+| The Tenth Palm | 20 x 15 | 1 | The Long Sand | `tenth-palm` |
 | The Hot Place | 13 x 9 | 1 | Thornhollow | `thornhollow-forge` |
 | The Place with the Beds | 14 x 9 | 1 | Thornhollow | `thornhollow-inn` |
 | Thornhollow | 44 x 30 | 6 | The Grey Coast, Thornwood, The Shifting Paths, The Place with the Beds, The Hot Place, Sorrel's House | `thornhollow` |

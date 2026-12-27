@@ -86,5 +86,13 @@ Everyone who can speak.
 | Hatty Coe | A miner. Sings, so that the dark knows where she is. | `hatty` |
 | Old Bassett | A miner. Was going to retire on Tuesday. | `bassett` |
 | Little Oske | A miner. Seven feet of him, more or less. | `oske` |
+| Samira | Sang the way through the Long Sand for sixty years. One verse is missing. | `samira` |
+| Qadir | Trades in everything that has crossed the desert, and some of it more than once. | `qadir` |
+| Bes | Cooks for the caravan. It is lentils. | `bes` |
+| Lulu | Qadir's daughter. Knows what the camels are really called. | `lulu` |
+| Baraka | Has been digging a well for his wife for forty years. She has not been asked. | `baraka` |
+| Nour | Baraka's wife. Was thirsty once. | `nour` |
+| Somebody | Lives under a palm that is not there. Only to be met from behind. | `nobody` |
+| The Sphinx | Lies in front of a door in Qasr, and asks. Two thousand years, and never the same traveller twice. | `null` |
 | Mother Bramble | The oldest tree in Thornwood. Every name in the village was whispered to her first. | `null` |
 | Vezarin | A wizard with very good manners. So far, only a voice. | `null` |

@@ -21,18 +21,22 @@ Everything the party can carry. Shops pay half the price.
 | Knight's Mace | Gear | For people who find swords too subtle. Slows you down. | weapon: attack +25, agility +-3 | 420 | `knights-mace` |
 | Broken Dawnbrand | Gear | Half a blade. It has cut a dragon, and it knows that. | weapon: attack +12 | - | `dawnbrand-broken` |
 | Dawnbrand | Gear | Mended once, not yet whole. It hums when something is about to lie. | weapon: attack +28, wisdom +3 | - | `dawnbrand` |
+| Dawnbrand at Noon | Gear | Mended twice. There is a line of light along the edge, and it does not mind clouds. | weapon: attack +46, wisdom +6 | - | `dawnbrand-noon` |
 | Hunter's Bow | Gear | Ash and patience. There are seventeen notches, and none of them is a rabbit. | weapon: attack +21 | 280 | `hunters-bow` |
 | Yew Bow | Gear | As tall as whoever draws it. It creaks as if it wanted to say something. | weapon: attack +29 | 420 | `yew-bow` |
 | Briar Bow | Gear | It was not carved. It grew like this, and it still puts out leaves in spring. | weapon: attack +34, wisdom +3 | 620 | `briar-bow` |
 | Gullfeather Bow | Gear | Light, white, and always hungry. The arrows come back wet. | weapon: attack +42, agility +4 | 880 | `gullfeather-bow` |
-| Crank Bow | Gear | It draws itself, if you turn the handle. Wren does not talk to it. | weapon: attack +50 | 1250 | `crank-bow` |
+| Crank Bow | Gear | It draws itself, if you turn the handle. Wren does not talk to it. | weapon: attack +50 | 980 | `crank-bow` |
+| Sirocco Bow | Gear | Horn, sinew and hot air. The arrows arrive a little before they are shot. | weapon: attack +62, agility +3 | 1700 | `sirocco-bow` |
 | Driftwood Staff | Gear | The sea worked on it for years, and then gave it to somebody who would look after it. | weapon: attack +18, wisdom +6 | 320 | `driftwood-staff` |
 | Whalebone Staff | Gear | If you put your ear to it, you can hear somebody singing, a long way down. | weapon: attack +24, wisdom +14 | 640 | `whalebone-staff` |
 | Lamplighter's Pole | Gear | It has lit every lamp in Saltwick. The flame at the end has never quite gone out. | weapon: attack +30, wisdom +22 | 980 | `lamplighters-pole` |
-| Pit Crook | Gear | For pulling people out of places. It has a notch for every one of them. | weapon: attack +37, wisdom +28 | 1250 | `pit-crook` |
+| Pit Crook | Gear | For pulling people out of places. It has a notch for every one of them. | weapon: attack +37, wisdom +28 | 980 | `pit-crook` |
+| Staff of Hours | Gear | Twelve rings, one for every hour. The one for lunch is worn quite thin. | weapon: attack +45, wisdom +37 | 1700 | `hour-staff` |
 | Glass Rod | Gear | Hollow, and as long as an arm. Something in it would like to get out. | weapon: attack +22, wisdom +18 | 720 | `glass-rod` |
-| Copper Rod | Gear | Lightning takes the shortest way. This is the shortest way. | weapon: attack +28, wisdom +27 | 1250 | `copper-rod` |
+| Copper Rod | Gear | Lightning takes the shortest way. This is the shortest way. | weapon: attack +28, wisdom +27 | 980 | `copper-rod` |
 | Bottled Storm | Gear | The cork is wired down. If you shake it, it shakes you. | weapon: attack +34, wisdom +35 | 1700 | `bottled-storm` |
+| Sun Prism | Gear | White goes in, and all the others come out. | weapon: attack +42, wisdom +44 | 1800 | `sun-prism` |
 | Leather Apron | Gear | Has stopped a thousand sparks and one angry goat. | armour: defence +3 | 10 | `leather-apron` |
 | Padded Coat | Gear | Wool, linen and more wool. Warm in summer, sadly. | armour: defence +8 | 70 | `padded-coat` |
 | Chain Shirt | Gear | Eleven thousand rings. Somebody counted, and then lay down. | armour: defence +14 | 260 | `chain-shirt` |
@@ -41,15 +45,21 @@ Everything the party can carry. Shops pay half the price.
 | Bark Mail | Gear | Grown in one piece, over nine winters. Birds take an interest in it. | armour: defence +25 | 450 | `bark-mail` |
 | Seal Coat | Gear | A present from a seal, who had grown out of it. Water runs off, and so do most knives. | armour: defence +31 | 680 | `seal-coat` |
 | Glassblower's Coat | Gear | Stiff with old heat. The burns on the sleeves are in alphabetical order. | armour: defence +27, agility +2 | 520 | `glassblowers-coat` |
-| Pit Coat | Gear | Boiled leather and brass buttons. It stands up by itself when nobody is in it. | armour: defence +37 | 980 | `pit-coat` |
+| Pit Coat | Gear | Boiled leather and brass buttons. It stands up by itself when nobody is in it. | armour: defence +37 | 760 | `pit-coat` |
 | Tag Mail | Gear | Four hundred brass numbers, sewn together. Somebody had had enough. | armour: defence +43 | 1350 | `tag-mail` |
+| Dune Cloak | Gear | Lie down in it, and you are a dune. Camels have been known to complain. | armour: defence +49, agility +4 | 1250 | `dune-cloak` |
+| Windbound Robe | Gear | Sewn by a woman who did not trust anybody. The wind lets it have its way. | armour: defence +47, agility +9 | 1650 | `windbound-robe` |
+| Jackal Plate | Gear | Black stone, thin as a leaf, and on duty for two thousand years. | armour: defence +56 | 1900 | `jackal-plate` |
+| Fenn's Waistcoat | Gear | He wore it for thirty years, just in case. Pockets for twenty embers. | armour: defence +52, wisdom +8 | - | `fenns-waistcoat` |
 | Pot Lid | Gear | A lid from a very large pot. Rings when it is hit. | shield: defence +3 | 16 | `pot-lid` |
 | Oak Shield | Gear | Oak planks with an iron rim. Heavier than it looks. | shield: defence +7 | 60 | `oak-shield` |
 | Kite Shield | Gear | Named after the bird. It has never flown, but people behind it have. | shield: defence +12 | 240 | `kite-shield` |
 | Round of Oak | Gear | One slice of a very old tree. You can count how long it has stood its ground. | shield: defence +16 | 360 | `round-of-oak` |
 | Whalebone Shield | Gear | One shoulder blade. The rest of the whale is said to have been against it. | shield: defence +21 | 540 | `whalebone-shield` |
-| Oven Door | Gear | From the bakery. It has kept the heat in, and now it keeps other things out. | shield: defence +25 | 780 | `oven-door` |
+| Oven Door | Gear | From the bakery. It has kept the heat in, and now it keeps other things out. | shield: defence +25 | 620 | `oven-door` |
 | Boiler Plate | Gear | A piece of Ironmaw. She would have wanted it to be useful. | shield: defence +30 | 1100 | `boiler-plate` |
+| Sand Buckler | Gear | It weighs very little until somebody hits it. | shield: defence +34, agility +2 | 1050 | `sand-buckler` |
+| Noon Shield | Gear | Polished like a mirror. It shows attackers what they look like just then. | shield: defence +38 | 1500 | `noon-shield` |
 | Silver Bell | Gear | It gives one clear note. A dragonkeeper once wore it on her belt. | charm: maxMp +12, wisdom +6 | 200 | `silver-bell` |
 | Lucky Horseshoe | Gear | The horse was very fast. Some of that is left. | charm: agility +6 | 90 | `lucky-horseshoe` |
 | Plaited Ring | Gear | Bark and red thread, made by hands that did not know what for. | charm: defence +6, agility +4 | 260 | `plaited-ring` |
@@ -57,6 +67,8 @@ Everything the party can carry. Shops pay half the price.
 | Lantern of the Rock | Gear | As small as a walnut. Whoever had the night watch wore it round the neck. | charm: maxMp +18, wisdom +9 | 460 | `lantern-of-the-rock` |
 | Canary Feather | Gear | Yellow, and lighter than a word. Whoever wears it knows when to leave. | charm: agility +9, maxMp +14 | 620 | `canary-feather` |
 | Knucklebones | Gear | Five of them, won fairly. The rules take longer to explain than the game. | charm: attack +11, agility +4 | 620 | `knucklebones` |
+| Camel Bell | Gear | If you ring it, nobody comes. You feel better all the same. | charm: defence +12, maxMp +16 | 740 | `camel-bell` |
+| Date Stone | Gear | In the right light, it is not there. Neither are you. | charm: agility +14, attack +6 | 800 | `date-stone` |
 | Ember Brooch | Gear | Room for one ember. It is empty, and it is warm all the same. | charm: attack +8, maxMp +10 | - | `ember-brooch` |
 | Iron Scrap | Material | Bent nails and half a hinge. A smith sees a sword in it. | Up to 99 | 12 | `iron-scrap` |
 | Sharp Fang | Material | Ground to powder, it gives steel its bite. | Up to 99 | 24 | `sharp-fang` |

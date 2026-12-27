@@ -115,7 +115,7 @@ export const BOSS_TRIALS: readonly BossTrial[] = [
   },
   {
     id: 'sphinx',
-    ready: { level: 32, party: IN_THE_DESERT, forged: 3, bag: { 'strong-potion': 6, 'waking-salts': 2 } },
+    ready: { level: 31, party: IN_THE_DESERT, forged: 3, bag: { 'strong-potion': 6, 'waking-salts': 2 } },
     without: [
       { what: 'upgrades', changes: { forged: 0 } },
       { what: 'the answers', changes: { isGuessing: true } },

@@ -3,8 +3,8 @@ import { join } from 'node:path';
 
 import { writeSave } from '../src/core/save/save';
 import { buildContent } from './content/build';
-import { Robot } from './play/robot';
-import { follow, ROUTES } from './play/routes';
+import { play } from './play/journeys';
+import { ROUTES } from './play/routes';
 
 // Plays every route and keeps where it ended, so that later versions of the
 // game can prove that they still open the saves of this one.
@@ -25,8 +25,7 @@ if (version === undefined) {
       process.exitCode = 1;
       continue;
     }
-    const robot = new Robot(content, 1);
-    follow(robot, route);
+    const robot = play(content, route.id, 1);
     const seconds = Math.round(robot.diary.seconds);
     writeFileSync(path, `${writeSave({ state: robot.state, seconds, savedAt: 0 })}\n`);
     console.log(`Kept ${path}`);

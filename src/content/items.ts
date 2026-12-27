@@ -194,7 +194,7 @@ const GEARS: readonly Gear[] = [
     slot: 'weapon',
     wearers: ['wren'],
     bonus: { attack: 50 },
-    price: 1250,
+    price: 980,
   },
   {
     ...GEAR,
@@ -244,7 +244,7 @@ const GEARS: readonly Gear[] = [
     slot: 'weapon',
     wearers: ['osric'],
     bonus: { attack: 37, wisdom: 28 },
-    price: 1250,
+    price: 980,
   },
   {
     ...GEAR,
@@ -274,7 +274,7 @@ const GEARS: readonly Gear[] = [
     slot: 'weapon',
     wearers: ['tamsin'],
     bonus: { attack: 28, wisdom: 27 },
-    price: 1250,
+    price: 980,
   },
   {
     ...GEAR,
@@ -294,7 +294,7 @@ const GEARS: readonly Gear[] = [
     slot: 'weapon',
     wearers: ['tamsin'],
     bonus: { attack: 42, wisdom: 44 },
-    price: 2100,
+    price: 1800,
   },
   {
     ...GEAR,
@@ -375,7 +375,7 @@ const GEARS: readonly Gear[] = [
     description: 'Boiled leather and brass buttons. It stands up by itself when nobody is in it.',
     slot: 'armour',
     bonus: { defence: 37 },
-    price: 980,
+    price: 760,
   },
   {
     ...GEAR,
@@ -393,7 +393,7 @@ const GEARS: readonly Gear[] = [
     description: 'Lie down in it, and you are a dune. Camels have been known to complain.',
     slot: 'armour',
     bonus: { defence: 49, agility: 4 },
-    price: 1500,
+    price: 1250,
   },
   {
     ...GEAR,
@@ -474,7 +474,7 @@ const GEARS: readonly Gear[] = [
     description: 'From the bakery. It has kept the heat in, and now it keeps other things out.',
     slot: 'shield',
     bonus: { defence: 25 },
-    price: 780,
+    price: 620,
   },
   {
     ...GEAR,
@@ -492,7 +492,7 @@ const GEARS: readonly Gear[] = [
     description: 'It weighs very little until somebody hits it.',
     slot: 'shield',
     bonus: { defence: 34, agility: 2 },
-    price: 1250,
+    price: 1050,
   },
   {
     ...GEAR,

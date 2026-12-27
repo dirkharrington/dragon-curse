@@ -330,6 +330,8 @@ halla:
       - Number 1: "A gentleman on his way through. He saw how tired I was. He said that nobody grieves for a number."
       - Number 1: "And it's true. Twenty-three is what I can carry."
       - Osric shuts his book, and leaves a finger in it.
+      - Number 1: "The city puts down eighty gold for everyone who comes back up. I've counted it out already. I had to do something with my hands."
+      - gold: 1840
       - Number 1: "Only one person still goes down there, because of the lamps. Number 212, in the glassworks, on the other side of the street. Tell her that I said she's to be sensible."
       - set: met-halla
     else:

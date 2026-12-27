@@ -2,11 +2,44 @@ import { GEAR_SLOTS } from '../../src/core/party/hero';
 import type { Content } from '../../src/core/state/state';
 import { lookup } from '../../src/core/state/lookup';
 import type { Trial, Wardrobe } from '../play/balance';
+import { GAMES, middles, type Journey } from '../play/journeys';
 import { FIGHTS, percent, TARGETS, type Balance } from '../play/trials';
 import { page, table } from './markdown';
 
-/** The report as a page of the documentation. */
-export function balancePage(content: Content, { bosses, wild }: Balance): string {
+/** What each chapter was like in the middle of all games, with a line for every chapter of every route. */
+export const journeyTable = (journeys: readonly Journey[]): string =>
+  table(
+    ['Route', 'Chapter', 'Level', 'Minutes', 'Battles', 'Defeats', 'Only blows', 'Gold earned', 'Spent', 'Left'],
+    middles(journeys).flatMap(({ route, chapters }) =>
+      chapters.map((note, index) => [
+        route,
+        ...[index + 1, note.level, Math.round(note.seconds / 60), note.battles, note.defeats].map(String),
+        percent(note.plainRounds / Math.max(note.rounds, 1)),
+        ...[note.earned, note.spent, note.gold].map(String),
+      ]),
+    ),
+  );
+
+const wholeGames = (journeys: readonly Journey[]): string => `
+
+## Whole games
+
+The robot also plays the game from beginning to end, on every route here. Each number is the one in
+the middle of ${GAMES.docs} games. \`npm run playthrough\` plays ${GAMES.all} of them, and looks at the defeats as well.
+The minutes are those of somebody who never hesitates.
+
+- **Level** and **Left** are how things stand at the end of the chapter.
+- **Only blows** is the share of rounds in which everybody just strikes, so that "All attack" would do.
+- **Gold earned** and **Spent** leave out what a defeat costs.
+
+${journeyTable(journeys)}`;
+
+/** The report as a page of the documentation. The part about whole games needs some that have been played. */
+export function balancePage(
+  content: Content,
+  { bosses, wild }: Balance,
+  journeys: readonly Journey[],
+): string {
   const nameOfItem = (id: string): string => lookup(content.items, id, 'item').name;
   const nameOfEnemy = (id: string): string => lookup(content.enemies, id, 'enemy').name;
   const { boss, gearIsWorth, strong, extraLevels, wild: calm } = TARGETS;
@@ -67,6 +100,6 @@ ${table(
     percent(seen.hurt),
     seen.rounds.toFixed(1),
   ]),
-)}`,
+)}${journeys.length === 0 ? '' : wholeGames(journeys)}`,
   );
 }

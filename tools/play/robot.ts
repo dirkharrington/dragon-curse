@@ -14,35 +14,39 @@ import { isTravelOpen, travelPlaces } from '../../src/core/world/travel';
 import type { GameContent } from '../../src/content/types';
 import { beatOf } from '../../src/game/presenters/battleWords';
 import { beatMs } from '../../src/game/presenters/settings';
-import { careFor, dressing, forging, needsRest, replyTo, shopping } from './tactics';
+import { careFor, dressing, forging, isPlain, needsRest, replyTo, shopping } from './tactics';
 import { findWay, nearestErrand, switchTowards, type Errand, type Place } from './way';
 
-/** What happened on the way through the game. */
-export interface Diary {
-  steps: number;
-  battles: number;
-  defeats: number;
-  rests: number;
-  /** About how long a person would have needed who never hesitates. */
-  seconds: number;
-  /** How things stood at the end of each chapter so far. */
-  readonly chapters: ChapterNote[];
-}
-
-/** What a chapter has cost. */
-export interface ChapterNote {
+/** What is counted on the way, all of it from the beginning of the game. */
+interface Tally {
+  readonly battles: number;
   readonly defeats: number;
+  /** How many rounds of battle there were. */
+  readonly rounds: number;
+  /** In how many of them everybody just struck. */
+  readonly plainRounds: number;
+  /** Gold found, won, and paid for what was sold. What a defeat costs is in neither of the two. */
+  readonly earned: number;
+  readonly spent: number;
+  /** About how long a person would have needed who never hesitates. */
   readonly seconds: number;
 }
 
-/** What each chapter has cost on its own, the one that is still being played included. */
-export const costOfChapters = ({ chapters, defeats, seconds }: Diary): readonly ChapterNote[] => {
-  const ends = [{ defeats: 0, seconds: 0 }, ...chapters, { defeats, seconds }];
-  return ends.slice(1).map((end, index) => {
-    const start = ends[index] as ChapterNote;
-    return { defeats: end.defeats - start.defeats, seconds: end.seconds - start.seconds };
-  });
+const NOTHING: Tally = { battles: 0, defeats: 0, rounds: 0, plainRounds: 0, earned: 0, spent: 0, seconds: 0 };
+
+/** What happened on the way through the game. */
+export type Diary = { -readonly [Count in keyof Tally]: number } & {
+  steps: number;
+  rests: number;
+  /** How things stood at the end of each chapter so far. */
+  readonly chapters: ChapterNote[];
 };
+
+/** What a chapter has cost, and what the party looked like at the end of it. */
+export interface ChapterNote extends Tally {
+  readonly level: number;
+  readonly gold: number;
+}
 
 /** Which answer to give: its number, counted from 0, or what it should lead to. */
 type Answer = number | ((line: Instruction) => boolean);
@@ -51,6 +55,8 @@ type Answer = number | ((line: Instruction) => boolean);
 const TIME = { step: 0.16, door: 0.5, page: 0.6, letter: 1 / 25, order: 2.5, press: 1.2 } as const;
 /** It goes by shrine if that saves more steps than this. */
 const SHORTCUT = 60;
+/** After so many defeats on the way to one thing it gets stronger before it tries again. */
+const TRIES = 2;
 /** More of anything than this means that the robot is going round in circles. */
 const PATIENCE = 60_000;
 
@@ -60,7 +66,7 @@ const PATIENCE = 60_000;
  * every question is the one that leads on, so it gives that one unless told otherwise.
  */
 export class Robot {
-  readonly diary: Diary = { steps: 0, battles: 0, defeats: 0, rests: 0, seconds: 0, chapters: [] };
+  readonly diary: Diary = { ...NOTHING, steps: 0, rests: 0, chapters: [] };
   #state: GameState;
   /** Whether it is on its way to a bed or a shop, and must not look for another one. */
   #isRetreating = false;
@@ -70,6 +76,8 @@ export class Robot {
   #journey: Extract<Command, { type: 'travel' }> | null = null;
   /** Whether it has been told once that shrines lead to each other. */
   #knowsShrines = false;
+  /** Where it was last sent to get stronger. */
+  #trainingGround: string | null = null;
 
   constructor(
     private readonly content: GameContent,
@@ -93,6 +101,19 @@ export class Robot {
   /** The level of the hero in front. */
   get level(): number {
     return levelAt(leaderOf(this.#state).xp);
+  }
+
+  /** What each chapter has cost on its own, the one that is still being played included. */
+  get chapters(): readonly ChapterNote[] {
+    const ends = [...this.diary.chapters, this.#standing()];
+    return ends.map((end, index) => {
+      const start = ends[index - 1] ?? NOTHING;
+      const costs = Object.keys(NOTHING).map((key) => {
+        const count = key as keyof Tally;
+        return [count, end[count] - start[count]] as const;
+      });
+      return { ...end, ...Object.fromEntries(costs) };
+    });
   }
 
   /**
@@ -131,6 +152,7 @@ export class Robot {
 
   /** Fights on a map until the hero in front has reached a level. */
   train(level: number, mapId: string): void {
+    this.#trainingGround = mapId;
     while (this.level < level) {
       const { position } = this.#state;
       const to = position.mapId === mapId ? this.#prowl(position) : undefined;
@@ -149,17 +171,32 @@ export class Robot {
       throw new Error(`The robot is stuck on ${position.mapId} at ${position.x},${position.y}`);
     }
     const { state, events } = perform(this.content, this.#state, command);
+    const change = state.gold - this.#state.gold;
     this.#state = state;
+    if (change > 0) {
+      this.diary.earned += change;
+    } else if (!events.some(({ type }) => type === 'battleLost')) {
+      this.diary.spent -= change;
+    }
     this.#note(events);
     return events;
   }
 
   /**
    * Walks to an errand and does it, and first works whatever opens the way to it. Starts
-   * again if something carries it off. Tells whether there was any way at all.
+   * again if something carries it off, and gets stronger if that happens too often. Tells
+   * whether there was any way at all.
    */
   #go(find: (state: GameState) => Errand | null, answer: Answer = 0): boolean {
+    let { defeats: known } = this.diary;
     for (;;) {
+      const isFedUp = this.diary.defeats - known >= TRIES && !this.#isRetreating;
+      if (isFedUp && this.#trainingGround !== null) {
+        known = this.diary.defeats;
+        this.train(this.level + 1, this.#trainingGround);
+        // That has filled the purse as well.
+        this.#restock();
+      }
       const errand = find(this.#state);
       const next =
         errand ?? switchTowards(this.content, this.#state, (state) => find(state) !== null);
@@ -329,7 +366,10 @@ export class Robot {
     const { battle, script } = this.#state;
     if (battle !== null) {
       const reply = replyTo(this.content, this.#state);
-      this.diary.seconds += TIME.order * (reply.type === 'fight' ? reply.orders.length : 1);
+      const orders = reply.type === 'fight' ? reply.orders : [];
+      this.diary.seconds += TIME.order * Math.max(orders.length, 1);
+      this.diary.rounds += Math.sign(orders.length);
+      this.diary.plainRounds += Number(isPlain(this.#state, orders));
       return reply;
     }
     const shop = openShop(this.content, this.#state);
@@ -366,6 +406,13 @@ export class Robot {
     return { type: 'choose', option: Math.max(option, 0) };
   }
 
+  /** How things stand right now. */
+  #standing(): ChapterNote {
+    const { battles, defeats, rounds, plainRounds, earned, spent, seconds } = this.diary;
+    const { gold } = this.#state;
+    return { battles, defeats, rounds, plainRounds, earned, spent, seconds, level: this.level, gold };
+  }
+
   #note(events: readonly GameEvent[]): void {
     const { diary } = this;
     for (const event of events) {
@@ -391,7 +438,7 @@ export class Robot {
           diary.defeats += 1;
           break;
         case 'chapterBegan':
-          diary.chapters.push({ defeats: diary.defeats, seconds: diary.seconds });
+          diary.chapters.push(this.#standing());
           break;
         default:
           break;

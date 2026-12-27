@@ -107,11 +107,12 @@ describe('the report', () => {
   });
 
   it('becomes a page', () => {
-    const page = balancePage(content, weigh(content, { boss: 5, wild: 5 }));
+    const page = balancePage(content, weigh(content, { boss: 5, wild: 5 }), []);
     expect(page).toContain('| Gnawbrand | 6 | Iron Sword, Padded Coat, Oak Shield, 5 × Minor Potion |');
     expect(page).toContain('| Sir Halvard | 10 | Steel Sword +1, Chain Shirt +1, Kite Shield +1, 5');
     expect(page).toMatch(/\d+% without upgrades/);
     expect(page).toContain('| mill-cellar | 2 | Cellar Rat, Cellar Rat |');
+    expect(page).not.toContain('Whole games');
     const pair = {
       level: 9,
       party: { rowan: { weapon: 'iron-sword' }, ghost: { charm: 'silver-bell' } },
@@ -120,7 +121,7 @@ describe('the report', () => {
     };
     const known = { ...content, heroes: { ...content.heroes, ghost: { ...content.heroes['rowan'], name: 'Ghost' } } };
     const { bosses, wild } = weigh(content, { boss: 1, wild: 1 });
-    const page2 = balancePage(known as typeof content, { bosses: bosses.map((boss) => ({ ...boss, ready: pair })), wild });
+    const page2 = balancePage(known as typeof content, { bosses: bosses.map((boss) => ({ ...boss, ready: pair })), wild }, []);
     expect(page2).toContain('| 9 | Rowan: Iron Sword +1. Ghost: Silver Bell +1. 2 × Potion |');
   });
 

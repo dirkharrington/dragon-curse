@@ -77,12 +77,24 @@ Rowan, a blacksmith's apprentice of eighteen, carries a sword to the castle for 
 | Ada, Jem, Wim, Marrick, Hatty, Bassett, Oske | To go home | That there is a Gallery 13 |
 | Bettany Crow | Nobody to be hurt, the engine included | That she no longer knew her own name |
 | Ironmaw | Her Sunday off | Nothing. She is an engine, and did not know that it was them |
+| Samira, the singer of the way | To sing it again | That she gave the name of the wind away herself. She was tired |
+| Baraka and Nour | He a well that is good enough, she a drink of water | That she only said it because she was thirsty. That was forty years ago |
+| Lulu | Everyone to call the camel what he is called | That she promised him not to tell |
+| Qadir and Bes | Customers, and somebody who likes lentils | That they are partly to blame for the camel |
+| Somebody, at the tenth palm | To be come upon from behind | He would tell you if he knew |
+| The Sphinx | To find the end of a question, or somebody who takes it away again | That she liked the girl with the lamp |
 
 **What Vezarin did there.** He showed the Provost how much quicker a city runs with numbers, and he was right. "Nobody grieves for a number," he said, and nobody did: when twenty-three people did not come up again, the counting house wrote down 23. He had put the letter E into the fire of the engine, to see whether something works harder if you make it angry. She dug for seven days, down to a wall that was built two thousand years before the mine. That was what he wanted: the wall names the temple in the desert, where the sunsteel is.
 
 **What the party does about it.** Osric asks for the names, one by one, and then reads them out. The last one is missing from his list, and the Provost has to say it herself.
 
-**Tamsin** says things too quickly and then nothing at all. She knows how Vezarin thinks, and lets it slip more often as the chapter goes on. Nobody asks. She tells them in the desert.
+**In the desert** the caravans find their way by singing it, so everything out there has a name: every well, every dune, and the wind. Vezarin drank tea with Samira and offered to carry the name of the wind for her, because it was so heavy. Since then the wind has been going round and round, looking for whoever used to call it. Her grandmother had cut the name into three stones, so that nobody could ever lose all of it. Rowan says it: **Selima**. It is his first word that day, and the wind lies down. This is the end of the whole story in small. Something that rages is called by its name, and stops.
+
+**What the dragon did there.** Vezarin had it burn a road through the desert, so as not to get sand in his shoes. In the temple he told it to melt the anvil of the First Smith. It breathed all the way round, and never once in the middle. So a will of its own is still left in it, and Vezarin does not know. Nobody says so out loud. Rowan and the others only see a very even ring of soot.
+
+**The Sphinx** was asked two things. "What would a dragon be, if you took away its name?" She could not answer that, and has not slept since. This spring he came back and put the letter L on her forehead, so that she would go on looking. The other question was easy: where is it so cold that a fire goes to sleep? Behind Frostgate. That is where the trail goes on.
+
+**Tamsin** says things too quickly and then nothing at all. She knows how Vezarin thinks, and lets it slip more often as the chapter goes on. Nobody asks. At the Noon Forge she tells them. She was his pupil, and held the lamp for him when he questioned the Sphinx four years ago. He looked so happy while the Sphinx was suffering that she left him that night. She has not said what he asked. "Ask me in Frostgate. I've got a room there. I've still got the key."
 
 ## What has happened before
 
@@ -90,9 +102,10 @@ Rowan, a blacksmith's apprentice of eighteen, carries a sword to the castle for 
 2. **Seventy years ago** the dragon Aurelis crossed the valley, singing. Maud was six.
 3. **Fifty years ago** Sefa, Maud's elder sister, was the last of the dragonkeepers. She taught a clever boy called Vezarin too much. When he used it, the village scratched her name from her stone.
 4. **Thirty years ago** Vezarin asked his question at court. King Aldric, young and new to the crown, banished him instead of asking how he knew the answer.
-5. **This spring** Vezarin took the name of Aurelis and called what was left Cindermaw.
+5. **Four years ago** he asked the Sphinx the same question. His pupil Tamsin held the lamp, and left him that night.
+6. **This spring** Vezarin took the name of Aurelis and called what was left Cindermaw.
 
-The name has seven letters, and so there are seven fragments: A, U, R, E, L, I, S. The A was on Gnawbrand, the U in Mother Bramble, the R in the lamp of Saltwick, the E in the fire of Ironmaw.
+The name has seven letters, and so there are seven fragments: A, U, R, E, L, I, S. The A was on Gnawbrand, the U in Mother Bramble, the R in the lamp of Saltwick, the E in the fire of Ironmaw, the L on the forehead of the Sphinx.
 
 ## Chapter by chapter
 
@@ -101,7 +114,7 @@ The name has seven letters, and so there are seven fragments: A, U, R, E, L, I, 
 | 1 | Hearthmere, Aldercrest | The king is cursed, Dawnbrand breaks and is mended for the first time | The blade has a name. So had the dragon |
 | 2 | Thornhollow | The forest forgets its paths. Wren joins | Somebody is stealing names |
 | 3 | Saltwick | The lighthouse is dark. Osric joins, and the party earns a ship | The brands are letters of one word |
-| 4 | Dunmarrow, the Sea of Glass | A city has given up its names. Tamsin joins. Sunsteel for the sword | Vezarin does all this to find something out. Tamsin was his pupil |
+| 4 | Dunmarrow, the Sea of Glass | A city has given up its names. Tamsin joins. Sunsteel for the sword | Vezarin does all this to find something out. Tamsin was his pupil. The dragon can still disobey |
 | 5 | Frostgate | Ice that slows the curse | Why Tamsin left him |
 | 6 | Ashen Peak | The dragon is fought, and spared | It has been singing one wrong note, over and over, trying to remember |
 | 7 | The Wizard's Spire | Morrow, then Vezarin | What the question was |

@@ -634,7 +634,7 @@ export const ENEMIES: readonly Enemy[] = [
     wisdom: 34,
     elements: { frost: 1.5, fire: 0.5 },
     xp: 85,
-    gold: 60,
+    gold: 80,
     drop: { itemId: 'ember-glass', chance: 1 / 5 },
     moves: [
       { skillId: ATTACK, weight: 2 },
@@ -653,7 +653,7 @@ export const ENEMIES: readonly Enemy[] = [
     elements: { frost: 1.5, storm: 0.5 },
     immune: ['poison', 'burn'],
     xp: 140,
-    gold: 105,
+    gold: 140,
     drop: { itemId: 'old-steel', chance: 1 / 4 },
     moves: [
       { skillId: ATTACK, weight: 3 },
@@ -671,7 +671,7 @@ export const ENEMIES: readonly Enemy[] = [
     agility: 28,
     elements: { storm: 1.5 },
     xp: 110,
-    gold: 90,
+    gold: 120,
     drop: { itemId: 'sharp-fang', chance: 1 / 4 },
     moves: [
       { skillId: ATTACK, weight: 3 },
@@ -690,7 +690,7 @@ export const ENEMIES: readonly Enemy[] = [
     elements: { storm: 1.5, fire: 0.5 },
     immune: ['poison', 'sleep'],
     xp: 140,
-    gold: 110,
+    gold: 145,
     drop: { itemId: 'iron-scrap', chance: 1 / 2 },
     moves: [
       { skillId: ATTACK, weight: 2 },
@@ -710,7 +710,7 @@ export const ENEMIES: readonly Enemy[] = [
     elements: { fire: 0.5, frost: 1.5 },
     immune: ['poison', 'burn', 'stun'],
     xp: 130,
-    gold: 80,
+    gold: 125,
     drop: { itemId: 'storm-glass', chance: 1 / 4 },
     moves: [
       { skillId: 'bad-air', weight: 3 },
@@ -729,7 +729,7 @@ export const ENEMIES: readonly Enemy[] = [
     elements: { storm: 1.5 },
     immune: ['poison', 'silence'],
     xp: 190,
-    gold: 190,
+    gold: 245,
     drop: { itemId: 'heartwood', chance: 1 / 4 },
     moves: [
       { skillId: ATTACK, weight: 2 },
@@ -742,8 +742,8 @@ export const ENEMIES: readonly Enemy[] = [
     id: 'ironmaw',
     name: 'Ironmaw',
     about: 'The digging engine of Dunmarrow. For nineteen years she was the best-loved colleague of the whole shift.',
-    hp: 2500,
-    attack: 202,
+    hp: 2220,
+    attack: 199,
     defence: 48,
     agility: 26,
     wisdom: 40,
@@ -757,7 +757,7 @@ export const ENEMIES: readonly Enemy[] = [
       { skillId: 'teeth-of-iron', weight: 2 },
       { skillId: 'hot-steam', weight: 1 },
     ],
-    plates: { count: 4, blows: 8, blocks: 0.22, hastens: 0.34 },
+    plates: { count: 4, blows: 8, blocks: 0.24, hastens: 0.34 },
     isBoss: true,
   },
 
@@ -772,7 +772,7 @@ export const ENEMIES: readonly Enemy[] = [
     defence: 44,
     agility: 46,
     elements: { storm: 1.5 },
-    xp: 80,
+    xp: 90,
     gold: 115,
     drop: { itemId: 'sharp-fang', chance: 1 / 4 },
     moves: [
@@ -791,7 +791,7 @@ export const ENEMIES: readonly Enemy[] = [
     agility: 30,
     elements: { frost: 1.5, storm: 0.5 },
     immune: ['poison', 'burn'],
-    xp: 100,
+    xp: 115,
     gold: 140,
     drop: { itemId: 'frost-glass', chance: 1 / 4 },
     moves: [
@@ -811,7 +811,7 @@ export const ENEMIES: readonly Enemy[] = [
     wisdom: 52,
     elements: { frost: 1.5, storm: 0.5 },
     immune: ['poison', 'burn', 'stun'],
-    xp: 75,
+    xp: 85,
     gold: 95,
     drop: { itemId: 'storm-glass', chance: 1 / 4 },
     moves: [
@@ -830,7 +830,7 @@ export const ENEMIES: readonly Enemy[] = [
     agility: 18,
     elements: { storm: 1.5, fire: 0.5 },
     immune: ['poison', 'sleep'],
-    xp: 100,
+    xp: 115,
     gold: 150,
     drop: { itemId: 'old-steel', chance: 1 / 3 },
     moves: [
@@ -849,7 +849,7 @@ export const ENEMIES: readonly Enemy[] = [
     agility: 42,
     elements: { frost: 1.5, fire: 0.5 },
     immune: ['poison', 'sleep', 'burn'],
-    xp: 125,
+    xp: 145,
     gold: 170,
     drop: { itemId: 'heartwood', chance: 1 / 4 },
     moves: [
@@ -868,7 +868,7 @@ export const ENEMIES: readonly Enemy[] = [
     agility: 26,
     elements: { fire: 1.5 },
     immune: ['poison', 'sleep'],
-    xp: 105,
+    xp: 120,
     gold: 150,
     drop: { itemId: 'salve', chance: 1 / 3 },
     moves: [
@@ -881,15 +881,15 @@ export const ENEMIES: readonly Enemy[] = [
     id: 'sphinx',
     name: 'Sphinx',
     about: 'She has asked every traveller something for two thousand years. Then somebody asked her.',
-    hp: 3500,
-    attack: 400,
+    hp: 3350,
+    attack: 398,
     defence: 58,
     agility: 36,
     wisdom: 106,
     elements: { fire: 0.5, storm: 0.5 },
     immune: ['sleep', 'stun', 'silence', 'poison'],
     xp: 1500,
-    gold: 2400,
+    gold: 2000,
     moves: [
       { skillId: 'raise-a-paw', weight: 0, every: 4 },
       { skillId: ATTACK, weight: 3 },

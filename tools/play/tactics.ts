@@ -364,6 +364,12 @@ export function replyTo(content: Content, state: GameState, isGuessing = false):
   return { type: 'answer', option: isGuessing ? (right + hp) % answers.length : right };
 }
 
+/** Whether everybody who can do anything just strikes, so that "All attack" would do. */
+export function isPlain({ party }: GameState, orders: readonly Order[]): boolean {
+  const given = orders.filter((_order, index) => (party[index]?.hp ?? 0) > 0);
+  return given.length > 0 && given.every((order) => order.type === 'skill' && order.skillId === ATTACK);
+}
+
 const heals = ({ type }: Skill['effects'][number]): boolean => type === 'heal';
 
 const wakes = (effects: Skill['effects']): boolean => effects.some(({ type }) => type === 'revive');
@@ -493,7 +499,8 @@ export function shopping(content: Content, state: GameState, shop: Shop): Comman
   }
   const potions = goods.filter((item): item is Potion => item.kind === 'potion');
   const waker = potions.find(({ effects }) => wakes(effects));
-  if (waker !== undefined && state.party.length > 1 && countOf(state.bag, waker.id) === 0) {
+  // One for every two heroes, so that there is none for somebody who is alone.
+  if (waker !== undefined && countOf(state.bag, waker.id) < Math.floor(state.party.length / 2)) {
     return { type: 'buy', itemId: waker.id, count: 1 };
   }
   const healers = potions.filter(({ effects }) => effects.some(({ type }) => type === 'heal'));
