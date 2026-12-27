@@ -1,0 +1,74 @@
+id: after-hall
+name: The Great Hall
+music: after-day
+later:
+  - { music: after-evening, when: now-tune }
+ground: |2
+  CCCCCCCCCCCCCCCCCCCCCC
+  CKKKKKKKKKKKKKKKKKKKKC
+  CooooooooooooooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CooooooooccccooooooooC
+  CCCCCCCCCccccCCCCCCCCC
+props: |2
+  ......................
+  ..j.G.B.G.BB.G.B.G.j..
+  ......................
+  ........Y....Y........
+  ......................
+  ....I............I....
+  ......................
+  ......................
+  ......................
+  ......................
+  ....I.................
+  ......................
+  ...............o......
+  ......o.o.............
+  ....I........o...I....
+  ......................
+  ......................
+  ......................
+  ......................
+  ......................
+place:
+  - { prop: throne, at: [10, 3] }
+  - { prop: pillar-broken, at: [17, 10] }
+  - { prop: skylight, at: [8, 8] }
+  - { prop: rubble, at: [5, 8] }
+  - { prop: rubble, at: [15, 7] }
+  - { prop: rubble, at: [18, 12] }
+  - { prop: fallen-beam, at: [14, 15] }
+  - { prop: fallen-beam, at: [2, 12] }
+  - { prop: scorch, at: [9, 7] }
+  - { prop: aurelis-landed, at: [8, 7], when: [now-name, '!day-after'] }
+  - { prop: king-stone, at: [10, 11], when: [now-name, '!king-free'] }
+  - { prop: kings-ice, at: [9, 11], when: [now-name, '!king-free'] }
+people:
+  - { id: after-king, sprite: aldric, at: [10, 11], facing: up, script: after-king, when: [now-name, king-free] }
+  - { id: after-queen, sprite: maren, at: [12, 12], facing: left, script: after-queen, when: now-name }
+  - { id: after-king-two, sprite: aldric, at: [10, 6], script: after-king, when: now-tune }
+  - { id: after-queen-two, sprite: maren, at: [11, 6], script: after-queen, when: now-tune }
+  - { id: after-ilse, sprite: ilse, at: [4, 9], facing: right, script: after-ilse }
+  - { id: after-ottoline, sprite: ottoline, at: [15, 10], facing: left, script: after-ottoline }
+  - { id: after-guard, sprite: guard, at: [7, 17], facing: right, script: after-guard }
+  - { id: after-guard-two, sprite: guard, at: [14, 17], facing: left, script: after-guard }
+exits:
+  - { at: [9, 19], to: [after-town, 21, 6, down] }
+  - { at: [10, 19], to: [after-town, 21, 6, down] }
+  - { at: [11, 19], to: [after-town, 21, 6, down] }
+  - { at: [12, 19], to: [after-town, 21, 6, down] }

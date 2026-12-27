@@ -1,0 +1,660 @@
+# The moor and the five floors of the Spire. What is said into gaps and doors is in `spire-words.yaml`.
+
+# The way down from the crater -----------------------------------------------------------------------
+
+scree:
+  - ask: Behind the crust the mountain stops being a mountain, and becomes a slope. It's all loose stones. You'd get down there. You wouldn't get up again.
+    options:
+      - label: Slide down
+        then:
+          - sound: slide
+          - shake: 700
+          - Osric goes first. He hadn't meant to.
+          - warp: [spire-moor, 21, 44, up]
+      - label: Not yet
+        then:
+          - You take a step back. Three stones go on without you.
+
+# The moor -------------------------------------------------------------------------------------------
+
+moor-scree:
+  - Loose stones, all the way up. For every step that you go up, you come down two.
+
+moor-first:
+  - set: saw-moor
+  - chapter: 7
+  - Heather. It goes on until it stops. Where nobody has looked for a while, there isn't anything at all.
+  - look: up 9
+  - wait: 1100
+  - In the middle stands a tower. It's very clean. Somebody has swept the moor in front of it.
+  - look: hero
+  - Tamsin: "He does that himself. Thursdays."
+  - Osric: "It's humming. Do you hear that? The whole thing's humming."
+  - Tamsin: "It always does. It's the pipes. ...I've always thought that it was the pipes."
+  - Wren has got an arrow on the string, and doesn't know what to point it at.
+  - Wren: "How do we go in?"
+  - Osric: "I said so. We knock."
+
+moor-sign:
+  - '"THE SPIRE. If you have a question, please follow the path. If you have an answer, please wait here."'
+  - The grass beside the sign has been worn down. A great many people must have waited.
+
+spire-plate:
+  - '"V." Below that, in smaller letters: "Please wipe your feet. Thank you."'
+
+moor-chest-one:
+  - sound: chest
+  - { give: sunsteel, count: 2, once: moor-chest-one }
+
+moor-chest-two:
+  - sound: chest
+  - { give: storm-glass, count: 6, once: moor-chest-two }
+
+ember-moor:
+  - if: '!ember-moor'
+    then:
+      - Gorse. It's flowering on one side only, and it isn't the side with the sun. It's leaning over something.
+      - sound: secret
+      - { give: lost-ember, once: ember-moor }
+      - Rowan pushes some earth over the roots, so that they don't get cold too quickly.
+    else:
+      - The gorse has begun to flower on the other side as well. It seems to have come to a decision.
+
+pettibone:
+  - if: '!met-pettibone'
+    then:
+      - Mistress Pettibone: "Customers! Stay where you are, so that I can have a look at you. ...Are you quite real? One has to ask, out here."
+      - Mistress Pettibone: "Pettibone, deliveries. Candles, chalk, ink, and four pounds of fish. The first of the month, every month, for thirty years."
+      - Osric: "What does he need the fish for?"
+      - Mistress Pettibone: "I never ask. I put it down by the door, and the money's lying there already, counted out. A very pleasant customer."
+      - Mistress Pettibone: "And then last month there's an order in another hand. The best of everything, for twenty-four guards. So I bring it. And who comes out? ONE man."
+      - Mistress Pettibone: "He counted all the boots. Then he said that the others were on their way."
+      - wait: 700
+      - Wren: "They aren't."
+      - Mistress Pettibone: "No. I've noticed. So here I sit, with armour for twenty-four. It isn't cheap, my dears. It wasn't cheap for me either."
+      - set: met-pettibone
+    else:
+      - Mistress Pettibone: "Still real? Good. It's nice when that lasts."
+  - ask: "What can I do for you?"
+    by: Mistress Pettibone
+    options:
+      - label: Show me the cart
+        then:
+          - shop: pettibone-cart
+          - Mistress Pettibone: "It'll fit. It was made for people who never came, so nobody's ever complained."
+      - label: What's he like?
+        then:
+          - Mistress Pettibone: "I've never seen him. He leaves notes. \"Many thanks, the last candles were a little short, please do not trouble yourself.\" That kind of thing."
+          - Mistress Pettibone: "Once I left the fish out, by mistake. That was the only time that I ever got a note with a blot on it."
+      - label: Nothing, thank you
+        then:
+          - Mistress Pettibone: "I'll be here. I've got to be, it's twenty-four breastplates."
+
+brannoc-moor:
+  - if: '!brannoc-came'
+    then:
+      - Somebody has carried an anvil out onto the moor. He's standing next to it, and rubbing his knee.
+      - wait: 700
+      - Brannoc: "There you are. I was in the area."
+      - Wren: "It's three weeks from Hearthmere to here. On foot."
+      - Brannoc: "It's a big area."
+      - He looks at Rowan for rather a long time. Then he holds out his hand for the sword.
+      - He holds it up to his ear, and knocks on it with one knuckle. He listens until it has quite finished.
+      - wait: 1200
+      - Brannoc: "...There's no seam."
+      - Brannoc: "I'm good at seams. I've been looking for it all this time, and there isn't one."
+      - He turns it over, and looks once more, just in case.
+      - Brannoc: "I couldn't have done that. I thought I'd walk over here and say so. It's not the sort of thing you put in a letter."
+      - He gives it back with the hilt first, as one does between smiths.
+      - set: brannoc-came
+      - Brannoc: "So. The anvil's level. That took me all morning. Whatever still wants doing before you go in there, do it now, and do it properly."
+    else:
+      - Brannoc: "It's still level. I've checked."
+  - ask: "What do you need?"
+    by: Brannoc
+    options:
+      - label: The forge
+        then:
+          - forge: open
+          - Brannoc: "Good. I'd have done it the other way round, and I'd have been wrong."
+      - label: Some advice
+        then:
+          - if: met-morrow
+            then:
+              - Brannoc: "Somebody who does whatever you've just done? I had an apprentice like that once. Small fellow. He'd copy everything, the cursing too."
+              - Brannoc: "You've got to watch what you do last, with somebody like that. Finish on something that's no use to him."
+              - Rowan goes red up to the ears.
+            else:
+              - Brannoc: "Eat something first. Sit down when you can. And if somebody's very polite to you, count your fingers."
+      - label: Nothing
+        then:
+          - Brannoc: "Then go on. ...{hero}. I've left the fire in, at home. Hesper looks in on it. So come back at some point, is what I'm saying."
+
+moor-anvil:
+  - His own anvil, from the smithy. He's carried it over two mountains and a sea. There's a blanket round its foot, against the damp.
+  - On the edge there's a small dent. That was Rowan, on his very first day. Nobody has ever filed it off.
+
+# The first floor: the cloakroom ---------------------------------------------------------------------
+
+spire-first:
+  - set: saw-spire
+  - The door isn't locked. Behind it there's a cloakroom.
+  - Coats are hanging there, row upon row. There's a small white card on each of them, and on each card there's a name.
+  - Osric has stopped at the first row. He's reading the cards. His lips are moving.
+  - wait: 900
+  - Osric: "There's dust on the shoulders. Nobody ever came back for them."
+  - Tamsin: "I used to think that they were visitors."
+  - Perpetua: "Do come in! And mind the gap. It's nothing in particular."
+
+perpetua:
+  - if: '!met-perpetua'
+    then:
+      - Perpetua: "Perpetua. I do the labels. There was a notice, NEAT HAND WANTED, and I have a very neat hand."
+      - Tamsin: "I did the windows. Before you."
+      - Perpetua: "Oh, so that was you. They've never been like that since."
+      - set: met-perpetua
+  - ask: "You'll want to go up, I expect? People do."
+    by: Perpetua
+    options:
+      - label: How do we get across?
+        then:
+          - Perpetua: "You have to tell it what it is. It doesn't know any more. He takes the words out of things, to see what's left over."
+          - Perpetua: "There's a card on every stand. Whatever you say to it, the thing next to it is that. Until you take the word away again, and use it somewhere else."
+          - Perpetua: "And if you've left one lying about, look in the drawer. He can't bear it when things lie about."
+      - label: What are the coats?
+        then:
+          - Perpetua: "Names. He borrows them, and tries them on. He always means to give them back. That's why there are labels."
+          - Osric: "Has he ever?"
+          - wait: 700
+          - Perpetua: "...I have a very neat hand."
+      - label: Why do you stay?
+        then:
+          - Perpetua: "He's never once raised his voice to me. I'd rather he did, now and then. One would know where one stood."
+          - Perpetua: "He asked me on my first day what I'd be if I weren't neat. I'm still thinking about it."
+      - label: Nothing, thank you
+        then:
+          - Perpetua: "Then up you go. Do mind the second one as well. It's just as much nothing as the first."
+
+coats-bridge:
+  - if: '!knows-bridge'
+    then:
+      - One of the hangers hasn't got a coat on it, only a card. "BRIDGE", it says. Somebody has hung it up under B, where it belongs.
+      - Tamsin: "That isn't a label. That's the word itself. He keeps them, when he's taken them out of something."
+      - sound: word
+      - { give: word-bridge, once: has-bridge }
+      - set: knows-bridge
+      - It's heavier than one would think, and it wants to go from one side to the other.
+    else:
+      - An empty hanger, between BLAME and BROOM.
+
+coats:
+  - Coats. "Alma Reed." "Big Tom, the ferry." "The one with the laugh." They've all been brushed, and there's nobody in them.
+
+coats-warm:
+  - if: '!ember-spire'
+    then:
+      - Coats. They're cold, and smell of camphor, all but one. That one has something in its left pocket, and it's as warm as if somebody had only just taken it off.
+      - sound: secret
+      - { give: lost-ember, once: ember-spire }
+      - Osric reads the card. "She was always cold", it says. There's no name on this one.
+    else:
+      - Coats. One of them has been buttoned up, right to the top. That was Osric.
+
+hat-shelf:
+  - 'Three boxes, neatly labelled. "HATS." "GLOVES." "SECOND THOUGHTS." The third one is full to the brim, and hasn''t been opened.'
+
+spire-chest-one:
+  - sound: chest
+  - { give: heartwood, count: 5, once: spire-chest-one }
+
+spire-chest-two:
+  - sound: chest
+  - set: spire-chest-two
+  - gold: 1400
+
+# The second floor: the reading room -----------------------------------------------------------------
+
+spire-books:
+  - 'Books. The titles are all questions. "What Is a Wall For?" "Does Rain Mind?" "Who Is Asking?"'
+  - In every single one there's a bookmark, two pages before the end.
+
+book-door:
+  - if: '!knows-door'
+    then:
+      - A dictionary, open at D. Somebody has cut a word out of it, along the edges, with a very sharp knife. It's lying next to the page. "DOOR", it says.
+      - sound: word
+      - { give: word-door, once: has-door }
+      - set: knows-door
+      - It's flat and quite light. If you hold it up to your ear, somebody's standing behind it.
+    else:
+      - 'A dictionary, open at D. Below the hole there''s the next word. "DOORMAT: lies in front of a DOOR, even if one cannot see it."'
+
+last-page:
+  - if: '!recipe-last'
+    then:
+      - A very thin book. It hasn't got a first page, or a second one. It only has a last one.
+      - Tamsin: "He cuts them out. He says that an answer spoils the question. I had to do the sweeping up."
+      - It's from a smith's book. "Leave the last blow for the last moment," it says. "Whoever has not got much time left does not strike twice."
+      - sound: secret
+      - set: recipe-last
+      - Rowan reads it three times. That's something for the anvil.
+    else:
+      - A very thin book. Now you know how it ends.
+
+jar-ajar:
+  - A jar has got in among the books. There's a question on the label. "When is a door not a door?"
+  - ask: It's shut tight. Nobody has ever found out what's in it.
+    options:
+      - label: '"Door"'
+        when: has-door
+        then:
+          - You say DOOR. The jar thinks about it. Then its lid goes up, a finger's width, and stays there.
+          - wait: 900
+          - Tamsin: "...It's ajar."
+          - wait: 1200
+          - Nobody says anything. Then Osric has to hold on to the shelf.
+          - sound: secret
+          - set: oddity-ajar
+          - You take the word back. It seems rather pleased with itself.
+      - label: (keep quiet)
+        then:
+          - The jar goes on waiting. It has never been in a hurry.
+
+jar-ajar-after:
+  - It's a jar, and it's ajar. Osric still isn't over it.
+
+name-list:
+  - '"NAMES, TRIED ON. Thornhollow: ten thousand and four, all too small across the shoulders. Dunmarrow: numbers, do not hold. The desert: wind only."'
+  - '"CINDERMAW: does not suit it. Holds, for the time being."'
+  - Below that a line has been drawn, with a ruler. There's nothing below the line.
+
+spire-chest-three:
+  - sound: chest
+  - { give: sunsteel, count: 2, once: spire-chest-three }
+
+spire-chest-four:
+  - sound: chest
+  - { give: frost-glass, count: 6, once: spire-chest-four }
+
+# The third floor: the long table --------------------------------------------------------------------
+
+long-table-first:
+  - set: saw-long-table
+  - By the stairs stands a small stone figure. It's standing in a wizard's tower, and somebody has dusted it.
+  - Osric: "How did you get in here?"
+  - It's holding out its hands, as they all do. It doesn't seem to think that it's in the wrong place.
+
+hook-lamp:
+  - if: '!knows-lamp'
+    then:
+      - A lamp on a hook. Nobody has lit it, and there isn't any oil in it. It's simply very sure of what it is. "LAMP", says the card.
+      - sound: word
+      - { give: word-lamp, once: has-lamp }
+      - set: knows-lamp
+      - You take the word, and it goes out. In your hand it's still a little warm.
+      - Tamsin: "Careful with that. Not with the light. With the word."
+    else:
+      - A hook, and nothing on it. It looks as if it had been let off early.
+
+waiter:
+  - if: '!soup-asked'
+    then:
+      - 'A hatch in the wall, and a rope. "DUMB WAITER", it says on the frame.'
+      - You pull the rope. Something comes up from a long way down, very slowly, and stops. It's a plate with a cover on it.
+      - Osric lifts the cover. On the plate there's nothing. It's been served beautifully, with a little sprig of something.
+      - wait: 700
+      - Tamsin: "It used to bring me my supper. It isn't dumb at all. It's only waiting until somebody tells it what."
+      - set: soup-asked
+    else:
+      - The hatch is open. The plate is standing there, with nothing on it. It's waiting.
+  - ask: What would you like to order?
+    options:
+      - label: '"Soup"'
+        when: has-soup
+        then:
+          - take: word-soup
+            then:
+              - clear: has-soup
+              - set: soup-done
+              - sound: word
+              - You say SOUP. The rope jerks. The plate goes down so quickly that it leaves the cover behind.
+              - wait: 1500
+              - Far below you a stove is lit that nobody has lit for eight years.
+              - wait: 1200
+              - sound: item
+              - Then it comes back up, and it's steaming. It's leek. There are four spoons with it.
+              - rest: everyone
+              - Tamsin: "...It's put the bread in. I never told anybody that I like it with the bread in."
+              - From the shaft comes a voice, rusty, and quite beside itself. "Soup," it says.
+              - give: serving-lid
+              - Osric keeps the cover. He's got something in mind for it.
+      - label: '"Bridge"'
+        when: has-bridge
+        then:
+          - You say BRIDGE. The plate goes down, and comes back with a cheese sandwich. It's trying.
+          - You can't eat it. It's made of wood.
+      - label: '"Nothing"'
+        when: has-nothing
+        then:
+          - You say NOTHING. The plate goes down, and comes back with nothing. There's more of it than before.
+      - label: Nothing just now
+        then:
+          - You shut the hatch. Behind it, something sighs.
+
+waiter-after:
+  - '"Soup," says the shaft, as soon as you open the hatch. It has only got the one word. It''s very happy with it.'
+  - It's leek again. Nobody minds.
+  - rest: everyone
+
+kitchen-oven:
+  - An oven for twenty-four. It has never been lit. The instructions are still inside it.
+
+kitchen-table:
+  - 'Twenty-four bowls, twenty-four spoons, and a shopping list in the hand of Captain Morrow. "Salt. Onions. Something green. Ask them what they like."'
+
+laid-table:
+  - The table is laid for twenty-four. There's dust on the plates, but none on the knives. Somebody polishes those every evening.
+
+morrow-table:
+  - if: '!met-morrow'
+    then:
+      - music: none
+      - wait: 700
+      - The table goes on and on. There are twenty-four chairs, and all of them are empty. At the end somebody's standing.
+      - Captain Morrow: "You are late. I had reckoned with Tuesday."
+      - Wren: "Where are the others?"
+      - Captain Morrow: "I gave them the choice. It seemed right to me."
+      - wait: 900
+      - Captain Morrow: "Twenty-four good people. I had their boots made to measure. Not one of them came."
+      - Osric: "You sent them down from the roof."
+      - Captain Morrow: "They would all be stone if I had not. Every one. You keep lists, I am told. You might put that on one of them."
+      - Osric: "There's one missing from it."
+      - wait: 900
+      - Captain Morrow: "...Yes."
+      - Tamsin: "What did he promise you?"
+      - Captain Morrow: "Nothing. He asked me who was going to win. I have always known that. I have known it a day before everybody else, all my life. It is the only thing that I can do."
+      - Captain Morrow: "I look for the best man in the room, and I do what he does. It has served me under two kings."
+      - He pushes his chair in, although he wasn't sitting on it.
+      - set: met-morrow
+    else:
+      - Captain Morrow is standing where he stood before. He's straightened the forks in the meantime.
+  - ask: You put your hand to your sword. He puts his hand to his. It isn't a moment later, or a moment earlier.
+    options:
+      - label: Draw your sword
+        then:
+          - battle: [morrow]
+            background: shelves
+            music: morrow
+          - music: none
+          - wait: 900
+          - He's still standing. He's looking at his own hand, as if he wanted to see what it was going to do next. It isn't doing anything.
+          - Then he puts the sword on the table, to the right of a plate, where the knife goes.
+          - wait: 900
+          - Captain Morrow: "Which side is winning?"
+          - Wren: "We aren't a side."
+          - wait: 1500
+          - Captain Morrow: "...No. That must have been it."
+          - Captain Morrow: "I kept looking for the best man in the room. He was standing in front of a boy, with his arms out. And I was already working out what came after him."
+          - wait: 900
+          - He takes a key from his belt. It's the only one. He left all the others on a table in Aldercrest, in a row.
+          - sound: door
+          - set: beat-morrow
+          - Captain Morrow: "The service stairs. They go straight down to that little stone thing. You will not have to go through the dark again."
+          - Captain Morrow: "He is at the top. He will ask you something. He asks everybody. I told him that I would first have to know what the others had said."
+      - label: Not yet
+        then:
+          - You take your hand away. He takes his away.
+          - Captain Morrow: "I am in no hurry. I have twenty-four places laid, and nobody to sit at them."
+          - warp: [spire-three, 14, 4, left]
+
+morrow-after:
+  - if: saw-an-ending
+    then:
+      - Captain Morrow has laid a twenty-fifth place. It takes him some time to see that it's his own.
+    else:
+      - Captain Morrow is still standing at the head of the table. He's holding on to the back of the chair.
+      - Captain Morrow: "I have never sat down here. It did not seem right, as long as they were standing."
+      - Osric: "They aren't standing. They're at home. Sit down, man."
+      - He sits down, right at the edge, as one does in a waiting room.
+
+service-door:
+  - On this side, too, it's only been drawn. But somebody has drawn a keyhole into it as well.
+
+spire-chest-five:
+  - sound: chest
+  - { give: old-steel, count: 6, once: spire-chest-five }
+
+spire-chest-six:
+  - sound: chest
+  - { give: sunsteel, count: 3, once: spire-chest-six }
+
+# The fourth floor: the store of nothing -------------------------------------------------------------
+
+sign-nothing:
+  - 'A sign. "NOTHING TO SEE HERE." It''s quite right. You look at it for a while all the same.'
+  - One of the words is only hung on. It comes off quite easily.
+  - sound: word
+  - { give: word-nothing, once: has-nothing }
+  - set: knows-nothing
+  - Now you've got NOTHING in your hand. It weighs exactly as much as you'd expect, and you'd rather not put it in your pocket.
+
+sign-after:
+  - '"TO SEE HERE", says the sign, and it''s pointing at you.'
+
+jars:
+  - 'Jars, up to the ceiling. "THURSDAYS." "THE SMELL OF RAIN." "WHAT I CAME IN HERE FOR." The lids have been screwed down hard.'
+
+jar-soup:
+  - if: '!knows-soup'
+    then:
+      - '"SOUP", it says on one of the jars. There isn''t any soup in it. There''s only the word.'
+      - ask: The lid is a little loose. Take it?
+        options:
+          - label: Take the word
+            then:
+              - sound: word
+              - { give: word-soup, once: has-soup }
+              - set: knows-soup
+              - if: soup-asked
+                then:
+                  - Tamsin: "I know somebody who'd be very glad of that."
+                else:
+                  - Osric is hungry at once.
+          - label: Leave it
+            then:
+              - You put the jar back. It smells of leeks, very faintly.
+    else:
+      - 'Between "SORROW, OTHER PEOPLE''S" and "SPARE KEYS" there''s a ring in the dust, the size of a jar.'
+
+small-room:
+  - set: found-small-room
+  - sound: secret
+  - It's a small room. In it there's a bed that would be too short for any of you.
+  - It's been made. Somebody has tucked the blanket in as a child does it, with far too much left over on one side.
+  - wait: 900
+  - Tamsin: "He told me that there wasn't anything behind that wall. He always walked past it rather fast."
+
+small-coat:
+  - A small coat, on a low hook. In the collar there's a strip of white tape, for a name.
+  - Somebody has unpicked the name, one stitch after the other, with very small scissors. You can still count the holes. It was five letters.
+  - wait: 700
+  - Tamsin: "He took his own one out first. He told me so. He said that anything else would have been rude."
+  - Wren: "So what's he really called?"
+  - Tamsin: "He doesn't know. That's how it works."
+  - Osric strokes the dust off the shoulders, as he did downstairs.
+
+spire-chest-seven:
+  - A wooden box with a lid. Somebody has painted a dragon on it, a red one, with too many legs. It's laughing.
+  - sound: chest
+  - { give: paper-dragon, once: spire-chest-seven }
+
+spire-chest-eight:
+  - sound: chest
+  - { give: heartwood, count: 6, once: spire-chest-eight }
+
+spire-chest-nine:
+  - sound: chest
+  - set: spire-chest-nine
+  - gold: 2200
+
+# The fifth floor: the study -------------------------------------------------------------------------
+
+study-books:
+  - '"On Dragons." "On Dragons, Continued." "On Being Wrong About Dragons." The third one is brand new. Nobody has ever opened it.'
+
+study-desk:
+  - 'On the desk lies one sheet of paper. "What would a dragon be, if you took away its name?" There''s a lot of room below it, and it''s empty.'
+  - 'In the drawer are the others, hundreds of them, each with somebody''s answer on it. "A beast." "A weapon." "Cheaper."'
+  - 'Right at the bottom there''s one in a child''s hand. "Sad", it says.'
+  - Tamsin: "That was Nils. He was six. He was told that it wasn't an answer."
+
+study-board:
+  - 'Seven lines on the blackboard, and six of them have been filled in. "A rat. A tree. A lamp. An engine. A forehead. An apron."'
+  - if: fragment-spire
+    then:
+      - Behind the seventh there's only a small drawing. It's of two ears. Now you know whose.
+    else:
+      - Behind the seventh there's only a small drawing. It's of two ears. He must have been fond of whatever's below them.
+
+telescope:
+  - It isn't pointing at the stars. Rowan bends down, and looks through it.
+  - There's a green, and a well, and a smithy. Somebody's coming out of the inn with a shovel full of coal. She looks up, shakes her head at the chimney, and goes in.
+  - wait: 700
+  - Rowan stays there for rather a long time.
+
+his-coat:
+  - One single coat. It's a good one, and it has been mended at the elbows. There's a card on it, as on all the others. The card is empty.
+
+study-shelf:
+  - 'Jars. "FIRST ATTEMPT." "SECOND ATTEMPT." "BETTER." They''re humming, all of them, because the whole floor is.'
+
+cat-bowl:
+  - if: '!knows-cat'
+    then:
+      - 'A bowl, with "CAT" written on it, in the neatest hand that you''ve ever seen. It''s full of fish. It would be about enough for a horse.'
+      - Wren: "What does he want with a word like that down here? It's of no use to anybody."
+      - Tamsin: "He'll have forgotten it. It's the only thing in this tower that he's ever left lying about."
+      - sound: word
+      - { give: word-cat, once: has-cat }
+      - set: knows-cat
+      - It's soft, and it doesn't want to be carried.
+    else:
+      - A bowl. There's nothing written on it any more. The fish has gone.
+
+big-cat:
+  - Something grey is lying on the carpet. It takes up half of the room. It goes up and down, quite slowly, and it's warm.
+  - The humming comes from here. All of it, down to the cloakroom.
+  - if: '!saw-big-cat'
+    then:
+      - set: saw-big-cat
+      - Osric: "...Those aren't pipes."
+      - Tamsin: "He took a word out of it, to see what would be left. And then he didn't put it back. He couldn't, I think. It wouldn't let go of his sleeve."
+      - Wren: "And without the word it doesn't know where it stops."
+  - ask: One of its ears turns towards you. It's as big as a barn door.
+    options:
+      - label: '"Cat"'
+        when: has-cat
+        then:
+          - take: word-cat
+            then:
+              - clear: has-cat
+              - sound: word
+              - You say CAT.
+              - wait: 900
+              - It opens one eye. It thinks about it. It isn't going to be told what it is by just anybody.
+              - wait: 900
+              - Then it gets smaller, in no hurry at all, until it's about the size of a cat.
+              - set: cat-is-cat
+              - wait: 900
+              - It washes a paw. That's what it was the whole time.
+              - Where it was lying, something's glowing on the carpet. It is dragon script. It is an S.
+              - sound: secret
+              - { give: name-letter, once: fragment-spire }
+              - Tamsin: "Each of them has to be kept in something that lives, or that somebody loves. That was my rule. ...I never asked him what he'd take for the last one."
+      - label: '"Bridge"'
+        when: has-bridge
+        then:
+          - You say BRIDGE. It arches its back, all the way up to the ceiling, and lies down again. That's as much as you're getting.
+      - label: '"Nothing"'
+        when: has-nothing
+        then:
+          - You say NOTHING. It's heard that one before. It was mostly about fish.
+      - label: (keep quiet)
+        then:
+          - It shuts the eye that it hadn't opened yet.
+
+small-cat:
+  - The cat is sitting with its back to you, and is purring. Four floors below you, the coat hangers rattle.
+  - Osric: "What's it called?"
+  - Tamsin: "Cat. He said that it was the only thing he'd ever met that suited its name."
+
+spire-chest-ten:
+  - sound: chest
+  - { give: sunsteel, count: 3, once: spire-chest-ten }
+
+spire-chest-eleven:
+  - sound: chest
+  - { give: great-potion, count: 2, once: spire-chest-eleven }
+
+# The last door --------------------------------------------------------------------------------------
+
+last-room-first:
+  - set: saw-last-door
+  - A long blue carpet, and a purple door at the end of it. Next to it stands a small stone figure. It's the last one.
+  - Somebody has put a cushion under it. It must have been rather cold for it, up here.
+
+last-door:
+  - A purple door. Where others have a number, this one has a question mark.
+  - if: [fragment-gnawbrand, fragment-bramble, fragment-keeper, fragment-ironmaw, fragment-sphinx, fragment-isvarra, fragment-spire]
+    then:
+      - if: '!letters-counted'
+        then:
+          - Osric takes the letters out of his pocket, and counts them. He counts everything, before he goes in anywhere.
+          - Osric: "Seven."
+          - wait: 900
+          - Wren: "That's all of them. We could read it."
+          - Tamsin: "I have. I've been able to since the sixth one."
+          - Tamsin: "You don't say it to other people first. You say it to the one it belongs to."
+          - set: letters-counted
+        else:
+          - Osric counts the letters once more. There are still seven.
+    else:
+      - Osric takes the letters out of his pocket, and counts them. He counts everything, before he goes in anywhere.
+      - Osric: "It isn't seven. There's something missing."
+      - if: '!fragment-gnawbrand'
+        then:
+          - Wren: "The rat in the mill had a mark on its side, you said. Did anybody ever read that? Your Ilse reads everything."
+      - if: '!fragment-bramble'
+        then:
+          - Wren: "The oak's still got hers. Down in the roots, at home. She said that she'd sit on it."
+      - if: '!fragment-keeper'
+        then:
+          - Osric: "One's still lying next to my father's lamp. In Saltwick, all the way up."
+      - if: '!fragment-ironmaw'
+        then:
+          - Tamsin: "There's one in the ashes of that engine. In Dunmarrow, right at the bottom of the mine."
+      - if: '!fragment-sphinx'
+        then:
+          - Tamsin: "The Sphinx had one on her forehead. It'll be lying between her paws. She won't mind. She's asleep."
+      - if: '!fragment-isvarra'
+        then:
+          - Osric: "Isvarra would've liked to be rid of hers. In Frostgate, in the infirmary."
+      - if: '!fragment-spire'
+        then:
+          - Tamsin: "And one of them has got to be in here somewhere. The last one he'd keep where he can see it. With something that he's fond of."
+      - Osric: "We can go in like this. Or we can go back first. It's not as if he were going anywhere."
+  - ask: Behind the door, a chair is pushed back.
+    options:
+      - label: Knock
+        then:
+          - sound: knock
+          - wait: 1200
+          - Vezarin: "Come in, come in. It is open. It has been open the whole time."
+          - sound: door
+          - set: last-door-open
+      - label: Go back
+        then:
+          - The chair is pulled up to the table again. Somebody goes on writing.
+
+last-door-in:
+  - warp: [spire-top, 13, 18, up]

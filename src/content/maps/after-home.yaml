@@ -1,0 +1,114 @@
+id: after-home
+name: Hearthmere
+music: after-day
+later:
+  - { music: after-evening, when: now-tune }
+ground: |2
+  ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~,,,,,,,,,,,,,,
+  ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~,,,,,,,,,,,,,,
+  ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~,,,,,,,,,,,,,,
+  ,,,,,,,,,,,,,,,,,""""",,,,,,,,,,,~~~,,,"""""",,,,,
+  ,,,,,,,,,,,,,,,,,""""",,,,,,,,,,,~~~,,,"""""",,,,,
+  ,,,,,,,,,,,,,,,,,""""",,,,,,,,,,,~~~,,,,,,,,,,,,,,
+  ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~,,,,,,,,,,,,,
+  ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~,,,,,,,,,,,,,
+  ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~,,,,,,,,,,,,,
+  ,,,,,,,,,,=,,,,,,,,,,,,,,,=,,,,,,,~~~,,,,,,,,,,,,,
+  ,,,""""",,=,,,,,,,,,,,,,,,=,,,,,,,~~~,,,,,,,,,,,,,
+  ,,,""""",,=,,,,,,,,,,,,,,,========HHH===,,,,,,,,,,
+  ,,,""""",,=,,,,::::::::::,=,,,,,,,~~~,,,,,,,,,,,,,
+  ,,,""""",,=,,,,::::::::::,=,,,,,,,~~~,,,,,,,,,,,,,
+  ,,,,,,,,,,=====::::::::::==,,,,,,,~~~,,%%%%%%%%,,,
+  ,,,,,,,,,,,,,,,::::::::::,,,,,,,,,~~~,,%%%%%%%%,,,
+  ,,,,,,,,,,,,,,,::::::::::,,,,,,,,~~~,,,%%%%%%%%,,,
+  ,,,,,,,,,,,,,,,::::::::::,,,,,,,,~~~,,,%%%%%%%%,,,
+  ,,,,,,=,,,,,,,,,,,===,,,,,,,,,,=,~~~,,,%%%%%%%%,,,
+  ,,,,,,=,,,,,,,,,,,===,,,,,,,,,,=,~~~,,,%%%%%%%%,,,
+  ,,,,,,==========================,~~~,,,%%%%%%%%,,,
+  ,,,,,,,,,,,,,,,,,,===,,,,,,,,,,,"~~~,,,,,,,,,,,,,,
+  ,,,,,,,,,%%%%%%,,,===,,,,,,,,,,,"~~~,,,,,,,,,,,,,,
+  ,,,,,,,,,%%%%%%,,,===,,,,,,,,,,,~~~,,,,,,,,,,,,,,,
+  ,,,,,,,,,%%%%%%,,,===,,,,,,,,,,,~~~,,,""""""",,,,,
+  ,,,,,,,,,,,,,,,,,,===,,,,,,,,,,,~~~,,,""""""",,,,,
+  ,,,,,,,,,,,,,,,,,,,=,,,,,,,,,,,,~~~,,,""""""",,,,,
+  ,,,,,,,,,,,,,,,,,,,=,,,,,,,,,,,,~~~,,,,,,,,,,,,,,,
+  ,,,,,,,,,,,,,,,,,,,=,,,,,,,,,,,,~~~,,,,,,,,,,,,,,,
+  ,,,,,,,,,,,,,,,,,,,=,,,,,,,,,,,,~~~,,,,,,,,,,,,,,,
+props: |2
+  ..................................................
+  T.T.T.T.T.T.T.T.T.T.T.T.T.T.T.T.T....T.T.T.T.T..T.
+  .T.T.T.T.T.T.T.T.T.T.T.T.T.T.T....................
+  T..................g..............l.....g.......T.
+  ..P...............f.f......................f...P..
+  T...............................................T.
+  ..................................................
+  T..............................x...............PT.
+  ..P...rx.......oo.............ox..l...............
+  T.....................ff....ff.................bT.
+  ...t........S....t......S....................o....
+  T....g........L.............................hh..T.
+  ......g......b...........................S........
+  T...g..t.....................b.........===.====bT.
+  ...................................l...wwwwwwww...
+  T......................................wwwwwwwwPT.
+  ...........b................b..........wwwwwwww...
+  T......................................wwwwwwww.T.
+  ....f...fb..hh...........L..ff.........wwwwwwww...
+  T......................................wwwwwwwwPT.
+  .................................l.....wwwwwwww...
+  T.......===.====................................T.
+  ..P..b..|c.c.c.|.....S..........t........b........
+  T.......|.c.c.c|.L...........................hh.T.
+  ....t.b.|c.c.c.|...............................P..
+  T....t..................................g.......T.
+  ..P.........t...P.....P..........l.........t......
+  T..T.T.T.T.T.T.T.......T.T.T.T..................T.
+  ..T.T.T.T.T.T.T.T.===.T.T.T.T.T.......T.T.T.T.....
+  T................P...P..........................T.
+place:
+  - { prop: smithy, at: [8, 5] }
+  - { prop: inn, at: [23, 5] }
+  - { prop: cottage, at: [4, 15] }
+  - { prop: cottage-blue, at: [29, 15] }
+  - { prop: mill, at: [37, 8] }
+  - { prop: gatehouse, at: [17, 26] }
+  - { prop: well, at: [19, 14] }
+  - { prop: market-stall, at: [21, 11] }
+  - { prop: aurelis-bowed, at: [25, 23], when: now-name }
+  - { prop: candles-for-it, at: [27, 24], when: now-tune }
+people:
+  - { id: after-pip, sprite: pip, at: [23, 24], facing: right, script: after-pip }
+  - { id: after-signe, sprite: signe, at: [16, 13], script: after-signe }
+  - { id: after-midge, sprite: midge, at: [18, 13], script: after-midge }
+  - { id: after-maud, sprite: maud, at: [20, 17], facing: right, script: after-maud }
+  - { id: after-sefa, sprite: sefa, at: [22, 17], facing: left, script: after-sefa, when: name-done }
+  - { id: after-hesper, sprite: hesper, at: [25, 12], script: after-hesper }
+  - { id: after-joss, sprite: joss, at: [22, 11], script: after-joss }
+  - { id: after-tilda, sprite: tilda, at: [35, 11], facing: left, script: after-tilda }
+  - { id: after-corin, sprite: corin, at: [20, 23], facing: left, script: after-corin }
+  - { id: after-sorrel, sprite: sorrel, at: [15, 18], facing: right, script: after-sorrel }
+  - { id: after-ottilie, sprite: ottilie, at: [24, 21], script: after-ottilie }
+exits:
+  - { at: [19, 26], to: [after-town, 21, 36, up] }
+spots:
+  - { id: after-work, at: [10, 8], on: touch, script: after-work }
+  - { id: after-door-0, at: [26, 8], on: touch, script: after-door }
+  - { id: after-door-1, at: [6, 17], on: touch, script: after-door }
+  - { id: after-door-2, at: [39, 10], on: touch, script: after-door }
+  - { id: after-door-3, at: [31, 17], on: touch, script: after-door }
+  - { id: after-well, at: [19, 15], on: search, script: after-well }
+  - { id: after-well-right, at: [20, 15], on: search, script: after-well }
+  - { id: after-dragon-2524, at: [25, 24], on: search, script: after-dragon, when: now-name }
+  - { id: after-dragon-2525, at: [25, 25], on: search, script: after-dragon, when: now-name }
+  - { id: after-dragon-2624, at: [26, 24], on: search, script: after-dragon, when: now-name }
+  - { id: after-dragon-2625, at: [26, 25], on: search, script: after-dragon, when: now-name }
+  - { id: after-dragon-2724, at: [27, 24], on: search, script: after-dragon, when: now-name }
+  - { id: after-dragon-2725, at: [27, 25], on: search, script: after-dragon, when: now-name }
+  - { id: after-dragon-2824, at: [28, 24], on: search, script: after-dragon, when: now-name }
+  - { id: after-dragon-2825, at: [28, 25], on: search, script: after-dragon, when: now-name }
+  - { id: after-dragon-2924, at: [29, 24], on: search, script: after-dragon, when: now-name }
+  - { id: after-dragon-2925, at: [29, 25], on: search, script: after-dragon, when: now-name }
+  - { id: after-dragon-3024, at: [30, 24], on: search, script: after-dragon, when: now-name }
+  - { id: after-dragon-3025, at: [30, 25], on: search, script: after-dragon, when: now-name }
+  - { id: after-candles-27, at: [27, 24], on: search, script: after-candles, when: now-tune }
+  - { id: after-candles-28, at: [28, 24], on: search, script: after-candles, when: now-tune }

@@ -1,0 +1,244 @@
+id: spire-five
+name: The Study
+music: spire
+ground: |2
+  &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+  &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+  &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&$$&&&&&&&&&
+  &&&$$$$$$$$$$$$$&&&&&&$$$$$$$$$&&&&&$$$$$$$$$$$$$$$&&&
+  &&&$$$$$$$$$$$$$&&&&&&$$$$$$$$$&&&&&$$$$$$$@@$$$$$$&&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$$$$$$$&&&&&$$$$$$$@@$$$$$$&&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$$$$$$$&&&&&$$$$$$$@@$$$$$$&&&
+  &&&$$$$$$$$$$$$$&&&&&&$$$$$$$$$&&&&&$$$$$$$@@$$$$$$&&&
+  &&&$$$$$$$$$$$$$&&&&&&$$$$$$$$$&&&&&$$$$$$$@@$$$$$$&&&
+  &&&$$$$$$$$$$$$$&&&&&&$$$$$$$$$&&&&&$$$$$$$@@$$$$$$&&&
+  &&&&&&&&&$$&&&&&&&&&&&$$$$$$$$$&&&&&$$$$$$$@@$$$$$$&&&
+  &&&&&&&&&$$&&&&&&&&&&&&&&&&&&&&&&&&&$$$$$$$@@$$$$$$&&&
+  &&&&&&&&&$$&&&&&&&&&&&&&&&&&&&&&&&&&$$$$$$$@@$$$$$$&&&
+  &&&&&&&&&$$&&&&&&&&&&&&&&&&&&&&&&&&&$$$$$$$$$$$$$$$&&&
+  &&&&&&&&&$$&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&$$&&&&&&&&
+  &&&&&&&&&$$&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&$$&&&&&&&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$$$$$&&&&&&&&&&&&&&&$$&&&&&&&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$$$$$&&&&&&&&&&&&&&&$$&&&&&&&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$$$$$&&&&&&&&&&&&&&&$$&&&&&&&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$$$$$&&&&&&&&&&&&&&&$$&&&&&&&&
+  &&&$$$$@@@@@@@@@@@@@@@@@@$$$$&&&&&&&&$$$$$$$$$$$$$$&&&
+  &&&$$$$@@@@@@@@@@@@@@@@@@$$$$&&&&&&&&$$$$$$$$$$$$$$&&&
+  &&&$$$$@@@@@@@@@@@@@@@@@@$$$$&&&&&&&&$$$$$$$$$$$$$$&&&
+  &&&$$$$@@@@@@@@@@@@@@@@@@$$$$&&&$&&&&$$$$$$$$$$$$$$&&&
+  &&&$$$$@@@@@@@@@@@@@@@@@@$$$$$$$$$$$$$$@@@@@@@@@@$$&&&
+  &&&$$$$@@@@@@@@@@@@@@@@@@$$$$$$$$$$$$$$@@@@@@@@@@$$&&&
+  &&&$$$$@@@@@@@@@@@@@@@@@@$$$$&&&&&&&&$$$$$$$$$$$$$$&&&
+  &&&$$$$@@@@@@@@@@@@@@@@@@$$$$&&&&&&&&$$$$$$$$$$$$$$&&&
+  &&&$$$$@@@@@@@@@@@@@@@@@@$$$$&&&&&&&&$$$$$$$$$$$$$$&&&
+  &&&$$$$@@@@@@@@@@@@@@@@@@$$$$&&&&&&&&$$$$$$$$$$$$$$&&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$$$$$&&&&&&&&$$$$$$$$$$$$$$&&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$$$$$&&&&&&&&&&&&&&&&&&&&&&&&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$$$$$&&&&&&&&&&&&&&&&&&&&&&&&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$$$$$&&&&&&&&&&&&&&&&&&&&&&&&&
+  &&&&&&&$&&&&&&&&&&&&&&&&$$&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+  &&&&&&&$&&&&&&&&&&&&&&&&$$&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+  &&&&&&&$&&&&&&&&&&&&&&&&$$&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+  &&&$$$$$$$$$$$$$$$$&&&&&$$&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+  &&&$$$$$$$$$$$$$$$$&&&&&$$&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+  &&&$$$$$$$$$$$$$$$$&&&&&$$&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+  &&&$$$$$$$$$$$$$$$$&$$$$$$$$$$$&&&&&&&&&&&&&&&&&&&&&&&
+  &&&$$@@@@@@@@@@@@$$&$$$$$$$$$$$&&&&&&&&&&&&&&&&&&&&&&&
+  &&&$$@@@@@@@@@@@@$$&$$$$$$$$$$$&&&&&&&&&&&&&&&&&&&&&&&
+  &&&$$$$$$$$$$$$$$$$&$$$$$$$$$$$&&&&&&&&&&&&&&&&&&&&&&&
+  &&&$$$$$$$$$$$$$$$$&$$$$$$$$$$$&&&&&&&&&&&&&&&&&&&&&&&
+  &&&$$$$$$$$$$$$$$$$&$$$$$$$$$$$&&&&&&&&&&&&&&&&&&&&&&&
+  &&&$$$$$$$$$$$$$$$$&$$$$$$$$$$$&&&&&&&&&&&&&&&&&&&&&&&
+  &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+  &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+  &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+props: |2
+  ......................................................
+  ......................................................
+  ......................................................
+  ...?...........?......?.......?.....?.............?...
+  ......................................................
+  ......................................................
+  ......................................................
+  ......................................................
+  ......................................................
+  ...?...........?......................................
+  ......................?.......?.......................
+  ......................................................
+  ......................................................
+  ....................................?.............?...
+  ......................................................
+  ......................................................
+  ...?........................?.........................
+  ......................................................
+  ......................................................
+  ......................................................
+  .....................................?............?...
+  ......................................................
+  ......................................................
+  ......................................................
+  ......................................................
+  ......................................................
+  ......................................................
+  .....................-..-.............................
+  ......................................................
+  ......................................................
+  .....................................?............?...
+  ......................................................
+  ......................................................
+  ...?........................?.........................
+  ......................................................
+  ......................................................
+  ......................................................
+  ...?..............?...................................
+  ......................................................
+  ......................................................
+  ....-...............?.........?.......................
+  ......................................................
+  .............................o........................
+  .............................o........................
+  .................-....................................
+  ......................................................
+  ...?..............?.?.........?.......................
+  ......................................................
+  ......................................................
+  ......................................................
+zones:
+  spire-floor: spire-upper
+place:
+  - { prop: stairs-down, at: [16, 38] }
+  - { prop: lost-drawer, at: [10, 37] }
+  - { prop: bench, at: [5, 45] }
+  - { prop: chalk-door, at: [7, 35], when: '!study-door' }
+  - { prop: word-door, at: [7, 35], when: study-door }
+  - { prop: word-plate, at: [5, 38], when: '!study-door' }
+  - { prop: word-plate-said, at: [5, 38], when: study-door }
+  - { prop: word-plate, at: [5, 32], when: '!study-door' }
+  - { prop: word-plate-said, at: [5, 32], when: study-door }
+  - { prop: bookshelf, at: [4, 16] }
+  - { prop: jar-shelf, at: [7, 16] }
+  - { prop: bookshelf, at: [17, 16] }
+  - { prop: jar-shelf, at: [20, 16] }
+  - { prop: bookshelf, at: [23, 16] }
+  - { prop: desk, at: [22, 27] }
+  - { prop: stool, at: [22, 28] }
+  - { prop: blackboard, at: [12, 15] }
+  - { prop: big-cat, at: [13, 23], when: '!cat-is-cat' }
+  - { prop: small-cat, at: [14, 24], when: cat-is-cat }
+  - { prop: gap, at: [9, 12], when: '!study-gap' }
+  - { prop: gap-bridge, at: [9, 12], when: study-gap }
+  - { prop: word-plate, at: [12, 18], when: '!study-gap' }
+  - { prop: word-plate-said, at: [12, 18], when: study-gap }
+  - { prop: bookshelf, at: [4, 3] }
+  - { prop: chest, at: [4, 8], when: '!spire-chest-ten' }
+  - { prop: chest-open, at: [4, 8], when: spire-chest-ten }
+  - { prop: dust-sheet, at: [18, 5], when: '!study-sheet' }
+  - { prop: dust-marks, at: [18, 5], when: study-sheet }
+  - { prop: word-plate, at: [14, 8], when: '!study-sheet' }
+  - { prop: word-plate-said, at: [14, 8], when: study-sheet }
+  - { prop: telescope, at: [27, 4] }
+  - { prop: the-dark, at: [32, 24], when: '!study-dark' }
+  - { prop: lamp-hook, at: [32, 23], when: '!study-dark' }
+  - { prop: lamp-hook-lit, at: [32, 23], when: study-dark }
+  - { prop: word-plate, at: [25, 8], when: '!study-dark' }
+  - { prop: word-plate-said, at: [25, 8], when: study-dark }
+  - { prop: word-plate, at: [38, 27], when: '!study-dark' }
+  - { prop: word-plate-said, at: [38, 27], when: study-dark }
+  - { prop: chest, at: [49, 28], when: '!spire-chest-eleven' }
+  - { prop: chest-open, at: [49, 28], when: spire-chest-eleven }
+  - { prop: coat-rack, at: [39, 20] }
+  - { prop: gap, at: [44, 16], when: '!study-last' }
+  - { prop: gap-bridge, at: [44, 16], when: study-last }
+  - { prop: word-plate, at: [42, 22], when: '!study-last' }
+  - { prop: word-plate-said, at: [42, 22], when: study-last }
+  - { prop: word-plate, at: [42, 12], when: '!study-last' }
+  - { prop: word-plate-said, at: [42, 12], when: study-last }
+  - { prop: gap, at: [24, 36], when: '!study-bowl' }
+  - { prop: gap-bridge, at: [24, 36], when: study-bowl }
+  - { prop: word-plate, at: [22, 31], when: '!study-bowl' }
+  - { prop: word-plate-said, at: [22, 31], when: study-bowl }
+  - { prop: word-plate, at: [22, 41], when: '!study-bowl' }
+  - { prop: word-plate-said, at: [22, 41], when: study-bowl }
+  - { prop: cat-bowl-word, at: [26, 42], when: '!knows-cat' }
+  - { prop: cat-bowl, at: [26, 42], when: knows-cat }
+  - { prop: bales, at: [26, 45] }
+  - { prop: last-door, at: [43, 2], when: '!last-door-open' }
+  - { prop: last-door-open, at: [43, 2], when: last-door-open }
+  - { prop: shrine, at: [39, 6] }
+  - { prop: lost-drawer, at: [47, 3] }
+exits:
+  - { at: [16, 38], to: [spire-four, 47, 34, down] }
+spots:
+  - { id: drawer-five, at: [10, 37], on: search, script: lost-drawer }
+  - { id: drawer-fiveb, at: [11, 37], on: search, script: lost-drawer }
+  - { id: study-door-look, at: [7, 35], on: search, script: look-frame, when: '!study-door' }
+  - { id: study-door, at: [5, 38], on: search, script: study-door }
+  - { id: study-door-far, at: [5, 32], on: search, script: study-door }
+  - { id: study-0-0, at: [4, 16], on: search, script: study-books }
+  - { id: study-0-1, at: [5, 16], on: search, script: study-books }
+  - { id: study-1-0, at: [7, 16], on: search, script: study-shelf }
+  - { id: study-1-1, at: [8, 16], on: search, script: study-shelf }
+  - { id: study-2-0, at: [17, 16], on: search, script: study-books }
+  - { id: study-2-1, at: [18, 16], on: search, script: study-books }
+  - { id: study-3-0, at: [20, 16], on: search, script: study-shelf }
+  - { id: study-3-1, at: [21, 16], on: search, script: study-shelf }
+  - { id: study-4-0, at: [23, 16], on: search, script: study-books }
+  - { id: study-4-1, at: [24, 16], on: search, script: study-books }
+  - { id: study-desk-0, at: [22, 27], on: search, script: study-desk }
+  - { id: study-desk-1, at: [23, 27], on: search, script: study-desk }
+  - { id: study-board, at: [12, 15], on: search, script: study-board }
+  - { id: study-board-b, at: [13, 15], on: search, script: study-board }
+  - { id: small-cat, at: [14, 24], on: search, script: small-cat, when: cat-is-cat }
+  - { id: big-cat-00, at: [13, 23], on: search, script: big-cat, when: '!cat-is-cat' }
+  - { id: big-cat-01, at: [13, 24], on: search, script: big-cat, when: '!cat-is-cat' }
+  - { id: big-cat-10, at: [14, 23], on: search, script: big-cat, when: '!cat-is-cat' }
+  - { id: big-cat-11, at: [14, 24], on: search, script: big-cat, when: '!cat-is-cat' }
+  - { id: big-cat-20, at: [15, 23], on: search, script: big-cat, when: '!cat-is-cat' }
+  - { id: big-cat-21, at: [15, 24], on: search, script: big-cat, when: '!cat-is-cat' }
+  - { id: big-cat-30, at: [16, 23], on: search, script: big-cat, when: '!cat-is-cat' }
+  - { id: big-cat-31, at: [16, 24], on: search, script: big-cat, when: '!cat-is-cat' }
+  - { id: study-gap-look-0, at: [9, 12], on: search, script: look-gap, when: '!study-gap' }
+  - { id: study-gap-look-1, at: [10, 12], on: search, script: look-gap, when: '!study-gap' }
+  - { id: study-gap-look-2, at: [9, 13], on: search, script: look-gap, when: '!study-gap' }
+  - { id: study-gap-look-3, at: [10, 13], on: search, script: look-gap, when: '!study-gap' }
+  - { id: study-gap, at: [12, 18], on: search, script: study-gap }
+  - { id: study-b-0, at: [4, 3], on: search, script: study-books }
+  - { id: study-b-1, at: [5, 3], on: search, script: study-books }
+  - { id: spire-chest-ten, at: [4, 8], on: search, script: spire-chest-ten, when: '!spire-chest-ten' }
+  - { id: study-sheet-look-0, at: [18, 5], on: search, script: look-sheet, when: '!study-sheet' }
+  - { id: study-sheet-look-1, at: [19, 5], on: search, script: look-sheet, when: '!study-sheet' }
+  - { id: study-sheet-look-2, at: [18, 6], on: search, script: look-sheet, when: '!study-sheet' }
+  - { id: study-sheet-look-3, at: [19, 6], on: search, script: look-sheet, when: '!study-sheet' }
+  - { id: study-sheet, at: [14, 8], on: search, script: study-sheet }
+  - { id: telescope, at: [27, 4], on: search, script: telescope }
+  - { id: study-dark-look-0, at: [32, 24], on: search, script: look-dark, when: '!study-dark' }
+  - { id: study-dark-look-1, at: [33, 24], on: search, script: look-dark, when: '!study-dark' }
+  - { id: study-dark-look-2, at: [32, 25], on: search, script: look-dark, when: '!study-dark' }
+  - { id: study-dark-look-3, at: [33, 25], on: search, script: look-dark, when: '!study-dark' }
+  - { id: study-dark, at: [25, 8], on: search, script: study-dark }
+  - { id: study-dark-far, at: [38, 27], on: search, script: study-dark }
+  - { id: spire-chest-eleven, at: [49, 28], on: search, script: spire-chest-eleven, when: '!spire-chest-eleven' }
+  - { id: his-coat-0, at: [39, 20], on: search, script: his-coat }
+  - { id: his-coat-1, at: [40, 20], on: search, script: his-coat }
+  - { id: study-last-look-0, at: [44, 16], on: search, script: look-gap, when: '!study-last' }
+  - { id: study-last-look-1, at: [45, 16], on: search, script: look-gap, when: '!study-last' }
+  - { id: study-last-look-2, at: [44, 17], on: search, script: look-gap, when: '!study-last' }
+  - { id: study-last-look-3, at: [45, 17], on: search, script: look-gap, when: '!study-last' }
+  - { id: study-last, at: [42, 22], on: search, script: study-last }
+  - { id: study-last-far, at: [42, 12], on: search, script: study-last }
+  - { id: study-bowl-look-0, at: [24, 36], on: search, script: look-gap, when: '!study-bowl' }
+  - { id: study-bowl-look-1, at: [25, 36], on: search, script: look-gap, when: '!study-bowl' }
+  - { id: study-bowl-look-2, at: [24, 37], on: search, script: look-gap, when: '!study-bowl' }
+  - { id: study-bowl-look-3, at: [25, 37], on: search, script: look-gap, when: '!study-bowl' }
+  - { id: study-bowl, at: [22, 31], on: search, script: study-bowl }
+  - { id: study-bowl-far, at: [22, 41], on: search, script: study-bowl }
+  - { id: cat-bowl, at: [26, 42], on: search, script: cat-bowl }
+  - { id: last-room-first-0, at: [44, 14], on: touch, script: last-room-first, when: '!saw-last-door' }
+  - { id: last-room-first-1, at: [45, 14], on: touch, script: last-room-first, when: '!saw-last-door' }
+  - { id: last-door-0, at: [43, 2], on: search, script: last-door, when: '!last-door-open' }
+  - { id: last-door-in-0, at: [43, 2], on: touch, script: last-door-in, when: last-door-open }
+  - { id: last-door-1, at: [44, 2], on: search, script: last-door, when: '!last-door-open' }
+  - { id: last-door-in-1, at: [44, 2], on: touch, script: last-door-in, when: last-door-open }
+  - { id: last-spire-shrine, at: [39, 6], on: search, script: shrine }
+  - { id: drawer-six, at: [47, 3], on: search, script: lost-drawer }
+  - { id: drawer-sixb, at: [48, 3], on: search, script: lost-drawer }

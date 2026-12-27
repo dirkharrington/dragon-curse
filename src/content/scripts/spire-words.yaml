@@ -1,0 +1,915 @@
+# Words that are carried about in the Spire, and said to things that have lost theirs.
+#
+# Everything is a pair of flags and a thing in the bag: `has-bridge` and `word-bridge` mean that BRIDGE is in
+# somebody's hand, and `cloak-gap` means that it has been said there. Whatever is said in more than one place is
+# written only once, where it stands first, with a name (`&gap-ask`). Everywhere else points to it (`*gap-ask`).
+# A test walks through all of this in every possible order, and nobody ever gets stuck.
+
+# The first floor: the cloakroom ---------------------------------------------------------------------
+
+cloak-gap:
+  - if: cloak-gap
+    then:
+      - ask: &gap-said '"BRIDGE", says the card. And there it is.'
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: cloak-gap
+              - { give: word-bridge, once: has-bridge }
+              - &gap-back 'You take the word off the card. The boards go back to wherever boards come from, and there''s nothing in particular again.'
+          - &leave-it
+            label: Leave it there
+            then: [You leave it where it is. Everything likes to be something.]
+    else:
+      - ask: &gap-ask 'The card on the stand is empty. Next to it there''s nothing in particular, two paces wide, right across the way. What is it?'
+        options:
+          - label: '"Bridge"'
+            when: has-bridge
+            then:
+              - take: word-bridge
+                then:
+                  - clear: has-bridge
+                  - set: cloak-gap
+                  - sound: word
+                  - &gap-done 'You say BRIDGE. Boards clatter into place, one after the other, as if they''d only been waiting to be asked.'
+          - &gap-door
+            label: '"Door"'
+            when: has-door
+            then: [{ sound: word-back }, 'You say DOOR. A door appears, flat on its back, right in the middle. It''s locked. You take the word back before anybody trips over it.']
+          - &gap-lamp
+            label: '"Lamp"'
+            when: has-lamp
+            then: [{ sound: word-back }, 'You say LAMP. Now you can see very clearly how deep it is. You take the word back.']
+          - &gap-nothing
+            label: '"Nothing"'
+            when: has-nothing
+            then: [{ sound: word-back }, 'You say NOTHING. It''s rather flattered. It was that already.']
+          - &gap-cat
+            label: '"Cat"'
+            when: has-cat
+            then: [{ sound: word-back }, 'You say CAT. It sits down exactly where you wanted to walk, and looks at you. You take the word back. It takes its time.']
+          - &gap-soup
+            label: '"Soup"'
+            when: has-soup
+            then: [{ sound: word-back }, 'You say SOUP. It smells very good, and nobody can walk on it. You take the word back.']
+          - &say-nothing
+            label: (keep quiet)
+            then: ['You keep quiet. The card waits. It can do that better than you.']
+
+cloak-stair:
+  - if: cloak-stair
+    then:
+      - ask: *gap-said
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: cloak-stair
+              - { give: word-bridge, once: has-bridge }
+              - *gap-back
+          - *leave-it
+    else:
+      - ask: *gap-ask
+        options:
+          - label: '"Bridge"'
+            when: has-bridge
+            then:
+              - take: word-bridge
+                then:
+                  - clear: has-bridge
+                  - set: cloak-stair
+                  - sound: word
+                  - *gap-done
+          - *gap-door
+          - *gap-lamp
+          - *gap-nothing
+          - *gap-cat
+          - *gap-soup
+          - *say-nothing
+
+cloak-chest:
+  - if: cloak-chest
+    then:
+      - ask: *gap-said
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: cloak-chest
+              - { give: word-bridge, once: has-bridge }
+              - *gap-back
+          - *leave-it
+    else:
+      - ask: *gap-ask
+        options:
+          - label: '"Bridge"'
+            when: has-bridge
+            then:
+              - take: word-bridge
+                then:
+                  - clear: has-bridge
+                  - set: cloak-chest
+                  - sound: word
+                  - *gap-done
+          - *gap-door
+          - *gap-lamp
+          - *gap-nothing
+          - *gap-cat
+          - *gap-soup
+          - *say-nothing
+
+# The second floor: the reading room -----------------------------------------------------------------
+
+read-gap:
+  - if: read-gap
+    then:
+      - ask: *gap-said
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: read-gap
+              - { give: word-bridge, once: has-bridge }
+              - *gap-back
+          - *leave-it
+    else:
+      - ask: *gap-ask
+        options:
+          - label: '"Bridge"'
+            when: has-bridge
+            then:
+              - take: word-bridge
+                then:
+                  - clear: has-bridge
+                  - set: read-gap
+                  - sound: word
+                  - *gap-done
+          - *gap-door
+          - *gap-lamp
+          - *gap-nothing
+          - *gap-cat
+          - *gap-soup
+          - *say-nothing
+
+read-door:
+  - if: read-door
+    then:
+      - ask: &frame-said '"DOOR", says the card. It''s standing open.'
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: read-door
+              - { give: word-door, once: has-door }
+              - &frame-back 'You take the word off the card. The door shuts, gets flatter and flatter, and is a very good drawing.'
+          - *leave-it
+    else:
+      - ask: &frame-ask 'The card on the stand is empty. Next to it somebody has drawn a door on the wall, in chalk. It''s a good drawing. What is it?'
+        options:
+          - label: '"Door"'
+            when: has-door
+            then:
+              - take: word-door
+                then:
+                  - clear: has-door
+                  - set: read-door
+                  - sound: word
+                  - &frame-done 'You say DOOR. The chalk thinks about it. Then there''s a handle, and then there''s a click.'
+          - &frame-bridge
+            label: '"Bridge"'
+            when: has-bridge
+            then: [{ sound: word-back }, 'You say BRIDGE. The wall arches its back a little. That''s all that it can do for you. You take the word back.']
+          - &frame-lamp
+            label: '"Lamp"'
+            when: has-lamp
+            then: [{ sound: word-back }, 'You say LAMP. The drawing is beautifully lit now. It''s still a drawing.']
+          - &frame-nothing
+            label: '"Nothing"'
+            when: has-nothing
+            then: [{ sound: word-back }, 'You say NOTHING. The drawing disappears, and leaves the wall. That''s the wrong way round. You take the word back, and the drawing comes with it.']
+          - &frame-cat
+            label: '"Cat"'
+            when: has-cat
+            then: [{ sound: word-back }, 'You say CAT. The wall purrs. It doesn''t open, because that''s what you want.']
+          - &frame-soup
+            label: '"Soup"'
+            when: has-soup
+            then: [{ sound: word-back }, 'You say SOUP. Something runs down the wallpaper. You take the word back, and nobody ever speaks of it again.']
+          - *say-nothing
+
+read-stair:
+  - if: read-stair
+    then:
+      - ask: *gap-said
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: read-stair
+              - { give: word-bridge, once: has-bridge }
+              - *gap-back
+          - *leave-it
+    else:
+      - ask: *gap-ask
+        options:
+          - label: '"Bridge"'
+            when: has-bridge
+            then:
+              - take: word-bridge
+                then:
+                  - clear: has-bridge
+                  - set: read-stair
+                  - sound: word
+                  - *gap-done
+          - *gap-door
+          - *gap-lamp
+          - *gap-nothing
+          - *gap-cat
+          - *gap-soup
+          - *say-nothing
+
+read-back:
+  - if: read-back
+    then:
+      - ask: *frame-said
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: read-back
+              - { give: word-door, once: has-door }
+              - *frame-back
+          - *leave-it
+    else:
+      - ask: *frame-ask
+        options:
+          - label: '"Door"'
+            when: has-door
+            then:
+              - take: word-door
+                then:
+                  - clear: has-door
+                  - set: read-back
+                  - sound: word
+                  - *frame-done
+          - *frame-bridge
+          - *frame-lamp
+          - *frame-nothing
+          - *frame-cat
+          - *frame-soup
+          - *say-nothing
+
+# The third floor: the long table --------------------------------------------------------------------
+
+table-dark:
+  - if: table-dark
+    then:
+      - ask: &dark-said '"LAMP", says the card. A flame is sitting on the hook, very upright.'
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: table-dark
+              - { give: word-lamp, once: has-lamp }
+              - &dark-back 'You take the word off the card. The flame nods, and goes out. The dark comes back from its corners.'
+          - *leave-it
+    else:
+      - ask: &dark-ask 'The card on the stand is empty. Next to it, it''s dark. It isn''t dark as in a room without a light. It''s dark as if somebody had taken away the light, and then the word for it. What is missing?'
+        options:
+          - label: '"Lamp"'
+            when: has-lamp
+            then:
+              - take: word-lamp
+                then:
+                  - clear: has-lamp
+                  - set: table-dark
+                  - sound: word
+                  - &dark-done 'You say LAMP. On the hook a flame sits up and looks round. The dark goes and stands in the corners, where it belongs.'
+          - &dark-bridge
+            label: '"Bridge"'
+            when: has-bridge
+            then: [{ sound: word-back }, 'You say BRIDGE. There''s a bridge in there now. Probably. You take the word back.']
+          - &dark-door
+            label: '"Door"'
+            when: has-door
+            then: [{ sound: word-back }, 'You say DOOR. Somewhere in the dark a door opens. Behind it, it''s dark. You take the word back.']
+          - &dark-nothing
+            label: '"Nothing"'
+            when: has-nothing
+            then: [{ sound: word-back }, 'You say NOTHING. It doesn''t get any lighter. Strictly speaking, it doesn''t get any darker either.']
+          - &dark-cat
+            label: '"Cat"'
+            when: has-cat
+            then: [{ sound: word-back }, 'You say CAT. In the dark two green lights open. They aren''t there to help. You take the word back.']
+          - &dark-soup
+            label: '"Soup"'
+            when: has-soup
+            then: [{ sound: word-back }, 'You say SOUP. Now it''s dark, and somewhere in there there''s soup. That''s worse. You take the word back.']
+          - *say-nothing
+
+table-door:
+  - if: table-door
+    then:
+      - ask: *frame-said
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: table-door
+              - { give: word-door, once: has-door }
+              - *frame-back
+          - *leave-it
+    else:
+      - ask: *frame-ask
+        options:
+          - label: '"Door"'
+            when: has-door
+            then:
+              - take: word-door
+                then:
+                  - clear: has-door
+                  - set: table-door
+                  - sound: word
+                  - *frame-done
+          - *frame-bridge
+          - *frame-lamp
+          - *frame-nothing
+          - *frame-cat
+          - *frame-soup
+          - *say-nothing
+
+table-gap:
+  - if: table-gap
+    then:
+      - ask: *gap-said
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: table-gap
+              - { give: word-bridge, once: has-bridge }
+              - *gap-back
+          - *leave-it
+    else:
+      - ask: *gap-ask
+        options:
+          - label: '"Bridge"'
+            when: has-bridge
+            then:
+              - take: word-bridge
+                then:
+                  - clear: has-bridge
+                  - set: table-gap
+                  - sound: word
+                  - *gap-done
+          - *gap-door
+          - *gap-lamp
+          - *gap-nothing
+          - *gap-cat
+          - *gap-soup
+          - *say-nothing
+
+table-stair:
+  - if: table-stair
+    then:
+      - ask: *gap-said
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: table-stair
+              - { give: word-bridge, once: has-bridge }
+              - *gap-back
+          - *leave-it
+    else:
+      - ask: *gap-ask
+        options:
+          - label: '"Bridge"'
+            when: has-bridge
+            then:
+              - take: word-bridge
+                then:
+                  - clear: has-bridge
+                  - set: table-stair
+                  - sound: word
+                  - *gap-done
+          - *gap-door
+          - *gap-lamp
+          - *gap-nothing
+          - *gap-cat
+          - *gap-soup
+          - *say-nothing
+
+# The fourth floor: the store of nothing -------------------------------------------------------------
+
+store-sheet:
+  - if: store-sheet
+    then:
+      - ask: &sheet-said '"NOTHING", says the card. Four clean spots are left in the dust.'
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: store-sheet
+              - { give: word-nothing, once: has-nothing }
+              - &sheet-back 'You take the word off the card. The sheet fills up again from below. Whatever it is, it''s put on a little weight.'
+          - *leave-it
+    else:
+      - ask: &sheet-ask 'The card on the stand is empty. Next to it something very heavy stands under a dust sheet, and fills the whole way. Nobody knows what it is any more, not even the thing itself. What is it?'
+        options:
+          - label: '"Nothing"'
+            when: has-nothing
+            then:
+              - take: word-nothing
+                then:
+                  - clear: has-nothing
+                  - set: store-sheet
+                  - sound: word
+                  - &sheet-done 'You say NOTHING. The sheet sinks down, quite slowly, because there''s nothing left to hold it up. Osric folds it. He can''t help it.'
+          - &sheet-bridge
+            label: '"Bridge"'
+            when: has-bridge
+            then: [{ sound: word-back }, 'You say BRIDGE. Under the sheet something heavy tries to lie down, and gets stuck. You take the word back.']
+          - &sheet-door
+            label: '"Door"'
+            when: has-door
+            then: [{ sound: word-back }, 'You say DOOR. Now a very heavy door is standing under a dust sheet, in the middle of the way. You take the word back.']
+          - &sheet-lamp
+            label: '"Lamp"'
+            when: has-lamp
+            then: [{ sound: word-back }, 'You say LAMP. The sheet glows from the inside. It''s very pretty, and you still can''t get past. You take the word back.']
+          - &sheet-cat
+            label: '"Cat"'
+            when: has-cat
+            then: [{ sound: word-back }, 'You say CAT. Under the sheet something enormous turns round three times and goes to sleep. You take the word back, quickly.']
+          - &sheet-soup
+            label: '"Soup"'
+            when: has-soup
+            then: [{ sound: word-back }, 'You say SOUP. Osric lifts a corner of the sheet, looks, and puts it down again. "No," he says. You take the word back.']
+          - *say-nothing
+
+store-gap:
+  - if: store-gap
+    then:
+      - ask: *gap-said
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: store-gap
+              - { give: word-bridge, once: has-bridge }
+              - *gap-back
+          - *leave-it
+    else:
+      - ask: *gap-ask
+        options:
+          - label: '"Bridge"'
+            when: has-bridge
+            then:
+              - take: word-bridge
+                then:
+                  - clear: has-bridge
+                  - set: store-gap
+                  - sound: word
+                  - *gap-done
+          - *gap-door
+          - *gap-lamp
+          - *gap-nothing
+          - *gap-cat
+          - *gap-soup
+          - *say-nothing
+
+store-back:
+  - if: store-back
+    then:
+      - ask: *frame-said
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: store-back
+              - { give: word-door, once: has-door }
+              - *frame-back
+          - *leave-it
+    else:
+      - ask: *frame-ask
+        options:
+          - label: '"Door"'
+            when: has-door
+            then:
+              - take: word-door
+                then:
+                  - clear: has-door
+                  - set: store-back
+                  - sound: word
+                  - *frame-done
+          - *frame-bridge
+          - *frame-lamp
+          - *frame-nothing
+          - *frame-cat
+          - *frame-soup
+          - *say-nothing
+
+store-dark:
+  - if: store-dark
+    then:
+      - ask: *dark-said
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: store-dark
+              - { give: word-lamp, once: has-lamp }
+              - *dark-back
+          - *leave-it
+    else:
+      - ask: *dark-ask
+        options:
+          - label: '"Lamp"'
+            when: has-lamp
+            then:
+              - take: word-lamp
+                then:
+                  - clear: has-lamp
+                  - set: store-dark
+                  - sound: word
+                  - *dark-done
+          - *dark-bridge
+          - *dark-door
+          - *dark-nothing
+          - *dark-cat
+          - *dark-soup
+          - *say-nothing
+
+store-stair:
+  - if: store-stair
+    then:
+      - ask: *sheet-said
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: store-stair
+              - { give: word-nothing, once: has-nothing }
+              - *sheet-back
+          - *leave-it
+    else:
+      - ask: *sheet-ask
+        options:
+          - label: '"Nothing"'
+            when: has-nothing
+            then:
+              - take: word-nothing
+                then:
+                  - clear: has-nothing
+                  - set: store-stair
+                  - sound: word
+                  - *sheet-done
+          - *sheet-bridge
+          - *sheet-door
+          - *sheet-lamp
+          - *sheet-cat
+          - *sheet-soup
+          - *say-nothing
+
+# The fifth floor: the study -------------------------------------------------------------------------
+
+study-door:
+  - if: study-door
+    then:
+      - ask: *frame-said
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: study-door
+              - { give: word-door, once: has-door }
+              - *frame-back
+          - *leave-it
+    else:
+      - ask: *frame-ask
+        options:
+          - label: '"Door"'
+            when: has-door
+            then:
+              - take: word-door
+                then:
+                  - clear: has-door
+                  - set: study-door
+                  - sound: word
+                  - *frame-done
+          - *frame-bridge
+          - *frame-lamp
+          - *frame-nothing
+          - *frame-cat
+          - *frame-soup
+          - *say-nothing
+
+study-gap:
+  - if: study-gap
+    then:
+      - ask: *gap-said
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: study-gap
+              - { give: word-bridge, once: has-bridge }
+              - *gap-back
+          - *leave-it
+    else:
+      - ask: *gap-ask
+        options:
+          - label: '"Bridge"'
+            when: has-bridge
+            then:
+              - take: word-bridge
+                then:
+                  - clear: has-bridge
+                  - set: study-gap
+                  - sound: word
+                  - *gap-done
+          - *gap-door
+          - *gap-lamp
+          - *gap-nothing
+          - *gap-cat
+          - *gap-soup
+          - *say-nothing
+
+study-sheet:
+  - if: study-sheet
+    then:
+      - ask: *sheet-said
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: study-sheet
+              - { give: word-nothing, once: has-nothing }
+              - *sheet-back
+          - *leave-it
+    else:
+      - ask: *sheet-ask
+        options:
+          - label: '"Nothing"'
+            when: has-nothing
+            then:
+              - take: word-nothing
+                then:
+                  - clear: has-nothing
+                  - set: study-sheet
+                  - sound: word
+                  - *sheet-done
+          - *sheet-bridge
+          - *sheet-door
+          - *sheet-lamp
+          - *sheet-cat
+          - *sheet-soup
+          - *say-nothing
+
+study-dark:
+  - if: study-dark
+    then:
+      - ask: *dark-said
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: study-dark
+              - { give: word-lamp, once: has-lamp }
+              - *dark-back
+          - *leave-it
+    else:
+      - ask: *dark-ask
+        options:
+          - label: '"Lamp"'
+            when: has-lamp
+            then:
+              - take: word-lamp
+                then:
+                  - clear: has-lamp
+                  - set: study-dark
+                  - sound: word
+                  - *dark-done
+          - *dark-bridge
+          - *dark-door
+          - *dark-nothing
+          - *dark-cat
+          - *dark-soup
+          - *say-nothing
+
+study-bowl:
+  - if: study-bowl
+    then:
+      - ask: *gap-said
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: study-bowl
+              - { give: word-bridge, once: has-bridge }
+              - *gap-back
+          - *leave-it
+    else:
+      - ask: *gap-ask
+        options:
+          - label: '"Bridge"'
+            when: has-bridge
+            then:
+              - take: word-bridge
+                then:
+                  - clear: has-bridge
+                  - set: study-bowl
+                  - sound: word
+                  - *gap-done
+          - *gap-door
+          - *gap-lamp
+          - *gap-nothing
+          - *gap-cat
+          - *gap-soup
+          - *say-nothing
+
+study-last:
+  - if: study-last
+    then:
+      - ask: *gap-said
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: study-last
+              - { give: word-bridge, once: has-bridge }
+              - *gap-back
+          - *leave-it
+    else:
+      - ask: *gap-ask
+        options:
+          - label: '"Bridge"'
+            when: has-bridge
+            then:
+              - take: word-bridge
+                then:
+                  - clear: has-bridge
+                  - set: study-last
+                  - sound: word
+                  - *gap-done
+          - *gap-door
+          - *gap-lamp
+          - *gap-nothing
+          - *gap-cat
+          - *gap-soup
+          - *say-nothing
+
+# The drawer that keeps whatever somebody left behind -----------------------------------------------
+
+lost-drawer:
+  - 'LOST AND FOUND, it says on the drawer. Whatever anybody leaves lying about in here is in it by the time they come to look.'
+  - &fetch-bridge
+    if: [knows-bridge, '!has-bridge']
+    then:
+      - clear: cloak-gap
+      - clear: cloak-stair
+      - clear: cloak-chest
+      - clear: read-gap
+      - clear: read-stair
+      - clear: table-gap
+      - clear: table-stair
+      - clear: store-gap
+      - clear: study-gap
+      - clear: study-bowl
+      - clear: study-last
+      - { give: word-bridge, once: has-bridge }
+      - set: drawer-full
+  - &fetch-door
+    if: [knows-door, '!has-door']
+    then:
+      - clear: read-door
+      - clear: read-back
+      - clear: table-door
+      - clear: store-back
+      - clear: study-door
+      - clear: store-mat
+      - { give: word-door, once: has-door }
+      - set: drawer-full
+  - &fetch-lamp
+    if: [knows-lamp, '!has-lamp']
+    then:
+      - clear: table-dark
+      - clear: store-dark
+      - clear: study-dark
+      - { give: word-lamp, once: has-lamp }
+      - set: drawer-full
+  - &fetch-nothing
+    if: [knows-nothing, '!has-nothing']
+    then:
+      - clear: store-sheet
+      - clear: store-stair
+      - clear: study-sheet
+      - { give: word-nothing, once: has-nothing }
+      - set: drawer-full
+  - if: drawer-full
+    then:
+      - clear: drawer-full
+      - It's all there. Every word that you've left somewhere, dusted, and in the order of the alphabet.
+    else:
+      - It's empty, and shuts itself again, very softly. It seems a little disappointed.
+
+# The stairs up. Whatever is left behind on a floor comes along, so that nobody ever stands upstairs without a word. ---
+
+one-up:
+  - *fetch-bridge
+  - *fetch-door
+  - *fetch-lamp
+  - *fetch-nothing
+  - if: drawer-full
+    then:
+      - clear: drawer-full
+      - 'On the third step something comes hopping up behind you, and is quite out of breath. You''d forgotten a word down there.'
+  - warp: [spire-two, 5, 33, down]
+
+two-up:
+  - *fetch-bridge
+  - *fetch-door
+  - *fetch-lamp
+  - *fetch-nothing
+  - if: drawer-full
+    then:
+      - clear: drawer-full
+      - 'Halfway up, a book page overtakes you. It has got your words between its teeth, and lays them down in front of you.'
+  - warp: [spire-three, 34, 35, down]
+
+three-up:
+  - *fetch-bridge
+  - *fetch-door
+  - *fetch-lamp
+  - *fetch-nothing
+  - if: drawer-full
+    then:
+      - clear: drawer-full
+      - 'There''s a tray on the landing. On it, under a lid, is what you left on the table.'
+  - warp: [spire-four, 22, 35, down]
+
+four-up:
+  - *fetch-bridge
+  - *fetch-door
+  - *fetch-lamp
+  - *fetch-nothing
+  - if: drawer-full
+    then:
+      - clear: drawer-full
+      - 'On the top step lies everything that you left down there, folded, with a dust sheet over it.'
+  - warp: [spire-five, 16, 39, down]
+
+# What it looks like from close up, wherever a word is missing.
+
+look-gap:
+  - You put a foot out, and take it back again. It isn't deep. It isn't anything. That's just the trouble.
+
+look-frame:
+  - It's chalk, and somebody has even drawn the keyhole. You can look through it, and see wall.
+
+look-dark:
+  - You can put your hand in as far as the elbow. After that you'd have to take somebody's word for it that you've got one.
+
+look-sheet:
+  - You push. It doesn't push back. It's only very sure that it's here.
+
+# A blank wall, with a doormat in front of it. Nobody has written anything on it, and there is no stand.
+store-mat:
+  - if: store-mat
+    then:
+      - ask: Where the blank wall was, a small door is standing open.
+        options:
+          - label: Take the word back
+            then:
+              - sound: word-back
+              - clear: store-mat
+              - { give: word-door, once: has-door }
+              - The door is gone, and there's a wall. It looks blanker than any wall you've ever seen.
+          - *leave-it
+    else:
+      - ask: A wall, and nothing on it. Somebody has wiped it down rather often. In front of it lies a doormat.
+        options:
+          - label: '"Door"'
+            when: has-door
+            then:
+              - take: word-door
+                then:
+                  - clear: has-door
+                  - set: store-mat
+                  - sound: word
+                  - You say DOOR, to a blank wall. It feels a little silly.
+                  - wait: 600
+                  - Then something clicks. The door is small, and the handle's rather low down.
+          - *frame-bridge
+          - label: '"Lamp"'
+            when: has-lamp
+            then: [{ sound: word-back }, You say LAMP. It's a well-lit wall. There's still nothing on it.]
+          - label: '"Nothing"'
+            when: has-nothing
+            then: [{ sound: word-back }, 'You say NOTHING. "Quite right," says the wall, or it would if it could.']
+          - *frame-cat
+          - *frame-soup
+          - label: (keep quiet)
+            then: [You look at the wall. The wall looks blank.]

@@ -1,0 +1,230 @@
+id: spire-four
+name: The Store of Nothing
+music: spire
+ground: |2
+  &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+  &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+  &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$&&&&&&$$$$$$$$$$$&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$&&$&&&$$$$$$$$$$$&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$&&
+  &&&$$$@@@@@@@@@@@@@@@@@@@@@@@@$$$$$$$$$$$$$@@$$$$$&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$&&&&&&$$$$@@$$$$$&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$&&&&&&$$$$@@$$$$$&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$&&&&&&$$$$@@$$$$$&&
+  &&&&&&&&&&$$&&&&&&&&&$$&&&&&&&&&&&&&&&&$$$$@@$$$$$&&
+  &&&&&&&&&&$$&&&&&&&&&$$&&&&&&&&&&&&&&&&$$$$@@$$$$$&&
+  &&&&&&&&&&$$&&&&&&&&&$$&&&&&&&&&&&&&&&&$$$$@@$$$$$&&
+  &&&&&&&&&&$$&&&&&&&&&$$&&&&&&&&&&&&&&&&$$$$@@$$$$$&&
+  &&&&&&&&&&$$&&&&&&&&&$$&&&&&&&&&&&&&&&&$$$$@@$$$$$&&
+  &&&&&&&&&&$$&&&&&&&&&$$&&&&&&&&&&&&&&&&$$$$@@$$$$$&&
+  &&&$$$$$$$$$$$$$$$&&&$$&&&&&&&&&&&&&&&&$$$$@@$$$$$&&
+  &&&$$$$$$$$$$$$$$$&&&$$&&&&&&&&&&&&&&&&$$$$@@$$$$$&&
+  &&&$$$$$$$$$$$$$$$&&&$$&&&&&&&&&&&&&&&&$$$$@@$$$$$&&
+  &&&$$$$$$$$$$$$$$$&&&$$&&&&&&&&&&&&&&&&$$$$@@$$$$$&&
+  &&&$$$$$$$$$$$$$$$&&&$$&&&&&&&&&&&&&&&&$$$$@@$$$$$&&
+  &&&$$$$$$$$$$$$$$$&&&$$&&&&&&&&&&&&&&&&$$$$$$$$$$$&&
+  &&&$$$$$$$$$$$$$$$&$$$$$$$&&&&&&&&&&&&&$$$$$$$$$$$&&
+  &&&$$$$$$$$$$$$$$$&$$$$$$$&&&&&&&&&&&&&$$$$$$$$$$$&&
+  &&&&&&&&$$&&&&&&&&&$$$$$$$&&&&&&&&&&&&&&&&&$$&&&&&&&
+  &&&&&&&&$$&&&&&&&&&$$$$$$$&&&&&&&&&&&&&&&&&$$&&&&&&&
+  &&&&&&&&$$&$$$$$$&&$$$$$$$&&&&&&&&&&&&&&&&&$$&&&&&&&
+  &&&&&&&&$$&$$$$$$&&$$$$$$$&&&&&&&&&&&&&&&&&$$&&&&&&&
+  &&&&&&&&$$&$$$$$$&&$$$$$$$&&&&&&&&&&&&&&&&&$$&&&&&&&
+  &&&&&&&&$$&$$$$$$&&$$$$$$$&&&&&&&&&&&&&&&&&$$&&&&&&&
+  &&&&&&&&$$&&&$&&&&&&&&$&&&&&&&&&&&&&&&&&&&&$$&&&&&&&
+  &&&&&&&&$$&&&$&&&&&&&&$&&&&&&&&&&&&&&&&&&&&$$&&&&&&&
+  &&&&&&&&$$&&&$&&&&&&&&$&&&&&&&&&&&&&$$$$$$$$$$$$$$&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$&&&&&&&&&&&$$$$$$$$$$$$$$&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$&&&&&&&&&&&$$$$$$$$$$$$$$&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$&&&&&&&&&&&$$$$$$$$$$$$$$&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$&&&&&&&&&&&$$$$$$$$$$$$$$&&
+  &&&$$$@@@@@@@@@@@@@@@@$$$&&&&&&&&&&&$$$$$$$$$$$$$$&&
+  &&&$$$@@@@@@@@@@@@@@@@$$$&&&&&&&&&&&$$$$$$$$$$$$$$&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$&&&&&&&&&&&$$$$$$$$$$$$$$&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$&&&&&&&&&&&$$$$$$$$$$$$$$&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$&&&&&&&&&&&&&&&&&&&&&&&&&&&
+  &&&$$$$$$$$$$$$$$$$$$$$$$&&&&&&&&&&&&&&&&&&&&&&&&&&&
+  &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+  &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+  &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+props: |2
+  ....................................................
+  ....................................................
+  ....................................................
+  ...?............................?......?.........?..
+  ....................................................
+  ....................................................
+  ....................................................
+  ....................................................
+  ....................................................
+  ...?............................?...................
+  ....................................................
+  ....................................................
+  ....................................................
+  ....................................................
+  ....................................................
+  ....................................................
+  ...?.............?..................................
+  ....................................................
+  ....................................................
+  ....................................................
+  ................-...................................
+  ....-...............................................
+  ...................?.....?..........................
+  ...?.............?.....................?.........?..
+  ....................................................
+  ....................................................
+  ....................................................
+  ....................................................
+  ....................................................
+  ...................?.....?..........................
+  ....................................................
+  ....................................................
+  ....................................?............?..
+  ...?....................?...........................
+  ......................................-.............
+  ....................................................
+  ....................................................
+  ....................................................
+  ......................................-.............
+  ................................................-...
+  ....................................?............?..
+  ....................................................
+  ...?....................?...........................
+  ....................................................
+  ....................................................
+  ....................................................
+zones:
+  spire-floor: spire-upper
+place:
+  - { prop: stairs-down, at: [22, 34] }
+  - { prop: lost-drawer, at: [16, 33] }
+  - { prop: nothing-sign, at: [11, 40], when: '!knows-nothing' }
+  - { prop: nothing-sign-after, at: [11, 40], when: knows-nothing }
+  - { prop: dust-sheet, at: [8, 28], when: '!store-sheet' }
+  - { prop: dust-marks, at: [8, 28], when: store-sheet }
+  - { prop: word-plate, at: [6, 34], when: '!store-sheet' }
+  - { prop: word-plate-said, at: [6, 34], when: store-sheet }
+  - { prop: doormat, at: [13, 33] }
+  - { prop: blank-wall, at: [13, 31], when: '!store-mat' }
+  - { prop: word-door, at: [13, 31], when: store-mat }
+  - { prop: bed, at: [11, 27] }
+  - { prop: small-hook, at: [13, 25] }
+  - { prop: chest, at: [16, 26], when: '!spire-chest-seven' }
+  - { prop: chest-open, at: [16, 26], when: spire-chest-seven }
+  - { prop: jar-shelf, at: [4, 16] }
+  - { prop: jar-shelf, at: [7, 16] }
+  - { prop: jar-shelf, at: [13, 16] }
+  - { prop: jar-shelf, at: [12, 20] }
+  - { prop: gap, at: [10, 12], when: '!store-gap' }
+  - { prop: gap-bridge, at: [10, 12], when: store-gap }
+  - { prop: word-plate, at: [8, 18], when: '!store-gap' }
+  - { prop: word-plate-said, at: [8, 18], when: store-gap }
+  - { prop: jar-shelf, at: [5, 3] }
+  - { prop: jar-shelf, at: [14, 3] }
+  - { prop: jar-shelf, at: [17, 3] }
+  - { prop: jar-shelf, at: [20, 3] }
+  - { prop: jar-shelf, at: [23, 3] }
+  - { prop: jar-shelf, at: [26, 3] }
+  - { prop: chest, at: [5, 8], when: '!spire-chest-eight' }
+  - { prop: chest-open, at: [5, 8], when: spire-chest-eight }
+  - { prop: chalk-door, at: [22, 31], when: '!store-back' }
+  - { prop: word-door, at: [22, 31], when: store-back }
+  - { prop: word-plate, at: [24, 27], when: '!store-back' }
+  - { prop: word-plate-said, at: [24, 27], when: store-back }
+  - { prop: the-dark, at: [35, 5], when: '!store-dark' }
+  - { prop: lamp-hook, at: [35, 4], when: '!store-dark' }
+  - { prop: lamp-hook-lit, at: [35, 4], when: store-dark }
+  - { prop: word-plate, at: [31, 8], when: '!store-dark' }
+  - { prop: word-plate-said, at: [31, 8], when: store-dark }
+  - { prop: word-plate, at: [40, 8], when: '!store-dark' }
+  - { prop: word-plate-said, at: [40, 8], when: store-dark }
+  - { prop: jar-shelf, at: [41, 3] }
+  - { prop: jar-shelf, at: [44, 3] }
+  - { prop: jar-shelf, at: [41, 11] }
+  - { prop: jar-shelf, at: [46, 11] }
+  - { prop: jar-shelf, at: [41, 16] }
+  - { prop: jar-shelf, at: [46, 16] }
+  - { prop: chest, at: [48, 20], when: '!spire-chest-nine' }
+  - { prop: chest-open, at: [48, 20], when: spire-chest-nine }
+  - { prop: dust-sheet, at: [43, 27], when: '!store-stair' }
+  - { prop: dust-marks, at: [43, 27], when: store-stair }
+  - { prop: word-plate, at: [41, 22], when: '!store-stair' }
+  - { prop: word-plate-said, at: [41, 22], when: store-stair }
+  - { prop: word-plate, at: [41, 33], when: '!store-stair' }
+  - { prop: word-plate-said, at: [41, 33], when: store-stair }
+  - { prop: stairs-up, at: [47, 33] }
+exits:
+  - { at: [22, 34], to: [spire-three, 46, 24, down] }
+spots:
+  - { id: drawer-four, at: [16, 33], on: search, script: lost-drawer }
+  - { id: drawer-fourb, at: [17, 33], on: search, script: lost-drawer }
+  - { id: sign-nothing-0, at: [11, 40], on: search, script: sign-nothing, when: '!knows-nothing' }
+  - { id: sign-nothing-1, at: [12, 40], on: search, script: sign-nothing, when: '!knows-nothing' }
+  - { id: sign-after-0, at: [11, 40], on: search, script: sign-after, when: knows-nothing }
+  - { id: sign-after-1, at: [12, 40], on: search, script: sign-after, when: knows-nothing }
+  - { id: store-sheet-look-0, at: [8, 28], on: search, script: look-sheet, when: '!store-sheet' }
+  - { id: store-sheet-look-1, at: [9, 28], on: search, script: look-sheet, when: '!store-sheet' }
+  - { id: store-sheet-look-2, at: [8, 29], on: search, script: look-sheet, when: '!store-sheet' }
+  - { id: store-sheet-look-3, at: [9, 29], on: search, script: look-sheet, when: '!store-sheet' }
+  - { id: store-sheet, at: [6, 34], on: search, script: store-sheet }
+  - { id: store-mat, at: [13, 31], on: search, script: store-mat, when: '!store-mat' }
+  - { id: store-mat-open, at: [13, 31], on: search, script: store-mat, when: store-mat }
+  - { id: small-coat, at: [13, 25], on: search, script: small-coat }
+  - { id: spire-chest-seven, at: [16, 26], on: search, script: spire-chest-seven, when: '!spire-chest-seven' }
+  - { id: small-room, at: [13, 29], on: touch, script: small-room, when: '!found-small-room' }
+  - { id: jars-b0-0, at: [4, 16], on: search, script: jars }
+  - { id: jars-b0-1, at: [5, 16], on: search, script: jars }
+  - { id: jars-b1-0, at: [7, 16], on: search, script: jars }
+  - { id: jars-b1-1, at: [8, 16], on: search, script: jars }
+  - { id: jars-b2-0, at: [13, 16], on: search, script: jars }
+  - { id: jars-b2-1, at: [14, 16], on: search, script: jars }
+  - { id: jars-b3-0, at: [12, 20], on: search, script: jars }
+  - { id: jars-b3-1, at: [13, 20], on: search, script: jars }
+  - { id: store-gap-look-0, at: [10, 12], on: search, script: look-gap, when: '!store-gap' }
+  - { id: store-gap-look-1, at: [11, 12], on: search, script: look-gap, when: '!store-gap' }
+  - { id: store-gap-look-2, at: [10, 13], on: search, script: look-gap, when: '!store-gap' }
+  - { id: store-gap-look-3, at: [11, 13], on: search, script: look-gap, when: '!store-gap' }
+  - { id: store-gap, at: [8, 18], on: search, script: store-gap }
+  - { id: jars-t0-0, at: [5, 3], on: search, script: jars }
+  - { id: jars-t0-1, at: [6, 3], on: search, script: jars }
+  - { id: jars-t1-0, at: [14, 3], on: search, script: jars }
+  - { id: jars-t1-1, at: [15, 3], on: search, script: jars }
+  - { id: jars-t2-0, at: [17, 3], on: search, script: jars }
+  - { id: jars-t2-1, at: [18, 3], on: search, script: jars }
+  - { id: jars-t3-0, at: [20, 3], on: search, script: jars }
+  - { id: jars-t3-1, at: [21, 3], on: search, script: jars }
+  - { id: jar-soup-0, at: [23, 3], on: search, script: jar-soup }
+  - { id: jar-soup-1, at: [24, 3], on: search, script: jar-soup }
+  - { id: jars-t5-0, at: [26, 3], on: search, script: jars }
+  - { id: jars-t5-1, at: [27, 3], on: search, script: jars }
+  - { id: spire-chest-eight, at: [5, 8], on: search, script: spire-chest-eight, when: '!spire-chest-eight' }
+  - { id: store-back-look, at: [22, 31], on: search, script: look-frame, when: '!store-back' }
+  - { id: store-back, at: [24, 27], on: search, script: store-back }
+  - { id: store-dark-look-0, at: [35, 5], on: search, script: look-dark, when: '!store-dark' }
+  - { id: store-dark-look-1, at: [36, 5], on: search, script: look-dark, when: '!store-dark' }
+  - { id: store-dark-look-2, at: [35, 6], on: search, script: look-dark, when: '!store-dark' }
+  - { id: store-dark-look-3, at: [36, 6], on: search, script: look-dark, when: '!store-dark' }
+  - { id: store-dark, at: [31, 8], on: search, script: store-dark }
+  - { id: store-dark-far, at: [40, 8], on: search, script: store-dark }
+  - { id: jars-e0-0, at: [41, 3], on: search, script: jars }
+  - { id: jars-e0-1, at: [42, 3], on: search, script: jars }
+  - { id: jars-e1-0, at: [44, 3], on: search, script: jars }
+  - { id: jars-e1-1, at: [45, 3], on: search, script: jars }
+  - { id: jars-e2-0, at: [41, 11], on: search, script: jars }
+  - { id: jars-e2-1, at: [42, 11], on: search, script: jars }
+  - { id: jars-e3-0, at: [46, 11], on: search, script: jars }
+  - { id: jars-e3-1, at: [47, 11], on: search, script: jars }
+  - { id: jars-e4-0, at: [41, 16], on: search, script: jars }
+  - { id: jars-e4-1, at: [42, 16], on: search, script: jars }
+  - { id: jars-e5-0, at: [46, 16], on: search, script: jars }
+  - { id: jars-e5-1, at: [47, 16], on: search, script: jars }
+  - { id: spire-chest-nine, at: [48, 20], on: search, script: spire-chest-nine, when: '!spire-chest-nine' }
+  - { id: store-stair-look-0, at: [43, 27], on: search, script: look-sheet, when: '!store-stair' }
+  - { id: store-stair-look-1, at: [44, 27], on: search, script: look-sheet, when: '!store-stair' }
+  - { id: store-stair-look-2, at: [43, 28], on: search, script: look-sheet, when: '!store-stair' }
+  - { id: store-stair-look-3, at: [44, 28], on: search, script: look-sheet, when: '!store-stair' }
+  - { id: store-stair, at: [41, 22], on: search, script: store-stair }
+  - { id: store-stair-far, at: [41, 33], on: search, script: store-stair }
+  - { id: four-up, at: [47, 33], on: touch, script: four-up }

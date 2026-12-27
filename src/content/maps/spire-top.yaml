@@ -1,0 +1,43 @@
+id: spire-top
+name: The Roof of the Spire
+music: silence
+ground: |2
+  ****************************
+  ****************************
+  ****************************
+  ****************************
+  *********++++++++++*********
+  *******++++++++++++++*******
+  ******++++++++++++++++******
+  *****++++++++++++++++++*****
+  ****++++++++++++++++++++****
+  ***++++++++++++++++++++++***
+  ***++++++++++++++++++++++***
+  ***++++++++++++++++++++++***
+  ***++++++++++++++++++++++***
+  ***++++++++++++++++++++++***
+  ***++++++++++++++++++++++***
+  ***++++++++++++++++++++++***
+  ****++++++++++++++++++++****
+  *****++++++++++++++++++*****
+  ******++++++++++++++++******
+  *******++++++++++++++*******
+  *********++++++++++*********
+  ****************************
+  ****************************
+  ****************************
+place:
+  - { prop: chalk-circle, at: [11, 9] }
+  - { prop: stairs-down, at: [13, 19] }
+  - { prop: cindermaw-landed, at: [17, 9], when: [ring-holds, '!dragon-free'] }
+  - { prop: aurelis-landed, at: [4, 9], when: [dragon-free, '!vezarin-gone'] }
+  - { prop: aurelis-bowed, at: [4, 9], when: [dragon-free, vezarin-gone] }
+people:
+  - { id: vezarin, sprite: vezarin, at: [13, 8], script: summit, when: '!vezarin-gone' }
+spots:
+  - { id: summit-0, at: [13, 16], on: touch, script: summit }
+  - { id: summit-1, at: [14, 16], on: touch, script: summit }
+  - { id: summit-s11, at: [11, 16], on: touch, script: summit }
+  - { id: summit-s12, at: [12, 16], on: touch, script: summit }
+  - { id: summit-s15, at: [15, 16], on: touch, script: summit }
+  - { id: summit-s16, at: [16, 16], on: touch, script: summit }

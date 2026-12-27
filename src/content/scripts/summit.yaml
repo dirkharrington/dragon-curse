@@ -1,0 +1,325 @@
+# The roof of the Spire, both ways in which it can end, and the way back to the last shrine.
+#
+# Everything that happens from here on until the credits are over is undone afterwards, so that the other ending can
+# be reached as well. Whatever a script below sets, `after-work` has to clear, apart from `saw-an-ending`,
+# `seen-tune` and `seen-name`. A test compares the flags before and after.
+
+summit:
+  - if: '!met-vezarin'
+    then:
+      - music: none
+      - wait: 900
+      - There isn't any wind up here. Somebody must have asked it politely.
+      - An old man is standing by a circle of chalk, and wiping his hands. He looks like somebody's favourite teacher.
+      - wait: 700
+      - Vezarin: "There you are. Did you wipe your feet? ...Thank you. People so rarely do."
+      - Vezarin: "Good evening, Tamsin. I have kept your room for you."
+      - Tamsin takes a key out of her pocket, and puts it down on the stones, just outside the chalk.
+      - Tamsin: "It was my idea. The seven letters. I've wanted to say that to your face for four years."
+      - Vezarin: "It was the best idea that anybody in that room ever had. That is what frightened you."
+      - Tamsin: "Yes."
+      - wait: 900
+      - Vezarin: "And you are the one who whistles. I met your name before I met you. A nice one. It was much too small."
+      - Wren doesn't say anything. She's looking at his hands.
+      - Vezarin: "I am not a monster, you know. I wanted to find something out. I asked a king, and he sent me away. Since then I have asked four hundred and eleven people. Nobody has given me an answer."
+      - Osric: "Did you wait for one?"
+      - wait: 1500
+      - Vezarin: "...I beg your pardon?"
+      - Osric: "There's a bookmark in every one of your books. It's always two pages before the end."
+      - Vezarin: "How very observant."
+      - He looks at the chalk in his hand for a while.
+      - Vezarin: "Well. Then I shall ask you, and I shall wait. What would a dragon be, if you took away its name?"
+      - ask: He's looking at Rowan. They're all looking at Rowan.
+        options:
+          - label: The same dragon
+            then:
+              - Rowan: "The same dragon."
+              - wait: 1200
+              - Vezarin: "That is not an answer. That is a claim."
+          - label: Sad
+            then:
+              - Rowan: "Sad."
+              - wait: 1200
+              - Vezarin: "A little boy told me that once. That is not an answer. That is a feeling."
+          - label: Ask the dragon
+            then:
+              - Rowan: "Ask the dragon."
+              - Vezarin opens his mouth, and shuts it again.
+              - wait: 1200
+              - Vezarin: "...Do you know, that never came up."
+      - Vezarin: "I should like to see it proved."
+      - He bows, not very low, as one does before a dance.
+      - Vezarin: "Do forgive me if I take a word away from you now and then. It is a habit."
+      - set: met-vezarin
+  - if: '!vezarin-beaten'
+    then:
+      - ask: "Shall we?"
+        by: Vezarin
+        options:
+          - label: Draw your sword
+            then:
+              - battle: [vezarin]
+                background: summit
+                music: vezarin
+              - set: vezarin-beaten
+              - music: none
+              - wait: 900
+              - He's sitting on the stones. There's chalk all over him. He's looking at his fingers, and seems to be counting them.
+              - Vezarin: "That was very thorough. Thank you. One learns so much more from somebody who disagrees."
+              - Osric: "It's over, sir. Come downstairs."
+              - Vezarin: "Oh, no. That was only the question."
+              - He waits until Osric has bandaged everybody. He's very patient about it. For the last one he even holds the lamp.
+              - rest: everyone
+              - wait: 700
+              - Then he looks up.
+              - Vezarin: "Cindermaw. If you would."
+              - sound: curse
+              - wait: 700
+              - sound: roar
+              - shake: 900
+              - flash: 400
+              - set: ring-holds
+              - wait: 900
+              - It comes down out of the white. The ring round its neck is glowing. It sits down next to him, as a dog does that's been told to.
+              - It's humming, with its mouth shut.
+              - sound: dragon-line-right
+              - wait: 5200
+              - Seven notes. It still has every one of them right.
+          - label: One moment
+            then:
+              - Vezarin: "Of course. Take all the time that you need."
+              - warp: [spire-top, 13, 18, up]
+  - if: vezarin-beaten
+    then:
+      - if: '!dragon-free'
+        then:
+          - if: [fragment-gnawbrand, fragment-bramble, fragment-keeper, fragment-ironmaw, fragment-sphinx, fragment-isvarra, fragment-spire]
+            then:
+              - Tamsin: "{hero}. Now. Don't say it to him. Say it to IT."
+              - ask: The dragon is looking at you. It's got the tune. It's waiting for somebody to put a word to it.
+                options:
+                  - label: Call it by its name
+                    then:
+                      - There are seven letters in your hand. They're all mixed up, just as he left them.
+                      - spell: AURELIS
+                        notes: [note-d, note-f, note-a, note-c, note-a, note-g, note-d]
+                        hints:
+                          - It has seven notes and seven letters. Listen to it once more. It begins low down, goes up, and comes down again.
+                          - "The first letter came from the rat. Ilse said that it leans forward. The one from the oak comes next."
+                          - "A rat, an oak, a lamp, an engine, a forehead, an apron, a cat. He gave them away in the right order. He's a very tidy man."
+                      - wait: 900
+                      - Rowan doesn't say it loudly.
+                      - Rowan: "Aurelis."
+                      - wait: 2400
+                      - The dragon doesn't move.
+                      - sound: dragon-line-right
+                      - wait: 5200
+                      - Then it sings it, and there's a letter under every note.
+                      - Vezarin: "No. No, that is mine. I took that out. I was most careful."
+                      - sound: shatter
+                      - flash: 700
+                      - shake: 900
+                      - clear: ring-holds
+                      - set: dragon-free
+                      - wait: 900
+                      - The ring breaks. It doesn't make much of a noise, for something so heavy.
+                      - It shakes itself, once, from its nose to the tip of its tail, and the soot comes off. Below it, it's the colour of a copper kettle.
+                      - Then it walks right round the chalk, and sits down behind Rowan. That's rather a lot of dragon to have behind you.
+                  - label: Say nothing
+                    then:
+                      - Rowan opens his mouth, and shuts it again. What if it's the wrong way round? What if one only has one go at it?
+                      - He closes his hand over the letters. The dragon waits a little longer. Then it shuts its eyes.
+            else:
+              - Tamsin calls out what you've got of it. It isn't a word. There are holes in it.
+              - The dragon lifts its head all the same, and waits for the rest.
+              - wait: 1500
+              - There isn't any.
+      - if: dragon-free
+        then:
+          - Vezarin: "Well. Then I shall have to do this by myself."
+          - ask: He turns over a new piece of chalk. For the first time, his hand isn't quite steady.
+            options:
+              - label: Draw your sword
+                then:
+                  - battle: [vezarin-last]
+                    background: summit-free
+                    music: aurelis
+                    helper: { enemy: aurelis, side: party, every: 3, nears: 'Aurelis draws breath behind you. It is warm, like an open kitchen door.' }
+                  - set: vezarin-gone
+                  - set: seen-name
+                  - set: now-name
+                  - set: saw-an-ending
+                  - music: none
+                  - wait: 1200
+                  - The chalk breaks. He looks at the pieces. Then he puts them into his pocket. One doesn't leave things lying about.
+                  - wait: 900
+                  - Vezarin: "It knew you. I had taken everything out. I was very thorough."
+                  - Vezarin: "And then it was there the whole time."
+                  - wait: 1500
+                  - Vezarin: "So it was the same dragon. ...That is the answer, then. It is rather short."
+                  - Aurelis bends down to him. It could do anything now, and nobody could stop it.
+                  - wait: 1200
+                  - It sniffs at him, as it did at the sword. Then it breathes out, very carefully, and the chalk comes off his sleeves.
+                  - Vezarin: "Thank you. That was very... Nobody has ever..."
+                  - He stops. He doesn't know how it goes on.
+                  - Osric: "What's your name, sir?"
+                  - wait: 1500
+                  - He's looking for it. You can see that he's looking in the right place, and that there isn't anything there.
+                  - Vezarin: "How odd. I always meant to look that up."
+                  - Osric: "Never mind. We'll go down first. Give me your arm. There are a lot of steps, and somebody has polished them."
+                  - Osric gives him his arm, as he does with everybody. On the top step the cat's sitting. It goes along.
+                  - wait: 1500
+                  - After a while Osric comes back by himself.
+                  - Osric: "He's sitting at the table, next to the captain. They've laid a place for him. Perpetua's looking for his label."
+                  - wait: 900
+                  - Aurelis has lain down flat on the stones. It's looking at Rowan. Then it's looking at its own back. Then it's looking at Rowan.
+                  - Wren: "Oh, no."
+                  - Tamsin: "Oh, YES."
+                  - Osric shuts his eyes before anybody has told him to.
+                  - sound: roar
+                  - flash: 900
+                  - It only comes down once more, on the moor. Somebody's standing there with an anvil under his arm.
+                  - Brannoc: "I was just leaving."
+                  - wait: 900
+                  - On foot it's three weeks. Like this, it's an hour and a half. Rowan would have liked it to be longer.
+                  - warp: [after-hall, 10, 14, up]
+                  - music: none
+                  - wait: 900
+                  - It comes in by the same way as on the day of the jubilee. This time it's careful. It doesn't even knock down a bucket.
+                  - Queen Maren: "...Fifty-nine. Sixty. Nobody is to speak to me. Whatever that is, I am COUNTING."
+                  - wait: 900
+                  - Everything is where it was that day. The dragon, and the boy with the sword, and between them a man in stone, with his arms out.
+                  - It bends down to him. Nobody has given it an order.
+                  - sound: flame
+                  - flash: 900
+                  - wait: 1200
+                  - It isn't fire. It's more like the first warm day of the year.
+                  - sound: shatter
+                  - set: king-free
+                  - wait: 1500
+                  - King Aldric: "...is a guest in my HOUSE, and I will not have"
+                  - wait: 1200
+                  - He looks at his hands. Then he looks at the hole in his roof, and at who's looking in.
+                  - King Aldric: "Maren? How long did that take?"
+                  - Queen Maren: "Two million beats. I may have missed one."
+                  - She has got hold of his sleeve, and doesn't let go of it for the rest of the day.
+                  - Then somebody in the gallery begins to clap, all alone. It's a guard. There are twenty-four of them up there.
+                  - Aurelis goes out again the way it came in. It's got a great many people to fetch.
+                  - set: day-after
+              - label: One moment
+                then:
+                  - Vezarin: "Of course. I have to find a longer piece anyway."
+                  - warp: [spire-top, 13, 18, up]
+        else:
+          - if: vezarin-beaten
+            then:
+              - Vezarin: "You see? It does as it is told. I am sorry. I had rather hoped that you were right."
+              - ask: The ring glows. The dragon gets up. It doesn't want to.
+                options:
+                  - label: Draw your sword
+                    then:
+                      - battle: [vezarin-last]
+                        background: summit-bound
+                        music: last-chalk
+                        helper: { enemy: cindermaw-held, side: foes, every: 4, nears: 'The ring glows. The dragon has to draw breath, and looks away.' }
+                      - set: vezarin-gone
+                      - set: seen-tune
+                      - set: now-tune
+                      - set: saw-an-ending
+                      - music: none
+                      - wait: 1200
+                      - The chalk breaks in his hand. And as nobody's holding the name any longer, the ring just falls off.
+                      - sound: shatter
+                      - clear: ring-holds
+                      - set: ring-fell
+                      - wait: 900
+                      - The dragon lifts its head. It's free. It doesn't know who.
+                      - It sings its line, right through, from the first note to the last.
+                      - sound: dragon-line-right
+                      - wait: 5200
+                      - Then it stops, and looks at each of you in turn. It's waiting. Somebody ought to say the word now.
+                      - wait: 1500
+                      - Wren: "Somebody say something. Please."
+                      - if: [fragment-gnawbrand, fragment-bramble, fragment-keeper, fragment-ironmaw, fragment-sphinx, fragment-isvarra, fragment-spire]
+                        then:
+                          - Rowan opens his hand. There are seven letters in it. He says them now. He's one breath too late.
+                          - Osric says afterwards that it heard. He's quite sure of it. He says so every time that somebody asks.
+                        else:
+                          - Nobody knows it.
+                      - wait: 1200
+                      - It turns its head to the south, where a king is standing in stone. Nobody has given it an order. It breathes out, once, for a very long time.
+                      - It isn't fire. It's more like the first warm day of the year. It goes over the moor, and the mountain, and the sea.
+                      - wait: 1200
+                      - Then it puts its head down on its claws. The glow goes out from its tail to its nose, slowly, like the lights in a house when somebody's going up to bed.
+                      - wait: 2400
+                      - Vezarin: "What is it doing? ...Is there anything left? One would have to see that from the other side."
+                      - He has climbed onto the parapet. He's leaning right over. He has quite forgotten that you're there.
+                      - Tamsin: "The edge. Sir. The EDGE."
+                      - Vezarin: "One moment. I have very nearly..."
+                      - wait: 1800
+                      - Then there's only the parapet.
+                      - wait: 1200
+                      - Osric goes over to it, and looks. He takes out his list. He holds the pencil over it for a while. He doesn't know what to write.
+                      - You stay until it's dark. Nobody wants to be the first to go.
+                      - wait: 1200
+                      - It's three weeks to Aldercrest, on foot. Brannoc carries his anvil. After four days he lets Rowan take the other end.
+                      - On the second evening Wren begins to whistle, seven notes. Nobody asks her to stop.
+                      - warp: [after-hall, 10, 10, up]
+                      - music: none
+                      - wait: 900
+                      - The hole in the roof is still there, with a row of buckets below it. Next to the throne somebody's standing, in a blanket. He's holding a cup with one hand.
+                      - set: king-free
+                      - Queen Maren: "It came through the roof three weeks ago. Not fire. Only warm. I had got to fifty-nine."
+                      - King Aldric: "Come closer, lad. Forgive me if I do not come to meet you. I am still a little slow."
+                      - His left hand is hanging down beside him. It's grey, and it doesn't move.
+                      - King Aldric: "It is only the one. I should like to know whom I have to thank."
+                      - wait: 1200
+                      - Nobody can tell him. Rowan sings it to him, seven notes. It's the only thing that they have.
+                      - set: day-after
+                  - label: One moment
+                    then:
+                      - Vezarin: "By all means. It is not going anywhere. That is rather the point."
+                      - warp: [spire-top, 13, 18, up]
+
+# Rowan goes to work, and that is how it ends --------------------------------------------------------
+
+after-work:
+  - ask: The door of the smithy is open. It's dark inside, and it smells of coal.
+    options:
+      - label: Go in
+        then:
+          - Brannoc: "There you are. Eighteen years old, and still slower than the bellows."
+          - if: now-name
+            then:
+              - Brannoc: "My knee's better. That's all that I'm going to say about flying."
+            else:
+              - He holds out an apron. It's a new one. It hasn't got anybody's burns on it yet.
+          - Brannoc: "I've got a job for you. The king wants a sword. He says that he hasn't got one any more."
+          - wait: 900
+          - Brannoc: "I'd do it myself. But I'd have to put my name on it, and people would ask why it isn't yours."
+          - wait: 900
+          - Rowan ties the apron, and blows on the coals.
+          - sound: hammer
+          - wait: 900
+          - sound: hammer
+          - wait: 900
+          - sound: hammer
+          - wait: 1200
+          - credits: roll
+          - warp: [spire-five, 39, 7, up]
+          - clear: met-vezarin
+          - clear: vezarin-beaten
+          - clear: vezarin-gone
+          - clear: ring-holds
+          - clear: ring-fell
+          - clear: dragon-free
+          - clear: king-free
+          - clear: day-after
+          - clear: now-tune
+          - clear: now-name
+          - rest: everyone
+          - shrine: here
+          - The last shrine. It hasn't happened yet. Behind the purple door somebody pushes back a chair.
+      - label: Not yet
+        then:
+          - It can wait. It's waited all this time.

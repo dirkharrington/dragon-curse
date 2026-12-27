@@ -1,0 +1,308 @@
+# The day after, in the great hall, in Aldercrest and in Hearthmere. Everybody has two things to say, one for each way
+# in which it can end. Nothing is given away here, and nothing is set: the whole day is undone after the credits.
+
+after-door:
+  - Nobody's in. They're all out in the street.
+
+after-fountain:
+  - The water's running again. There's a great deal of small change in it, and somebody has thrown in a flag as well.
+
+after-road:
+  - The road goes on to the Vale, and to everywhere else. It'll still be there tomorrow.
+
+after-well:
+  - if: now-name
+    then:
+      - Something very big has been drinking here. The bucket's lying in the grass, licked clean.
+    else:
+      - The water's quite still. If you hum into it, it hums back.
+
+# The great hall -------------------------------------------------------------------------------------
+
+after-king:
+  - if: now-name
+    then:
+      - King Aldric: "I heard every word, you know. All of you came and talked to me. It is a strange way of finding out what people think."
+      - King Aldric: "Somebody waved, too. A small person. I should very much like to wave back."
+      - King Aldric: "I sent a man away once, because I was afraid of his question. I ought to have asked him who else he had lost it with. When I can walk that far, I shall go and sit at his table."
+      - King Aldric: "I still owe you a dinner, lad. And the sword was always yours. I only did not know whom I was keeping it for."
+    else:
+      - King Aldric: "It is quite warm, if you hold it for long enough. Maren does that in the evenings. She says it is so that she can feel it beat."
+      - King Aldric: "I heard it, at the very end. Seven notes. It was asking who it was, and I could not open my mouth."
+      - wait: 900
+      - King Aldric: "I once sent a man away because I was afraid of his question. I have had time to think about that. I do not think that there was ever anybody who asked him his."
+      - King Aldric: "Keep the sword, lad. One of us ought to carry something that rings."
+
+after-queen:
+  - if: now-name
+    then:
+      - Queen Maren: "He has told me three times that he is hungry. I have never heard anything so beautiful in my life."
+      - Queen Maren: "I catch myself counting. Stairs. Spoons. I think that I shall let it run on for a little, until it stops by itself."
+      - Wren: "He's got a hole in his roof, ma'am."
+      - Queen Maren: "It stays. Somebody might wish to come in."
+    else:
+      - Queen Maren: "He is here. He is cross about the soup. I shall not ask for more than that."
+      - Queen Maren: "They want to know whether there should be bells. I have told them to ring once. Seven notes, if they can find the bells for it."
+      - She has seven names on a sheet of paper, for the dragon. She has crossed out every one of them.
+
+after-ilse:
+  - if: now-name
+    then:
+      - Ilse: "Seven letters, seven sources, and all of them checked. I have written it down eleven times, in eleven places. It is not going to be lost AGAIN."
+      - Ilse: "I let him into the library once, when I was a girl. He was very quiet, and put every book back where it belonged. I ought to have asked him what he was looking for."
+    else:
+      - Ilse: "I have looked everywhere. Every chronicle has a dragon in it, and not one of them has a name. They all wrote \"the beast\"."
+      - Ilse: "I have begun a new page. At the top there is a gap. I have written next to it that it is a gap, and that it is our fault."
+
+after-guard:
+  - if: now-name
+    then:
+      - Guard: "It nodded at me. Forty of us shot at it, and it nodded at me."
+      - Guard: "The captain wrote. All twenty-four of us got one. It only says, \"I had your boots made to measure. They are yours.\""
+    else:
+      - Guard: "We've put a candle on the roof, where it came in. Nobody ordered it. It was just there one evening, and then there were forty."
+      - Guard: "There was a letter from the captain. We're reading it out one after the other, because nobody gets to the end of it."
+
+after-ottoline:
+  - if: now-name
+    then:
+      - Lady Ottoline: "I haven't got an invitation. I simply walked in. Do you know, nobody asked?"
+      - Lady Ottoline: "The last time, I was under that table over there. This time I stood up. My knees did not like it at all."
+    else:
+      - Lady Ottoline: "I have been handing out soup since Monday. I am dreadful at it. Nobody seems to mind."
+
+# Aldercrest -----------------------------------------------------------------------------------------
+
+after-castle-guard:
+  - if: now-name
+    then:
+      - Guard: "Go in, come out, go in again. The queen says that the door stays open. The roof's open anyway."
+    else:
+      - Guard: "They're standing here until late every evening, and looking up. It's as if they were expecting somebody."
+
+after-perrin:
+  - if: now-name
+    then:
+      - Perrin: "Flags! DRAGON flags! Two for a copper! It went right over the market with a baker on it!"
+      - Perrin: "I'd painted a ring round its neck on all of them. I've been up all night, scratching them off."
+    else:
+      - Perrin: "Everybody wants the plain ones today. White, without anything on them."
+      - Perrin: "I'm not taking any money for them. Don't tell anybody. ...Tell everybody."
+
+after-wilmot:
+  - if: now-name
+    then:
+      - Wilmot: "They're back. All of them. There's a pigeon sitting on its NOSE."
+      - Wilmot: "My sister washed the floor on the day that the king threw him out. She's told me at last what the question was. I said, well, that's easy."
+    else:
+      - Wilmot: "The birds came back on the evening when it got warm. All at once, and nobody made a sound."
+      - Wilmot: "I've put out twice as much today. You never know who's hungry on such a long way."
+
+after-orla:
+  - if: now-name
+    then:
+      - Orla: "He LEFT that village. On FOOT. With an ANVIL. I owe him eleven silver, and he hasn't said a word about it. He's only smiling."
+      - Orla: "Show me the blade again. ...No, I'm not looking for the seam. I'm only looking."
+    else:
+      - Orla: "I've got the ring here. Black iron, and it isn't even good work. I've been trying to think of something to make out of it."
+      - Orla: "Hinges, I think. For a door that doesn't shut."
+
+after-hobb:
+  - if: now-name
+    then:
+      - Hobb: "Do you know who came in this morning? Everybody. Do you know what they wanted? To give it all BACK."
+      - Hobb: "I'm going to grow pears. I know somebody who does that."
+    else:
+      - Hobb: "Nobody's bought anything. I've left the shop open all the same. People come in, and hold a helmet for a while, and talk."
+
+after-nettie:
+  - if: now-name
+    then:
+      - Nettie: "It sneezed on my roof. Everything in the shop is cured. The mice, the cauldron, a hat."
+    else:
+      - Nettie: "Stone, you see, isn't an illness. I've tried nine things on that hand. He held still for all of them, the poor man, and said thank you."
+      - Nettie: "He could move one finger this morning. It might have been the tenth. I didn't dare to say anything."
+
+after-dorrit:
+  - if: now-name
+    then:
+      - Dorrit: "They're all asleep! Every bed! In the middle of the DAY! I've been going from door to door just to listen to them snoring."
+    else:
+      - Dorrit: "They're sleeping again, dear. Not well. But they're sleeping. I go round at night and tuck in the ones who are too big for it."
+
+after-fenn:
+  - if: now-name
+    then:
+      - Fenn: "They've stopped. In the middle of a bar, all of them, and they looked UP. Do you know what a dragon sings while it's flying? It sings the part on TOP."
+      - Fenn: "I had to go outside. I'm not crying. It's the draught."
+    else:
+      - Fenn: "They only sing at night now, and very low. There's always the same place where they wait. I've stopped hoping that nobody's going to come in there."
+      - Fenn: "So I do it myself. I've got a terrible voice. They don't mind."
+
+after-nat:
+  - if: now-name
+    then:
+      - Nat: "We came on the DRAGON! I threw a bottle out! It had a letter in it! It's for the SEA!"
+    else:
+      - Nat: "Da says it's gone to sleep. I said, then somebody's got to be there when it wakes up. I've put it in a letter."
+
+after-dov:
+  - if: now-name
+    then:
+      - Dov: "I've sailed for twenty years, and I was never sick once. Until this morning. He wants to go again."
+    else:
+      - Dov: "He asks me things that I don't know the answers to. I've started saying so. He seems to like that better."
+
+after-tarn:
+  - if: now-name
+    then:
+      - Captain Tarn: "It asked me where the Homeward went down. It can't talk, no. It asked. I showed it."
+      - Captain Tarn: "It flew nineteen circles. Then it sang something there. The water's been quite smooth since."
+    else:
+      - Captain Tarn: "Nineteen, and one more. I know that it wasn't one of ours. I've put it on the list all the same."
+      - Captain Tarn: "We'll need a word for the line. Osric says he'll leave it empty until somebody knows. He doesn't mind how long."
+
+after-posy:
+  - Posy: "Osric! There are four hundred people in this town, and not one of them has a bandage that's on STRAIGHT."
+  - if: now-name
+    then:
+      - Osric looks happier than he has for weeks.
+    else:
+      - Osric rolls up his sleeves. It seems to do him good.
+
+after-halla:
+  - if: now-name
+    then:
+      - Provost Halla: "I was going to ask how much it weighs, and what it costs to feed. Joren trod on my foot."
+      - Provost Halla: "So I asked its name. That is how one does it. I am out of practice."
+    else:
+      - Provost Halla: "I said once that nobody grieves for a number. That was his sentence. I ought to have known where I had it from."
+      - Provost Halla: "We've put up a stone. Idris made leaves on it. There's room for a name."
+
+after-juno:
+  - if: now-name
+    then:
+      - Juno: "It hid behind the CASTLE! You could see its whole tail! I counted to a hundred and pretended that I couldn't find it."
+    else:
+      - Juno: "I'm counting. Bo said I needn't any more. But somebody's got to stay until everyone's been found."
+
+after-samira:
+  - if: now-name
+    then:
+      - Samira: "It took me up, and I sang it the way from above. Do you know what's in the last verse? THIS. I never knew what it was about."
+    else:
+      - Samira: "In the desert, whoever hasn't got a name gets a song without words. I've made one. The wind has got it already, and is carrying it about."
+
+# Hearthmere -----------------------------------------------------------------------------------------
+
+after-dragon:
+  - Aurelis is lying across the whole meadow, and has shut its eyes. It's as warm as an oven, and everybody's washing is hanging over its tail.
+  - wait: 700
+  - You sit down next to it for a while. It hums. After a bit, you notice that it's you.
+
+after-candles:
+  - Small lights, in jars, on the grass. There's one from every house.
+  - Somebody has laid seven stones in a row next to them, and hasn't written anything on them.
+  - wait: 900
+  - You sit down for a while. When the wind comes over the grass, it's quite warm.
+
+after-maud:
+  - if: now-name
+    then:
+      - Elder Maud: "Aurelis. So THAT is what it was singing. I was six. I have been humming it over the washing-up ever since."
+      - if: name-done
+        then:
+          - Sefa: "You were flat, Maud."
+          - Elder Maud: "I was SIX. It is your move."
+        else:
+          - Elder Maud: "It was a name, all that time. And it was only looking for somebody who would say it back."
+    else:
+      - Elder Maud: "It went over us on that evening. Not itself. Only the warmth. The snow on the hills melted, as it did when I was six."
+      - Elder Maud: "It was a name. I always knew that it was a name."
+      - if: name-done
+        then:
+          - Sefa: "It is your move, Maud."
+          - She does not move for a long time. Sefa lets her.
+
+after-sefa:
+  - if: now-name
+    then:
+      - Sefa: "It landed on the cabbages. Ansel wept for joy. He says that it is an accident, and that there will not be a third crop."
+      - Sefa: "I have rung for it for fifty years, and all that time I was afraid of what I would say to it. Do you know what I said? \"There you are.\""
+    else:
+      - Sefa: "It sang the fourth note, right up to the end. Quill heard it, from the camp. He took off his ear muffs."
+      - Sefa: "We never owned them. One rings, and somebody comes. And one day nobody does. That is what the bell is for. I shall go on ringing it."
+
+after-pip:
+  - if: now-name
+    then:
+      - Pip: "I said HALT WHO GOES THERE. And it HALTED."
+      - Pip: "I've thought about it. I don't want to be a knight any more. I want to be a dragonkeeper. Do they have swords?"
+      - Rowan shakes his head.
+      - Pip: "...Do they have DRAGONS?"
+    else:
+      - Pip: "I'm on watch. If it comes back, somebody's got to say halt who goes there. And then it can say."
+
+after-signe:
+  - if: now-name
+    then:
+      - Signe: "I've been on a dragon, and I've had three breakfasts. I'm forty-nine, you know. I'm going to be nine for a bit longer."
+    else:
+      - Signe: "Mama says that it wasn't afraid. I asked her how she knew. She said that somebody had been looking."
+
+after-midge:
+  - if: now-name
+    then:
+      - Midge: "Signe hops as they did in the OLDEN days. She goes backwards on seven! I'm never going to hop with anybody else."
+    else:
+      - Midge: "We've drawn it with a square more. It's at the top, and there isn't a number in it. You've got to jump over it, and be quiet while you do."
+
+after-hesper:
+  - if: now-name
+    then:
+      - Hesper: "Six gold a night, I said. And then I looked at the SIZE of it. It's having the meadow for nothing. It dried all my sheets."
+      - Hesper: "He wept, you know, your Brannoc. When he came down off it. He says that it was the wind."
+    else:
+      - Hesper: "There's broth, love. There's a chair by the fire, too. You needn't tell it. You only need to sit."
+      - Hesper: "He's lit the forge himself. He was up at four, and he's sharpened everything in this village twice."
+
+after-joss:
+  - if: now-name
+    then:
+      - Joss: "Genuine dragon scales, fallen off by themselves! No? ...It's looking over here, isn't it? I'm giving them away. I was always going to give them away."
+    else:
+      - Joss: "They're selling pieces of the ring in the capital. I bought up every one of them, and threw them into the river. Don't say a word. It'd ruin me."
+
+after-tilda:
+  - if: now-name
+    then:
+      - Tilda: "It turned the mill with ONE breath. A week's flour in an afternoon! The rats have moved out. The door still doesn't squeak."
+    else:
+      - Tilda: "I've baked, because I didn't know what else to do. There are sixty of them. You're to take one, and you're not to say thank you."
+
+after-corin:
+  - if: now-name
+    then:
+      - Corin: "Nine years I've stood here, and everybody's always come on foot."
+      - Corin: "It's met the goose. They looked at each other for a very long time. I think it's the dragon that gave way."
+    else:
+      - Corin: "The gate stays open tonight. I know that it wouldn't come through the gate. I'm leaving it open anyway."
+
+after-sorrel:
+  - if: now-name
+    then:
+      - Sorrel: "There's my girl. You've got soot behind your ears. On a DRAGON, and without a scarf."
+      - Wren: "Gran. I flew over the whole wood. I could see every single path."
+      - Sorrel: "And did they stay where they were?"
+      - Wren: "Every one."
+    else:
+      - Sorrel: "I've brought the good tea. And the second cup. You always put out the second cup, child. That's how they know."
+      - Wren doesn't say anything. She leans on her for a while, as she did when she was small.
+
+after-ottilie:
+  - if: now-name
+    then:
+      - Ottilie: "Eleven colours! ELEVEN! And then something like THAT lies down in front of me! I had to borrow a kettle, and scrape it."
+    else:
+      - Ottilie: "I only saw it once, when it flew over the camp. I'm painting it as it was then. Singing."
+      - Ottilie: "I've left the name off, on the frame. The brass plate's there. It's quite empty, and I've polished it."

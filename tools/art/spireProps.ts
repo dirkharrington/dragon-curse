@@ -38,6 +38,35 @@ const chalkDoor = (): Canvas => {
   return canvas.set(10, 15, 'sky0').set(10, 16, 'sky0');
 };
 
+/** A wall with nothing on it at all. Somebody has wiped it down rather often. */
+const blankWall = (): Canvas => paper(new Canvas(16, 30)).rect(0, 0, 16, 1, 'bark3').rect(0, 1, 16, 1, 'bark1').rect(0, 27, 16, 1, 'bark2').rect(0, 28, 16, 2, 'ink');
+
+/** A coat on a hook that is much too low for a grown man. */
+const smallHook = (): Canvas => {
+  const canvas = new Canvas(14, 18).rect(6, 0, 2, 4, 'stone2').polygon([[3, 3], [10, 3], [12, 15], [1, 15]], 'sky1').rect(3, 4, 2, 11, 'sky2').rect(7, 4, 1, 11, 'sky0');
+  return canvas.rect(5, 3, 4, 1, 'stone4').set(8, 7, 'fire4').set(8, 10, 'fire4').set(8, 13, 'fire4').outline('ink');
+};
+
+/** It is pointed at the south-west, where there is a village with a smithy. */
+const telescope = (): Canvas => {
+  const canvas = new Canvas(26, 28).line(12, 14, 6, 26, 'bark1').line(13, 14, 13, 27, 'bark2').line(14, 14, 20, 26, 'bark1');
+  canvas.polygon([[2, 14], [18, 4], [21, 9], [5, 18]], 'fire2').line(3, 14, 18, 5, 'fire4').polygon([[18, 2], [24, 4], [23, 10], [20, 11]], 'fire3').line(8, 11, 11, 15, 'bark1').line(13, 8, 16, 12, 'bark1');
+  return canvas.outline('ink');
+};
+
+/** Three rings of chalk, with small neat writing in between. It has been wiped away and drawn again, seven times. */
+const chalkCircle = (): Canvas =>
+  new Canvas(96, 64).paint((x, y) => {
+    const far = Math.hypot((x - 47.5) / 1.5, y - 31.5);
+    const angle = Math.atan2(y - 31.5, (x - 47.5) / 1.5);
+    if (Math.abs(far - 30) < 0.8 || Math.abs(far - 20) < 0.7 || Math.abs(far - 6) < 0.6) return noise(x >> 1, y >> 1, 3150) > 0.12 ? 'stone4' : 'stone2';
+    if (far > 22.5 && far < 27.5) return noise(Math.floor(angle * 24), Math.floor(far), 3151) > 0.58 ? 'stone3' : null;
+    // Seven lines, from the middle to the rim, and the letters that they are for have been wiped away
+    const line = (((angle + Math.PI) / (Math.PI * 2)) * 7) % 1;
+    if (far > 6 && far < 20 && Math.abs(line - 0.5) < 0.4 / far) return 'stone2';
+    return far < 30 && noise(x >> 2, y >> 1, 3152) > 0.82 && dither(x, y) > 0.6 ? 'stone1' : null;
+  });
+
 const wordDoor = (): Canvas => {
   const canvas = new Canvas(16, 30).rect(0, 0, 16, 30, 'bark2').rect(0, 0, 16, 1, 'bark4').rect(1, 2, 14, 28, 'ink');
   return canvas.rect(1, 2, 3, 28, 'bark3').rect(1, 2, 1, 28, 'bark4').rect(3, 14, 1, 2, 'fire4').rect(5, 26, 9, 4, 'dusk');
@@ -269,6 +298,10 @@ export function buildSpireProps(): Record<string, Canvas> {
     'gap-bridge': gapBridge(),
     'chalk-door': chalkDoor(),
     'word-door': wordDoor(),
+    'blank-wall': blankWall(),
+    'small-hook': smallHook(),
+    telescope: telescope(),
+    'chalk-circle': chalkCircle(),
     'the-dark': theDark(),
     'lamp-hook': lampHook(false),
     'lamp-hook-lit': lampHook(true),
