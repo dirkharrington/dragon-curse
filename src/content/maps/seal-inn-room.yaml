@@ -1,0 +1,42 @@
+id: seal-inn-room
+name: The Patient Seal
+music: frostgate
+ground: |2
+  ################
+  ################
+  #______________#
+  #______________#
+  #______________#
+  #______________#
+  #______________#
+  #______________#
+  #______________#
+  #______________#
+  #######_########
+props: |2
+  ................
+  ................
+  ..k...o.........
+  ................
+  .CCC............
+  .........s......
+  ................
+  ........s...s...
+  ................
+  .p............p.
+  .......m........
+place:
+  - { prop: hearth, at: [4, 2] }
+  - { prop: table, at: [8, 6] }
+  - { prop: table, at: [12, 6] }
+  - { prop: bed, at: [9, 2] }
+  - { prop: bed, at: [11, 2] }
+  - { prop: bed, at: [13, 2] }
+people:
+  - { id: birna, sprite: birna, at: [2, 3], script: birna }
+exits:
+  - { at: [7, 10], to: [frostgate, 31, 12, down] }
+spots:
+  - { id: seal-beds, at: [11, 3], on: search, script: seal-beds }
+  - { id: birna-hearth, at: [4, 2], on: search, script: birna-hearth }
+  - { id: birna-hearth-2, at: [5, 2], on: search, script: birna-hearth }

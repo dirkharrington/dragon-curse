@@ -52,6 +52,14 @@ const IN_THE_DESERT = {
   tamsin: { weapon: 'sun-prism', armour: 'dune-cloak', shield: 'sand-buckler' },
 } as const;
 
+/** What the smith of Frostgate sells, and what lies in the glacier. */
+const IN_THE_NORTH = {
+  rowan: { weapon: 'dawnbrand-noon', armour: 'rime-mail', shield: 'floe-shield' },
+  wren: { weapon: 'rimewood-bow', armour: 'reindeer-coat', shield: 'floe-shield' },
+  osric: { weapon: 'narwhal-staff', armour: 'reindeer-coat', shield: 'floe-shield' },
+  tamsin: { weapon: 'aurora-rod', armour: 'reindeer-coat', shield: 'floe-shield' },
+} as const;
+
 /** Every boss of the game so far. */
 export const BOSS_TRIALS: readonly BossTrial[] = [
   {
@@ -121,7 +129,26 @@ export const BOSS_TRIALS: readonly BossTrial[] = [
       { what: 'the answers', changes: { isGuessing: true } },
     ],
   },
+  {
+    id: 'isvarra',
+    ready: {
+      level: 36,
+      party: IN_THE_NORTH,
+      forged: 3,
+      bag: { 'great-potion': 4, 'strong-potion': 4, 'hot-stone': 5, 'waking-salts': 2 },
+    },
+    without: [
+      { what: 'upgrades', changes: { forged: 0 } },
+      { what: 'anything that thaws', changes: { avoid: 'thawing' } },
+    ],
+  },
 ];
+
+/** What everyone still wears on the first day in the north. */
+const FROM_THE_TEMPLE = {
+  ...IN_THE_DESERT,
+  rowan: { ...IN_THE_DESERT.rowan, weapon: 'dawnbrand-noon' },
+} as const;
 
 /** What Rowan and Wren wear when they meet. */
 const TOGETHER = {
@@ -220,6 +247,10 @@ export const ZONE_TRIALS: readonly { readonly id: string; readonly ready: Trial 
   ...['long-sand', 'glass-sea', 'qasr-upper', 'qasr-lower'].map((id, part) => ({
     id,
     ready: { level: 29 + part, party: IN_THE_MINES, forged: 3, bag: {} },
+  })),
+  ...['north-sea', 'snowfield', 'glacier-upper', 'glacier-lower'].map((id, part) => ({
+    id,
+    ready: { level: 33 + part, party: FROM_THE_TEMPLE, forged: 3, bag: {} },
   })),
 ];
 

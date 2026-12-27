@@ -259,4 +259,44 @@ export const ZONES: readonly Zone[] = [
       { weight: 2, foes: ['unravelled', 'hour-scarab', 'unravelled'] },
     ],
   },
+  {
+    id: 'north-sea',
+    steps: [30, 46],
+    background: 'north-sea',
+    groups: [
+      { weight: 3, foes: ['tusker'] },
+      { weight: 1, foes: ['tusker', 'tusker'] },
+    ],
+  },
+  {
+    id: 'snowfield',
+    steps: [26, 40],
+    background: 'snowfield',
+    groups: [
+      { weight: 3, foes: ['rime-wolf', 'rime-wolf'] },
+      { weight: 2, foes: ['snowdrift', 'rime-wolf'] },
+      { weight: 1, foes: ['snowdrift', 'snowdrift'] },
+      { weight: 1, foes: ['rime-wolf', 'rime-wolf', 'rime-wolf'] },
+    ],
+  },
+  {
+    id: 'glacier-upper',
+    steps: [22, 34],
+    background: 'glacier',
+    groups: [
+      { weight: 3, foes: ['pale-moth', 'frost-lantern'] },
+      { weight: 2, foes: ['pale-moth', 'pale-moth'] },
+      { weight: 1, foes: ['bearer'] },
+    ],
+  },
+  {
+    id: 'glacier-lower',
+    steps: [22, 34],
+    background: 'glacier',
+    groups: [
+      { weight: 3, foes: ['bearer', 'pale-moth'] },
+      { weight: 2, foes: ['frost-lantern', 'frost-lantern'] },
+      { weight: 1, foes: ['bearer', 'frost-lantern'] },
+    ],
+  },
 ];

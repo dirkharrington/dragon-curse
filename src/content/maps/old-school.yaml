@@ -1,0 +1,49 @@
+id: old-school
+name: The Old School
+music: frostgate
+ground: |2
+  ################
+  ################
+  #______________#
+  #______________#
+  #______________#
+  #______________#
+  #______________#
+  #______________#
+  #______________#
+  #______________#
+  #______________#
+  #______________#
+  #######_########
+props: |2
+  ................
+  ................
+  ..............k.
+  ................
+  ........e.......
+  .K..............
+  ................
+  ....>..>........
+  ................
+  ....>..>..>.....
+  .p...........s..
+  ................
+  .......m........
+place:
+  - { prop: blackboard, at: [6, 1] }
+  - { prop: bookshelf, at: [2, 2] }
+  - { prop: bookshelf, at: [11, 2] }
+  - { prop: school-desk-hers, at: [10, 7] }
+exits:
+  - { at: [7, 12], to: [frostgate, 9, 12, down] }
+spots:
+  - { id: blackboard-0, at: [6, 1], on: search, script: blackboard }
+  - { id: blackboard-1, at: [7, 1], on: search, script: blackboard }
+  - { id: desk-hers, at: [10, 7], on: search, script: desk-hers }
+  - { id: school-books-0, at: [2, 2], on: search, script: school-books }
+  - { id: school-books-1, at: [3, 2], on: search, script: school-books }
+  - { id: school-notes-0, at: [11, 2], on: search, script: school-notes }
+  - { id: school-notes-1, at: [12, 2], on: search, script: school-notes }
+  - { id: lectern-school, at: [8, 4], on: search, script: school-lectern }
+  - { id: school-cupboard, at: [14, 2], on: search, script: school-cupboard }
+  - { id: school-in-1, at: [7, 10], on: touch, script: school-first, when: '!tamsins-room' }

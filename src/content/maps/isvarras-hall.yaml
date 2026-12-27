@@ -1,0 +1,93 @@
+id: isvarras-hall
+name: Isvarra's Hall
+music: glacier
+ground: |2
+  NNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNN
+  NNJJJJJJJJcccccJJJJJJJJNN
+  NNJJJJJJJJcccccJJJJJJJJNN
+  NNJJJJJJJJcccccJJJJJJJJNN
+  NNJJJJJJJJcccccJJJJJJJJNN
+  NNJJJJJJJJcccccJJJJJJJJNN
+  NNJJJJJJJJcccccJJJJJJJJNN
+  NNJJJJJJJJcccccJJJJJJJJNN
+  NNJJJJJJJJcccccJJJJJJJJNN
+  NNJJJJJJJJcccccJJJJJJJJNN
+  NNJJJJJJJJcccccJJJJJJJJNN
+  NNJJJJJJJJcccccJJJJJJJJNN
+  NNJJJJJJJJcccccJJJJJJJJNN
+  NNJJJJJJJJcccccJJJJJJJJNN
+  NNJJJJJJJJcccccJJJJJJJJNN
+  NNJJJJJJJJcccccJJJJJJJJNN
+  NNJJJJJJJJcccccJJJJJJJJNN
+  NNJJJJJJJJcccccJJJJJJJJNN
+  NNNNNNNNNNNNJNNNNNNNNNNNN
+  NNNNNNNNNNNNJNNNNNNNNNNNN
+  NNNNNNNNNNNNJNNNNNNNNNNNN
+props: |2
+  .........................
+  .........................
+  .........................
+  .........................
+  ........./...../.........
+  .........................
+  .........................
+  .........................
+  .........................
+  .........................
+  .........................
+  .........................
+  .........................
+  .........................
+  .........................
+  .........................
+  .........................
+  .........................
+  .........................
+  .........................
+  ........./...../.........
+  .........................
+  .........................
+  .........................
+place:
+  - { prop: cold-bed, at: [3, 7] }
+  - { prop: cold-bed, at: [6, 7] }
+  - { prop: cold-bed, at: [17, 7] }
+  - { prop: cold-bed, at: [20, 7] }
+  - { prop: cold-bed, at: [3, 10] }
+  - { prop: cold-bed, at: [6, 10] }
+  - { prop: cold-bed, at: [17, 10] }
+  - { prop: cold-bed, at: [20, 10] }
+  - { prop: cold-bed, at: [3, 13] }
+  - { prop: cold-bed, at: [6, 13] }
+  - { prop: cold-bed, at: [17, 13] }
+  - { prop: cold-bed, at: [20, 13] }
+  - { prop: cold-bed, at: [3, 16] }
+  - { prop: cold-bed, at: [6, 16] }
+  - { prop: cold-bed, at: [17, 16] }
+  - { prop: cold-bed, at: [20, 16] }
+  - { prop: cold-bed-taken, at: [11, 5], when: '!signe-woken' }
+  - { prop: cold-bed, at: [11, 5], when: signe-woken }
+  - { prop: ever-ice, at: [19, 4], when: '!has-ever-ice' }
+  - { prop: sleeper-one, at: [4, 3], when: '!king-steady' }
+  - { prop: sleeper-two, at: [7, 3], when: '!king-steady' }
+  - { prop: sleeper-three, at: [17, 3], when: '!king-steady' }
+  - { prop: sleeper-one, at: [21, 3], when: '!king-steady' }
+  - { prop: stairs-up, at: [21, 19], when: has-ever-ice }
+people:
+  - { id: isvarra, sprite: isvarra, at: [12, 8], facing: up, script: isvarra, when: '!beat-isvarra' }
+  - { id: isvarra-after, sprite: isvarra, at: [10, 5], facing: right, script: isvarra-after, when: [beat-isvarra, '!king-steady'] }
+  - { id: signe, sprite: signe, at: [13, 6], facing: left, script: signe, when: [signe-woken, '!king-steady'] }
+exits:
+  - { at: [12, 23], to: [glacier-three, 29, 2, down] }
+spots:
+  - { id: signes-bed-0, at: [11, 5], on: search, script: signes-bed }
+  - { id: signes-bed-1, at: [12, 5], on: search, script: signes-bed }
+  - { id: made-bed-0, at: [3, 7], on: search, script: made-bed }
+  - { id: made-bed-1, at: [6, 10], on: search, script: made-bed }
+  - { id: made-bed-2, at: [17, 13], on: search, script: made-bed }
+  - { id: made-bed-3, at: [20, 16], on: search, script: made-bed }
+  - { id: ever-ice, at: [19, 4], on: search, script: ever-ice, when: '!has-ever-ice' }
+  - { id: ice-way-out, at: [21, 19], on: touch, script: ice-way-out, when: has-ever-ice }

@@ -135,10 +135,55 @@ tarn:
                   - Captain Tarn: "In spring."
                   - Captain Tarn: "There's ice in front of it, from one side to the other. She's a good ship. She isn't an axe."
                   - Tamsin: "It breaks up early some years. When it does, you can hear it from the harbour."
-                  - Captain Tarn: "Then I'll sit here and listen. I'm good at that."
+                  - Captain Tarn: "Then we'll sit here and listen. I'm good at that."
                   - sound: secret
                   - set: asked-north
-              - The way to the north opens in the next version of the game. Behind you lie thirty of the game's fifty secrets.
+              - if: '!ice-broken'
+                then:
+                  - ask: "You look as if you'd walked here from the desert. There are bunks. Do you want to sleep aboard?"
+                    by: Captain Tarn
+                    options:
+                      - label: Sleep aboard
+                        then:
+                          - music: none
+                          - sound: rest
+                          - rest: everyone
+                          - shrine: here
+                          - wait: 900
+                          - sound: break
+                          - shake: 1500
+                          - In the middle of the night something breaks. It's a long way off, it sounds like a cartload of plates, and it doesn't stop.
+                          - Everybody's on deck. In the north the white has turned red from below. Something flies across it, low, and where it has been the water is black.
+                          - sound: roar
+                          - wait: 1200
+                          - Wren: "That's the wrong side. It's coming from BEHIND the ice."
+                          - Captain Tarn: "Two months early."
+                          - Osric: "Why would it do that for us?"
+                          - Tamsin: "It wouldn't. HE would. He's opened a door."
+                          - Tamsin: "He always holds the door for people. He's very polite."
+                          - Nobody goes back to bed.
+                          - wait: 700
+                          - In the morning Jory is standing on the pier, with a letter under his shirt.
+                          - Jory: "From the queen! I've ridden two horses! One after the other!"
+                          - '"His heart used to beat once in the hour. Now it takes longer. I count."'
+                          - '"Ilse has found half a sentence. There is ice in Frostgate that does not melt, and whatever lies in it waits. Bring me some, if you can. Maren."'
+                          - 'Below that, in smaller writing, Ilse has added something. "Captain Morrow sends his regards. He asks very often where you are."'
+                          - Osric: "That's a strange thing to put in small letters."
+                          - Jory: "And this. She says it's for coats. She said it twice."
+                          - chapter: 5
+                          - set: ice-broken
+                          - gold: 2000
+                          - Captain Tarn: "Well, the north's open. Sail west out of here, close along the shore, till you see a gap that you could drive a church through."
+                          - Captain Tarn: "And dress warmly. That's not advice, that's an order."
+                      - label: Not yet
+                        then:
+                          - Captain Tarn: "They won't run away. They're bunks."
+                else:
+                  - if: king-steady
+                    then:
+                      - Captain Tarn: "She's come back with ice on her nose, and nobody missing. I counted. I always count."
+                    else:
+                      - Captain Tarn: "West, along the shore, and then through the gap. Somebody's left it open for you, and I don't like it either."
             else:
               - if: tamsin-joined
                 then:

@@ -1,0 +1,36 @@
+id: frost-forge
+name: Gyda's Forge
+music: frostgate
+ground: |2
+  ##############
+  ##############
+  #llllllllllll#
+  #llllllllllll#
+  #llllllllllll#
+  #llllllllllll#
+  #llllllllllll#
+  #llllllllllll#
+  #llllllllllll#
+  #llllllllllll#
+  ######l#######
+props: |2
+  ..............
+  ..............
+  ..............
+  ..............
+  ....a.........
+  ..............
+  ..q...........
+  ............x.
+  .o..........x.
+  ..............
+  ......m.......
+place:
+  - { prop: forge-fire, at: [1, 2] }
+  - { prop: weapon-rack, at: [8, 2] }
+people:
+  - { id: gyda, sprite: gyda, at: [5, 4], facing: left, script: gyda }
+exits:
+  - { at: [6, 10], to: [frostgate, 38, 20, down] }
+spots:
+  - { id: gyda-ice, at: [12, 7], on: search, script: gyda-ice }

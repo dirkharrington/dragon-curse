@@ -1,0 +1,52 @@
+id: seal-islet
+name: Seal Islet
+music: sea
+weather: snow
+ground: |2
+  11111111111111111111
+  11111111jjjj11111111
+  11111jjjjjjjjjj11111
+  111jjjjjjjjjjjjjj111
+  11jjjjjjjjQQQQjjj111
+  11jjjjjjjQQQQQQjjj11
+  11jjjjjjjQQQQQQjjj11
+  1jjjjjjjjjQQQQjjjjj1
+  1jjjjjjjjjjjjjjjjj11
+  1jjjjjjjjjjjjjjjjj11
+  11jjjjjjjjjjjjjjjj11
+  111jjjjjjjjjjjjj1111
+  11111jjjjjjjjjj11111
+  11111111jjjj11111111
+  11111111111111111111
+props: |2
+  ....................
+  ....................
+  ........,.....,.....
+  ............,...,...
+  ..,.................
+  ....................
+  ....................
+  ....................
+  ....................
+  ....................
+  ....................
+  ....................
+  ....................
+  ..........,.........
+  ....................
+place:
+  - { prop: seal, at: [8, 5] }
+  - { prop: seal, at: [12, 9] }
+  - { prop: seal, at: [14, 6] }
+  - { prop: seal, at: [5, 11] }
+exits:
+  - { at: [1, 8], to: [north-sea, 37, 31, left] }
+spots:
+  - { id: seal-warm-0, at: [8, 5], on: search, script: seal-warm }
+  - { id: seal-warm-1, at: [9, 5], on: search, script: seal-warm }
+  - { id: seal-0, at: [12, 9], on: search, script: seal-cold }
+  - { id: seal-1, at: [13, 9], on: search, script: seal-cold }
+  - { id: seal-2, at: [14, 6], on: search, script: seal-cold }
+  - { id: seal-3, at: [15, 6], on: search, script: seal-cold }
+  - { id: seal-4, at: [5, 11], on: search, script: seal-cold }
+  - { id: seal-5, at: [6, 11], on: search, script: seal-cold }

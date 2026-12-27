@@ -1,0 +1,145 @@
+id: frostgate
+name: Frostgate
+music: frostgate
+weather: snow
+ground: |2
+  PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
+  PPPPPPPPPPPPPPPPPPPPjjjjjjjPPPPPPPPPPPPPPPPPPPPP
+  PPPPPPPPPPPPPPPPPPPPjjjjjjjPPPPPPPPPPPPPPPPPPPPP
+  PPPjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjPPP
+  PPPjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjPPP
+  PPPjjjjjjjjjjjjjjjjjjjjhhjjjjjjjjjjjjjjjjjjjjPPP
+  PPPjjjjjjjjjjjjjjjjjjjjhhjjjjjjjjjjjjjjjjjjjjPPP
+  PPPjjjjjjjjjjjjjjjjjjjjhhjjjjjjjjjjjjjjjjjjjjPPP
+  PPPjjjjjjjjjjjjjjjjjjjjhhjjjjjjjjjjjjjjjjjjjjPPP
+  PPPjjjjjjjjjjjjjjjjjjjjhhjjjjjjjjjjjjjjjjjjjjPPP
+  PPPjjjjjjjjjjjjjjjjjjjjhhjjjjjjjjjjjjjjjjjjjjPPP
+  PPPjjjjjjjjjjjjjjjjjjjjhhjjjjjjjjjjjjjjjjjjjjPPP
+  PPPjjjjjjhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjjjjjjPPP
+  PPPjjjjjjhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjjjjjjPPP
+  PPPjjjjjjhhjjjjjjjjjjjjhhjjjjjjjjjjjjhhjjjjjjPPP
+  PPPjjjjjjhhjjjjjjjjjjjjhhjjjjjjjjjjjjhhjjjjjjPPP
+  PPPjjjjjjhhjjjjjjhhhhhhhhhhhhhhjjjjjjhhjjjjjjPPP
+  PPPjjjjjjhhjjjjjjhhhhhhhhhhhhhhjjjjjjhhjjjjjjPPP
+  PPPjjjjjjhhjjjjjjhhhhhhhhhhhhhhjjjjjjhhjjjjjjPPP
+  PPPjjjjjjhhjjjjjjhhhhhhhhhhhhhhjjjjjjhhjjjjjjPPP
+  PPPjjjhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjPPP
+  PPPjjjhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhjPPP
+  PPPjjjjjjjjjjjjjjhhhhhhhhhhhhhhjjjjjjjjjjjjjjPPP
+  PPPjjjjjjjjjjjjjjhhhhhhhhhhhhhhjjjjjjjjjjjjjjPPP
+  PPPjjjjjjjjjjjjjjjjjjjjhhjjjjjjjjjjjjjjjjjjjjPPP
+  PPPjjjjjjjjjjjjjjjjjjjjhhjjjjjjjjjjjjjjjjjjjjPPP
+  PPPjjjjjjjjjjjjjjjjjjjjhhjjjjjjjjjjjjjjjjjjjjPPP
+  PPPjjjjjjjjjjjjjjjjjjjjhhjjjjjjjjjjjjjjjjjjjjPPP
+  PPPjjjjjjjjjhhhhhhhhhhhhhhhhhhhhhhhhhhjjjjjjjPPP
+  PPPjjjjjjjjjhhhhhhhhhhhhhhhhhhhhhhhhhhjjjjjjjPPP
+  PPPjjjjjjjjjjjjjqqqqqqqqqqqqqqqqjjjjjjjjjjjjjPPP
+  LLLLLLLLjjjjjjjjqqqqqqqqqqqqqqqqjjjjjjjLLLLLLLLj
+  LLLLLLLLLLjjjjjjqqqqqqqqqqqqqqqqjjjjLLLLLLLLLLLL
+  qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+  LLLLLLLLLLL1111111111qqq11111111111LLLLLLLLLLLLL
+  LLLLLLLLLL11111111111qqq111111111111LLLLLLLLLLLL
+  LLLLLLLL1111111111111qqq111111111111111LLLLLLLL1
+  111111111111111111111qqq111111111111111111111111
+  111111111111111111111111111111111111111111111111
+  111111111111111111111111111111111111111111111111
+  111111111111111111111111111111111111111111111111
+  111111111111111111111111111111111111111111111111
+props: |2
+  ................................................
+  ................................................
+  ................................................
+  ............+...............................+...
+  .......+.......+.............+....+.,...........
+  ....+....+.,.+......./..../.................+...
+  .................,......................,.+.....
+  ...............+................................
+  ..................,...................+....+....
+  ................................................
+  ......................................,.........
+  ............................................+...
+  ................................................
+  ...,......................................+.....
+  ......+./.........................../...........
+  .................................+..............
+  ......,............./....../...+................
+  ................................................
+  .....+..........................................
+  ...+............................................
+  ................................................
+  ................................................
+  ................................................
+  ..................../....../....................
+  ................................................
+  ................................................
+  ....................+...........................
+  ................................................
+  ................................................
+  ................../........../..................
+  ........+..............................+........
+  ..........+..+..xo.............oo...............
+  ................x.............x.................
+  ..................../.../.......................
+  ................................................
+  ................................................
+  ................................................
+  ................................................
+  ................................................
+  ................................................
+  ................................................
+  ................................................
+place:
+  - { prop: ice-gate, at: [20, 3], when: '!gate-north-open' }
+  - { prop: ice-gate-open, at: [20, 3], when: gate-north-open }
+  - { prop: old-school, at: [6, 8] }
+  - { prop: seal-inn, at: [28, 8] }
+  - { prop: frost-smithy, at: [36, 16] }
+  - { prop: waiting-house, at: [10, 17] }
+  - { prop: log-house, at: [12, 25] }
+  - { prop: log-house, at: [30, 25] }
+  - { prop: log-house, at: [38, 25] }
+  - { prop: log-house, at: [5, 25] }
+  - { prop: shrine, at: [26, 17] }
+  - { prop: ship-homeward, at: [13, 36] }
+  - { prop: sled, at: [33, 22] }
+  - { prop: fish-rack, at: [34, 31] }
+  - { prop: fish-rack, at: [37, 31] }
+  - { prop: sled, at: [13, 31] }
+people:
+  - { id: hjalmar, sprite: hjalmar, at: [22, 6], script: hjalmar, when: '!gate-north-open' }
+  - { id: hjalmar-later, sprite: hjalmar, at: [21, 7], facing: right, script: hjalmar, when: gate-north-open }
+  - { id: fisher, sprite: fisher, at: [35, 32], facing: up, script: fisher }
+  - { id: runa, sprite: runa, at: [18, 21], facing: right, script: runa }
+  - { id: inge, sprite: inge, at: [33, 29], script: inge }
+  - { id: torvald, sprite: torvald, at: [14, 20], facing: left, script: torvald }
+  - { id: isvarra-home, sprite: isvarra, at: [8, 22], facing: right, script: isvarra-after, when: king-steady }
+  - { id: signe-home, sprite: signe, at: [9, 22], script: signe, when: king-steady }
+  - { id: liv, sprite: liv, at: [15, 20], facing: left, script: liv, when: king-steady }
+  - { id: ulf-out, sprite: ulf, at: [35, 29], facing: left, script: ulf-out, when: ulf-well }
+exits:
+  - { at: [9, 11], to: [old-school, 7, 11, up] }
+  - { at: [31, 11], to: [seal-inn-room, 7, 9, up] }
+  - { at: [38, 19], to: [frost-forge, 6, 9, up] }
+  - { at: [11, 19], to: [waiting-room, 5, 8, up] }
+  - { at: [32, 27], to: [inges-house, 5, 7, up] }
+  - { at: [23, 3], to: [snowfield, 24, 44, up] }
+spots:
+  - { id: frostgate-shrine, at: [26, 17], on: search, script: shrine }
+  - { id: gangway-north, at: [21, 36], on: search, script: gangway-north }
+  - { id: gangway-north-below, at: [21, 37], on: search, script: gangway-north }
+  - { id: ice-gate-20, at: [20, 4], on: search, script: ice-gate, when: '!gate-north-open' }
+  - { id: ice-gate-22, at: [22, 4], on: search, script: ice-gate, when: '!gate-north-open' }
+  - { id: ice-gate-23, at: [23, 4], on: search, script: ice-gate, when: '!gate-north-open' }
+  - { id: ice-gate-24, at: [24, 4], on: search, script: ice-gate, when: '!gate-north-open' }
+  - { id: ice-gate-25, at: [25, 4], on: search, script: ice-gate, when: '!gate-north-open' }
+  - { id: frostgate-first-0, at: [21, 33], on: touch, script: frostgate-first, when: '!saw-frostgate' }
+  - { id: frostgate-first-1, at: [22, 32], on: touch, script: frostgate-first, when: '!saw-frostgate' }
+  - { id: frostgate-first-2, at: [23, 33], on: touch, script: frostgate-first, when: '!saw-frostgate' }
+  - { id: frostgate-first-3, at: [22, 34], on: touch, script: frostgate-first, when: '!saw-frostgate' }
+  - { id: locked-log-west, at: [14, 27], on: search, script: locked-log }
+  - { id: locked-log-east, at: [40, 27], on: search, script: locked-log }
+  - { id: locked-log-far, at: [7, 27], on: search, script: locked-log }
+  - { id: racks-0, at: [34, 31], on: search, script: fish-racks }
+  - { id: racks-1, at: [35, 31], on: search, script: fish-racks }
+  - { id: racks-2, at: [37, 31], on: search, script: fish-racks }
+  - { id: racks-3, at: [38, 31], on: search, script: fish-racks }

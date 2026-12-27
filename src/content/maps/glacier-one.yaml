@@ -1,0 +1,149 @@
+id: glacier-one
+name: The Glacier
+music: glacier
+ground: |2
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNJNNNNNNNNNNNNNNNNNNNNNNJJJJJJNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNJNNNNNNNNNNIIIIIIIIIIINJJJJJJNN
+  NNNJJJJJNNNNNNNNNNNNNNNNNNNNNNNJNNNNNNNNNNIIIIIIIIIIINJJJJJJNN
+  NNNJJJJJNIIIIIIIIIIIIINNNNNNNNNJNNNNNNNNNNIIIIIIIIIIIJJJJJJJNN
+  NNNJJJJJNIIIIIIIIIIIIINNNNNNNNNJNNNNNNNNNNIIIIIIIIIIINJJJJJJNN
+  NNNJJJJJJIIIJIIIIIIIIINNNNNNNNNJNNNNNNNNNNIIIIIIIIIIINJJJJJJNN
+  NNNJJJJJNIIIIIIIIIIIIINNNNNNNNNJNNNNNNNNNNIIIIJIIIIIINJJJJJJNN
+  NNNJJJJJNIIIIIIIIIIIIINNNNNNNNNJNNNNNNNNNNIIIIIIIIIIINJJJJJJNN
+  NNNJJJJJNIIIIIIIIIIIIINNJJJJJJJJJJJJJJJNNNIIIIIIIIIIINNNNNNNNN
+  NNNJJJJJNIIIIIIIIIIIIIJJJJJJJJJJJJJJJJJJJJIIIIIIIIIIINNNNNNNNN
+  NNNNNNNNNIIIIIIIIIIIIINNJJJJJJJJJJJJJJJNNNIIIIIIIIIIINNNNNNNNN
+  NNNNNNNNNIIIIIIIIIIIIINNJJJJJJJJJJJJJJJNNNIIIIIIIIIIINNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNJNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNJNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNIIIIIIIIINNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNIIIIIIIIINNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNIIIIIIIIINNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNIIIIIIIIINNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNIIIIIIIIINNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNIIIIIIIIINNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNIIIIIIIIINNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNJNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNJJNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNJJNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNJJNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+props: |2
+  ..............................................................
+  ..............................................................
+  ..............................................................
+  ..............................................................
+  ..............................................................
+  ..............................................................
+  ..............................................................
+  ..............................................................
+  ........................../........../........................
+  ..............................................................
+  ..............................................................
+  ....................................................;.........
+  ................;................................;............
+  ...........;.;................................................
+  ..........................................;....;...;..........
+  ...............;....................................;.........
+  ............;.................................................
+  ...........;.......;..../............./...;...................
+  ..........;................................;..................
+  .............;.;.....;.....................;.;................
+  .............;...............................;....;...........
+  ..............................................................
+  ..............................................................
+  ..............................................................
+  ..............................................................
+  ..............................................................
+  ..........................;...................................
+  .............................;................................
+  ..............................................................
+  ...........................;..................................
+  ............................;.................................
+  ..............................................................
+  ...............................;..............................
+  ..............................................................
+  ........................./.........../........................
+  ..............................................................
+  ..............................................................
+  ..............................................................
+  ..............................................................
+  ..............................................................
+  ..............................................................
+  ..............................................................
+  ..............................................................
+zones:
+  ice-floor: glacier-upper
+place:
+  - { prop: chest, at: [46, 15], when: '!glacier-chest-one' }
+  - { prop: chest-open, at: [46, 15], when: glacier-chest-one }
+  - { prop: brazier, at: [4, 13], when: '!brazier-one' }
+  - { prop: brazier-lit, at: [4, 13], when: brazier-one }
+  - { prop: brazier, at: [58, 11], when: '!brazier-two' }
+  - { prop: brazier-lit, at: [58, 11], when: brazier-two }
+  - { prop: chest, at: [58, 15], when: '!glacier-chest-two' }
+  - { prop: chest-open, at: [58, 15], when: glacier-chest-two }
+  - { prop: ice-door, at: [31, 15], when: '!brazier-one' }
+  - { prop: melt-water, at: [31, 15], when: brazier-one }
+  - { prop: ice-door, at: [31, 12], when: '!brazier-two' }
+  - { prop: melt-water, at: [31, 12], when: brazier-two }
+  - { prop: stairs-down, at: [31, 4] }
+  - { prop: sleeper-one, at: [27, 33], when: '!king-steady' }
+  - { prop: sleeper-two, at: [29, 33], when: '!king-steady' }
+  - { prop: sleeper-three, at: [34, 33], when: '!king-steady' }
+  - { prop: sleeper-one, at: [36, 33], when: '!king-steady' }
+  - { prop: sleeper-three, at: [26, 16], when: '!king-steady' }
+  - { prop: sleeper-two, at: [28, 16], when: '!king-steady' }
+  - { prop: sleeper-one, at: [34, 16], when: '!king-steady' }
+  - { prop: sleeper-small, at: [36, 16], when: '!king-steady' }
+  - { prop: sleeper-two, at: [4, 10], when: '!king-steady' }
+  - { prop: sleeper-one, at: [6, 10], when: '!king-steady' }
+  - { prop: sleeper-three, at: [55, 8], when: '!king-steady' }
+  - { prop: sleeper-two, at: [57, 8], when: '!king-steady' }
+  - { prop: sleeper-one, at: [28, 3], when: '!king-steady' }
+  - { prop: sleeper-three, at: [34, 3], when: '!king-steady' }
+exits:
+  - { at: [30, 42], to: [snowfield, 24, 6, down] }
+  - { at: [31, 42], to: [snowfield, 24, 6, down] }
+spots:
+  - { id: glacier-chest-one, at: [46, 15], on: search, script: glacier-chest-one, when: '!glacier-chest-one' }
+  - { id: brazier-one, at: [4, 13], on: search, script: brazier-one }
+  - { id: brazier-two, at: [58, 11], on: search, script: brazier-two }
+  - { id: glacier-chest-two, at: [58, 15], on: search, script: glacier-chest-two, when: '!glacier-chest-two' }
+  - { id: door-brazier-one, at: [31, 15], on: search, script: ice-door, when: '!brazier-one' }
+  - { id: door-brazier-two, at: [31, 12], on: search, script: ice-door, when: '!brazier-two' }
+  - { id: glacier-down, at: [31, 4], on: touch, script: glacier-down }
+  - { id: board-hall-0, at: [27, 33], on: search, script: board-0, when: '!king-steady' }
+  - { id: board-hall-1, at: [29, 33], on: search, script: board-1, when: '!king-steady' }
+  - { id: board-hall-2, at: [34, 33], on: search, script: board-2, when: '!king-steady' }
+  - { id: board-hall-3, at: [36, 33], on: search, script: board-3, when: '!king-steady' }
+  - { id: board-more-0, at: [26, 16], on: search, script: board-4, when: '!king-steady' }
+  - { id: board-more-1, at: [28, 16], on: search, script: board-5, when: '!king-steady' }
+  - { id: board-more-2, at: [34, 16], on: search, script: board-6, when: '!king-steady' }
+  - { id: board-more-3, at: [36, 16], on: search, script: board-7, when: '!king-steady' }
+  - { id: board-more-4, at: [4, 10], on: search, script: board-8, when: '!king-steady' }
+  - { id: board-more-5, at: [6, 10], on: search, script: board-9, when: '!king-steady' }
+  - { id: board-more-6, at: [55, 8], on: search, script: board-10, when: '!king-steady' }
+  - { id: board-more-7, at: [57, 8], on: search, script: board-11, when: '!king-steady' }
+  - { id: board-more-8, at: [28, 3], on: search, script: board-12, when: '!king-steady' }
+  - { id: board-more-9, at: [34, 3], on: search, script: board-13, when: '!king-steady' }
+  - { id: first-ice-1, at: [30, 34], on: touch, script: first-ice, when: '!saw-ice' }
+  - { id: first-ice-2, at: [30, 37], on: touch, script: glacier-first, when: '!saw-sleepers' }
+  - { id: first-ice-3, at: [31, 37], on: touch, script: glacier-first, when: '!saw-sleepers' }

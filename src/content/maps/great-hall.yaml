@@ -64,13 +64,14 @@ place:
   - { prop: fallen-beam, at: [2, 12], when: dragon-landed }
   - { prop: cindermaw-landed, at: [8, 7], when: [dragon-landed, '!dragon-gone'] }
   - { prop: king-stone, at: [10, 11], when: king-cursed }
+  - { prop: kings-ice, at: [9, 11], when: king-steady }
 people:
   - { id: king, sprite: aldric, at: [10, 4], script: jubilee, when: '!dragon-landed' }
   - { id: queen, sprite: maren, at: [11, 4], script: jubilee, when: '!dragon-landed' }
   - { id: king-running, sprite: aldric, at: [6, 12], facing: right, script: jubilee, when: [dragon-landed, '!king-cursed'] }
   - { id: queen-after, sprite: maren, at: [12, 12], facing: left, script: queen, when: dragon-landed }
   - { id: morrow, sprite: morrow, at: [7, 5], script: morrow, when: '!dragon-landed' }
-  - { id: morrow-after, sprite: morrow, at: [15, 5], facing: left, script: morrow, when: dragon-gone }
+  - { id: morrow-after, sprite: morrow, at: [15, 5], facing: left, script: morrow, when: [dragon-gone, '!has-ever-ice'] }
   - { id: ottoline, sprite: ottoline, at: [6, 13], facing: up, script: ottoline, when: '!dragon-landed' }
   - { id: hall-guard-left, sprite: guard, at: [7, 17], facing: right, script: hall-guard }
   - { id: hall-guard-right, sprite: guard, at: [14, 17], facing: left, script: hall-guard }

@@ -1,0 +1,396 @@
+# Chapter 5: the glacier behind Frostgate, and Isvarra
+
+# The first floor ---------------------------------------------------------------------------------
+
+glacier-first:
+  - There are people in the walls. Men, women, an old man with his hat in his hands. Their eyes are shut, and not one of them looks cold.
+  - Below each of them hangs a little board, with neat writing on it.
+  - Osric puts his hand on the ice, and leaves it there for quite a while.
+  - Osric: "There. ...And there it is again. He's alive. They're ALIVE, all of them."
+  - He bends down, and reads the board.
+  - Osric: "'The white fever.' But that's..."
+  - He doesn't say what it is. He reads the next board, and the next, and he's walking faster and faster.
+  - set: saw-sleepers
+
+first-ice:
+  - Bare ice. Rowan puts a foot on it, and the foot goes on without him.
+  - Tamsin: "You don't walk on that. You push off, and then you're on your way until something stops you."
+  - Wren: "And if nothing stops me?"
+  - Tamsin: "Then there's a wall. There's always a wall."
+  - set: saw-ice
+
+board-0:
+  - '"Knut. The white fever. Only for a while."'
+
+board-1:
+  - '"Solveig. The white fever. Only for a while."'
+
+board-2:
+  - '"Aksel, the miller. Went through the ice with his cart. Only for a while."'
+  - The whip's still in his hand. He looks as though he'd just been about to say something about the horse.
+
+board-3:
+  - '"Embla, five years old. The white fever. The bear has it as well."'
+  - The bear's been put to sleep beside her.
+
+board-4:
+  - '"Gunnar. A broken leg."'
+  - Osric: "Nobody puts a man to sleep for a broken LEG."
+
+board-5:
+  - '"Hedda. Could not stop crying."'
+
+board-6:
+  - '"Per and Pelle. It could not be established which of them was ill."'
+
+board-7:
+  - '"Arne. A toothache."'
+  - Osric writes it down. He presses so hard that the pencil breaks.
+
+board-8:
+  - '"Sigrid. A cut finger. This spring."'
+  - The plaster is still quite clean.
+
+board-9:
+  - '"Ole, eighty-one. Asked whether there was a draught."'
+
+board-10:
+  - '"Frida. A cough. This spring."'
+
+board-11:
+  - '"Tora, who brought Frida up. She sneezed."'
+
+board-12:
+  - '"A stranger. He could not tell us his name. Space has been left for it."'
+  - Osric leaves a line empty in his book, too.
+
+board-13:
+  - '"Magnus, gatekeeper. The white fever. Held the gate until the others were through."'
+  - He's got Hjalmar's nose.
+
+brazier-one:
+  - if: '!brazier-one'
+    then:
+      - An iron bowl full of coal. It's been waiting here for years for somebody with a light.
+      - Tamsin tips a little of the flame out of her lamp.
+      - sound: flame
+      - set: brazier-one
+      - It gets warm. And somewhere in the ice, in the middle, something begins to drip.
+    else:
+      - It's burning. Everybody holds out their hands to it for a moment.
+
+brazier-two:
+  - if: '!brazier-two'
+    then:
+      - Tamsin holds her lamp to the coal.
+      - sound: flame
+      - set: brazier-two
+      - Somewhere behind you a door is turning back into water.
+    else:
+      - It's burning. Somebody's put a kettle on it. It was Osric.
+
+ice-door:
+  - A door of ice, as thick as an arm, and without a handle.
+  - Tamsin: "It's only water that's made up its mind. One would have to talk to it warmly."
+
+glacier-chest-one:
+  - sound: chest
+  - { give: hot-stone, count: 3, once: glacier-chest-one }
+
+glacier-chest-two:
+  - sound: chest
+  - { give: great-potion, count: 2, once: glacier-chest-two }
+
+glacier-down:
+  - warp: [glacier-two, 6, 35, right]
+
+# The second floor ----------------------------------------------------------------------------------
+
+glacier-two-up:
+  - warp: [glacier-one, 31, 5, down]
+
+glacier-two-down:
+  - warp: [glacier-three, 55, 37, left]
+
+liv-found:
+  - They're standing closer together here. Somebody has hung up a lantern for every one of them.
+  - if: [mittens-asked, '!gave-mittens']
+    then:
+      - Wren: "There. The third one. She looks as if she'd only stopped talking for a moment."
+  - set: saw-liv
+
+board-liv:
+  - '"Liv. The white fever. Only for a while."'
+  - if: [mittens-asked, '!gave-mittens']
+    then:
+      - take: red-mittens
+        then:
+          - There's a thread between the two mittens, so that nobody can lose one. Wren hangs them over the board by it.
+          - At the thumb of the left one, somebody has dropped a stitch.
+          - sound: item
+          - set: gave-mittens
+    else:
+      - if: gave-mittens
+        then:
+          - A pair of red mittens is hanging on the board. They're the only red thing up here.
+
+brazier-three:
+  - if: '!brazier-three'
+    then:
+      - Tamsin has to try three times, because she can't stand still.
+      - sound: flame
+      - set: brazier-three
+      - Across the ice a pillar gets thin round the middle, sighs, and lies down.
+    else:
+      - It's burning, in the middle of all that ice, and is quite proud of it.
+
+brazier-four:
+  - if: '!brazier-four'
+    then:
+      - Tamsin holds her lamp to the coal.
+      - sound: flame
+      - set: brazier-four
+      - Far away, on the other side, something heavy has just stopped being a door.
+    else:
+      - It's burning. The sleepers on the wall have got a little colour in their cheeks. It's only the light.
+
+board-echo:
+  - '"Master Egil, smith. Lost his voice. Only for a while."'
+  - if: '!heard-echo'
+    then:
+      - Osric: "Poor man."
+      - '"Poor man," says the ice beside him.'
+      - wait: 600
+      - '"Poor man," says somebody behind the ice.'
+      - wait: 600
+      - Wren: "That was one too many."
+      - set: heard-echo
+
+echo-wall:
+  - if: heard-echo
+    then:
+      - You knock. It knocks back twice.
+      - ask: There's a gap between two sheets of ice, just wide enough for somebody who has breathed out. Squeeze through?
+        options:
+          - label: Breathe out
+            then:
+              - warp: [listening-room, 7, 10, up]
+          - label: Keep breathing
+            then:
+              - That's always sensible.
+    else:
+      - Ice, blue and smooth. If you breathe on it, it breathes back.
+
+glacier-chest-three:
+  - sound: chest
+  - { give: aurora-rod, once: glacier-chest-three }
+
+glacier-chest-four:
+  - sound: chest
+  - { give: sunsteel, count: 2, once: glacier-chest-four }
+
+# The Listening Room -------------------------------------------------------------------------------
+
+listening-first:
+  - It's round in here, and quite empty. When you stop, your footsteps go on for a little.
+  - Osric: "Hello?"
+  - '"Hello?" says the room.'
+  - wait: 500
+  - '"Hello," it says again, rather more kindly.'
+  - sound: secret
+  - set: listening-room
+
+recipe-echo:
+  - if: '!recipe-echo'
+    then:
+      - Somebody has cut two lines into the pillar with a chisel, and they're the same line. "Strike once, and listen. What comes back is yours as well."
+      - Rowan raps on it with the pommel of his sword. It rings. Then it rings again, and that time nobody did it.
+      - sound: secret
+      - set: recipe-echo
+      - Rowan nods slowly. He'll have to try that at the anvil.
+    else:
+      - '"Strike once, and listen." "Strike once, and listen."'
+
+echo-chest:
+  - sound: chest
+  - { give: sunsteel, count: 2, once: echo-chest }
+
+echo-song:
+  - There's singing in the ice, very quietly. It must have been sung somewhere else, yesterday, and has only just arrived.
+
+# The third floor ------------------------------------------------------------------------------------
+
+glacier-three-up:
+  - warp: [glacier-two, 52, 36, down]
+
+quiet-first:
+  - It's quiet here. It's so quiet that you can hear the snow falling, a hundred feet above you.
+  - Then somebody begins to sing. It's the kind of song that one sings to people who ought to have been asleep long ago.
+  - Wren yawns. Then she gets a fright.
+  - Wren: "Don't listen to that. Hum something. ANYTHING."
+  - Osric hums something with nineteen verses. It helps.
+  - set: saw-quiet
+
+brazier-five:
+  - if: '!brazier-five'
+    then:
+      - Tamsin holds her lamp to the coal.
+      - sound: flame
+      - set: brazier-five
+      - In the great hall a door has begun to run down its own frame.
+    else:
+      - It's burning. The song from up there doesn't sound quite so sensible any more.
+
+brazier-six:
+  - if: '!brazier-six'
+    then:
+      - Tamsin does it in passing. She's getting good at this.
+      - sound: flame
+      - set: brazier-six
+      - One of the pillars out there bows, and is gone.
+    else:
+      - It's burning, and the ice keeps its distance.
+
+brazier-seven:
+  - if: '!brazier-seven'
+    then:
+      - Tamsin does it in passing. She's getting good at this.
+      - sound: flame
+      - set: brazier-seven
+      - One of the pillars out there bows, and is gone.
+    else:
+      - It's burning, and the ice keeps its distance.
+
+glacier-chest-five:
+  - sound: chest
+  - { give: rime-mail, once: glacier-chest-five }
+
+glacier-chest-six:
+  - sound: chest
+  - { give: waking-salts, count: 2, once: glacier-chest-six }
+
+long-hall-first:
+  - A long hall. In the middle stands one of the small stone figures, and next to it a cup of tea.
+  - The tea is frozen. The cup has a handle for small hands.
+  - Osric: "Forty years of carrying people down here. She'll have wanted somewhere to sit."
+  - set: saw-long-hall
+
+before-isvarra:
+  - The singing stops, in the middle of a line. Somebody has heard you.
+  - Osric: "Listen. When she says hush, get behind something. And whoever stops moving gets a hot stone. No arguing."
+  - Tamsin: "You sound like a healer."
+  - Osric: "I sound like Posy."
+  - set: found-isvarra
+
+# Isvarra's hall -------------------------------------------------------------------------------------
+
+made-bed:
+  - A bed of ice, made up with great care. The corner of the blanket is turned down for somebody.
+
+signes-bed:
+  - if: beat-isvarra
+    then:
+      - The bed's empty, and it's been slept in. It's the untidiest thing in the whole glacier.
+    else:
+      - A girl of nine, with a plait. Somebody has done that plait again every morning.
+
+isvarra:
+  - if: '!met-isvarra'
+    then:
+      - Beds, in long rows, and all of them made up. By the first one stands a woman with white hair, and she's pulling a blanket straight.
+      - Isvarra: "Ssh. She's only just gone off."
+      - The girl in the bed is nine. She went off forty years ago.
+      - Isvarra: "Which of you is it? ...You're pale, child. And you've got a scratch, there. And you've been carrying something far too heavy, for far too long."
+      - The last one was Osric. He hasn't got an answer ready.
+      - Isvarra: "Lie down. It doesn't hurt. It's only for a while."
+      - On her apron, where a healer keeps her pins, there glows a letter.
+      - set: met-isvarra
+  - ask: "I've made up four beds. Will you come?"
+    by: Isvarra
+    options:
+      - label: "We're not tired"
+        then:
+          - Isvarra: "That's what they all say."
+          - battle: [isvarra]
+            background: winter-hall
+          - music: none
+          - wait: 700
+          - It's snowing in the hall, quite slowly. She's sitting on the floor in front of the bed, with both her arms spread out.
+          - Isvarra: "If I stop, they'll die. If I stop, SHE'll die."
+          - Osric gets down on his knees, until he's no taller than she is.
+          - Osric: "The first ones, out there. That was the white fever."
+          - Isvarra: "There's nothing against it."
+          - Osric: "There's bitterroot. You boil it until it's brown. Three days of that, and then a week of soup."
+          - wait: 1200
+          - Isvarra: "Since when?"
+          - Osric: "For twenty years."
+          - wait: 1500
+          - Isvarra: "Nobody told me."
+          - Osric: "No. They only ever came up here to bring somebody. Nobody ever came to ask."
+          - The letter on her apron goes out, and drops to the floor with a small, cold sound.
+          - set: beat-isvarra
+          - Osric: "Have you got a pot?"
+          - She's got sixty. Not one of them has been on a fire for forty years.
+          - rest: everyone
+          - wait: 900
+          - It takes the whole night. Tamsin keeps the fire. Wren cuts bread. Nobody says much.
+          - Towards morning the ice on the bed goes cloudy. Then it's only water. Then somebody sneezes.
+          - sound: secret
+          - set: signe-woken
+          - Signe: "Mama? ...Why's your hair white?"
+          - wait: 900
+          - Isvarra: "It's been snowing, my love."
+      - label: Not yet
+        then:
+          - Isvarra: "I'll keep them warm for you."
+          - She smooths down the pillows. They're made of ice.
+
+isvarra-after:
+  - if: '!told-of-ice'
+    then:
+      - Isvarra: "He came in spring. He asked whether he could do anything for ME. Nobody had asked me that in forty years."
+      - Isvarra: "I said that I was afraid of being too late for somebody. He took my hand. After that I was afraid all the time."
+      - Isvarra: "He had something with him, on a chain. It was as big as this hall, and so hot, and it couldn't sleep. He wanted to know whether it was cold enough here."
+      - Isvarra: "So I sang to it. And it's the only one of them who ever sang back."
+      - wait: 600
+      - Isvarra: "Always the same line. One note in it was wrong, and it knew that. It went back, and tried again, and it was wrong again. All night long."
+      - Isvarra: "In the morning he took it away, over the pass. Towards the mountain that smokes."
+      - Osric: "There's a king. He's standing in stone, and his heart is getting slower and slower."
+      - Isvarra: "Then take him ice. That one there, the clear one. It holds whatever it touches, just as it is."
+      - She doesn't let go of Osric's sleeve.
+      - Isvarra: "Only for a while, do you hear? And somebody has to be LOOKING."
+      - Osric: "Somebody is."
+      - set: told-of-ice
+    else:
+      - if: king-steady
+        then:
+          - Isvarra: "Three days of root, and a week of soup. And I've got sixty of them. Don't stand in the light."
+        else:
+          - Isvarra: "I'm going to start with the oldest. No. With the youngest. ...With whoever's nearest."
+  - if: '!fragment-isvarra'
+    then:
+      - She holds something out to you. It's the letter that was on her apron. It is dragon script. It is an I.
+      - ask: "It's gone cold. But I'd like it out of the house. Would you take it?"
+        by: Isvarra
+        options:
+          - label: Take it
+            then:
+              - sound: secret
+              - { give: name-letter, once: fragment-isvarra }
+              - Isvarra wipes her hand on her apron. Then she wipes it again.
+          - label: Leave it
+            then:
+              - She puts it on the window sill, a long way from the beds.
+
+ever-ice:
+  - if: told-of-ice
+    then:
+      - A crown of ice, as clear as if there were nothing there. Rowan wraps it in his leather apron, and the apron creaks.
+      - sound: item
+      - { give: ever-ice, once: has-ever-ice }
+      - Behind the last bed there's a stair that goes up into the light. That's the way that she carried them in.
+    else:
+      - A crown of ice, as clear as if there were nothing there. It's so cold that it feels hot.
+
+ice-way-out:
+  - warp: [snowfield, 24, 7, down]

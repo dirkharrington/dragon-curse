@@ -52,6 +52,13 @@ const SKILLS: readonly Skill[] = [
   }),
   skill('breather', { target: 'self', effects: [{ type: 'heal', amount: 5, perWisdom: 0 }] }),
   skill('rear-up', { target: 'self', effects: [{ type: 'windUp', next: 'big-bite' }] }),
+  skill('lull-and-rear', {
+    target: 'all-foes',
+    effects: [
+      { type: 'afflict', status: 'sleep', chance: 1 },
+      { type: 'windUp', next: 'big-bite' },
+    ],
+  }),
   skill('big-bite', { effects: [{ type: 'strike', power: 3, element: null }] }),
   skill('shield-up', {
     target: 'self',

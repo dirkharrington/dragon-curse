@@ -120,7 +120,11 @@ jubilee:
 
 king-stone:
   - King Aldric, in stone. His arms are spread, as if he only wanted to stop somebody from running into the road.
-  - He is warm. You wait, and wait. Then, very slowly, something beats, once.
+  - if: king-steady
+    then:
+      - Round his feet lies the ice, and he is still warm. Something beats. You count to sixty, and it beats again.
+    else:
+      - He is warm. You wait, and wait. Then, very slowly, something beats, once.
 
 queen:
   - if: '!king-cursed'
@@ -160,7 +164,50 @@ queen:
                       - gold: 300
                       - set: sent-east
                     else:
-                      - Queen Maren: "East, over the bridge, to Thornhollow. I read to him in the evenings. Bring me a better story."
+                      - if: has-ever-ice
+                        then:
+                          - if: '!king-steady'
+                            then:
+                              - The queen is sitting on the step beside him. Her lips are moving. She holds up one hand, so that nobody speaks.
+                              - Queen Maren: "...four thousand and eleven. Four thousand and twelve."
+                              - Something beats, once.
+                              - Queen Maren: "Four thousand and twelve. Yesterday it was three thousand nine hundred."
+                              - take: ever-ice
+                                then:
+                                  - Rowan unwraps the ice, and puts it down at the king's feet. It makes a small sound, like a glass that is put back into a cupboard.
+                                  - music: none
+                                  - sound: secret
+                                  - set: king-steady
+                                  - It spreads, as clear as water. When it reaches the last fold of his cloak, it stops.
+                                  - wait: 1500
+                                  - Something beats.
+                                  - The queen begins to count. She does not get far.
+                                  - Something beats.
+                                  - wait: 900
+                                  - Queen Maren: "...That was sixty."
+                                  - She has to turn away for a moment. Everybody looks at the ceiling. There is not much of it.
+                              - Osric: "It's only for a while, Your Majesty."
+                              - Queen Maren: "Everything is. What will you do with it?"
+                              - Osric: "Look."
+                              - Wren: "Where's the captain?"
+                              - His place beside the pillar is empty.
+                              - Queen Maren: "He rode out two nights ago. He left his keys on the table, all of them, in a row."
+                              - Queen Maren: "Every evening he asked me where you were. I thought that it was kind of him."
+                              - wait: 700
+                              - Osric: "North, over the pass. That's where it was taken. To the mountain that smokes."
+                              - Queen Maren: "Then go on. I will count."
+                              - sound: coin
+                              - gold: 1500
+                            else:
+                              - Queen Maren: "Fifty-nine. Sixty."
+                              - She does not look up, but she smiles.
+                              - Queen Maren: "Go on. I will count."
+                        else:
+                          - if: ice-broken
+                            then:
+                              - Queen Maren: "Three thousand nine hundred. That is how far I can count now, before it beats. Bring me that ice."
+                            else:
+                              - Queen Maren: "East, over the bridge, to Thornhollow. I read to him in the evenings. Bring me a better story."
 
 # The library
 

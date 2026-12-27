@@ -1,0 +1,33 @@
+id: inges-house
+name: Inge's House
+music: frostgate
+ground: |2
+  ############
+  ############
+  #__________#
+  #__________#
+  #__________#
+  #__________#
+  #__________#
+  #__________#
+  #####_######
+props: |2
+  ............
+  ............
+  .....k......
+  ............
+  ........s...
+  ............
+  .p.....s....
+  ............
+  .....m......
+place:
+  - { prop: hearth, at: [2, 2] }
+  - { prop: table, at: [7, 5] }
+  - { prop: bed, at: [10, 2] }
+people:
+  - { id: ulf, sprite: ulf, at: [9, 3], facing: left, script: ulf, when: '!ulf-well' }
+exits:
+  - { at: [5, 8], to: [frostgate, 32, 28, down] }
+spots:
+  - { id: ulfs-bed, at: [10, 3], on: search, script: ulfs-bed }

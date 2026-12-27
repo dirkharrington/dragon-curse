@@ -15,7 +15,7 @@ import { WOOD_TILES } from './woodTiles';
 
 export { TILE };
 
-const COLUMNS = 16;
+const COLUMNS = 32;
 
 const meadow = (variant: number): Canvas => {
   const canvas = new Canvas(TILE, TILE).rect(0, 0, TILE, TILE, 'leaf2');

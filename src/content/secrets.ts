@@ -312,4 +312,56 @@ export const SECRETS: readonly Secret[] = [
       heard('beat-sphinx', 'The Sphinx is asleep. What glowed on her forehead lies between her paws.'),
     ],
   },
+  {
+    id: 'ember-seal',
+    name: 'The Warmest Rock',
+    place: 'The North Sea',
+    about: 'She was lying on it. She did not want to give it back so much as turn over.',
+    found: 'ember-seal',
+    clues: [
+      rumour('Seals lie on snow. If one of them lies on bare rock, she has a reason.'),
+      heard('saw-north-sea', 'One of the lanes in the ice leads east, to an islet. Something steams there.'),
+    ],
+  },
+  {
+    id: 'ember-snowman',
+    name: 'The Middle Button',
+    place: 'The Snowfield',
+    about: 'A snowman with a warm heart. It would have been the end of him by the weekend.',
+    found: 'ember-snowman',
+    clues: [
+      rumour('Somebody in the north is melting from the inside, and smiles about it.'),
+      heard('saw-snowfield', 'A path in the snowfield goes north-west and stops. Somebody stands at the end of it.'),
+    ],
+  },
+  {
+    id: 'listening-room',
+    name: 'The Listening Room',
+    place: 'The Glacier',
+    about: 'It says everything back to you, and a little more kindly.',
+    found: 'listening-room',
+    clues: [
+      rumour('In the glacier there is a place where every word comes back once too often.'),
+      heard('heard-of-echo', "Gyda's teacher went up to ask the ice something. He stands at the end of the second floor."),
+    ],
+  },
+  {
+    id: 'recipe-echo',
+    name: 'What Comes Back',
+    place: 'The Glacier',
+    about: 'The recipe for the temper Echo. It is written there twice.',
+    found: 'recipe-echo',
+    clues: [rumour('A smith of Frostgate only ever had to strike once.')],
+  },
+  {
+    id: 'letter-six',
+    name: 'The Sixth Letter',
+    place: 'The Glacier',
+    about: 'An I, on the apron of somebody who was afraid of being too late.',
+    found: 'fragment-isvarra',
+    clues: [
+      rumour('A healer was visited by a gentleman, and has been afraid ever since.'),
+      heard('beat-isvarra', 'The letter on her apron has gone out. Isvarra would like to have it out of the house.'),
+    ],
+  },
 ];

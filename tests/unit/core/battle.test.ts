@@ -451,6 +451,14 @@ describe('foes', () => {
     expect(eventsOf(bitten.events, 'skillUsed').map(({ skillId }) => skillId)).toEqual(['big-bite']);
   });
 
+  it('can sing somebody to sleep and warn of the next thing in one breath', () => {
+    const world = worldWith({ hp: 100, moves: [{ skillId: 'lull-and-rear', weight: 1 }] });
+    const start = battleWith(world, ['Rat'], { party: [hero(world, 'rowan', 30)] });
+    const { state } = fight(world, start, [GUARD_UP]);
+    expect(inBattle(state).conditions[0]).toHaveProperty('sleep');
+    expect(inBattle(state).foes[0]?.prepared).toBe('big-bite');
+  });
+
   it('keep some moves until they are badly hurt', () => {
     const world = worldWith({
       hp: 100,

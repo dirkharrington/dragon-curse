@@ -234,7 +234,7 @@ export class Arena {
         target.isGuarding = true;
         return true;
       case 'windUp':
-        target.prepared = effect.next;
+        user.prepared = effect.next;
         return true;
       case 'repel':
         return false;

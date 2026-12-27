@@ -1,0 +1,159 @@
+id: glacier-three
+name: Where It Is Quiet
+music: glacier
+ground: |2
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNJNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNJNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNJNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNJNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNJNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNIIIIIIIIIIIIIIIIIIINNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNIIIIIIIIIIIIIIIIIIINNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNIIIIIIIIIIIIIIIIIJINNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNIIIIIIIIIIIIIIIIIIINNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNIIIIIIIIIIIIIIIIIIINNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNIIIIIIIIIIIIIIIIIIINNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNIIIIIIIIIIIIIIIIIIINNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNIIIIIIIIIIIIIIIIIIINNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNIIIIIIIIIIIIIIIIIIINNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNIIIIIIIIIIIIIIIIIIINNNNNNNNNNNNNNNNNNNNNNN
+  NNNJJJJJJJJJJJNNNNNNIIIIIIIIIIIIIIIIIIINNNNNNNNNNNNNNNNNNNNNNN
+  NNNJJJJJJJJJJJNNNNNNIIIIIIIJIIIIIIIIIIINNNNNNNNNNNNNNNNNNNNNNN
+  NNNJJJJJJJJJJJNNNNNNIIIIIIIIIIIIIIIIIIINNNNNNNNNNNNNNNNNNNNNNN
+  NNNJJJJJJJJJJJNNNNNNNNNNNNNNNJNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNJJJJJJJJJJJNNNNNNNNNNNNNNNJNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNJJJJJJJJJJJNNNNNNNNNNNNNNNJNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNJJJJJJJJJJJNNNNNNNNJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNJNNNNNNNNNNNNNNJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNIIIIIIIIIIIIINNNNJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNIIIIIIIIIIIIINNNNJJJJJJJJJJJNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNIIIIIIIIJIIIINNNNJJJJJJJJJJJNIIIIIIIIIIINNNNNNNNNNNNNNNNN
+  NNNNNIIIIIIIIIIIIINNNNJJJJJJJJJJJNIIIIIIIIIIINNNNNNNNNNNNNNNNN
+  NNNNNIIIIIIIIIIIIINNNNJJJJJJJJJJJJIIIIIIIJIIINNNNNNNNNNNNNNNNN
+  NNNNNIIIIIIIIIIIIIJJJJJJJJJJJJJJJNIIIIIIIIIIINNNNNNNNNNNNNNNNN
+  NNNNNIIIIIIIIIIIIINNNNJJJJJJJJJJJNIIIIIIIIIIINNNNNNNNNNNNNNNNN
+  NNNNNIIIIIIIIIIIIINNNNJJJJJJJJJJJNIIIIIIIIIIINNNJJJJJJJJJJJNNN
+  NNNNNIIIIIIIIIIIIINNNNJJJJJJJJJJJNIIIIIIIIIIINNNJJJJJJJJJJJNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNIIIIIIIIIIINNNJJJJJJJJJJJNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNIIIIIIIIIIIJJJJJJJJJJJJJJNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNIIIIIIIIIIINNNJJJJJJJJJJJNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNIIIIIIIIIIINNNJJJJJJJJJJJNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNJJJJJJJJJJJNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+props: |2
+  ..............................................................
+  ..............................................................
+  ..............................................................
+  ...........................././...............................
+  ..............................................................
+  ..............................................................
+  ..............................................................
+  ..............................................................
+  ....................../............./.........................
+  ..............................................................
+  ..............................................................
+  ........................;.....................................
+  ...........................;..................................
+  ........................;;.;..........;.......................
+  ................................;.............................
+  ..............................;...............................
+  .........................;..;...;.............................
+  .....................................;;.......................
+  .......................;......................................
+  ......................;;;...........;.........................
+  ...........................;.;................................
+  .................................;............................
+  ..............................................................
+  ....................................;.........................
+  ..............................................................
+  ..............................................................
+  ..............................................................
+  .../........./......../........./.............................
+  ..............................................................
+  .............;................................................
+  ..............................................................
+  ........;;.......;..................;.........................
+  .....;................................;.;.;...................
+  ............................................;.................
+  .....;........................................................
+  .................;................;........;..................
+  .....;..;.....;..;..........................;.../........./...
+  ............;............................;....................
+  ..............................................................
+  ..............................................................
+  ..................................;...........................
+  ...................................;.......;..................
+  ..............................................................
+  ..............................................................
+  ..............................................................
+  ..............................................................
+  ..............................................................
+zones:
+  ice-floor: glacier-lower
+place:
+  - { prop: stairs-up, at: [56, 37] }
+  - { prop: chest, at: [13, 31], when: '!glacier-chest-five' }
+  - { prop: chest-open, at: [13, 31], when: glacier-chest-five }
+  - { prop: brazier, at: [8, 22], when: '!brazier-five' }
+  - { prop: brazier-lit, at: [8, 22], when: brazier-five }
+  - { prop: ice-pillar, at: [29, 14], when: '!brazier-six' }
+  - { prop: ice-pillar, at: [25, 21], when: '!brazier-seven' }
+  - { prop: brazier, at: [21, 13], when: '!brazier-six' }
+  - { prop: brazier-lit, at: [21, 13], when: brazier-six }
+  - { prop: brazier, at: [20, 21], when: '!brazier-seven' }
+  - { prop: brazier-lit, at: [20, 21], when: brazier-seven }
+  - { prop: ice-door, at: [29, 25], when: '!brazier-five' }
+  - { prop: melt-water, at: [29, 25], when: brazier-five }
+  - { prop: shrine, at: [25, 4] }
+  - { prop: chest, at: [35, 4], when: '!glacier-chest-six' }
+  - { prop: chest-open, at: [35, 4], when: glacier-chest-six }
+  - { prop: sleeper-one, at: [50, 35], when: '!king-steady' }
+  - { prop: sleeper-three, at: [52, 35], when: '!king-steady' }
+  - { prop: sleeper-two, at: [54, 35], when: '!king-steady' }
+  - { prop: sleeper-one, at: [24, 26], when: '!king-steady' }
+  - { prop: sleeper-three, at: [26, 26], when: '!king-steady' }
+  - { prop: sleeper-two, at: [30, 26], when: '!king-steady' }
+  - { prop: sleeper-small, at: [31, 26], when: '!king-steady' }
+  - { prop: sleeper-one, at: [4, 20], when: '!king-steady' }
+  - { prop: sleeper-two, at: [6, 20], when: '!king-steady' }
+  - { prop: sleeper-three, at: [10, 20], when: '!king-steady' }
+  - { prop: sleeper-one, at: [23, 2], when: '!king-steady' }
+  - { prop: sleeper-three, at: [26, 2], when: '!king-steady' }
+  - { prop: sleeper-two, at: [32, 2], when: '!king-steady' }
+  - { prop: sleeper-one, at: [34, 2], when: '!king-steady' }
+exits:
+  - { at: [29, 0], to: [isvarras-hall, 12, 21, up] }
+spots:
+  - { id: glacier-three-up, at: [56, 37], on: touch, script: glacier-three-up }
+  - { id: glacier-chest-five, at: [13, 31], on: search, script: glacier-chest-five, when: '!glacier-chest-five' }
+  - { id: brazier-five, at: [8, 22], on: search, script: brazier-five }
+  - { id: brazier-six, at: [21, 13], on: search, script: brazier-six }
+  - { id: brazier-seven, at: [20, 21], on: search, script: brazier-seven }
+  - { id: door-brazier-five, at: [29, 25], on: search, script: ice-door, when: '!brazier-five' }
+  - { id: glacier-shrine, at: [25, 4], on: search, script: shrine }
+  - { id: glacier-chest-six, at: [35, 4], on: search, script: glacier-chest-six, when: '!glacier-chest-six' }
+  - { id: board-three-0, at: [50, 35], on: search, script: board-1, when: '!king-steady' }
+  - { id: board-three-1, at: [52, 35], on: search, script: board-4, when: '!king-steady' }
+  - { id: board-three-2, at: [54, 35], on: search, script: board-7, when: '!king-steady' }
+  - { id: board-three-3, at: [24, 26], on: search, script: board-10, when: '!king-steady' }
+  - { id: board-three-4, at: [26, 26], on: search, script: board-13, when: '!king-steady' }
+  - { id: board-three-5, at: [30, 26], on: search, script: board-2, when: '!king-steady' }
+  - { id: board-three-6, at: [31, 26], on: search, script: board-5, when: '!king-steady' }
+  - { id: board-three-7, at: [4, 20], on: search, script: board-8, when: '!king-steady' }
+  - { id: board-three-8, at: [6, 20], on: search, script: board-11, when: '!king-steady' }
+  - { id: board-three-9, at: [10, 20], on: search, script: board-0, when: '!king-steady' }
+  - { id: board-three-10, at: [23, 2], on: search, script: board-3, when: '!king-steady' }
+  - { id: board-three-11, at: [26, 2], on: search, script: board-6, when: '!king-steady' }
+  - { id: board-three-12, at: [32, 2], on: search, script: board-9, when: '!king-steady' }
+  - { id: board-three-13, at: [34, 2], on: search, script: board-12, when: '!king-steady' }
+  - { id: quiet-first, at: [49, 39], on: touch, script: quiet-first, when: '!saw-quiet' }
+  - { id: door-first, at: [29, 9], on: touch, script: before-isvarra, when: '!found-isvarra' }

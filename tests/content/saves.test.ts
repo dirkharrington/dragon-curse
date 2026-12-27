@@ -86,4 +86,11 @@ describe('saves from earlier versions', () => {
     expect(flags).toMatchObject({ 'sand-open': true });
     expect(position.mapId).toBe('oasis');
   });
+
+  it.each(['story', 'secrets'])('from the end of chapter 4 sail north, %s', (route) => {
+    const { chapter, flags, position } = goOn(`chapter-4-${route}`, ['tarn-aboard', 'frostgate-shrine']);
+    expect(chapter).toBe(5);
+    expect(flags).toMatchObject({ 'ice-broken': true, 'saw-frostgate': true });
+    expect(position.mapId).toBe('frostgate');
+  });
 });

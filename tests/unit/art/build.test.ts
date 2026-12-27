@@ -69,6 +69,8 @@ describe('buildArt', () => {
     expect(buildArt('/nowhere')).toEqual(first);
     const title = fromPng(first.get('title.png') as Buffer);
     expect([title.width, title.height]).toEqual([384, 216]);
+    const sprites = fromPng(first.get('sprites.png') as Buffer);
+    expect(Math.max(sprites.width, sprites.height), 'the longest side that every phone can load').toBeLessThanOrEqual(4096);
   });
 });
 

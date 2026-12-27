@@ -73,4 +73,23 @@ export const SHOPS: readonly Shop[] = [
     name: "Nima's Stall",
     stock: ['potion', 'strong-potion', 'waking-salts', 'mana-tonic', 'antidote', 'salve', 'bitterroot'],
   },
+  {
+    id: 'birna-shelf',
+    name: 'The Patient Seal',
+    stock: ['strong-potion', 'great-potion', 'waking-salts', 'mana-tonic', 'hot-stone', 'antidote', 'salve', 'bitterroot'],
+  },
+  {
+    id: 'gyda-forge',
+    name: "Gyda's Forge",
+    stock: [
+      'rimewood-bow',
+      'narwhal-staff',
+      'reindeer-coat',
+      'floe-shield',
+      'bears-tooth',
+      'old-steel',
+      'heartwood',
+      'frost-glass',
+    ],
+  },
 ];

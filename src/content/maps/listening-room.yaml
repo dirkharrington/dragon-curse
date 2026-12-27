@@ -1,0 +1,43 @@
+id: listening-room
+name: The Listening Room
+music: silence
+ground: |2
+  NNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNN
+  NNNNNNNNNNNNNNN
+  NNJJJJJJJJJJJNN
+  NNJJJJJJJJJJJNN
+  NNJJJJJJJJJJJNN
+  NNJJJJJJJJJJJNN
+  NNJJJJJJJJJJJNN
+  NNJJJJJJJJJJJNN
+  NNJJJJJJJJJJJNN
+  NNJJJJJJJJJJJNN
+  NNNNNNNJNNNNNNN
+  NNNNNNNJNNNNNNN
+props: |2
+  ...............
+  ...............
+  ...............
+  ../.;.....;./..
+  ...............
+  ...............
+  ...............
+  ...............
+  ...;.......;...
+  ...............
+  ...............
+  ...............
+  ...............
+place:
+  - { prop: ice-pillar, at: [7, 5] }
+  - { prop: chest, at: [11, 5], when: '!echo-chest' }
+  - { prop: chest-open, at: [11, 5], when: echo-chest }
+exits:
+  - { at: [7, 12], to: [glacier-two, 7, 3, down] }
+spots:
+  - { id: recipe-echo, at: [7, 5], on: search, script: recipe-echo }
+  - { id: echo-chest, at: [11, 5], on: search, script: echo-chest, when: '!echo-chest' }
+  - { id: echo-song, at: [5, 2], on: search, script: echo-song }
+  - { id: echo-song-2, at: [9, 2], on: search, script: echo-song }
+  - { id: listening-first, at: [7, 10], on: touch, script: listening-first, when: '!listening-room' }

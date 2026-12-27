@@ -27,13 +27,11 @@ export interface Route {
 const visit = (...ids: readonly string[]): readonly Stop[] => ids.map((id) => ({ visit: id }));
 
 /**
- * Buys material from Idris and has it worked in. One round is one level for each piece,
+ * Buys material from a smith and has it worked in. One round is one level for each piece,
  * so whoever has the money stays for a few.
  */
-const forgeWithIdris: readonly Stop[] = Array.from({ length: 3 }, () => [
-  { visit: 'idris', answer: 1 },
-  { visit: 'idris' },
-]).flat();
+const forgeWith = (smith: string): readonly Stop[] =>
+  Array.from({ length: 3 }, () => [{ visit: smith, answer: 1 }, { visit: smith }]).flat();
 
 /** Every way through the game that has to work. */
 export const ROUTES: readonly Route[] = [
@@ -80,7 +78,7 @@ export const ROUTES: readonly Route[] = [
       { train: 26, on: 'mine-deep' },
       { travel: 'pit-head' },
       ...visit('nima'),
-      ...forgeWithIdris,
+      ...forgeWith('idris'),
       { travel: 'mine-two' },
       ...visit('oske-beam', 'ironmaw', 'lift-up'),
       // On the way back to a bed or a shop it may have brought them home already.
@@ -92,11 +90,32 @@ export const ROUTES: readonly Route[] = [
       { train: 32, on: 'qasr-lower' },
       { travel: 'oasis' },
       ...visit('qadir', 'oasis-shrine'),
-      ...forgeWithIdris,
+      ...forgeWith('idris'),
       { travel: 'qasr-lower' },
       ...visit('sphinx-2', 'noon-anvil-1', 'noon-way-out'),
       { travel: 'saltwick' },
       ...visit('tarn-aboard'),
+      // Chapter 5
+      ...visit('tarn-aboard', 'frostgate-shrine', 'dagny', 'school-in-1'),
+      ...forgeWith('gyda'),
+      ...visit('birna', 'hjalmar', 'snowfield-shrine', 'brazier-one', 'brazier-two', 'glacier-down'),
+      ...visit('brazier-three', 'glacier-two-shrine'),
+      { train: 35, on: 'glacier-two' },
+      { travel: 'frostgate' },
+      ...forgeWith('gyda'),
+      ...visit('birna'),
+      { travel: 'glacier-two' },
+      ...visit('brazier-four', 'glacier-two-down', 'brazier-five', 'brazier-seven', 'brazier-six', 'glacier-shrine'),
+      { train: 37, on: 'glacier-three' },
+      { travel: 'frostgate' },
+      ...forgeWith('gyda'),
+      ...visit('birna'),
+      { travel: 'glacier-three' },
+      ...visit('isvarra', 'isvarra-after', 'ever-ice', 'ice-way-out'),
+      { travel: 'aldercrest' },
+      ...visit('queen-after'),
+      { travel: 'snowfield' },
+      ...visit('pass-1'),
     ],
   },
   {
@@ -173,7 +192,7 @@ export const ROUTES: readonly Route[] = [
       { train: 26, on: 'mine-deep' },
       { travel: 'pit-head' },
       ...visit('tull', 'nima'),
-      ...forgeWithIdris,
+      ...forgeWith('idris'),
       { travel: 'mine-two' },
       ...visit('ironmaw', 'ironmaw-rest-0', 'lift-up'),
       // On the way back to a bed or a shop it may have brought them home already.
@@ -192,13 +211,36 @@ export const ROUTES: readonly Route[] = [
       { train: 30, on: 'qasr-lower' },
       { travel: 'oasis' },
       ...visit('samira', 'qadir', 'oasis-shrine'),
-      ...forgeWithIdris,
+      ...forgeWith('idris'),
       { travel: 'qasr-lower' },
       ...visit('sphinx-2', 'sphinx-2', 'noon-anvil-1', 'smiths-shelf', 'noon-anvil-1', 'noon-way-out'),
       { travel: 'aldercrest' },
       ...visit('fenn'),
       { travel: 'saltwick' },
+      { until: 'saw-north-ice', stops: visit('sound-ice-9') },
       ...visit('tarn-aboard'),
+      // Chapter 5
+      ...visit('tarn-aboard', 'seal-warm-0', 'frostgate-shrine', 'runa', 'dagny', 'inge', 'ulf', 'torvald'),
+      ...visit('hjalmar', 'school-in-1', 'school-cupboard', 'gyda-ice'),
+      { visit: 'gyda', answer: 2 },
+      ...forgeWith('gyda'),
+      ...visit('birna', 'hjalmar', 'olaf', 'snow-chest-three', 'snow-chest-two', 'snowman', 'snowfield-shrine'),
+      ...visit('snow-chest-one', 'ulf', 'glacier-chest-one', 'brazier-one', 'brazier-two', 'glacier-chest-two'),
+      ...visit('glacier-down', 'board-liv', 'brazier-three', 'glacier-two-shrine', 'glacier-chest-three', 'brazier-four'),
+      ...visit('echo-one', 'echo-wall', 'recipe-echo', 'echo-chest', 'glacier-chest-four', 'glacier-two-down'),
+      ...visit('glacier-chest-five', 'brazier-five', 'brazier-seven', 'brazier-six', 'glacier-chest-six'),
+      ...visit('glacier-shrine'),
+      { travel: 'frostgate' },
+      ...forgeWith('gyda'),
+      ...visit('birna'),
+      { travel: 'glacier-three' },
+      ...visit('isvarra', 'isvarra-after', 'ever-ice', 'ice-way-out'),
+      { travel: 'aldercrest' },
+      ...visit('fenn', 'queen-after'),
+      { travel: 'frostgate' },
+      ...visit('liv'),
+      { travel: 'snowfield' },
+      ...visit('pass-1'),
     ],
   },
 ];

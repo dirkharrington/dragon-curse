@@ -100,6 +100,21 @@ export const CHARACTERS: readonly Character[] = [
   { name: 'Nour', sprite: 'nour', about: "Baraka's wife. Was thirsty once." },
   { name: 'Somebody', sprite: 'nobody', about: 'Lives under a palm that is not there. Only to be met from behind.' },
   { name: 'The Sphinx', sprite: null, about: 'Lies in front of a door in Qasr, and asks. Two thousand years, and never the same traveller twice.' },
+
+  // The north
+  { name: 'Dagny', sprite: 'dagny', about: 'Keeps the waiting house of Frostgate, and the list.' },
+  { name: 'Hjalmar', sprite: 'hjalmar', about: 'Keeps the gate, as his father did. It is a very good gate.' },
+  { name: 'Birna', sprite: 'birna', about: 'Runs the Patient Seal, and heats the stones.' },
+  { name: 'Gyda', sprite: 'gyda', about: 'The smith of Frostgate. Hammers slowly, so as not to wake anybody.' },
+  { name: 'Runa', sprite: 'runa', about: 'Knew Isvarra when both of them were young. Has an arm that can tell the weather.' },
+  { name: 'Torvald', sprite: 'torvald', about: 'Knits. A pair every winter, and always red.' },
+  { name: 'Liv', sprite: 'liv', about: "Torvald's wife. Fell asleep in the middle of a sentence." },
+  { name: 'Inge', sprite: 'inge', about: "Ulf's sister. Writes things down for next time." },
+  { name: 'Ulf', sprite: 'ulf', about: 'Has a cough, and can do it quite quietly.' },
+  { name: 'Olaf', sprite: 'olaf', about: 'Keeps bees in a snowfield. The bees seem to know why.' },
+  { name: 'Fisher', sprite: 'fisher', about: 'One of those who go out on the ice, when there is any.' },
+  { name: 'Isvarra', sprite: 'isvarra', about: 'The healer of Frostgate. Went up into the ice forty years ago, only for a while.' },
+  { name: 'Signe', sprite: 'signe', about: "Isvarra's daughter. Nine, and she has thought about it." },
   { name: 'Mother Bramble', sprite: null, about: 'The oldest tree in Thornwood. Every name in the village was whispered to her first.' },
   { name: 'Vezarin', sprite: null, about: 'A wizard with very good manners. So far, only a voice.' },
 ];

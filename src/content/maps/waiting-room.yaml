@@ -1,0 +1,39 @@
+id: waiting-room
+name: The Waiting House
+music: frostgate
+ground: |2
+  ############
+  ############
+  #__________#
+  #__________#
+  #__________#
+  #__________#
+  #__________#
+  #__________#
+  #__________#
+  #####_######
+props: |2
+  ............
+  ............
+  ............
+  ............
+  ............
+  ............
+  ..s.s.......
+  .p..........
+  ............
+  .....m......
+place:
+  - { prop: bed, at: [1, 2] }
+  - { prop: bed, at: [3, 2] }
+  - { prop: bed, at: [8, 2] }
+  - { prop: bed, at: [10, 2] }
+  - { prop: hearth, at: [5, 2] }
+  - { prop: sled, at: [8, 7] }
+people:
+  - { id: dagny, sprite: dagny, at: [6, 4], script: dagny }
+exits:
+  - { at: [5, 9], to: [frostgate, 11, 20, down] }
+spots:
+  - { id: waiting-list, at: [7, 1], on: search, script: waiting-list }
+  - { id: waiting-bed, at: [3, 3], on: search, script: waiting-bed }

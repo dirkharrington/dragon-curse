@@ -585,6 +585,11 @@ export function shopping(content: Content, state: GameState, shop: Shop): Comman
   if (waker !== undefined && countOf(state.bag, waker.id) < Math.floor(state.party.length / 2)) {
     return { type: 'buy', itemId: waker.id, count: 1 };
   }
+  // And one for everybody against frost, which takes three turns from whoever is caught in it.
+  const warmth = potions.find(({ effects }) => effects.some(thaws) && !effects.some(({ type }) => type === 'heal'));
+  if (warmth !== undefined && countOf(state.bag, warmth.id) < state.party.length) {
+    return { type: 'buy', itemId: warmth.id, count: 1 };
+  }
   const healers = potions.filter(({ effects }) => effects.some(({ type }) => type === 'heal'));
   const power = powerOf(content, state.party[0] as Hero);
   const potion =

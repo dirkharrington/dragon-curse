@@ -1,0 +1,511 @@
+# Chapter 5: the North Sea, Frostgate, and the snowfield behind the gate
+
+# The way through the ice ------------------------------------------------------------------------
+
+sound-ice:
+  - Ice, from one side of the bay to the other. It creaks like somebody turning over in bed.
+  - set: saw-north-ice
+
+north-sea-first:
+  - Ice on both sides, higher than the mast. The water in between is black, and so straight that it might have been cut with a knife.
+  - Wren has only got one arm round the mast. She's getting better at this.
+  - Osric: "Some of these lanes don't go anywhere. They turn off, and then they just stop."
+  - Tamsin: "It'll have been told to fly straight on."
+  - She counts the lanes that turn off.
+  - Tamsin: "It tried four times."
+  - set: saw-north-sea
+
+seal-warm:
+  - if: '!ember-seal'
+    then:
+      - The others are lying on snow. This one is lying on bare rock, and the rock is steaming. She's as round as a cushion.
+      - Osric: "What does one say to a seal?"
+      - Wren: "Nothing. One waits until she gets too hot."
+      - wait: 900
+      - After a while the seal turns over. She has clearly been meaning to do that all morning.
+      - sound: secret
+      - { give: lost-ember, once: ember-seal }
+      - She puts her chin on the place where it was, and sighs. It'll stay warm until spring.
+    else:
+      - She's lying on her back. She's never been so comfortable, and she'd like that to be known.
+
+seal-cold:
+  - A seal, on cold snow. It's looking across at somebody who has a better place.
+
+# Frostgate --------------------------------------------------------------------------------------
+
+frostgate-first:
+  - Logs, snow, and smoke that goes straight up. Everybody who's outside has something to do, and does it quietly.
+  - Tamsin: "It's smaller."
+  - Osric: "It always is. Which window was yours?"
+  - Tamsin: "The stone house, up in the west. ...Could we look at something else first?"
+  - Down the street a lantern hangs beside a door, though it's broad daylight.
+  - Osric: "A house with a lantern. I know what that is. I used to have one."
+  - set: saw-frostgate
+
+gangway-north:
+  - ask: "The Homeward has icicles on her nose. Set sail?"
+    options:
+      - label: Set sail
+        then:
+          - sound: waves
+          - warp: [north-sea, 19, 8, down]
+      - label: Not yet
+        then:
+          - The icicles are quite becoming.
+
+fisher:
+  - if: king-steady
+    then:
+      - Fisher: "My uncle's come down. He asked whether the herring was in. It was in the year I was born."
+    else:
+      - Fisher: "The ice went in a single night. Bang. Two months early."
+      - Fisher: "Something red. We all saw it. Nobody's said so yet. We thought we'd ask each other in the spring."
+
+fish-racks:
+  - Fish, hung out to dry, and as hard as boards. One of them is a board.
+
+locked-log:
+  - From inside comes the sound of people who have decided not to go to the door until spring.
+
+runa:
+  - if: king-steady
+    then:
+      - Runa: "I met her at the well this morning. She's got old. So have I."
+      - Runa: "We said good morning. It took us a while, but we said it."
+    else:
+      - if: '!heard-runa'
+        then:
+          - Runa: "You're new. Sit down. There's nothing to sit on, it's only what one says."
+          - Runa: "This arm was broken in three places when I was twelve. Isvarra set it. It's been telling me the weather ever since. A good arm. She was a very good healer."
+          - Runa: "Then came the white winter. A fever, and nobody had anything against it. Eleven people in a week. And then her Signe had it, and Signe was nine."
+          - wait: 500
+          - Runa: "So she carried her up, into the ice, where nothing goes on any more. Only for a while, she said. Only until somebody finds something."
+          - Runa: "Then the others came to her door, with theirs in their arms. What would you have done?"
+          - Nobody answers. She hadn't expected it.
+          - set: heard-runa
+        else:
+          - Runa: "Forty years. I was going to learn it from her, you know. Setting arms. And then there was no need to."
+
+inge:
+  - if: ulf-well
+    then:
+      - Inge: "He's put on two hats and gone out. He says that it's doctor's orders. It's one hat."
+    else:
+      - if: '!cough-asked'
+        then:
+          - Inge: "My brother's got a cough. It's only a cough. He goes up tomorrow, with the sled."
+          - Inge: "Everybody's being very nice to us."
+          - Osric: "May I hear it?"
+          - Inge: "Hear it? ...Is one allowed to?"
+          - She holds the door open. It takes her two tries.
+          - set: cough-asked
+        else:
+          - Inge: "He's inside. He coughs into the pillow, so that nobody hears."
+
+ulf:
+  - if: '!cough-heard'
+    then:
+      - Ulf: "It isn't bad. I can do it quite quietly. Listen."
+      - He does it quite quietly.
+      - Osric puts an ear to his back, and stays there for a while.
+      - Osric: "That's a cough."
+      - Ulf: "I KNOW."
+      - Osric: "I mean that that's all it is. Honey, a bitterroot, and a week in bed. After that you can have the snow back."
+      - Ulf: "But I go up tomorrow."
+      - Osric: "I heard that the sled was broken."
+      - Wren: "Is it?"
+      - Osric: "Wren. Would you go and have a look at the sled?"
+      - She's gone for a minute. Something goes crack. Then she's back, and looks at nobody.
+      - Wren: "It's broken."
+      - Osric: "What a pity. Where does one get honey, up here?"
+      - Ulf: "From Olaf! He keeps bees in the snowfield! Everybody says he's mad, but the honey isn't."
+      - set: cough-asked
+      - set: cough-heard
+    else:
+      - if: has-snow-honey
+        then:
+          - take: bitterroot
+            then:
+              - take: snow-honey
+                then:
+                  - Osric boils the root until the window goes brown. Then he puts in honey, and then a good deal more honey.
+                  - Ulf drinks it. His whole face tries to leave.
+                  - Ulf: "That's HORRIBLE."
+                  - Osric: "Yes. That's how it knows that it's medicine."
+                  - Inge has written it all down. The root, the honey, how long, and how brown.
+                  - Inge: "For next time."
+                  - Osric takes off his glasses, and has to clean them for quite a long while.
+                  - sound: secret
+                  - Inge: "Those were my father's. He could find his way home in anything."
+                  - { give: snow-goggles, once: ulf-well }
+            else:
+              - Osric goes through his bag twice. Honey he's got. But there's no bitterroot, of all things. Any inn has it.
+        else:
+          - Ulf: "I've been coughing towards the wall. It doesn't mind."
+          - Osric: "Honey, from Olaf. And a bitterroot. I'd better see to it that there's one in the bag."
+
+ulf-out:
+  - Ulf: "I'm allowed out! I've got to come in as soon as I can't feel my nose! I can't feel it now, but I'm not saying anything!"
+
+ulfs-bed:
+  - if: ulf-well
+    then:
+      - The bed's been made. Somebody has hidden a snowball under the pillow, and hasn't thought it through.
+    else:
+      - Beside the bed stands a small bag, packed and buckled. There's one toy in it.
+
+torvald:
+  - if: king-steady
+    then:
+      - Torvald: "She's telling me about it. She was in the middle of a sentence, when she fell asleep. She's gone on from there."
+    else:
+      - if: '!mittens-asked'
+        then:
+          - He's knitting, and he doesn't need to look. It's a mitten. It's red.
+          - Torvald: "Red. She can't bear grey."
+          - Torvald: "My wife's up there. Liv. Eleven years in March. I do her a pair every winter, so that she's got something warm for the way down."
+          - Osric stands beside him for a bit. Neither of them says anything, and neither of them minds.
+          - Torvald: "Are you going up? Would you take her a pair? Not one of the good ones. The first. I dropped a stitch at the thumb, and I never found it again. She'd know them by that."
+          - sound: item
+          - { give: red-mittens, once: mittens-asked }
+        else:
+          - if: gave-mittens
+            then:
+              - Torvald: "You found her? Did she look... Is she cold?"
+              - Wren: "No. She looks as if she'd only stopped talking for a moment."
+              - He nods. He goes on nodding for a while.
+              - Torvald: "That's her."
+            else:
+              - Torvald: "Two pairs, in some winters. When it was long."
+
+liv:
+  - if: '!mittens-done'
+    then:
+      - if: gave-mittens
+        then:
+          - Liv: "I woke up, and there were mittens on the board. And I thought, somebody's dropped a stitch. And then I knew where I was."
+        else:
+          - Liv: "He was standing at the gate, with something red under his arm. He's been standing there with it every winter, they tell me."
+      - Liv: "ELEVEN pairs. How many hands does he think I've got?"
+      - Torvald: "It was a long time."
+      - Liv: "Here. These are from this winter. You can see that he's got better at it. I'm keeping the others."
+      - sound: item
+      - { give: eleventh-pair, once: mittens-done }
+    else:
+      - Liv: "I've got the first ones on. The left one lets the wind in at the thumb. I wouldn't have it any other way."
+
+signe:
+  - if: king-steady
+    then:
+      - Signe: "Everybody I know has got OLD. Runa can't even climb any more. I've had to show her how."
+    else:
+      - Signe: "Mama says that I'm forty-nine. I've thought about it, and I'm nine."
+
+# The waiting house ------------------------------------------------------------------------------
+
+dagny:
+  - if: '!on-the-list'
+    then:
+      - Dagny: "Which of you is it?"
+      - Osric: "None of us. I'm a healer."
+      - Dagny: "You're a what?"
+      - wait: 600
+      - Dagny: "We had one of those. She's up in the glacier. Isvarra. Whoever falls badly ill goes up to her on the sled, and she keeps them in the ice, so that it doesn't get any worse."
+      - Dagny: "It's only for a while. Until somebody finds something against it."
+      - Osric: "And who's looking for it?"
+      - Dagny opens her mouth, and shuts it again.
+      - Dagny: "Do you know, nobody's ever asked."
+      - set: heard-of-isvarra
+      - Osric: "I'd like to go up there."
+      - Dagny: "Then you've got to be on the list. The gate only opens for the list. Hjalmar's very strict."
+      - She pushes it across to him. It's a list of names, and behind every name stands what it is.
+      - '"Frida. A cough." "Tora, who brought Frida up. She sneezed." "Sigrid. A cut finger."'
+      - Dagny: "It used to be one or two in a winter. But since the spring she's been sending for them herself. Since that gentleman went up to see her. He wiped his boots, before he came in."
+      - Nobody asks what the gentleman looked like.
+      - Osric writes four names below the others. He writes them very neatly.
+      - Dagny: "And what shall I put down for the complaint?"
+      - Osric: "A second opinion."
+      - sound: item
+      - set: on-the-list
+      - Dagny: "...We've never had that."
+    else:
+      - if: king-steady
+        then:
+          - Dagny: "They're coming down four at a time. I've got five beds, and people in them who would like to know what year it is."
+          - Dagny: "And SHE goes from one to the next, and boils that awful root, and scolds everybody. I'm learning it. I'm learning all of it."
+        else:
+          - if: cough-heard
+            then:
+              - Dagny: "The runner of the sled is broken. Clean through. It'll take me at least a week to notice."
+            else:
+              - Dagny: "Hjalmar has the gate. You're on the list. I hope that it's nothing serious."
+
+waiting-list:
+  - if: on-the-list
+    then:
+      - '"Ulf. A cough. Tomorrow." And below that four names, in very neat writing. "A second opinion."'
+    else:
+      - A list of names, going back forty years. Nobody has been crossed off it.
+
+waiting-bed:
+  - The bed for the last night. The pillow's been shaken up, and there's a sweet on it.
+
+# Isvarra's pupil never came. Vezarin's did -------------------------------------------------------
+
+school-first:
+  - Tamsin turns the key. It turns quite easily. Somebody has oiled the lock.
+  - Six desks. Everything's in its place, and there's no dust anywhere.
+  - Tamsin: "He went from door to door, and asked for the children who asked questions. There were six of us."
+  - Osric: "And then?"
+  - Tamsin: "In spring the others went home. Nobody was waiting for me, so I stayed. For four years."
+  - Wren: "You said that we should ask you here."
+  - Tamsin: "I'd hoped that it had burned down."
+  - wait: 700
+  - Tamsin: "Every morning there was a question on the board. How much does a shadow weigh? Where does the wind live? And one morning it was, 'What would a dragon be, if you took away its name?'"
+  - Tamsin: "Everybody thinks about the dragon. I thought about the taking. HOW would one do it?"
+  - Tamsin: "I thought for four days. I didn't sleep. I was fourteen, and it was the most beautiful sum that I'd ever seen."
+  - Tamsin: "A name like that is too heavy. There's nothing that could hold it. So you'd have to take it apart. Seven letters. And you can't put a letter into a box, it goes out. It has to be somewhere warm. In something that's alive. Or in something that somebody loves."
+  - music: none
+  - wait: 1000
+  - Osric: "My father's lamp."
+  - Tamsin: "Yes."
+  - Wren: "Ten thousand names."
+  - Tamsin: "Yes."
+  - wait: 700
+  - Tamsin: "He read it twice. Then he put his hand on my head, and said, 'Good.' He'd never said that before. I was happy for a week."
+  - Tamsin: "I never thought that he'd DO it. It was homework."
+  - Wren goes out. The door stays open, and the snow comes in a little way.
+  - wait: 900
+  - Osric: "You were fourteen."
+  - Tamsin: "It was right, though. That's what's the matter with it. It was the right answer."
+  - Rowan has been looking at the page for a while. Now he turns it round, so that it faces her.
+  - Rowan: "Then you know how it goes back together."
+  - It's the first thing that he's said today. Tamsin looks at the page as if it had two sides, and nobody had ever told her.
+  - wait: 900
+  - Wren is standing in the doorway, with snow in her hair. She pulls off her gloves, and throws them onto the desk.
+  - Wren: "Put those on. You've got hands like a frog. ...And then we're going up there."
+  - sound: secret
+  - set: tamsins-room
+  - Tamsin: "They're much too big."
+  - Wren: "I know."
+
+blackboard:
+  - '"How much does a shadow weigh?" "Where does the wind live?" The third line has been wiped away. You can read it all the same.'
+
+desk-hers:
+  - 'Somebody has scratched a word into the wood with a pen, very small, where only she could see it. "Good."'
+
+school-books:
+  - '"Good Manners in Every Situation." It has been read a great many times.'
+
+school-notes:
+  - 'A copybook. "A name is not a word. It is what holds the words together." In the margin there is a small, friendly tick.'
+
+school-lectern:
+  - 'His notes for the lessons, in tidy handwriting. "Do not praise too early. They stop."'
+
+school-cupboard:
+  - if: '!school-cupboard'
+    then:
+      - Six mugs. Five have a name on them. On the sixth it says T, and there's still something behind it.
+      - sound: item
+      - { give: mana-tonic, count: 2, once: school-cupboard }
+    else:
+      - Six mugs, all washed up. He has always been very tidy.
+
+# The inn and the forge ----------------------------------------------------------------------------
+
+birna:
+  - if: '!met-birna'
+    then:
+      - Birna: "The Patient Seal. He sat outside the door for nine days, because he wanted to come in. WE weren't patient. We just had no idea what he'd do about the stairs."
+      - Birna: "Healthy, all four of you? That's nice. We don't get many who stay that way."
+      - set: met-birna
+    else:
+      - if: king-steady
+        then:
+          - Birna: "Full house! They all want soup! Forty years without soup, can you imagine?"
+        else:
+          - Birna: "Shut the door. No, from the inside."
+  - ask: "What'll it be?"
+    by: Birna
+    options:
+      - label: Show me the shelf
+        then:
+          - shop: birna-shelf
+          - Birna: "Take a hot stone along. You put it into a sock, and you put the sock on whoever's stopped moving."
+      - label: Stay (60 gold)
+        then:
+          - pay: 60
+            then:
+              - sound: rest
+              - rest: everyone
+              - shrine: here
+              - Birna: "Good morning! You all snore in the same key. It was rather beautiful."
+            else:
+              - Birna: "That's not sixty. Sit by the fire for a bit. That's free, as long as you don't hum."
+      - label: Not now
+        then:
+          - Birna: "Then eat something, at least. You look like people who are going up there."
+
+seal-beds:
+  - Three blankets on every bed, and a fourth in case of disagreement.
+
+birna-hearth:
+  - A row of stones lies in the ashes, and beside it a row of socks. None of them match.
+
+gyda:
+  - if: '!met-gyda'
+    then:
+      - Gyda: "Put it down there. No. Not on the ice. Everything here is either hot or slippery."
+      - Her eye falls on Dawnbrand, and she takes off her gloves. Both of them.
+      - Gyda: "Who did that seam?"
+      - Rowan puts up his hand a little way.
+      - Gyda: "Hm."
+      - It sounds like a medal.
+      - set: met-gyda
+    else:
+      - Gyda: "I hammer slowly. People are asleep up there. I know that they can't hear it. I hammer slowly anyway."
+  - ask: "What do you need?"
+    by: Gyda
+    options:
+      - label: To the forge
+        then:
+          - forge: open
+          - Gyda: "Let it cool by itself. Snow's quicker, but it takes offence."
+      - label: Show me your work
+        then:
+          - shop: gyda-forge
+          - Gyda: "It's plain. Plain keeps."
+      - label: Any secrets?
+        then:
+          - Gyda: "My teacher tempered a blade once that hit everything twice. It only had to strike the first time. He went up there to ask the ice how it does that."
+          - Gyda: "He's standing on the second floor, I believe. Somewhere near the end. If you talk to him, keep listening for a bit."
+          - set: heard-of-echo
+      - label: Not now
+        then:
+          - Gyda: "Then mind the step. It's ice. Everything's ice."
+
+gyda-ice:
+  - A cup of tea, with a splinter of ice in it. There's a note against the cup. "It has been iced tea for nineteen years. Do not drink. Do not ask."
+  - if: '!heard-of-ever-ice'
+    then:
+      - Gyda: "That's from up there. It doesn't melt. I've had it in the fire for a week, and the fire caught a cold. It only grows where she is, and nobody's ever been given more than a crumb."
+      - set: heard-of-ever-ice
+
+# The gate -------------------------------------------------------------------------------------------
+
+hjalmar:
+  - if: '!met-hjalmar'
+    then:
+      - Hjalmar: "It's a gate. It's made of ice. People ask why. We had a lot."
+      - Hjalmar: "It opens for whoever's on the list. Dagny keeps the list, in the waiting house. You don't look ill."
+      - Wren: "Thank you."
+      - set: met-hjalmar
+  - if: gate-north-open
+    then:
+      - if: king-steady
+        then:
+          - Hjalmar: "My father's home. He's had a look at the hinges. He hasn't said anything. He's been looking at them for quite a while now."
+        else:
+          - Hjalmar: "Straight on, and follow the cairns. Mind the snow. Some of it's only waiting."
+    else:
+      - if: on-the-list
+        then:
+          - if: tamsins-room
+            then:
+              - He reads the list, and looks at you, and reads the list again.
+              - Hjalmar: "'Complaint. A second opinion.' ...I've had this gate for thirty years. That's a new one."
+              - sound: door
+              - set: gate-north-open
+              - Hjalmar: "My father had it before me. He's up there. If you see him, tell him that I've oiled it every Sunday."
+            else:
+              - Hjalmar: "You're on the list. I can't say that I understand it, but you're on it."
+              - Tamsin: "Wait. Not yet. I've got this key in my pocket, and I said that I'd tell you. If we go up there first, I won't."
+              - She's looking at the stone house in the west.
+        else:
+          - Hjalmar: "The waiting house is the one with the lantern. We light it in the daytime as well. Well, one never knows."
+
+ice-gate:
+  - You can see through it. It's blue on the other side as well.
+
+# The snowfield ----------------------------------------------------------------------------------------
+
+snowfield-first:
+  - White, as far as you can see, and then some more of it. Along the path stand little towers of stones.
+  - Tamsin: "Cairns. People put them up so that the sled would find its way back."
+  - Osric: "And did it?"
+  - Tamsin: "Always. It was never very heavy."
+  - set: saw-snowfield
+
+cairn-old:
+  - Stones, put on top of each other by cold hands. Somebody has pulled a hat over the uppermost one.
+
+olaf:
+  - if: '!met-olaf'
+    then:
+      - Olaf: "Ssh! They're asleep."
+      - Wren: "You keep bees. In a snowfield."
+      - Olaf: "They like it quiet."
+      - Osric: "But what do they live on?"
+      - Olaf: "In July there are flowers here, for nine days. You ought to hear them then. You'd think that the whole field was late for something."
+      - set: met-olaf
+  - if: [cough-heard, '!has-snow-honey']
+    then:
+      - Osric: "We need some honey. It's for a cough."
+      - Olaf: "A cough? Down in Frostgate? You mean that somebody's going to DO something about it?"
+      - He goes in, and comes out with a jar so quickly that he's only got one boot on.
+      - sound: item
+      - { give: snow-honey, once: has-snow-honey }
+      - Olaf: "No charge. I've been waiting for somebody to ask me for that since my beard was brown."
+    else:
+      - Olaf: "They hum when it's cold. All of them together, the same note, the whole winter. If one of them stopped, they'd all freeze. So nobody stops."
+
+skeps:
+  - Baskets of straw, with snow on top. If you put your ear against them, they hum. It's one single note, and it's very low.
+
+olafs-door:
+  - The door's ajar, so that the smell of honey can get out.
+
+snowman:
+  - if: '!ember-snowman'
+    then:
+      - A snowman, and very pleased with himself. He's got three coals for buttons. Round the middle one the snow has melted.
+      - sound: secret
+      - { give: lost-ember, once: ember-snowman }
+      - You give him a pine cone instead. He goes on smiling, but it isn't the same.
+    else:
+      - A snowman with two coals and a pine cone. He's making the best of it.
+
+snow-chest-one:
+  - sound: chest
+  - { give: old-steel, count: 5, once: snow-chest-one }
+
+snow-chest-two:
+  - sound: chest
+  - { give: great-potion, count: 2, once: snow-chest-two }
+
+snow-chest-three:
+  - sound: chest
+  - { give: heartwood, count: 4, once: snow-chest-three }
+
+glacier-mouth:
+  - An arch of blue ice. The air that comes out of it is very cold, and very old.
+  - 'Above it, in large, careful letters, somebody has cut the words "ONLY FOR A WHILE".'
+  - set: saw-glacier
+
+the-pass:
+  - if: king-steady
+    then:
+      - The path goes up between two mountains, and into the cloud. Up there the snow is grey.
+      - Wren catches a flake on her hand. She waits, and it doesn't melt.
+      - Wren: "That isn't snow."
+      - Tamsin: "No. That's the mountain."
+      - set: asked-pass
+      - The pass opens in the next version of the game. Behind you lie thirty-five of the game's fifty secrets.
+    else:
+      - The path goes up between two mountains, and into the cloud. The wind that comes down it smells of smoke.
+      - if: has-ever-ice
+        then:
+          - Osric: "First the ice, and then the smoke. He's been waiting long enough."

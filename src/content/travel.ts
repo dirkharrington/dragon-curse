@@ -6,6 +6,7 @@ const WOOD = 'Thornwood';
 const COAST = 'The Grey Coast';
 const SOUTH = 'Dunmarrow';
 const DESERT = 'The Long Sand';
+const NORTH = 'The North';
 
 /** A shrine that everybody has passed by the time the first journey begins. */
 const passed = (
@@ -39,4 +40,8 @@ export const TRAVEL: readonly TravelPlace[] = [
   passed('oasis', 'Nine Palms', DESERT, [11, 19], 'Water, shade and lentils, and somebody who sings the way.', since('heard-of-wind')),
   passed('qasr-upper', 'The Hall of Hours', DESERT, [17, 30], 'Below the Sea of Glass, where the sun comes in through the roof.', since('first-hours')),
   passed('qasr-lower', 'The Hall Without Hours', DESERT, [34, 32], 'Two floors under the sand, in front of a door that asks questions.', since('found-asking-place')),
+  passed('frostgate', 'Frostgate', NORTH, [26, 18], 'Logs, snow, and a gate of ice. Dress warmly.', since('saw-frostgate')),
+  passed('snowfield', 'The Snowfield', NORTH, [28, 9], 'In front of the glacier, where the path to the pass turns off.', since('saw-glacier')),
+  passed('glacier-two', 'Deeper in the Ice', NORTH, [26, 13], 'Halfway down, in a long hall with a cup of tea in it.', since('saw-long-hall')),
+  passed('glacier-three', 'Where It Is Quiet', NORTH, [25, 5], 'Deep in the ice, in front of a hall full of beds.', since('found-isvarra')),
 ];

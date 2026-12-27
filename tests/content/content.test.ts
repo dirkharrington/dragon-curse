@@ -18,6 +18,7 @@ import { THEME } from '../../src/game/ui/theme';
 import { movesOf, type Enemy } from '../../src/core/battle/battle';
 import type { TemperId } from '../../src/core/forge/tempers';
 import { newHero, xpForLevel } from '../../src/core/party/hero';
+import { lookup } from '../../src/core/state/lookup';
 import { newGame, type GameState } from '../../src/core/state/state';
 import { canEnter, personInFront, visibleProps } from '../../src/core/world/explore';
 import { drawSprites } from '../../tools/art/build';
@@ -344,14 +345,17 @@ describe('the enemies', () => {
 
   it('never cause more at once than there is room for next to a hero', () => {
     const widths = fontWidths(GLYPHS);
-    // A warning causes nothing itself, but the blow that follows may.
-    const wordsFor = (skillId: string): readonly string[] =>
-      (content.skills[skillId]?.effects ?? []).flatMap((effect) => {
+    // A warning may be all that a move is, but the blow that follows causes something.
+    const wordsFor = (skillId: string): readonly string[] => {
+      const { target, effects } = lookup(content.skills, skillId, 'skill');
+      const isForHeroes = target === 'one-foe' || target === 'all-foes';
+      return effects.flatMap((effect) => {
         if (effect.type === 'windUp') {
           return wordsFor(effect.next);
         }
-        return effect.type === 'afflict' ? [STATUS_WORDS[effect.status]] : [];
+        return effect.type === 'afflict' && isForHeroes ? [STATUS_WORDS[effect.status]] : [];
       });
+    };
     for (const foes of groups) {
       const statuses = foes
         .flatMap((id) => movesOf(content.enemies[id] as Enemy))

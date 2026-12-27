@@ -91,6 +91,14 @@ export const FORGE: ForgeBook = {
       price: { gold: 260, materials: { 'storm-glass': 1, 'frost-glass': 1, sunsteel: 1 } },
       recipe: 'recipe-mirage',
     },
+    {
+      id: 'echo',
+      name: 'Echo',
+      description: 'Strike once, and listen. One blow in six lands a second time.',
+      slots: ['weapon'],
+      price: { gold: 340, materials: { 'frost-glass': 2, heartwood: 1, sunsteel: 1 } },
+      recipe: 'recipe-echo',
+    },
   ],
   marks: {
     weapon: { name: 'First Word', description: 'The first blow of a battle is always a critical hit.' },
