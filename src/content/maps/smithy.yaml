@@ -22,8 +22,9 @@ props: |2
   .ox........s.
   ......m......
 place:
-  - { prop: forge-fire, at: [1, 2] }
+  # The hearth stands in front of the anvil's tip
   - { prop: anvil, at: [4, 3], when: '!saw-moor' }
+  - { prop: forge-fire, at: [1, 2] }
   - { prop: weapon-rack, at: [6, 2] }
   - { prop: bed, at: [11, 3] }
   - { prop: table, at: [9, 7] }
