@@ -12,6 +12,8 @@ Milestones are listed newest first.
 - Both endings go a little differently for those who have found the very last one.
 - Five new songs.
 - The table of bosses in the docs has a target of its own for the hardest fight: 45 to 65% of the time, with the best gear there is.
+- Whoever keeps the letters to himself on the roof really doesn't know the name afterwards. Before, he said it too late, and then nobody remembered it.
+- A victory that brings no gold no longer says so.
 
 ## Milestone 7, first half: chapter 7, What Was the Question
 

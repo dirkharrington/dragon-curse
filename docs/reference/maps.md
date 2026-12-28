@@ -8,8 +8,8 @@ Every area, with its size in tiles.
 | --- | --- | --- | --- | --- |
 | The Great Hall | 22 x 20 | 8 | Aldercrest | `after-hall` |
 | Hearthmere | 50 x 30 | 11 | Aldercrest | `after-home` |
-| Aldercrest | 43 x 39 | 16 | The Great Hall, Hearthmere | `after-town` |
-| Aldercrest | 43 x 46 | 5 | The Great Hall, The Royal Forge, Hobb's Armoury, Nettie's Apothecary, The House of Embers, The Sleeping Lion, Aldermere Vale | `aldercrest` |
+| Aldercrest | 43 x 39 | 17 | The Great Hall, Hearthmere | `after-town` |
+| Aldercrest | 43 x 46 | 7 | The Great Hall, The Royal Forge, Hobb's Armoury, Nettie's Apothecary, The House of Embers, The Sleeping Lion, Aldermere Vale | `aldercrest` |
 | Nettie's Apothecary | 11 x 9 | 1 | Aldercrest | `apothecary` |
 | Hobb's Armoury | 13 x 9 | 1 | Aldercrest | `armoury` |
 | The Pass | 46 x 40 | 0 | The Snowfield, The Last Camp | `ash-pass` |
@@ -22,8 +22,11 @@ Every area, with its size in tiles.
 | The Long Sand | 68 x 58 | 3 | Dunmarrow, Nine Palms, The Sea of Glass | `desert` |
 | The Mole of Dunmarrow | 30 x 20 | 2 | Dunmarrow, The Grey Sound | `dunmarrow-mole` |
 | Dunmarrow | 46 x 40 | 18 | The Long Sand, The Mole of Dunmarrow, The Pit Head, The Counting House, The Glassworks, Number Nine, Works No. 5, Tull's House | `dunmarrow` |
-| The House of Embers | 11 x 9 | 1 | Aldercrest | `ember-house` |
+| The House of Embers | 11 x 10 | 1 | Aldercrest | `ember-house` |
 | The Last Gallery | 26 x 22 | 6 | Below the Galleries | `engine-hall` |
+| The First Forge | 40 x 31 | 4 | The Cold Halls | `forge-fire` |
+| The Cold Halls | 46 x 42 | 0 | Under the Statue, The First Forge | `forge-halls` |
+| Under the Statue | 36 x 42 | 0 | Aldercrest, The Cold Halls | `forge-stair` |
 | Gyda's Forge | 14 x 11 | 1 | Frostgate | `frost-forge` |
 | Frostgate | 48 x 42 | 10 | The Old School, The Patient Seal, Gyda's Forge, The Waiting House, Inge's House, The Snowfield | `frostgate` |
 | Gallery 13 | 13 x 10 | 0 | Galleries 7 to 14 | `gallery-thirteen` |
@@ -87,6 +90,7 @@ Every area, with its size in tiles.
 | Hearthmere Smithy | 13 x 9 | 1 | Hearthmere | `smithy` |
 | The Snowfield | 50 x 46 | 1 | The Glacier, Frostgate | `snowfield` |
 | The Asking Place | 27 x 22 | 0 | The Hall Without Hours, The Noon Forge | `sphinx-hall` |
+| Behind the Coats | 26 x 24 | 2 | The Cloakroom | `spire-cellar` |
 | The Study | 54 x 50 | 0 | The Store of Nothing | `spire-five` |
 | The Store of Nothing | 52 x 46 | 0 | The Long Table | `spire-four` |
 | The Moor | 46 x 48 | 2 | The Cloakroom | `spire-moor` |

@@ -118,3 +118,6 @@ Everyone who can speak.
 | Mistress Pettibone | Delivers to the Spire on the first of the month: candles, chalk, ink, and four pounds of fish. | `pettibone` |
 | Perpetua | Writes the labels, in a very neat hand. Has been asked what she would be without it. | `perpetua` |
 | Vezarin | A wizard with very good manners. He would only like to know. | `vezarin` |
+| Petra | A stonemason. Looks after a statue whose name the rain has had. | `petra` |
+| Una | Was sitting next to a cold hearth. She has been called other things, some of them with a beard. | `una` |
+| Robin | Nine. Is good at dragons, apart from the legs. | `robin` |

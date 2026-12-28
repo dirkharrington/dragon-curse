@@ -11,6 +11,7 @@ misses its target.
 Each number is the share of 1000 fights that were won.
 
 - **As planned**, at the level and with the gear given here: 60% to 85%.
+  The hardest fight is one for level 60 and the best gear there is: 45% to 65%.
 - **Unprepared**, at the same level but without what the table names: at least 20% less.
 - **Stronger**, 5 levels above: at least 95%.
 
@@ -29,6 +30,8 @@ Each number is the share of 1000 fights that were won.
 | Vezarin | 49 | Rowan: Dawnbrand Whole +3, Parade Plate +3, Tower Shield +3. Wren: Quiet Longbow +3, Winter Greatcoat +3, Scale Shield +3. Osric: Night Watch Staff +3, Keeper's Felt +3, Scale Shield +3. Tamsin: Candle Snuffer +3, Winter Greatcoat +3, Scale Shield +3. 7 × Great Potion. 4 × Strong Potion. 3 × Waking Salts. 3 × Salve | 76% | 12 | 52% without upgrades | 98% |
 | Vezarin | 49 | Rowan: Dawnbrand Whole +3, Parade Plate +3, Tower Shield +3. Wren: Quiet Longbow +3, Winter Greatcoat +3, Scale Shield +3. Osric: Night Watch Staff +3, Keeper's Felt +3, Scale Shield +3. Tamsin: Candle Snuffer +3, Winter Greatcoat +3, Scale Shield +3. 7 × Great Potion. 4 × Strong Potion. 3 × Waking Salts. 3 × Salve | 69% | 10 | 47% without upgrades | 98% |
 | Vezarin | 49 | Rowan: Dawnbrand Whole +3, Parade Plate +3, Tower Shield +3. Wren: Quiet Longbow +3, Winter Greatcoat +3, Scale Shield +3. Osric: Night Watch Staff +3, Keeper's Felt +3, Scale Shield +3. Tamsin: Candle Snuffer +3, Winter Greatcoat +3, Scale Shield +3. 7 × Great Potion. 4 × Strong Potion. 3 × Waking Salts. 3 × Salve | 77% | 14 | 57% without upgrades, 44% without the dragon | 97% |
+| Una | 52 | Rowan: Dawnbrand Whole +3, Scorched Apron +3, Tower Shield +3. Wren: Quiet Longbow +3, Winter Greatcoat +3, Scale Shield +3. Osric: Night Watch Staff +3, Keeper's Felt +3, The First Attempt +3. Tamsin: Candle Snuffer +3, Winter Greatcoat +3, Scale Shield +3. 7 × Great Potion. 4 × Strong Potion. 3 × Waking Salts. 3 × Salve | 75% | 20 | 7% without upgrades | 95% |
+| The Nameless | 60 | Rowan: Dawnbrand Awake +3, Scorched Apron +3, The First Attempt +3, Duty Whistle +3. Wren: Winter Wren +3, Parade Plate +3, Tower Shield +3, Mason's Plumb Line +3. Osric: Una's Walking Stick +3, Winter Greatcoat +3, Serving Lid +3, Leave of Absence +3. Tamsin: First Spark +3, Winter Greatcoat +3, Serving Lid +3, Keeper's Badge +3. 9 × Great Potion. 4 × Waking Salts. 3 × Salve. 3 × Mana Tonic | 60% | 21 | 9% without upgrades | - |
 
 ## Wild creatures
 
@@ -153,6 +156,12 @@ For a party that has just arrived, without potions, in 300 fights each. At least
 | peak-lower | 40 | Bell Ram, Smoke Warden | 98% | 27% | 8.5 |
 | peak-lower | 40 | Slagback, Ember Adder | 100% | 24% | 5.8 |
 | peak-lower | 40 | Smoke Warden, Smoke Warden | 96% | 42% | 5.0 |
+| forge-upper | 50 | Offcut, Offcut, Offcut | 100% | 9% | 1.0 |
+| forge-upper | 50 | Old Bellows, Offcut | 100% | 37% | 5.9 |
+| forge-upper | 50 | Old Bellows, Old Bellows | 98% | 34% | 5.8 |
+| forge-lower | 50 | Practice Piece, Offcut | 100% | 27% | 7.8 |
+| forge-lower | 50 | Old Bellows, Offcut, Offcut | 100% | 6% | 1.0 |
+| forge-lower | 50 | Practice Piece, Old Bellows | 100% | 26% | 8.0 |
 | moor | 44 | Hearsay, Hearsay | 97% | 38% | 4.5 |
 | moor | 44 | Nearly | 100% | 21% | 4.2 |
 | moor | 44 | Nearly, Hearsay | 100% | 25% | 6.8 |
@@ -191,4 +200,4 @@ brackets. The minutes are those of somebody who never hesitates.
 | Every secret and every chest | 4 | 37 | 132 (128 to 139) | 74 | 0 | 72% | 24860 | 25584 | 1671 |
 | Every secret and every chest | 5 | 42 | 53 (50 to 56) | 23 | 0 | 65% | 17745 | 12870 | 6506 |
 | Every secret and every chest | 6 | 48 | 77 (75 to 82) | 46 | 0 | 65% | 25005 | 16900 | 15041 |
-| Every secret and every chest | 7 | 57 | 87 (84 to 92) | 37 | 0 | 54% | 37635 | 34740 | 17311 |
+| Every secret and every chest | 7 | 60 | 158 (142 to 167) | 55 | 1 (0 to 3) | 45% | 54240 | 48570 | 15029 |
