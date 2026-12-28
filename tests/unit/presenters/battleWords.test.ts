@@ -250,6 +250,7 @@ describe('beatOf', () => {
     const won = { type: 'battleWon', xp: 5, gold: 2 } as GameEvent;
     expect(hear(won)).toMatchObject({ lines: ['It is over.', '5 XP and 2 gold.'], soundId: null });
     expect(tell(won)).toMatchObject({ lines: ['Victory!', '5 XP and 2 gold.'], soundId: 'victory' });
+    expect(hear({ ...won, gold: 0 } as GameEvent).lines).toEqual(['It is over.', '5 XP.']);
   });
 
   it('has nothing to say about what happens elsewhere', () => {

@@ -259,8 +259,8 @@ summit:
                       - Wren: "Somebody say something. Please."
                       - if: [fragment-gnawbrand, fragment-bramble, fragment-keeper, fragment-ironmaw, fragment-sphinx, fragment-isvarra, fragment-spire]
                         then:
-                          - Rowan opens his hand. There are seven letters in it. He says them now. He's one breath too late.
-                          - Osric says afterwards that it heard. He's quite sure of it. He says so every time that somebody asks.
+                          - Rowan opens his hand. There are seven letters in it. He tries them this way round, and that way round. He's one breath too late.
+                          - Osric says afterwards that it saw him trying. He's quite sure of it. He says so every time that somebody asks.
                         else:
                           - Nobody knows it.
                       - wait: 1200

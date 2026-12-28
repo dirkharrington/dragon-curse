@@ -507,9 +507,10 @@ export function beatOf(
     case 'battleWon': {
       // Nobody cheers when somebody has given in.
       const isQuiet = enemyOf({ side: 'foes', index: 0 })?.yields !== undefined;
+      const { xp, gold } = event;
       return {
         ...QUIET,
-        lines: [isQuiet ? 'It is over.' : 'Victory!', `${event.xp} XP and ${event.gold} gold.`],
+        lines: [isQuiet ? 'It is over.' : 'Victory!', gold === 0 ? `${xp} XP.` : `${xp} XP and ${gold} gold.`],
         isNew: true,
         soundId: isQuiet ? null : 'victory',
         time: 'press',

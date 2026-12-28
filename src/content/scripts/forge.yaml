@@ -428,9 +428,10 @@ first-forge:
   - if: '!found-first-forge'
     then:
       - set: found-first-forge
-      - look: up 8
+      - look: up 14
       - wait: 900
       - The whole of Hearthmere would fit in here, with the green, and the goose.
+      - wait: 1200
       - At the far end there's a hearth as large as a house. It's black. It's so black that you feel sorry for it.
       - sound: secret
       - wait: 700
@@ -642,7 +643,11 @@ petra:
     else:
       - if: '!stone-name-asked'
         then:
-          - Petra: "Don't lean on him, please. He's older than the castle."
+          - if: fenn-twenty
+            then:
+              - Petra: "He's older than the castle. And he's taken a STEP. I was looking the other way."
+            else:
+              - Petra: "Don't lean on him, please. He's older than the castle."
           - Petra: "There was a name on it once. I can still feel it with my thumb. Three letters, or four. The rain's had the rest."
           - Petra: "I could carve it again. That's a morning's work. I'd only have to know what it was."
           - set: stone-name-asked

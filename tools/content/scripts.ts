@@ -24,7 +24,7 @@ const plain = (line: PlainLine): Step => ({ kind: 'line', line });
 /** Part of a walk, such as `left` or `down 3`. */
 const leg = z
   .string()
-  .regex(new RegExp(`^(${DIRECTIONS.join('|')})( [1-9])?$`), 'must be a direction such as left or down 3')
+  .regex(new RegExp(`^(${DIRECTIONS.join('|')})( [1-9]| 1[0-9])?$`), 'must be a direction such as left or down 3')
   .transform((text): readonly Direction[] => {
     const [direction, count] = text.split(' ') as [Direction, string | undefined];
     return Array.from({ length: Number(count ?? 1) }, () => direction);

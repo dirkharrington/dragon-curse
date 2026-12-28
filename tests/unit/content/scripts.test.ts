@@ -22,6 +22,7 @@ describe('parseScripts', () => {
     ['{ music: calm }', { op: 'music', songId: 'calm' }],
     ['{ music: none }', { op: 'music', songId: null }],
     ['{ look: up 2 }', { op: 'look', way: ['up', 'up'] }],
+    ['{ look: up 12 }', { op: 'look', way: Array.from({ length: 12 }, () => 'up') }],
     ['{ look: hero }', { op: 'look', way: [] }],
     ['{ walk: [pip, up, left 2] }', { op: 'walk', actorId: 'pip', way: ['up', 'left', 'left'] }],
     ['{ shake: 300 }', { op: 'shake', ms: 300 }],
@@ -82,6 +83,7 @@ describe('parseScripts', () => {
     ['a walk to nowhere', '{ walk: [pip, away] }'],
     ['a look at nothing', '{ look: away }'],
     ['a walk with no steps', '{ walk: [pip, up 0] }'],
+    ['a look over the edge of every map', '{ look: up 20 }'],
     ['two speakers at once', '{ Pip: Hi, Maud: Hello }'],
   ])('refuses %s and names the file', (_what, step) => {
     expect(() => only(step)).toThrow(/^t\.yaml: s > 0/);

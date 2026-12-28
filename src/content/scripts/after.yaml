@@ -2,7 +2,7 @@
 # in which it can end. Nothing is given away here, and nothing is set: the whole day is undone after the credits.
 
 after-stairs:
-  - It's warm, all the way up to the second step. Somebody's hammering down there, and somebody else is talking. It sounds like Fenn.
+  - It's warm, all the way up to the second step. Somebody's hammering down there, and twenty small voices are singing along.
 
 after-petra:
   - if: now-name

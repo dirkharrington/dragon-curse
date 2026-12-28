@@ -110,7 +110,7 @@ These make a scene:
 | Step | What it does |
 |---|---|
 | `walk` | Sends someone along: `[id, up, right 4]`. The script waits until they are there |
-| `look` | Moves the view away from the hero, such as `up 2`. `hero` brings it back, and so does the end of the script |
+| `look` | Moves the view away from the hero, such as `up 2`, by 19 squares at most. `hero` brings it back, and so does the end of the script |
 | `music` | Outside a battle: plays another song, or `none`. It lasts until the script ends or the map changes |
 | `shake`, `flash` | Shakes or lights up the screen for a number of milliseconds. Neither happens with gentle effects |
 
