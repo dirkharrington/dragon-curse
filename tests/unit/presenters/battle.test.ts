@@ -83,6 +83,7 @@ describe('the start of a battle', () => {
     run(0);
     expect(model.lines).toEqual(['Rat A, Rat B and Moth appear!']);
     expect(model.words).toBe('Rat A, Rat B and Moth appear!');
+    expect(model.about).toBe('');
     expect(model.menu).toBeNull();
     expect(model.menus).toEqual([]);
     expect(model.activeHero).toBeNull();
@@ -125,8 +126,11 @@ describe('the menu', () => {
     const { model, listen, go } = start();
     listen();
     expect(model.words).toBe('Rowan, 40 of 40 HP, 10 of 10 MP. Attack');
+    expect(model.about).toBe('');
     go('down');
     expect(model.words).toBe('Skills');
+    // Whoever reads the words does not see any more who they are meant for.
+    expect(model.about).toBe('Rowan, 40 of 40 HP, 10 of 10 MP');
     go('ok', 'back');
     expect(model.words).toBe('Skills');
     go('up');
@@ -190,6 +194,7 @@ describe('the menu', () => {
       ['sparks', '4 MP', 'Costly. Not enough MP.'],
     ]);
     expect(model.words).toBe('smash: 3 MP. ');
+    expect(model.about).toBe('Rowan, 40 of 45 HP, 3 of 11 MP');
     go('up');
     expect(model.words).toBe('sparks: 4 MP. Costly. Not enough MP.');
     expect(sounds(go('ok', 'back'))).toEqual(['bump', 'cancel']);
@@ -245,6 +250,7 @@ describe('orders', () => {
     expect(model.menus).toHaveLength(1);
     expect(model.lines).toEqual(['Aim at Rat A?']);
     expect(model.words).toBe('Rat A');
+    expect(model.about).toBe('Rowan');
     expect(sounds(go('right', 'right', 'right', 'up'))).toEqual(['cursor', 'cursor', 'cursor', 'cursor']);
     expect(model.picking).toEqual({ side: 'foes', index: 2 });
     expect(sounds(go('back'))).toEqual(['cancel']);
@@ -321,6 +327,7 @@ describe('orders', () => {
     go('down');
     expect(model.lines).toEqual(['Everyone strikes the first enemy still standing.']);
     expect(model.words).toBe('All attack. Everyone strikes the first enemy still standing.');
+    expect(model.about).toBe('');
     const orders = vi.spyOn(session, 'do');
     go('ok');
     expect(orders).toHaveBeenCalledWith({
@@ -784,8 +791,10 @@ describe('a riddle', () => {
   it('is read out before its answers', () => {
     const { model, go } = asked();
     expect(model.words).toBe('What has teeth? A comb');
+    expect(model.about).toBe('');
     go('down');
     expect(model.words).toBe('A saw');
+    expect(model.about).toBe('What has teeth?');
   });
 
   it('opens an enemy to blows when the answer is right', () => {

@@ -45,8 +45,8 @@ startGame({
   transfer: new TransferBox(element('stage'), TRANSFER_WORDS, () => navigator.clipboard),
   now: () => Date.now(),
   formatDate: (time) => dates.format(time),
-  announce: (text) => {
-    spoken.say(text);
+  announce: (text, about) => {
+    spoken.say(text, about);
   },
   showLargeText: (isShown) => {
     spoken.enlarge(isShown);

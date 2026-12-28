@@ -312,6 +312,23 @@ export class BattleModel {
     return [...cards.map((card) => cardWords(card)), line, ...(reason === undefined ? [] : [reason])].join('. ');
   }
 
+  /** What the new words belong to, for whoever reads them: a riddle, or the hero who is waiting for an order. */
+  get about(): string {
+    const menu = this.#menus.at(-1);
+    if (menu === undefined) {
+      return '';
+    }
+    const { id, detail } = menu.model.selected;
+    if (menu.kind === 'answers') {
+      return this.#isIntroduced ? detail : '';
+    }
+    const card = this.#cards[this.#hero] as HeroCard;
+    if (this.#picking !== null) {
+      return card.name;
+    }
+    return menu.kind === 'root' && (id === ALL_ATTACK || !this.#isIntroduced) ? '' : cardWords(card);
+  }
+
   /** Puts the cursor on an enemy, a hero or a line of the menu. Tells whether it moved. */
   point(part: 'foe' | 'hero' | 'row', index: number): boolean {
     if (part === 'row') {

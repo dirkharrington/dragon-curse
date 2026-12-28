@@ -6,7 +6,7 @@ Milestones are listed newest first.
 
 - **Large text**, a new setting. Everything that is said, and whatever the cursor is on, also stands in large letters below the picture. It works on computers and on phones, upright and sideways.
 - The game is a quarter of the size: 1.5 MB instead of 6. Every pixel is the same as before. On a phone the first visit takes less than half of the time.
-- The page says that it is loading. If something does not arrive, it says so and offers to try again. Before, the screen stayed empty for ever.
+- The page says that it is loading. If something does not arrive, or takes very long, it says so and offers to try again. Before, the screen stayed empty for ever.
 - On the narrowest phones the arrow to the right no longer touches the menu button.
 - On an iPhone, the sound comes back after a telephone call.
 - Every version is also played in Firefox and in the engine of Safari before it goes online.

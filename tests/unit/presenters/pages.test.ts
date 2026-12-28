@@ -722,14 +722,19 @@ describe('PageNarrator', () => {
     const narrator = new PageNarrator();
     const menu = new MainMenuPage(sessionWith());
     expect(narrator.tell(menu.view)).toBe(
-      'Menu. Field   0 gold. Items. Use potions, and look at what is in the bag. Rowan, level 1, 40 of 40 HP, 10 of 10 MP',
+      'Menu. Field. 0 gold. Items. Use potions, and look at what is in the bag. Rowan, level 1, 40 of 40 HP, 10 of 10 MP',
     );
     press(menu, 'down');
     expect(narrator.tell(menu.view)).toBe('Equipment. Change weapons, armour, shields and charms.');
     press(menu, 'down', 'down', 'down', 'down', 'down', 'confirm');
     expect(narrator.tell(menu.view)).toContain('Stop playing? Play on');
+    expect(narrator.about).toBe('');
     press(menu, 'down');
     expect(narrator.tell(menu.view)).toBe('Stop');
+    expect(narrator.about).toBe('Anything since your last save will be lost. Stop playing?');
+    press(menu, 'cancel');
+    narrator.tell(menu.view);
+    expect(narrator.about).toBe('');
 
     const session = sessionWith({ gold: 60, script: { scriptId: 'trade', line: 0 } });
     const shop = new ShopPage(session);

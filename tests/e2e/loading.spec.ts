@@ -28,6 +28,28 @@ test('the page says that it is loading until the title appears', async ({ page }
   await expect(note).toBeHidden();
 });
 
+test('when nothing arrives any more, the page offers to try again', async ({ page }) => {
+  let isStalled = true;
+  await page.clock.install();
+  await page.route('**/sprites.png', async (route) => {
+    if (!isStalled) {
+      await route.continue();
+    }
+  });
+  await page.goto('/?seed=7');
+  const again = page.getByRole('button', { name: 'Try again' });
+  await page.clock.runFor(19_000);
+  await expect(page.getByRole('status')).toHaveText('Loading');
+  await expect(again).toBeHidden();
+  await page.clock.runFor(2000);
+  await expect(page.getByText('This is taking longer than usual.')).toBeVisible();
+  await expect(page.getByText('Loading', { exact: true })).toBeVisible();
+  isStalled = false;
+  await page.clock.resume();
+  await again.click();
+  await expect(page.locator('#spoken')).toHaveText('New Game');
+});
+
 for (const file of ['assets/sprites.png', 'assets/tiles.json', 'assets/font.xml', 'assets/index-*.js', 'assets/index-*.css']) {
   test(`without ${file} the page says what to do, and trying again helps`, async ({ page }) => {
     const address = `**/${file}`;

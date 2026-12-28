@@ -20,6 +20,8 @@ beforeEach(() => {
   spoken = new Spoken(element, page);
 });
 afterEach(() => {
+  // It goes on listening to the keyboard, and must not answer for the next one.
+  spoken.enlarge(false);
   page.remove();
 });
 
@@ -58,6 +60,40 @@ describe('Spoken', () => {
     await vi.waitFor(() => {
       expect(sizeOf()).toBe(30);
     });
+  });
+
+  it('puts what the words belong to before them, for those who read', () => {
+    spoken.say('No', 'Well?');
+    expect(element.textContent).toBe('No');
+    spoken.enlarge(true);
+    spoken.say('Yes', 'Well?');
+    expect(element.textContent).toBe('Well? Yes');
+    // Listeners have heard the question already.
+    expect(element.querySelector('[aria-hidden="true"]')?.textContent).toBe('Well? ');
+    spoken.say('Tamsin, 40 of 40 HP', 'Rowan');
+    expect(element.textContent).toBe('Rowan: Tamsin, 40 of 40 HP');
+    spoken.say('Hearthmere');
+    expect(element.childElementCount).toBe(0);
+  });
+
+  it('turns the pages of what is too long even so', () => {
+    const press = (code: string, held: KeyboardEventInit = {}): boolean =>
+      document.dispatchEvent(new KeyboardEvent('keydown', { code, cancelable: true, ...held }));
+    spoken.say(LONG.repeat(3));
+    expect(press('PageDown')).toBe(true);
+    spoken.enlarge(true);
+    // The browser turns to another tab with these, for example.
+    for (const held of [{ ctrlKey: true }, { altKey: true }, { metaKey: true }]) {
+      expect(press('PageDown', held)).toBe(true);
+    }
+    expect(element.scrollTop).toBe(0);
+    expect(press('PageDown')).toBe(false);
+    const { scrollTop } = element;
+    expect(scrollTop).toBeGreaterThan(60);
+    expect(press('KeyX')).toBe(true);
+    expect(element.scrollTop).toBe(scrollTop);
+    press('PageUp');
+    expect(element.scrollTop).toBe(0);
   });
 
   it('goes back to screen readers only', () => {

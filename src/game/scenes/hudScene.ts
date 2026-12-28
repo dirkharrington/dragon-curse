@@ -56,7 +56,7 @@ export class HudScene extends Phaser.Scene {
     this.#box.sync(dialogue, this.services.clock(time), this.#isOnTop);
     const words = this.#narrator.tell(isNewPlace ? place.name : null, dialogue);
     if (words !== null) {
-      this.services.announce(words);
+      this.services.announce(words, this.#narrator.about);
     }
   }
 

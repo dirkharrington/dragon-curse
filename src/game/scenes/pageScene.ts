@@ -90,7 +90,7 @@ export class PageScene extends Phaser.Scene {
     });
     const words = this.#narrator.tell(view);
     if (words !== null) {
-      this.services.announce(words);
+      this.services.announce(words, this.#narrator.about);
     }
   }
 

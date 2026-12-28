@@ -4,6 +4,12 @@ import type { DialogueModel } from './dialogue';
 export class Narrator {
   #page = '';
   #answer: string | null = null;
+  #about = '';
+
+  /** The question that the last words belong to, or an empty text when they already held it. */
+  get about(): string {
+    return this.#about;
+  }
 
   /**
    * What to say now, or null when nothing is new.
@@ -23,7 +29,9 @@ export class Narrator {
       return null;
     }
     // Listeners may not have heard the end of the question when the answers appear.
-    const words = isNewPage || isFirstAnswer ? [page, answer].filter(Boolean).join(': ') : answer;
+    const isWhole = isNewPage || isFirstAnswer;
+    const words = isWhole ? [page, answer].filter(Boolean).join(': ') : answer;
+    this.#about = isWhole || answer === null ? '' : page;
     return [place, words].filter(Boolean).join('. ');
   }
 }

@@ -44,8 +44,8 @@ export interface Outside {
   readonly speakers: Speakers;
   readonly store: Store;
   readonly transfer: Transfer;
-  /** Hands a text to screen readers. */
-  readonly announce: (text: string) => void;
+  /** Hands a text to screen readers, and what it belongs to for whoever reads it in large letters. */
+  readonly announce: (text: string, about: string) => void;
   /** Shows what is announced in large letters, or stops doing so. */
   readonly showLargeText: (isShown: boolean) => void;
   /** Picks the luck of a new game. */
@@ -174,9 +174,13 @@ export class Services {
     return this.isCalm ? 0 : time;
   }
 
-  /** Hands a text to screen readers. An empty one says that there is nothing to tell any more. */
-  announce(text: string): void {
-    this.outside.announce(text);
+  /**
+   * Hands a text to screen readers. An empty one says that there is nothing to tell any more.
+   *
+   * @param about What the text belongs to, such as the question above an answer. Listeners have heard it already.
+   */
+  announce(text: string, about = ''): void {
+    this.outside.announce(text, about);
   }
 
   /** Plays a sound effect by name. */

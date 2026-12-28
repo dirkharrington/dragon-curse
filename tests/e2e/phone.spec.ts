@@ -69,6 +69,53 @@ test('held sideways, large text stands below the picture', async ({ page }) => {
   expect(await readLargeText(page)).toBeGreaterThanOrEqual(20);
 });
 
+test('held sideways, large text leaves the buttons of the text field in sight', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 320 });
+  await Player.store(page, 'settings', '{"textSpeed":"instant","largeText":"on"}');
+  await page.goto('/?seed=7');
+  await expect(page.locator('#spoken')).toHaveText('New Game');
+  await page.getByRole('button', { name: 'Down' }).tap();
+  await expect(page.locator('#spoken')).toHaveText('Load');
+  await page.getByRole('button', { name: 'OK' }).tap();
+  await page.getByRole('button', { name: 'Up' }).tap();
+  await expect(page.locator('#spoken')).toContainText('Import');
+  await page.getByRole('button', { name: 'OK' }).tap();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  for (const button of await page.getByRole('dialog').getByRole('button').all()) {
+    await expect(button).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test('a tablet held sideways gives the words what the picture leaves over', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  expect(await readLargeText(page)).toBeGreaterThan(28);
+  const picture = await boxOf(page.locator('#game canvas'));
+  expect((await boxOf(page.locator('#spoken'))).height).toBeGreaterThan(300);
+  expect(picture.width).toBeGreaterThan(700);
+});
+
+test('without a game there are no buttons for it', async ({ page }) => {
+  await page.route('**/tiles.json', (route) => route.abort());
+  await page.goto('/?seed=7');
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('button')).toHaveText(['Try again']);
+});
+
+test('a mistake in somebody else’s script takes nothing away', async ({ page }) => {
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        throw new Error('This is not from the game');
+      });
+    });
+  });
+  await page.goto('/?seed=7');
+  await expect(page.locator('#spoken')).toHaveText('New Game');
+  await expect(page.getByRole('alert')).toBeHidden();
+  await page.getByRole('button', { name: 'Down' }).tap();
+  await expect(page.locator('#spoken')).toHaveText('Load');
+});
+
 test('on the narrowest phones no button touches another', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/?seed=7');

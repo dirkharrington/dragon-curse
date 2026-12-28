@@ -250,9 +250,9 @@ export class BattleScene extends Phaser.Scene {
     this.#syncMessage();
     this.#more.setVisible(isWaiting && isLit(now));
     this.#syncMenus();
-    const { words } = this.#model;
+    const { words, about } = this.#model;
     if (words !== this.#said && words !== '') {
-      this.services.announce(words);
+      this.services.announce(words, about);
       this.#said = words;
     }
   }

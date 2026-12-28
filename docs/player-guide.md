@@ -4,7 +4,7 @@ How to play Dragon Curse, without spoiling the story. The controls are in the [R
 
 ## Larger letters
 
-If the letters are too small for you, switch on **Large text** under Settings. Everything that is said, and whatever the cursor is on, then also stands in large letters below the picture. On a phone, hold it upright: there is most room for them. If a text is longer than its place, move it with a finger.
+If the letters are too small for you, switch on **Large text** under Settings. Everything that is said, and whatever the cursor is on, then also stands in large letters below the picture. On a phone, hold it upright: there is most room for them. If a text is longer than its place, move it with a finger, or with the keys Page Up and Page Down.
 
 The game also works with a screen reader, which reads out the same words.
 

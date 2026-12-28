@@ -541,10 +541,17 @@ export class PageNarrator {
   #focus = '';
   #line = 0;
   #side = '';
+  #about = '';
+
+  /** The question that the last words belong to, or an empty text when they already held it. */
+  get about(): string {
+    return this.#about;
+  }
 
   /** What to say now, or null when nothing is new. */
   tell(view: PageView): string | null {
-    const title = view.corner === '' ? view.title : `${view.title}. ${view.corner}`;
+    // What stands apart on the screen is told as sentences of its own.
+    const title = sentences(view.title, ...view.corner.split(/ {2,}/));
     const tab = view.tabs[view.tab] ?? '';
     const question = view.question?.text ?? '';
     const focus = focusOf(view);
@@ -562,6 +569,7 @@ export class PageNarrator {
       isElsewhere ? '' : place,
       side === this.#side ? '' : side,
     ];
+    this.#about = question === this.#question ? question : '';
     this.#title = title;
     this.#tab = tab;
     this.#question = question;

@@ -25,6 +25,9 @@ describe('the narrator', () => {
     expect(narrator.tell('Hearthmere', dialogue)).toBe('Hearthmere');
     dialogue.show({ speaker: null, text: 'It is cold.' });
     expect(narrator.tell('Frostgate', dialogue)).toBe('Frostgate. It is cold.');
+    // Nothing here is an answer, so there is no question to go with it.
+    expect(narrator.tell('Saltwick', dialogue)).toBe('Saltwick');
+    expect(narrator.about).toBe('');
   });
 
   it('repeats a question with its first answer, and then says only the answers', () => {
@@ -33,8 +36,10 @@ describe('the narrator', () => {
     expect(narrator.tell(null, dialogue)).toBe('Well?');
     finish();
     expect(narrator.tell(null, dialogue)).toBe('Well?: Yes');
+    expect(narrator.about).toBe('');
     dialogue.menu?.move(1);
     expect(narrator.tell(null, dialogue)).toBe('No');
+    expect(narrator.about).toBe('Well?');
     expect(narrator.tell(null, dialogue)).toBeNull();
   });
 });

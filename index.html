@@ -22,6 +22,7 @@
           return;
         }
         document.getElementById('loading').hidden = true;
+        document.getElementById('slow').hidden = true;
         broken.hidden = false;
         broken.querySelector('button').focus();
       };
@@ -34,6 +35,10 @@
       };
       // Missing files only tell those who listen from the very top.
       window.addEventListener('error', onError, true);
+      // A connection can also stand still without any error.
+      setTimeout(() => {
+        document.getElementById('slow').hidden = !document.getElementById('broken').hidden;
+      }, 20000);
     </script>
   </head>
   <body>
@@ -48,9 +53,13 @@
       <div id="boot">
         <p class="name">Dragon Curse</p>
         <p id="loading" role="status">Loading</p>
+        <!-- The keys typed on these buttons are not meant for the game. -->
+        <div id="slow" role="status" hidden>
+          <p>This is taking longer than usual. You can go on waiting, or try again.</p>
+          <button type="button" onkeydown="event.stopPropagation()" onclick="location.reload()">Try again</button>
+        </div>
         <div id="broken" role="alert" hidden>
-          <p>Some of the game did not arrive. Check your connection, then try again.</p>
-          <!-- The keys typed here are not meant for the game. -->
+          <p>The game could not start. Check your connection, then try again.</p>
           <button type="button" onkeydown="event.stopPropagation()" onclick="location.reload()">Try again</button>
         </div>
         <noscript>Dragon Curse needs JavaScript to run.</noscript>
