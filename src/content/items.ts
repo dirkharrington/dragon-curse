@@ -1015,7 +1015,7 @@ const KEYS: readonly KeyItem[] = [
     ...KEY,
     id: 'name-letter',
     name: 'Letter of a Name',
-    description: 'Dragon script, in the hand of Ilse. One letter of something longer.',
+    description: 'Dragon script. One letter of something longer.',
     limit: 7,
   },
   {

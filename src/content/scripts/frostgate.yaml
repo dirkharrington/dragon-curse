@@ -177,7 +177,7 @@ torvald:
               - He nods. He goes on nodding for a while.
               - Torvald: "That's her."
             else:
-              - Torvald: "Two pairs, in some winters. When it was long."
+              - Torvald: "Some winters I undid it, and began again. When it was long."
 
 liv:
   - if: '!mittens-done'

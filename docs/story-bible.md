@@ -92,7 +92,7 @@ Rowan, a blacksmith's apprentice of eighteen, carries a sword to the castle for 
 
 **What the dragon did there.** Vezarin had it burn a road through the desert, so as not to get sand in his shoes. In the temple he told it to melt the anvil of the First Smith. It breathed all the way round, and never once in the middle. So a will of its own is still left in it, and Vezarin does not know. Nobody says so out loud. Rowan and the others only see a very even ring of soot.
 
-**The Sphinx** was asked two things. "What would a dragon be, if you took away its name?" She could not answer that, and has not slept since. This spring he came back and put the letter L on her forehead, so that she would go on looking. The other question was easy: where is it so cold that a fire goes to sleep? Behind Frostgate. That is where the trail goes on.
+**The Sphinx** was asked two things. "What would a dragon be, if you took away its name?" She could not answer that, and has not slept since. Last spring he came back and put the letter L on her forehead, so that she would go on looking. The other question was easy: where is it so cold that a fire goes to sleep? Behind Frostgate. That is where the trail goes on.
 
 **Tamsin** says things too quickly and then nothing at all. She knows how Vezarin thinks, and lets it slip more often as the chapter goes on. Nobody asks. At the Noon Forge she tells them. She was his pupil, and held the lamp for him when he questioned the Sphinx four years ago. He looked so happy while the Sphinx was suffering that she left him that night. She has not said what he asked. "Ask me in Frostgate. I've got a room there. I've still got the key."
 
@@ -111,7 +111,7 @@ Rowan, a blacksmith's apprentice of eighteen, carries a sword to the castle for 
 | Birna, Gyda | Guests who are hungry, and work that is plain | That Gyda hammers slowly because of those up there, her teacher among them |
 | Olaf | Somebody who asks him for honey | That he has been waiting for it for twenty years |
 
-**What Vezarin did there.** Twice something. Long ago he kept a school in Frostgate, and asked for the children who asked questions. This spring he came back, wiped his boots, and asked Isvarra whether he could do anything for her. Nobody had asked her that in forty years. She said that she was afraid of being too late for somebody, and he took her hand. Then the letter I was on her apron, and she has been afraid all the time. Since then she has been sending for everybody who sneezes.
+**What Vezarin did there.** Twice something. Long ago he kept a school in Frostgate, and asked for the children who asked questions. Last spring he came back, wiped his boots, and asked Isvarra whether he could do anything for her. Nobody had asked her that in forty years. She said that she was afraid of being too late for somebody, and he took her hand. Then the letter I was on her apron, and she has been afraid all the time. Since then she has been sending for everybody who sneezes.
 
 **The white fever** has had a cure for twenty years. It is bitterroot, boiled until it is brown. A ship's doctor found it, and every infirmary on the coast knows it. Nobody told Isvarra, because nobody in Frostgate asked. This is what forty years behind a gate of ice cost.
 
@@ -195,7 +195,7 @@ Rowan, a blacksmith's apprentice of eighteen, carries a sword to the castle for 
 6. **Thirty years ago** Vezarin asked his question at court. King Aldric, young and new to the crown, banished him instead of asking how he knew the answer.
 7. **Eight years ago** Vezarin opened his school in Frostgate. Tamsin was one of six pupils, and the only one who stayed.
 8. **Four years ago** he asked the Sphinx his question. Tamsin held the lamp, and left him that night.
-9. **This spring** Vezarin took the name of Aurelis and called what was left Cindermaw.
+9. **Last spring** Vezarin took the name of Aurelis and called what was left Cindermaw.
 
 The name has seven letters, and so there are seven fragments: A, U, R, E, L, I, S. The A was on Gnawbrand, the U in Mother Bramble, the R in the lamp of Saltwick, the E in the fire of Ironmaw, the L on the forehead of the Sphinx, the I on the apron of Isvarra, the S on the cat.
 

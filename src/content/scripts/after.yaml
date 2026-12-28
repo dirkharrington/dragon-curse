@@ -67,13 +67,13 @@ after-guard:
       - Guard: "It nodded at me. Forty of us shot at it, and it nodded at me."
       - Guard: "The captain wrote. All twenty-four of us got one. It only says, \"I had your boots made to measure. They are yours.\""
     else:
-      - Guard: "We've put a candle on the roof, where it came in. Nobody ordered it. It was just there one evening, and then there were forty."
-      - Guard: "There was a letter from the captain. We're reading it out one after the other, because nobody gets to the end of it."
+      - Guard: "We have put a candle on the roof, where it came in. Nobody ordered it. It was just there one evening, and then there were forty."
+      - Guard: "There was a letter from the captain. We are reading it out one after the other, because nobody gets to the end of it."
 
 after-ottoline:
   - if: now-name
     then:
-      - Lady Ottoline: "I haven't got an invitation. I simply walked in. Do you know, nobody asked?"
+      - Lady Ottoline: "I have no invitation. I simply walked in. Do you know, nobody asked?"
       - Lady Ottoline: "The last time, I was under that table over there. This time I stood up. My knees did not like it at all."
     else:
       - Lady Ottoline: "I have been handing out soup since Monday. I am dreadful at it. Nobody seems to mind."
@@ -83,9 +83,9 @@ after-ottoline:
 after-castle-guard:
   - if: now-name
     then:
-      - Guard: "Go in, come out, go in again. The queen says that the door stays open. The roof's open anyway."
+      - Guard: "Go in, come out, go in again. The queen says that the door stays open. The roof is open anyway."
     else:
-      - Guard: "They're standing here until late every evening, and looking up. It's as if they were expecting somebody."
+      - Guard: "They stand here until late every evening, and look up. It is as if they were expecting somebody."
 
 after-perrin:
   - if: now-name

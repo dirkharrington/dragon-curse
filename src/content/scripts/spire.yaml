@@ -324,7 +324,7 @@ waiter:
               - sound: word
               - You say SOUP. The rope jerks. The plate goes down so quickly that it leaves the cover behind.
               - wait: 1500
-              - Far below you a stove is lit that nobody has lit for eight years.
+              - Far below you a stove is lit that nobody has lit for four years.
               - wait: 1200
               - sound: item
               - Then it comes back up, and it's steaming. It's leek. There are four spoons with it.

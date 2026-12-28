@@ -42,7 +42,7 @@ ottoline:
   - if: king-cursed
     then:
       - Lady Ottoline: "I had an invitation, and I hid under a table. He stood up."
-      - Lady Ottoline: "I have been trying to think of something clever to say about that. There isn't anything."
+      - Lady Ottoline: "I have been trying to think of something clever to say about that. There is nothing."
     else:
       - Lady Ottoline: "Is that a hammer? At court? How rustic. I have an invitation, you know."
 

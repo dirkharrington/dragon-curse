@@ -81,7 +81,7 @@ bell-chest:
 # Dunmarrow --------------------------------------------------------------------------------
 
 new-shore:
-  - The heat comes off the stones as it comes off a forge. For the first time in weeks you feel at home.
+  - The heat comes off the stones as it comes off a forge. For the first time since Hearthmere you feel at home.
   - Wren: "There's nothing green. There's nothing green ANYWHERE. How do they know where they are?"
   - set: saw-dunmarrow
 

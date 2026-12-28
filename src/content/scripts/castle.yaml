@@ -230,7 +230,7 @@ ilse:
         then:
           - Ilse: "You are standing in my light. ...You are holding a sword. You are holding a sword in two PIECES. Give it here."
           - She turns the broken end to the window. Letters run along the steel, as thin as hairs.
-          - Ilse: "This is not Brannoc's work. The edge is his. The rest is two hundred years old."
+          - Ilse: "This is not Brannoc's work. The edge is his. The rest is older than this castle."
           - Ilse: "Here. The vault book. Last autumn: ONE BUNDLE OLD STEEL, TO THE SMITH AT HEARTHMERE. And no reason given. And signed... signed by the king himself."
           - Ilse: "He knew. He knew that somebody would come, and he did not tell a soul."
           - Ilse: "It says DAWNBRAND, {hero}. The only blade that ever wounded a dragon. It broke in the last war, and Sir Halvard was buried with the heart of it."

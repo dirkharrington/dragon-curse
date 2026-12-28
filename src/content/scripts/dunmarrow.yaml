@@ -43,7 +43,7 @@ kester:
         then:
           - Number 88: "Three visitors. That's 9,412, 9,413 and 9,414. Wear them where one can see them."
           - He holds out three brass tags. They're still warm.
-          - Wren: "I've only had my name back for a month. No."
+          - Wren: "I've only had my name back for a week. No."
           - Number 88: "But it's quicker! You shout 'Tom' in the street, and thirty people turn round. You shout a number, and it's one."
           - Osric turns his tag over, and writes OSRIC VANE on the back, small and upright.
           - Number 88: "The back doesn't count."
@@ -52,7 +52,7 @@ kester:
         else:
           - if: beat-ironmaw
             then:
-              - Number 88: "The big wheel's turning. I can hear it from here. It hasn't turned for seven days, and now it's turning!"
+              - Number 88: "The big wheel's turning. I can hear it from here. For seven days it's only gone round empty, and now it's got something to carry!"
             else:
               - Number 88: "Questions? That's the counting house. Down the street, first on the right. Ask for Number 1."
               - Number 88: "What I was called before? For dinner, mostly."
