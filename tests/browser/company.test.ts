@@ -44,13 +44,6 @@ const open = async (position: GameState['position'], isCalm = true): Promise<voi
 
 const now = (): GameState => play.game.session.state;
 
-/** Reads on until somebody says a certain thing. */
-const readTo = async (text: string): Promise<void> => {
-  while (!(play.spoken.at(-1) ?? '').includes(text)) {
-    await play.press('confirm');
-  }
-};
-
 describe('a party of four', () => {
   it('fits into the menu, where each of them can be tapped', async () => {
     await open({ mapId: 'pit-head', x: 10, y: 11, facing: 'down' });
@@ -64,7 +57,7 @@ describe('a party of four', () => {
 
   it('sees in a small table what something in a shop would do for everybody', async () => {
     await open({ mapId: 'works-five', x: 6, y: 4, facing: 'left' });
-    await readTo('What do you need?');
+    await play.readTo('What do you need?');
     await play.press('down', 'confirm');
     await play.hears('Works No. 5. 2000 gold. Buy. Crank Bow: 980.');
     await play.hears('Rowan cannot use it');
@@ -78,7 +71,7 @@ describe('a party of four', () => {
 
   it('travels from one shrine to another', async () => {
     await open({ mapId: 'mine-two', x: 36, y: 20, facing: 'up' });
-    await readTo('Go with it?');
+    await play.readTo('Go with it?');
     await play.press('down', 'confirm');
     await play.hears('Travel. Galleries 7 to 14: Here.');
     // There is no way to where they are already.
@@ -118,7 +111,7 @@ describe('a party of four', () => {
   it('answers a riddle with a tap, and cannot step around it', async () => {
     await open({ mapId: 'sphinx-hall', x: 13, y: 12, facing: 'up' }, false);
     await play.walk('up', 1);
-    await readTo('Shall we begin?');
+    await play.readTo('Shall we begin?');
     await play.press('confirm');
     await play.until(() => play.isActive(SCENES.battle));
     while (now().battle?.riddle === null) {
