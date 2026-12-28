@@ -23,6 +23,8 @@ export interface Host extends Outside {
   readonly assets: string;
   /** Tells the host that the title screen is about to open. */
   readonly onReady?: (services: Services) => void;
+  /** Tells the host that a picture did not arrive, so that there is no game. */
+  readonly onBroken: () => void;
 }
 
 /** Starts the game inside an element of the page. */
@@ -45,7 +47,7 @@ export function startGame(host: Host): Phaser.Game {
     host.onReady?.(services);
     game.scene.start(SCENES.title);
     game.scene.stop(SCENES.boot);
-  });
+  }, host.onBroken);
 
   const game = new Phaser.Game({
     type: Phaser.AUTO,

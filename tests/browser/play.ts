@@ -20,11 +20,15 @@ export interface Visit {
   readonly state?: Partial<GameState>;
   readonly settings?: object;
   readonly isCalm?: boolean;
+  /** Where the pictures are, if not where they should be. */
+  readonly assets?: string;
 }
 
 /** One visit to the page, with everything a player can do and hear. */
 export class Play {
   readonly spoken: string[] = [];
+  /** Whether what is spoken is to be seen in large letters. */
+  isLarge = false;
   readonly kept: Map<string, string>;
   readonly transfer = { show: vi.fn<Transfer['show']>(), ask: vi.fn<Transfer['ask']>() };
   readonly #parent = document.createElement('div');
@@ -45,7 +49,7 @@ export class Play {
   /** Opens the game and waits for the title screen, or for the game to go on. */
   static async open(visit: Visit = {}): Promise<Play> {
     const play = new Play(visit);
-    await play.#start(visit.isCalm ?? true);
+    await play.#start(visit.isCalm ?? true, visit.assets ?? '/assets/');
     if (visit.state !== undefined) {
       await play.hears('Continue');
       await play.press('confirm');
@@ -55,15 +59,15 @@ export class Play {
     return play;
   }
 
-  async #start(isCalm: boolean): Promise<void> {
+  async #start(isCalm: boolean, assets: string): Promise<void> {
     this.#parent.style.cssText = 'position: fixed; inset: 0; width: 768px; height: 432px;';
     document.body.append(this.#parent);
     const { kept } = this;
-    this.services = await new Promise<Services>((resolve) => {
+    this.services = await new Promise<Services>((resolve, reject) => {
       this.phaser = startGame({
         parent: this.#parent,
         content,
-        assets: '/assets/',
+        assets,
         actions: this.#actions,
         speakers: new Speakers(() => new AudioContext()),
         store: new Store(
@@ -79,9 +83,17 @@ export class Play {
         now: () => 1000,
         formatDate: (time) => `day ${time}`,
         announce: (text) => this.spoken.push(text),
+        showLargeText: (isShown) => {
+          this.isLarge = isShown;
+        },
         makeSeed: () => 7,
         isCalm,
         onReady: resolve,
+        onBroken: () => {
+          this.phaser.destroy(true);
+          this.#parent.remove();
+          reject(new Error('The game is broken'));
+        },
       });
     });
     await this.until(() => this.spoken.length > 0);

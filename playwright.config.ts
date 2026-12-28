@@ -2,6 +2,32 @@ import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
 
+const DESKTOP = { width: 1152, height: 648 };
+const JOURNEYS = ['**/adventure.spec.ts', '**/hearthmere.spec.ts', '**/loading.spec.ts'];
+
+/**
+ * Firefox and the engine of Safari play a few journeys that touch everything
+ * once. They are only installed on GitHub, which asks for them. Pictures are
+ * compared in Chromium only, because every browser draws letters differently.
+ */
+const OTHER_BROWSERS =
+  process.env['OTHER_BROWSERS'] === undefined
+    ? []
+    : [
+        { name: 'firefox', testMatch: JOURNEYS, use: { ...devices['Desktop Firefox'], viewport: DESKTOP } },
+        {
+          name: 'webkit',
+          testMatch: JOURNEYS,
+          use: { ...devices['Desktop Safari'], viewport: DESKTOP, deviceScaleFactor: 1 },
+        },
+        {
+          name: 'iphone',
+          testMatch: '**/phone.spec.ts',
+          ignoreSnapshots: true,
+          use: { ...devices['iPhone 14'] },
+        },
+      ];
+
 export default defineConfig({
   testDir: 'tests/e2e',
   outputDir: 'test-results',
@@ -32,8 +58,9 @@ export default defineConfig({
     {
       name: 'desktop',
       testIgnore: '**/phone.spec.ts',
-      use: { viewport: { width: 1152, height: 648 } },
+      use: { viewport: DESKTOP },
     },
     { name: 'phone', testMatch: '**/phone.spec.ts', use: { ...devices['Pixel 7'] } },
+    ...OTHER_BROWSERS,
   ],
 });

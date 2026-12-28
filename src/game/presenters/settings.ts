@@ -5,6 +5,12 @@ export const TEXT_SPEEDS = ['slow', 'normal', 'fast', 'instant'] as const;
 /** One of the text speeds. */
 export type TextSpeed = (typeof TEXT_SPEEDS)[number];
 
+/** Whether everything that is said also appears in large letters. */
+export const LARGE_TEXT = ['off', 'on'] as const;
+
+/** One of the two. */
+export type LargeText = (typeof LARGE_TEXT)[number];
+
 /** How often wild creatures turn up. */
 export const ENCOUNTERS = ['fewer', 'normal', 'more'] as const;
 
@@ -20,6 +26,7 @@ export type Effects = (typeof EFFECTS)[number];
 /** What the player can adjust. Volumes go from 0 to 10. */
 export interface Settings {
   readonly textSpeed: TextSpeed;
+  readonly largeText: LargeText;
   readonly encounters: Encounters;
   readonly effects: Effects;
   readonly music: number;
@@ -29,6 +36,7 @@ export interface Settings {
 /** The settings before anyone has changed them. */
 export const DEFAULT_SETTINGS: Settings = {
   textSpeed: 'normal',
+  largeText: 'off',
   encounters: 'normal',
   effects: 'full',
   music: 6,
@@ -36,7 +44,12 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 /** The settings with a few words to choose from, in order. */
-const CHOICES = { textSpeed: TEXT_SPEEDS, encounters: ENCOUNTERS, effects: EFFECTS } as const;
+const CHOICES = {
+  textSpeed: TEXT_SPEEDS,
+  largeText: LARGE_TEXT,
+  encounters: ENCOUNTERS,
+  effects: EFFECTS,
+} as const;
 
 const MAX_VOLUME = 10;
 
@@ -95,6 +108,7 @@ export function parseSettings(text: string | null): Settings {
   >;
   return {
     textSpeed: choice(TEXT_SPEEDS, found.textSpeed, DEFAULT_SETTINGS.textSpeed),
+    largeText: choice(LARGE_TEXT, found.largeText, DEFAULT_SETTINGS.largeText),
     encounters: choice(ENCOUNTERS, found.encounters, DEFAULT_SETTINGS.encounters),
     effects: choice(EFFECTS, found.effects, DEFAULT_SETTINGS.effects),
     music: volume(found.music, DEFAULT_SETTINGS.music),

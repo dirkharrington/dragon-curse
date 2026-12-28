@@ -647,6 +647,7 @@ describe('settings', () => {
     const { holder, page } = make({ ...DEFAULT_SETTINGS, textSpeed: 'fast', sound: 0 });
     expect(rows(page.view)).toEqual([
       ['Text speed', 'Fast'],
+      ['Large text', 'Off'],
       ['Battles', 'Normal'],
       ['Effects', 'Full'],
       ['Music', '6'],

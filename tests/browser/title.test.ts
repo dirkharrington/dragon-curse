@@ -48,6 +48,27 @@ describe('the title screen', () => {
     expect(play.kept.get('settings')).toContain('"textSpeed":"normal"');
   });
 
+  it('shows large text as soon as somebody wants it, and at the next visit', async () => {
+    play = await Play.open();
+    expect(play.isLarge).toBe(false);
+    await play.press('up', 'confirm', 'down');
+    await play.hears('Large text: Off');
+    await play.press('right');
+    await play.hears('Large text: On');
+    expect(play.isLarge).toBe(true);
+    await play.close();
+    play = await Play.open({ settings: { largeText: 'on' } });
+    expect(play.isLarge).toBe(true);
+  });
+
+  it('says so when a picture does not arrive', async () => {
+    play = await Play.open();
+    await play.close();
+    // Nothing answers at this address.
+    await expect(Play.open({ assets: 'http://localhost:1/' })).rejects.toThrow('broken');
+    play = await Play.open();
+  });
+
   it('makes a sound only when a setting really changes', async () => {
     play = await Play.open();
     await play.press('up', 'confirm');

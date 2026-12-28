@@ -2,6 +2,12 @@
 
 How to play Dragon Curse, without spoiling the story. The controls are in the [README](../README.md#play-it).
 
+## Larger letters
+
+If the letters are too small for you, switch on **Large text** under Settings. Everything that is said, and whatever the cursor is on, then also stands in large letters below the picture. On a phone, hold it upright: there is most room for them. If a text is longer than its place, move it with a finger.
+
+The game also works with a screen reader, which reads out the same words.
+
 ## The first hour
 
 1. Talk to Brannoc, the smith. He has a job for you, and some gold.

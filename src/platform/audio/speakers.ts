@@ -33,7 +33,8 @@ export class Speakers {
       this.#device.synth.play(this.#song);
     }
     const { context } = this.#device;
-    if (context.state === 'suspended') {
+    // An iPhone says neither suspended nor running after a telephone call.
+    if (context.state !== 'running') {
       context.resume().catch(() => {
         // The next key press tries again.
       });

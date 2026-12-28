@@ -10,7 +10,12 @@ export default defineConfig({
   // Relative paths, so that a build runs from any folder of any site.
   base: './',
   plugins: [contentPlugin(), offlinePlugin()],
-  build: { target: 'es2023', chunkSizeWarningLimit: 2000 },
+  build: {
+    target: 'es2023',
+    chunkSizeWarningLimit: 5000,
+    // The licences of others that are part of the game ask to be handed on with it.
+    license: { fileName: 'licences-of-others.md' },
+  },
   test: {
     projects: [
       {

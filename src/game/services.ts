@@ -46,6 +46,8 @@ export interface Outside {
   readonly transfer: Transfer;
   /** Hands a text to screen readers. */
   readonly announce: (text: string) => void;
+  /** Shows what is announced in large letters, or stops doing so. */
+  readonly showLargeText: (isShown: boolean) => void;
   /** Picks the luck of a new game. */
   readonly makeSeed: () => number;
   /** The time, in milliseconds since 1970. */
@@ -80,7 +82,7 @@ export class Services {
   ) {
     this.slots = new SaveSlots(content, outside.store);
     this.#settings = parseSettings(outside.store.read(SETTINGS_NAME));
-    this.#applyVolumes();
+    this.#applySettings();
   }
 
   get actions(): ActionState {
@@ -108,7 +110,7 @@ export class Services {
   /** Uses new settings from now on, and keeps them for the next visit. */
   changeSettings(settings: Settings): void {
     this.#settings = settings;
-    this.#applyVolumes();
+    this.#applySettings();
     this.outside.store.write(SETTINGS_NAME, JSON.stringify(settings));
   }
 
@@ -172,7 +174,7 @@ export class Services {
     return this.isCalm ? 0 : time;
   }
 
-  /** Hands a text to screen readers. */
+  /** Hands a text to screen readers. An empty one says that there is nothing to tell any more. */
   announce(text: string): void {
     this.outside.announce(text);
   }
@@ -223,10 +225,9 @@ export class Services {
     this.game = { session, field: new FieldModel(session, events, dialogue) };
   }
 
-  #applyVolumes(): void {
-    this.outside.speakers.setVolumes(
-      this.#settings.music / VOLUME_STEPS,
-      this.#settings.sound / VOLUME_STEPS,
-    );
+  #applySettings(): void {
+    const { music, sound, largeText } = this.#settings;
+    this.outside.speakers.setVolumes(music / VOLUME_STEPS, sound / VOLUME_STEPS);
+    this.outside.showLargeText(largeText === 'on');
   }
 }

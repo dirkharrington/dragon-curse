@@ -6,7 +6,7 @@
 | Property | `tests/property` | Rules hold for 1,000 rounds of random play each |
 | Content | `tests/content` | The real story and maps have no broken references or dead ends, every route can be finished, every fight is fair, and old saves still open |
 | Browser | `tests/browser` | Input, sound and every screen work in Chromium |
-| End to end | `tests/e2e` | A robot plays the built game with the keyboard, screens look as approved, and the game goes on when its site is switched off |
+| End to end | `tests/e2e` | A robot plays the built game with the keyboard, screens look as approved, the game goes on when its site is switched off, and the page says what to do when a file is missing |
 
 ```bash
 npm test
@@ -34,7 +34,7 @@ Coverage says that a line has run, not that a test would notice if it were wrong
 npm run test:mutation
 ```
 
-It fails if fewer than 85% of the faults are noticed. It takes about ten minutes on four processors, so it is not part of `npm run check`, but GitHub runs it after every push. `coverage/mutation.html` shows every fault that got away. Many of those change nothing that could be seen, such as the words of an error that should never happen.
+It fails if fewer than 85% of the faults are noticed. It takes 25 to 40 minutes on GitHub, so it is not part of `npm run check`, but GitHub runs it after every push. `coverage/mutation.html` shows every fault that got away. Many of those change nothing that could be seen, such as the words of an error that should never happen.
 
 ## The robot
 
@@ -74,6 +74,26 @@ npx playwright test --update-snapshots
 ```
 
 The tests ask for less motion, so water, arrows and the logo stand still. The words on the touch buttons are left out, because they use the font of the device (`tests/e2e/pictures.css`).
+
+## Firefox and Safari
+
+GitHub also plays the first adventure, the loading page and the tests for phones in Firefox and in WebKit, which is the engine of Safari. The job `browsers` in `.github/workflows/check.yml` does it. Pictures are only compared in Chromium, because every browser draws letters differently.
+
+To do the same on your own computer, install both browsers once:
+
+```bash
+npx playwright install firefox webkit
+```
+
+```bash
+OTHER_BROWSERS=yes npm run test:e2e -- --project firefox --project webkit --project iphone
+```
+
+A push to the branch `next` runs all checks and puts nothing online. That is the place to try something that may behave differently on another computer.
+
+## How large the game is
+
+`loading.spec.ts` adds up everything a first visit downloads, and fails above 2 MB. If you reach the limit, look at the pictures first: they are written with a list of 32 colours, which is an eighth of what full colours take.
 
 ## Without a connection
 

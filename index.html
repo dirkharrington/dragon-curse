@@ -13,6 +13,28 @@
     <link rel="icon" type="image/png" href="/assets/icon-64.png" />
     <link rel="apple-touch-icon" href="/assets/icon-180.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <noscript><style>#loading { display: none; }</style></noscript>
+    <script>
+      // This stands apart from the game, because the game may be what did not arrive.
+      const sayWhatIsWrong = () => {
+        const broken = document.getElementById('broken');
+        if (document.body.classList.contains('is-ready') || !broken.hidden) {
+          return;
+        }
+        document.getElementById('loading').hidden = true;
+        broken.hidden = false;
+        broken.querySelector('button').focus();
+      };
+      const onError = () => {
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', sayWhatIsWrong);
+        } else {
+          sayWhatIsWrong();
+        }
+      };
+      // Missing files only tell those who listen from the very top.
+      window.addEventListener('error', onError, true);
+    </script>
   </head>
   <body>
     <main id="stage">
@@ -22,6 +44,17 @@
         tabindex="0"
         aria-label="Dragon Curse. Move with the arrow keys and confirm with Enter. Escape opens the menu and goes back."
       ></div>
+      <!-- Stands in the place of the game until the title appears. -->
+      <div id="boot">
+        <p class="name">Dragon Curse</p>
+        <p id="loading" role="status">Loading</p>
+        <div id="broken" role="alert" hidden>
+          <p>Some of the game did not arrive. Check your connection, then try again.</p>
+          <!-- The keys typed here are not meant for the game. -->
+          <button type="button" onkeydown="event.stopPropagation()" onclick="location.reload()">Try again</button>
+        </div>
+        <noscript>Dragon Curse needs JavaScript to run.</noscript>
+      </div>
       <!-- Keyboards reach the game itself, so they can skip these. -->
       <div id="pad">
         <div class="arrows">
@@ -36,7 +69,6 @@
         </div>
       </div>
       <p id="spoken" aria-live="polite"></p>
-      <noscript>Dragon Curse needs JavaScript to run.</noscript>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

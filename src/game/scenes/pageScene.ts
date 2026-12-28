@@ -106,6 +106,7 @@ export class PageScene extends Phaser.Scene {
         case 'closed':
           this.#pages.pop();
           if (this.#pages.length === 0) {
+            this.services.announce('');
             this.scene.resume(this.#opening.from, { events: signal.events } satisfies PageClosing);
             this.scene.stop();
           }

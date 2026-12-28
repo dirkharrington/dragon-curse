@@ -19,7 +19,7 @@ The rules of the game know nothing about the screen. A command goes in, and a ne
 |---|---|---|
 | `src/core` | Rules: walking, scripts, battles, items, shops, the forge, saves, randomness | Nothing else |
 | `src/content` | Maps, dialogue, enemies, skills, items, music | Types from `core` |
-| `src/platform` | Storage, input, sound and offline play | `core` |
+| `src/platform` | Storage, input, sound, spoken words and offline play | `core` |
 | `src/game/presenters` | What a screen shows, as plain classes | `core`, `content` |
 | `src/game/scenes`, `src/game/ui` | Drawing with Phaser | All of the above |
 | `tools` | Builds pictures, content and docs before the game runs | Anything. Never shipped |
