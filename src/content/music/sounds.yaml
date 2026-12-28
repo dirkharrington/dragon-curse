@@ -14,7 +14,7 @@ speak:
   voices: [{ wave: soft, volume: 0.16, notes: 'C5:1' }]
 slide:
   tempo: 420
-  voices: [{ wave: noise, volume: 0.14, notes: 'C6:1 B5:1 A5:1 G5:2' }]
+  voices: [{ wave: noise, volume: 0.44, notes: 'C6:1 B5:1 A5:1 G5:2' }]
 bump:
   tempo: 480
   voices: [{ wave: triangle, volume: 0.5, notes: 'C3:1 A2:1' }]
@@ -25,7 +25,7 @@ door:
     - { wave: triangle, volume: 0.4, notes: 'G2:1 -:1 C3:1' }
 chest:
   tempo: 360
-  voices: [{ wave: square, volume: 0.3, notes: 'C4:1 E4:1 G4:1 C5:2' }]
+  voices: [{ wave: square, volume: 0.42, notes: 'C4:1 E4:1 G4:1 C5:2' }]
 item:
   tempo: 300
   voices:
@@ -57,8 +57,8 @@ break:
 growl:
   tempo: 300
   voices:
-    - { wave: square, volume: 0.3, notes: 'D2:1 D#2:1 D2:1 C#2:1 C2:4' }
-    - { wave: noise, volume: 0.22, notes: 'C2:8' }
+    - { wave: square, volume: 0.45, notes: 'D2:1 D#2:1 D2:1 C#2:1 C2:4' }
+    - { wave: noise, volume: 0.33, notes: 'C2:8' }
 hammer:
   tempo: 600
   voices:
@@ -68,9 +68,9 @@ hammer:
 roar:
   tempo: 260
   voices:
-    - { wave: square, volume: 0.34, notes: 'C2:1 E2:1 F2:2 E2:1 D#2:1 D2:1 C#2:1 C2:3' }
-    - { wave: square, volume: 0.2, notes: 'C3:1 D#3:1 F#3:2 F3:1 E3:1 D#3:1 D3:1 C3:3' }
-    - { wave: noise, volume: 0.42, notes: 'C3:1 E3:1 G3:3 E3:2 C3:4' }
+    - { wave: square, volume: 0.51, notes: 'C2:1 E2:1 F2:2 E2:1 D#2:1 D2:1 C#2:1 C2:3' }
+    - { wave: square, volume: 0.3, notes: 'C3:1 D#3:1 F#3:2 F3:1 E3:1 D#3:1 D3:1 C3:3' }
+    - { wave: noise, volume: 0.63, notes: 'C3:1 E3:1 G3:3 E3:2 C3:4' }
 shatter:
   tempo: 720
   voices:
@@ -99,8 +99,8 @@ stone:
 encounter:
   tempo: 600
   voices:
-    - { wave: square, volume: 0.3, notes: 'E4:1 G4:1 A#4:1 E5:1 G4:1 A#4:1 E5:1 G5:4' }
-    - { wave: noise, volume: 0.15, notes: 'C4:4 C5:5' }
+    - { wave: square, volume: 0.4, notes: 'E4:1 G4:1 A#4:1 E5:1 G4:1 A#4:1 E5:1 G5:4' }
+    - { wave: noise, volume: 0.2, notes: 'C4:4 C5:5' }
 hit:
   tempo: 900
   voices:
@@ -109,46 +109,46 @@ hit:
 critical:
   tempo: 700
   voices:
-    - { wave: noise, volume: 0.5, notes: 'C6:1 C5:1 G4:1 C4:3' }
-    - { wave: square, volume: 0.34, notes: 'C6:1 G5:1 C5:1 C4:3' }
+    - { wave: noise, volume: 0.71, notes: 'C6:1 C5:1 G4:1 C4:3' }
+    - { wave: square, volume: 0.48, notes: 'C6:1 G5:1 C5:1 C4:3' }
 hurt:
   tempo: 600
   voices:
-    - { wave: noise, volume: 0.36, notes: 'C4:1 C3:2' }
-    - { wave: square, volume: 0.26, notes: 'A3:1 F3:1 D3:1' }
+    - { wave: noise, volume: 0.68, notes: 'C4:1 C3:2' }
+    - { wave: square, volume: 0.49, notes: 'A3:1 F3:1 D3:1' }
 no-effect:
   tempo: 600
   voices: [{ wave: triangle, volume: 0.45, notes: 'E4:1 -:1 E4:1' }]
 flame:
   tempo: 600
   voices:
-    - { wave: noise, volume: 0.36, notes: 'C4:1 E4:1 G4:1 C5:2 G4:2' }
-    - { wave: square, volume: 0.12, notes: 'C4:1 D#4:1 F#4:1 A4:4' }
+    - { wave: noise, volume: 0.72, notes: 'C4:1 E4:1 G4:1 C5:2 G4:2' }
+    - { wave: square, volume: 0.24, notes: 'C4:1 D#4:1 F#4:1 A4:4' }
 heal:
   tempo: 480
   voices: [{ wave: soft, volume: 0.45, notes: 'C5:1 E5:1 G5:1 C6:3' }]
 curse:
   tempo: 420
-  voices: [{ wave: square, volume: 0.24, notes: 'G4:1 F#4:1 F4:1 E4:1 D#4:3' }]
+  voices: [{ wave: square, volume: 0.4, notes: 'G4:1 F#4:1 F4:1 E4:1 D#4:3' }]
 warning:
   tempo: 420
   voices:
-    - { wave: square, volume: 0.3, notes: 'D4:1 -:1 D4:1 -:1 G#4:4' }
-    - { wave: noise, volume: 0.14, notes: 'C3:8' }
+    - { wave: square, volume: 0.38, notes: 'D4:1 -:1 D4:1 -:1 G#4:4' }
+    - { wave: noise, volume: 0.18, notes: 'C3:8' }
 guard:
   tempo: 600
   voices: [{ wave: triangle, volume: 0.6, notes: 'G3:1 D4:1 G4:2' }]
 foe-falls:
   tempo: 600
   voices:
-    - { wave: noise, volume: 0.32, notes: 'C5:1 G4:1 C4:1 G3:1 C3:2' }
-    - { wave: square, volume: 0.22, notes: 'G4:1 E4:1 C4:1 G3:1 C3:2' }
+    - { wave: noise, volume: 0.54, notes: 'C5:1 G4:1 C4:1 G3:1 C3:2' }
+    - { wave: square, volume: 0.37, notes: 'G4:1 E4:1 C4:1 G3:1 C3:2' }
 hero-falls:
   tempo: 300
-  voices: [{ wave: square, volume: 0.32, notes: 'E4:1 D#4:1 D4:1 C#4:3' }]
+  voices: [{ wave: square, volume: 0.48, notes: 'E4:1 D#4:1 D4:1 C#4:3' }]
 flee:
   tempo: 700
-  voices: [{ wave: noise, volume: 0.3, notes: 'C4:1 -:1 E4:1 -:1 G4:1 -:1 C5:1' }]
+  voices: [{ wave: noise, volume: 0.63, notes: 'C4:1 -:1 E4:1 -:1 G4:1 -:1 C5:1' }]
 victory:
   tempo: 280
   voices:
@@ -235,8 +235,8 @@ word:
 word-back:
   tempo: 420
   voices:
-    - { wave: square, volume: 0.22, notes: 'B5:1 G#5:1 E5:1 B4:2' }
-    - { wave: noise, volume: 0.12, notes: '-:3 C6:1 -:1' }
+    - { wave: square, volume: 0.44, notes: 'B5:1 G#5:1 E5:1 B4:2' }
+    - { wave: noise, volume: 0.24, notes: '-:3 C6:1 -:1' }
 knock:
   tempo: 300
   voices:

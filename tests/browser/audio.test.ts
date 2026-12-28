@@ -4,8 +4,14 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Song } from '../../src/core/music/song';
 import { Speakers } from '../../src/platform/audio/speakers';
 import { Synth } from '../../src/platform/audio/synth';
+import { loudnessOf, RATE, strikeOf } from '../helpers/loudness';
 
-const RATE = 22_050;
+/** How much of every song is listened to, in seconds. */
+const LISTEN = 20;
+/** What plays after the worst day of the story. It is meant to be hardly there. */
+const HUSHED = 'silence';
+/** Sounds that come again and again, and would wear everybody out. */
+const OFTEN = ['cursor', 'speak'];
 
 const tone = (loop: boolean): Song => ({
   loop,
@@ -18,7 +24,7 @@ const tone = (loop: boolean): Song => ({
 
 /** Records what a synthesiser plays, faster than real time. */
 const record = async (seconds: number, play: (synth: Synth) => void): Promise<Float32Array> => {
-  const context = new OfflineAudioContext(1, seconds * RATE, RATE);
+  const context = new OfflineAudioContext(1, Math.ceil(seconds * RATE), RATE);
   const synth = new Synth(context);
   synth.setVolumes(1, 1);
   play(synth);
@@ -64,14 +70,28 @@ describe('Synth', () => {
     expect(loudness(samples, 0, 0.3)).toBe(0);
   });
 
-  it('never distorts, whatever song it plays', async () => {
-    for (const song of [...Object.values(content.songs), ...Object.values(content.sounds)]) {
-      const samples = await record(3, (synth) => {
-        synth.setVolumes(1, 1);
-        synth.playSound({ ...song, seconds: Math.min(3, song.seconds), loop: false });
+  it('plays every song about as loud as the others, and never distorts', { timeout: 120_000 }, async () => {
+    for (const [id, song] of Object.entries(content.songs)) {
+      const samples = await record(LISTEN, (synth) => {
+        synth.playSound({ ...song, seconds: Math.min(LISTEN, song.seconds), loop: false });
       });
-      expect(loudness(samples, 0, 3)).toBeGreaterThan(0.01);
-      expect(loudness(samples, 0, 3)).toBeLessThan(1);
+      expect(loudness(samples, 0, LISTEN), id).toBeLessThan(1);
+      // Sounds are a little louder than music when both stand on 10.
+      const heard = loudnessOf(samples) + 20 * Math.log10(0.3 / 0.4);
+      expect(heard, id).toBeGreaterThan(id === HUSHED ? -25 : -23);
+      expect(heard, id).toBeLessThan(-16);
+    }
+  });
+
+  it('plays every sound loud enough to be heard above the music', async () => {
+    for (const [id, sound] of Object.entries(content.sounds)) {
+      const seconds = sound.seconds + 0.2;
+      const samples = await record(seconds, (synth) => {
+        synth.playSound(sound);
+      });
+      expect(loudness(samples, 0, seconds), id).toBeLessThan(1);
+      expect(strikeOf(samples), id).toBeGreaterThan(OFTEN.includes(id) ? -36 : -28);
+      expect(strikeOf(samples), id).toBeLessThan(-13);
     }
   });
 });

@@ -253,3 +253,5 @@ lullaby:
 ```
 
 A `pattern` is repeated for every chord: `0`, `1` and `2` are its notes, and `3` is the first one an octave higher.
+
+Short effects are in `sounds.yaml`, in the same notation. `audio.test.ts` measures how loud everything is, the way radio stations do, and fails if a song or a sound sticks out. It says how loud it is, and changing `volume` in all voices alike puts it right: 6 decibels are twice the number.
