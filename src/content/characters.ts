@@ -128,4 +128,8 @@ export const CHARACTERS: readonly Character[] = [
   { name: 'Mistress Pettibone', sprite: 'pettibone', about: 'Delivers to the Spire on the first of the month: candles, chalk, ink, and four pounds of fish.' },
   { name: 'Perpetua', sprite: 'perpetua', about: 'Writes the labels, in a very neat hand. Has been asked what she would be without it.' },
   { name: 'Vezarin', sprite: 'vezarin', about: 'A wizard with very good manners. He would only like to know.' },
+  // Under the statue, and behind the coats
+  { name: 'Petra', sprite: 'petra', about: 'A stonemason. Looks after a statue whose name the rain has had.' },
+  { name: 'Una', sprite: 'una', about: 'Was sitting next to a cold hearth. She has been called other things, some of them with a beard.' },
+  { name: 'Robin', sprite: 'robin', about: 'Nine. Is good at dragons, apart from the legs.' },
 ];

@@ -483,13 +483,18 @@ small-room:
   - Tamsin: "He told me that there wasn't anything behind that wall. He always walked past it rather fast."
 
 small-coat:
-  - A small coat, on a low hook. In the collar there's a strip of white tape, for a name.
-  - Somebody has unpicked the name, one stitch after the other, with very small scissors. You can still count the holes. It was five letters.
-  - wait: 700
-  - Tamsin: "He took his own one out first. He told me so. He said that anything else would have been rude."
-  - Wren: "So what's he really called?"
-  - Tamsin: "He doesn't know. That's how it works."
-  - Osric strokes the dust off the shoulders, as he did downstairs.
+  - if: knows-robin
+    then:
+      - The small hook's empty. But somebody has slept in the bed. The blanket's hanging right down on one side.
+      - On the pillow there's a sheet of paper, with a dragon on it. It's got four legs. You can see that he found it hard.
+    else:
+      - A small coat, on a low hook. In the collar there's a strip of white tape, for a name.
+      - Somebody has unpicked the name, one stitch after the other, with very small scissors. You can still count the holes. It was five letters.
+      - wait: 700
+      - Tamsin: "He took his own one out first. He told me so. He said that anything else would have been rude."
+      - Wren: "So what's he really called?"
+      - Tamsin: "He doesn't know. That's how it works."
+      - Osric strokes the dust off the shoulders, as he did downstairs.
 
 spire-chest-seven:
   - A wooden box with a lid. Somebody has painted a dragon on it, a red one, with too many legs. It's laughing.

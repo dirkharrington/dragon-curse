@@ -374,4 +374,15 @@ export const QUESTS: readonly Quest[] = [
     ],
     done: flags('soup-done'),
   },
+  {
+    id: 'stone-name',
+    name: 'A Name in Stone',
+    from: 'Petra',
+    notes: [
+      from('stone-name-asked', 'The First Smith on the pedestal in Aldercrest has lost his name. Petra could carve it again, if she knew it.'),
+      { when: flags('stone-name-asked', 'forge-lit'), text: 'You know the name now. Petra is sitting next to the statue in Aldercrest.' },
+      from('stone-name-done', 'Three letters, and no beard.'),
+    ],
+    done: flags('stone-name-done'),
+  },
 ];

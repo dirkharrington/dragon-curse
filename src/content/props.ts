@@ -19,6 +19,9 @@ export const GALLERY_NUMBERS = ['1', '3', '5', '7', '9', '10', '11', '12', '13',
 /** The bells of the dragonkeepers, from the deepest to the highest. */
 export const KEEPERS_BELLS = ['moor', 'fern', 'salt', 'amber', 'rose'] as const;
 
+/** How many coals the bowls in the First Forge take. */
+export const BOWL_SIZES = [2, 3, 4, 5, 6, 8] as const;
+
 /** The base of a building: solid all over, but for the door in the bottom row. */
 const building = (width: number, height: number, door: number): Pick<Prop, 'width' | 'height' | 'solid'> => ({
   width,
@@ -489,4 +492,28 @@ export const PROPS: readonly PropEntry[] = [
   { ...SOLID, id: 'aurelis-landed', width: 6, height: 3, solid: ['######', '######', '######'] },
   { ...SOLID, id: 'aurelis-bowed', width: 6, height: 3, solid: ['######', '######', '######'] },
   { ...SOLID, id: 'candles-for-it', width: 2, height: 1, solid: ['##'] },
+
+  // The First Forge, and what belongs to it elsewhere
+  { ...SOLID, id: 'iron-door' },
+  { ...OPEN, id: 'iron-door-open' },
+  ...BOWL_SIZES.flatMap((size) => [
+    { ...SOLID, id: `coal-bowl-${size}` },
+    { ...SOLID, id: `coal-bowl-${size}-warm` },
+  ]),
+  { ...SOLID, id: 'great-hearth', width: 5, height: 2, solid: ['#####', '#####'] },
+  { ...SOLID, id: 'great-hearth-lit', width: 5, height: 2, solid: ['#####', '#####'] },
+  { ...SOLID, id: 'first-anvil', width: 3, solid: ['###'] },
+  { ...SOLID, id: 'first-anvil-bright', width: 3, solid: ['###'] },
+  { ...SOLID, id: 'great-bellows', width: 2, solid: ['##'] },
+  { ...HANGING, id: 'hammer-wall', width: 2, solid: ['##'] },
+  { ...SOLID, id: 'quench-trough', width: 2, solid: ['##'] },
+  { ...OPEN, id: 'coal-trail' },
+  { ...SOLID, id: 'coal-heap' },
+  { ...SOLID, id: 'sword-rack', width: 2, solid: ['##'] },
+  { ...SOLID, id: 'door-lamp' },
+  { ...SOLID, id: 'door-lamp-out' },
+  { ...SOLID, id: 'statue-una' },
+  { ...HANGING, id: 'bird-drawing' },
+  { ...SOLID, id: 'coat-heap', width: 2, solid: ['##'] },
+  { ...SOLID, id: 'empty-coat' },
 ];

@@ -487,4 +487,48 @@ export const SECRETS: readonly Secret[] = [
       heard('saw-big-cat', 'Something in the study has no word any more, and does not know where it stops. Its bowl must be standing somewhere.'),
     ],
   },
+  {
+    id: 'ember-doorstep',
+    name: 'The Lamp by the Door',
+    place: 'Aldercrest',
+    about: 'It came with the house. It has never needed any oil.',
+    found: 'ember-doorstep',
+    clues: [
+      rumour('Whoever looks for something all over the world walks past it every morning.'),
+      heard('fenn-fifteen', "Fenn is waiting for somebody to sing on top. By his own front door something is burning, in the middle of the day."),
+    ],
+  },
+  {
+    id: 'first-forge',
+    name: 'The First Forge',
+    place: 'Aldercrest',
+    about: 'Every fire in the kingdom was lit from here. It took somebody a long time to give it back.',
+    found: 'found-first-forge',
+    clues: [
+      rumour('In Aldercrest somebody stands on a pedestal. He has never told anybody what he is standing on.'),
+      heard('fenn-fifteen', 'If you brought Fenn the last five, they could sing it right through to the end. It sounds as if it were about a place.'),
+    ],
+  },
+  {
+    id: 'first-smith',
+    name: 'The First Smith',
+    place: 'The First Forge',
+    about: 'She wanted to see your work. It was good.',
+    found: 'beat-una',
+    clues: [
+      rumour('Somebody gave away everything that was warm, and sat down next to where it had been.'),
+      heard('found-first-forge', 'A hearth with twenty hollows is still cold. Somebody is sitting next to it, with her hands in her sleeves.'),
+    ],
+  },
+  {
+    id: 'nameless',
+    name: 'The One in the Cellar',
+    place: 'The Spire',
+    about: 'Five letters. It had only been waiting for somebody to call it in.',
+    found: 'knows-robin',
+    clues: [
+      rumour('When everybody has gone home, one coat is still standing there.'),
+      heard('saw-an-ending', 'In the cloakroom of the Spire, one rack is not where it used to be. Somebody has gone behind it, and not come back.'),
+    ],
+  },
 ];

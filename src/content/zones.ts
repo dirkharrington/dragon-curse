@@ -375,4 +375,24 @@ export const ZONES: readonly Zone[] = [
       { weight: 1, foes: ['proofreader', 'parenthesis'] },
     ],
   },
+  {
+    id: 'forge-upper',
+    steps: [34, 50],
+    background: 'cold-forge',
+    groups: [
+      { weight: 3, foes: ['offcut', 'offcut', 'offcut'] },
+      { weight: 3, foes: ['old-bellows', 'offcut'] },
+      { weight: 1, foes: ['old-bellows', 'old-bellows'] },
+    ],
+  },
+  {
+    id: 'forge-lower',
+    steps: [34, 50],
+    background: 'cold-forge',
+    groups: [
+      { weight: 3, foes: ['practice-piece', 'offcut'] },
+      { weight: 3, foes: ['old-bellows', 'offcut', 'offcut'] },
+      { weight: 1, foes: ['practice-piece', 'old-bellows'] },
+    ],
+  },
 ];

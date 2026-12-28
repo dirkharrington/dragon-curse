@@ -30,7 +30,7 @@ place:
   - { prop: rug, at: [4, 4] }
   - { prop: desk, at: [7, 5] }
 people:
-  - { id: fenn, sprite: fenn, at: [5, 4], script: fenn }
+  - { id: fenn, sprite: fenn, at: [5, 4], script: fenn, when: '!fenn-twenty' }
 exits:
   - { at: [5, 8], to: [aldercrest, 37, 20, down] }
 spots:

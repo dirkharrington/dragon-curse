@@ -1,0 +1,165 @@
+id: forge-stair
+name: Under the Statue
+music: cold-halls
+ground: |2
+  ))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))
+  ))))))))))))))(((((((())))))))))))))
+  ))))))))))))))(((((((())))))))))))))
+  ))))))))))))))((([[((())))))))))))))
+  ))))))))))))))((([[((())))))))))))))
+  ))))(((((((())((([[((())(((((((())))
+  ))))(((((((())((([[((())(((((((())))
+  ))))(((((((())((([[((())(((((((())))
+  ))))(((((((())((([[((())(((((((())))
+  ))))(((((((())((([[((())(((((((())))
+  ))))(((((((())((([[((())(((((((())))
+  ))))(((((((())((([[((())(((((((())))
+  ))))))))()))))))))()))))))))()))))))
+  ))))))))()))))))))()))))))))()))))))
+  ))))(((((((((((((((((((((((((((())))
+  ))))((((((((((((([[((((((((((((())))
+  ))))((((((((((((([[((((((((((((())))
+  ))))((((((((((((([[((((((((((((())))
+  ))))(((([[[[[[[[[[[[[[[[[[[[(((())))
+  ))))(((([[[[[[[[[[[[[[[[[[[[(((())))
+  ))))((((((((((((([[((((((((((((())))
+  ))))((((((((((((([[((((((((((((())))
+  ))))((((((((((((([[((((((((((((())))
+  ))))))))))))))))))()))))))))))))))))
+  ))))))))))))))))))()))))))))))))))))
+  )))))))))))))(((((((((()))))))))))))
+  )))))))))))))(((((((((()))))))))))))
+  )))))))))))))(((((((((()))))))))))))
+  )))))))))))))(((((((((()))))))))))))
+  )))))))))))))(((((((((()))))))))))))
+  )))))))))))))(((((((((()))))))))))))
+  ))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))
+props: |2
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ......j.....j...........j.....j.....
+  ....................................
+  ....................................
+  .............I........I.............
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  .....I.......I........I.......I.....
+  ....................................
+  ....................................
+  ...............j....................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+  ....................................
+zones:
+  forge-floor: forge-upper
+  forge-grate: forge-upper
+place:
+  - { prop: stairs-up, at: [14, 33] }
+  - { prop: iron-door, at: [18, 32], when: ['!bowl-first', '!forge-lit'] }
+  - { prop: iron-door-open, at: [18, 32], when: bowl-first }
+  - { prop: iron-door-open, at: [18, 32], when: ['!bowl-first', forge-lit] }
+  - { prop: coal-bowl-2, at: [20, 33], when: '!bowl-first' }
+  - { prop: coal-bowl-2-warm, at: [20, 33], when: bowl-first }
+  - { prop: coal-bowl-2, at: [20, 30], when: '!bowl-first' }
+  - { prop: coal-bowl-2-warm, at: [20, 30], when: bowl-first }
+  - { prop: coal-heap, at: [18, 36], when: '!coals-first' }
+  - { prop: iron-door, at: [8, 21], when: ['!bowl-west', '!forge-lit'] }
+  - { prop: iron-door-open, at: [8, 21], when: bowl-west }
+  - { prop: iron-door-open, at: [8, 21], when: ['!bowl-west', forge-lit] }
+  - { prop: coal-bowl-3, at: [6, 22], when: '!bowl-west' }
+  - { prop: coal-bowl-3-warm, at: [6, 22], when: bowl-west }
+  - { prop: coal-bowl-3, at: [10, 19], when: '!bowl-west' }
+  - { prop: coal-bowl-3-warm, at: [10, 19], when: bowl-west }
+  - { prop: coal-heap, at: [6, 14], when: '!coals-west' }
+  - { prop: iron-door, at: [28, 21], when: ['!bowl-east', '!forge-lit'] }
+  - { prop: iron-door-open, at: [28, 21], when: bowl-east }
+  - { prop: iron-door-open, at: [28, 21], when: ['!bowl-east', forge-lit] }
+  - { prop: coal-bowl-4, at: [26, 22], when: '!bowl-east' }
+  - { prop: coal-bowl-4-warm, at: [26, 22], when: bowl-east }
+  - { prop: coal-bowl-4, at: [26, 19], when: '!bowl-east' }
+  - { prop: coal-bowl-4-warm, at: [26, 19], when: bowl-east }
+  - { prop: coal-heap, at: [29, 14], when: '!coals-east' }
+  - { prop: iron-door, at: [18, 21], when: ['!bowl-stair', '!forge-lit'] }
+  - { prop: iron-door-open, at: [18, 21], when: bowl-stair }
+  - { prop: iron-door-open, at: [18, 21], when: ['!bowl-stair', forge-lit] }
+  - { prop: coal-bowl-5, at: [20, 22], when: '!bowl-stair' }
+  - { prop: coal-bowl-5-warm, at: [20, 22], when: bowl-stair }
+  - { prop: coal-bowl-5, at: [20, 19], when: '!bowl-stair' }
+  - { prop: coal-bowl-5-warm, at: [20, 19], when: bowl-stair }
+  - { prop: chest, at: [10, 14], when: '!forge-chest-one' }
+  - { prop: chest-open, at: [10, 14], when: forge-chest-one }
+  - { prop: chest, at: [25, 14], when: '!forge-chest-two' }
+  - { prop: chest-open, at: [25, 14], when: forge-chest-two }
+  - { prop: stairs-down, at: [17, 9] }
+  - { prop: hammer-wall, at: [8, 12] }
+  - { prop: great-bellows, at: [26, 16] }
+  - { prop: quench-trough, at: [14, 38] }
+  - { prop: coal-trail, at: [16, 34], when: '!coals-first' }
+  - { prop: coal-trail, at: [17, 35], when: '!coals-first' }
+exits:
+  - { at: [14, 33], to: [aldercrest, 16, 27, down] }
+  - { at: [17, 9], to: [forge-halls, 16, 32, down] }
+spots:
+  - { id: bowl-first-door, at: [18, 32], on: search, script: iron-door, when: ['!bowl-first', '!forge-lit'] }
+  - { id: bowl-first, at: [20, 33], on: search, script: bowl-first }
+  - { id: bowl-first-far, at: [20, 30], on: search, script: bowl-first }
+  - { id: coals-first, at: [18, 36], on: search, script: coals-first, when: '!coals-first' }
+  - { id: bowl-west-door, at: [8, 21], on: search, script: iron-door, when: ['!bowl-west', '!forge-lit'] }
+  - { id: bowl-west, at: [6, 22], on: search, script: bowl-west }
+  - { id: bowl-west-far, at: [10, 19], on: search, script: bowl-west }
+  - { id: coals-west, at: [6, 14], on: search, script: coals-west, when: '!coals-west' }
+  - { id: bowl-east-door, at: [28, 21], on: search, script: iron-door, when: ['!bowl-east', '!forge-lit'] }
+  - { id: bowl-east, at: [26, 22], on: search, script: bowl-east }
+  - { id: bowl-east-far, at: [26, 19], on: search, script: bowl-east }
+  - { id: coals-east, at: [29, 14], on: search, script: coals-east, when: '!coals-east' }
+  - { id: bowl-stair-door, at: [18, 21], on: search, script: iron-door, when: ['!bowl-stair', '!forge-lit'] }
+  - { id: bowl-stair, at: [20, 22], on: search, script: bowl-stair }
+  - { id: bowl-stair-far, at: [20, 19], on: search, script: bowl-stair }
+  - { id: forge-chest-one, at: [10, 14], on: search, script: forge-chest-one, when: '!forge-chest-one' }
+  - { id: forge-chest-two, at: [25, 14], on: search, script: forge-chest-two, when: '!forge-chest-two' }
+  - { id: hammers-one, at: [8, 12], on: search, script: forge-hammers }
+  - { id: hammers-oneb, at: [9, 12], on: search, script: forge-hammers }
+  - { id: bellows-one, at: [26, 16], on: search, script: cold-bellows }
+  - { id: bellows-oneb, at: [27, 16], on: search, script: cold-bellows }
+  - { id: trough-one, at: [14, 38], on: search, script: cold-trough }
+  - { id: trough-oneb, at: [15, 38], on: search, script: cold-trough }
+  - { id: forge-first-0, at: [14, 35], on: touch, script: forge-first, when: '!saw-forge-stair' }
+  - { id: forge-first-1, at: [15, 34], on: touch, script: forge-first, when: '!saw-forge-stair' }
+  - { id: forge-first-2, at: [15, 33], on: touch, script: forge-first, when: '!saw-forge-stair' }

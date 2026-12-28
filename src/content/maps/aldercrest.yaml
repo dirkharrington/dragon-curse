@@ -111,7 +111,12 @@ place:
   - { prop: fountain, at: [20, 27] }
   - { prop: bunting, at: [19, 19] }
   - { prop: bunting, at: [19, 34] }
-  - { prop: statue, at: [16, 26] }
+  - { prop: statue, at: [16, 26], when: ['!fenn-twenty', '!stone-name-done'] }
+  - { prop: statue, at: [17, 26], when: [fenn-twenty, '!stone-name-done'] }
+  - { prop: statue-una, at: [17, 26], when: stone-name-done }
+  - { prop: stairs-down, at: [16, 26], when: fenn-twenty }
+  - { prop: door-lamp, at: [38, 20], when: '!ember-doorstep' }
+  - { prop: door-lamp-out, at: [38, 20], when: ember-doorstep }
   - { prop: shrine, at: [13, 25] }
   - { prop: bench, at: [25, 26] }
   - { prop: bench, at: [15, 30] }
@@ -122,6 +127,8 @@ people:
   - { id: perrin, sprite: perrin, at: [18, 29], facing: right, script: perrin }
   - { id: wilmot, sprite: wilmot, at: [24, 28], facing: left, script: wilmot }
   - { id: ottoline-outside, sprite: ottoline, at: [26, 30], script: ottoline, when: king-cursed }
+  - { id: petra, sprite: petra, at: [15, 28], facing: up, script: petra, when: king-cursed }
+  - { id: fenn-stairs, sprite: fenn, at: [15, 26], facing: right, script: fenn-stairs, when: [fenn-twenty, '!forge-lit'] }
 exits:
   - { at: [21, 12], to: [great-hall, 10, 18, up] }
   - { at: [5, 19], to: [royal-forge, 6, 7, up] }
@@ -133,7 +140,10 @@ exits:
 spots:
   - { id: town-sign, at: [18, 41], on: search, script: town-sign }
   - { id: aldercrest-shrine, at: [13, 25], on: search, script: shrine }
-  - { id: statue, at: [16, 26], on: search, script: statue }
+  - { id: statue, at: [16, 26], on: search, script: statue, when: '!fenn-twenty' }
+  - { id: under-statue, at: [16, 26], on: touch, script: under-statue, when: fenn-twenty }
+  - { id: statue-moved, at: [17, 26], on: search, script: statue-moved, when: fenn-twenty }
+  - { id: door-lamp, at: [38, 20], on: search, script: door-lamp }
   - { id: fountain, at: [21, 28], on: search, script: fountain }
   - { id: door-weaver, at: [13, 38], on: touch, script: door-weaver }
   - { id: door-baker, at: [29, 38], on: touch, script: door-baker }

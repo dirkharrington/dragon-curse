@@ -1,0 +1,815 @@
+# Under the statue: the First Forge, and whoever is sitting in it.
+#
+# The embers that went down ahead are `hurrying-ember` in the bag. Every iron door has a bowl, and its flag says that
+# there are embers in it. Whatever is said at more than one bowl is written only once, with a name (`&ask-bowl`).
+# A test walks through all of this in every possible order, and nobody ever gets stuck.
+
+under-statue:
+  - warp: [forge-stair, 14, 34, down]
+
+fenn-stairs:
+  - Fenn: "Down there. All twenty. Hop, hop, hop, like children who've been told not to run."
+  - Fenn: "I've dusted that statue every spring, you know. It never once told me that it was a LID."
+  - if: tamsin-joined
+    then:
+      - Tamsin: "Aren't you coming?"
+      - Fenn: "In a moment. I'm... It's rather dark, isn't it? You go. I'll make sure that nobody shuts it."
+
+# The first floor ------------------------------------------------------------------------------------
+
+forge-first:
+  - if: '!saw-forge-stair'
+    then:
+      - set: saw-forge-stair
+      - It's cold down here. Not like a cellar. More like a stove, on the morning after.
+      - Far below you, somebody's humming. Quite a few somebodies.
+      - Osric: "They've gone on ahead. They must have rolled under the doors."
+      - Wren: "And how do WE get under the doors?"
+      - Not all of them have got far. There are three in the corner over there, close together. They don't seem to like it here.
+
+iron-door:
+  - Iron, as thick as an arm, and so cold that it hurts. There isn't a handle. There isn't a keyhole either.
+  - Right at the bottom there's a gap. It's exactly as high as an ember. You aren't.
+
+coals-first:
+  - sound: secret
+  - { give: hurrying-ember, count: 3, once: coals-first }
+  - They hop onto Osric's hand as soon as he puts it down. They're trembling a little, and pulling. They want to go further down.
+  - Three embers, and seventeen on their way.
+
+coals-west:
+  - sound: secret
+  - { give: hurrying-ember, count: 2, once: coals-west }
+  - Two of them, behind a heap of slag. They've been trying to warm it up.
+
+coals-east:
+  - sound: secret
+  - { give: hurrying-ember, count: 2, once: coals-east }
+  - Two more. When they hear the others in the bag, they stop trembling.
+
+bowl-first:
+  - if: forge-lit
+    then: [&warm-bowl "The bowl's empty, and it's warm all the same. So is the door."]
+    else:
+      - if: bowl-first
+        then:
+          - ask: &ask-back The embers are lying in their hollows, humming. As long as they do that, the door's warm, and stands open.
+            options:
+              - label: Take them out
+                then:
+                  - clear: bowl-first
+                  - { give: hurrying-ember, count: 2 }
+                  - &iron-shut { sound: iron }
+                  - &they-come They're back in your hand before you've quite asked. Somewhere iron goes "tock", and is cold again.
+              - &let-them
+                label: Leave them
+                then: [You leave them where they are. They've only just got comfortable.]
+        else:
+          - ask: An iron bowl, on a foot. It's connected to the door. There are two hollows in it, each as large as an ember.
+            options:
+              - label: Put two embers in
+                then:
+                  - take: hurrying-ember
+                    count: 2
+                    then:
+                      - set: bowl-first
+                      - &iron-open { sound: iron }
+                      - &they-sing They roll into the hollows, and begin to hum. The iron ticks. Then the door gets warm, and remembers that it's got hinges.
+                    else:
+                      - &too-few There aren't enough of them in your hand. A bowl like that wants to be full, or it doesn't do anything.
+              - &do-not
+                label: Better not
+                then: [You keep them. It's nice to have warm hands down here.]
+
+bowl-west:
+  - if: forge-lit
+    then: [*warm-bowl]
+    else:
+      - if: bowl-west
+        then:
+          - ask: *ask-back
+            options:
+              - label: Take them out
+                then:
+                  - clear: bowl-west
+                  - { give: hurrying-ember, count: 3 }
+                  - *iron-shut
+                  - *they-come
+              - *let-them
+        else:
+          - ask: &ask-three An iron bowl, on a foot. There are three hollows in it.
+            options:
+              - label: Put three embers in
+                then:
+                  - take: hurrying-ember
+                    count: 3
+                    then:
+                      - set: bowl-west
+                      - *iron-open
+                      - *they-sing
+                    else:
+                      - *too-few
+              - *do-not
+
+bowl-east:
+  - if: forge-lit
+    then: [*warm-bowl]
+    else:
+      - if: bowl-east
+        then:
+          - ask: *ask-back
+            options:
+              - label: Take them out
+                then:
+                  - clear: bowl-east
+                  - { give: hurrying-ember, count: 4 }
+                  - *iron-shut
+                  - *they-come
+              - *let-them
+        else:
+          - ask: &ask-four An iron bowl, on a foot. There are four hollows in it.
+            options:
+              - label: Put four embers in
+                then:
+                  - take: hurrying-ember
+                    count: 4
+                    then:
+                      - set: bowl-east
+                      - *iron-open
+                      - *they-sing
+                    else:
+                      - *too-few
+              - *do-not
+
+bowl-stair:
+  - if: forge-lit
+    then: [*warm-bowl]
+    else:
+      - if: bowl-stair
+        then:
+          - ask: *ask-back
+            options:
+              - label: Take them out
+                then:
+                  - clear: bowl-stair
+                  - { give: hurrying-ember, count: 5 }
+                  - *iron-shut
+                  - *they-come
+              - *let-them
+        else:
+          - ask: &ask-five An iron bowl, on a foot. There are five hollows in it.
+            options:
+              - label: Put five embers in
+                then:
+                  - take: hurrying-ember
+                    count: 5
+                    then:
+                      - set: bowl-stair
+                      - *iron-open
+                      - *they-sing
+                    else:
+                      - *too-few
+              - *do-not
+
+forge-hammers:
+  - Hammers, from the smallest to the largest. One hook is empty. Below it, the wall is worn smooth by somebody's hand.
+
+cold-bellows:
+  - Bellows as large as a cow. They breathe in once, very slowly, while you're looking at them. You wait. They don't breathe out.
+
+warm-bellows:
+  - The bellows are breathing, as calmly as somebody asleep. It's quite infectious.
+
+cold-trough:
+  - Water, as black as ink. The last thing that hissed in here was before there were kings.
+
+forge-chest-one:
+  - sound: chest
+  - { give: old-steel, count: 8, once: forge-chest-one }
+
+forge-chest-two:
+  - sound: chest
+  - set: forge-chest-two
+  - gold: 2600
+
+# The second floor -----------------------------------------------------------------------------------
+
+forge-second:
+  - if: '!saw-forge-halls'
+    then:
+      - set: saw-forge-halls
+      - There are more bowls here. Some of them only stand on one side of their door.
+      - Tamsin: "So whoever goes in has to leave some of them outside. Until they come back."
+      - Wren: "They'll wait?"
+      - The bag hums. It sounds like a yes.
+
+coals-store:
+  - sound: secret
+  - { give: hurrying-ember, once: coals-store }
+  - One, all by itself, on a shelf. It must have climbed up there. It's looking for the way out at the top.
+
+coals-bench:
+  - sound: secret
+  - { give: hurrying-ember, count: 3, once: coals-bench }
+  - Three of them, on a workbench, in a row. They look as if they were waiting for somebody to begin.
+
+coals-swords:
+  - sound: secret
+  - { give: hurrying-ember, count: 4, once: coals-swords }
+  - Four of them, between the swords. They've been looking at themselves in the blades.
+
+bowl-wing:
+  - if: forge-lit
+    then: [*warm-bowl]
+    else:
+      - if: bowl-wing
+        then:
+          - ask: *ask-back
+            options:
+              - label: Take them out
+                then:
+                  - clear: bowl-wing
+                  - { give: hurrying-ember, count: 3 }
+                  - *iron-shut
+                  - *they-come
+              - *let-them
+        else:
+          - ask: *ask-three
+            options:
+              - label: Put three embers in
+                then:
+                  - take: hurrying-ember
+                    count: 3
+                    then:
+                      - set: bowl-wing
+                      - *iron-open
+                      - *they-sing
+                    else:
+                      - *too-few
+              - *do-not
+
+bowl-store:
+  - if: forge-lit
+    then: [*warm-bowl]
+    else:
+      - if: bowl-store
+        then:
+          - ask: *ask-back
+            options:
+              - label: Take them out
+                then:
+                  - clear: bowl-store
+                  - { give: hurrying-ember, count: 2 }
+                  - *iron-shut
+                  - *they-come
+              - *let-them
+        else:
+          - ask: An iron bowl, on a foot. There are two hollows in it.
+            options:
+              - label: Put two embers in
+                then:
+                  - take: hurrying-ember
+                    count: 2
+                    then:
+                      - set: bowl-store
+                      - *iron-open
+                      - *they-sing
+                    else:
+                      - *too-few
+              - *do-not
+
+bowl-bench:
+  - if: forge-lit
+    then: [*warm-bowl]
+    else:
+      - if: bowl-bench
+        then:
+          - ask: *ask-back
+            options:
+              - label: Take them out
+                then:
+                  - clear: bowl-bench
+                  - { give: hurrying-ember, count: 4 }
+                  - *iron-shut
+                  - *they-come
+              - *let-them
+        else:
+          - ask: *ask-four
+            options:
+              - label: Put four embers in
+                then:
+                  - take: hurrying-ember
+                    count: 4
+                    then:
+                      - set: bowl-bench
+                      - *iron-open
+                      - *they-sing
+                    else:
+                      - *too-few
+              - *do-not
+
+bowl-hall:
+  - if: forge-lit
+    then: [*warm-bowl]
+    else:
+      - if: bowl-hall
+        then:
+          - ask: *ask-back
+            options:
+              - label: Take them out
+                then:
+                  - clear: bowl-hall
+                  - { give: hurrying-ember, count: 5 }
+                  - *iron-shut
+                  - *they-come
+              - *let-them
+        else:
+          - ask: *ask-five
+            options:
+              - label: Put five embers in
+                then:
+                  - take: hurrying-ember
+                    count: 5
+                    then:
+                      - set: bowl-hall
+                      - *iron-open
+                      - *they-sing
+                    else:
+                      - *too-few
+              - *do-not
+
+bowl-swords:
+  - if: forge-lit
+    then: [*warm-bowl]
+    else:
+      - if: bowl-swords
+        then:
+          - ask: *ask-back
+            options:
+              - label: Take them out
+                then:
+                  - clear: bowl-swords
+                  - { give: hurrying-ember, count: 6 }
+                  - *iron-shut
+                  - *they-come
+              - *let-them
+        else:
+          - ask: An iron bowl, on a foot. There are six hollows in it.
+            options:
+              - label: Put six embers in
+                then:
+                  - take: hurrying-ember
+                    count: 6
+                    then:
+                      - set: bowl-swords
+                      - *iron-open
+                      - *they-sing
+                    else:
+                      - *too-few
+              - *do-not
+
+bowl-last:
+  - if: forge-lit
+    then: [*warm-bowl]
+    else:
+      - if: bowl-last
+        then:
+          - ask: *ask-back
+            options:
+              - label: Take them out
+                then:
+                  - clear: bowl-last
+                  - { give: hurrying-ember, count: 8 }
+                  - *iron-shut
+                  - *they-come
+              - *let-them
+        else:
+          - ask: An iron bowl, larger than the others. There are eight hollows in it.
+            options:
+              - label: Put eight embers in
+                then:
+                  - take: hurrying-ember
+                    count: 8
+                    then:
+                      - set: bowl-last
+                      - *iron-open
+                      - *they-sing
+                    else:
+                      - *too-few
+              - *do-not
+
+same-swords:
+  - Swords, all of them the same. Somebody has made one, and looked at it, and made it again.
+  - There's a small red mark on every one of them, always somewhere else. It's where she'd have done it differently.
+
+order-book:
+  - 'A slab of slate, covered with scratches. "One pot. One pot, bigger. Hinges, for the widow. ONE COAL, FOR THE COLD."'
+  - 'The last line stands there again and again, twenty times, one below the other. Next to it, where the price goes, there''s nothing.'
+
+forge-chest-three:
+  - sound: chest
+  - { give: sunsteel, count: 5, once: forge-chest-three }
+
+forge-chest-four:
+  - sound: chest
+  - { give: scorched-apron, once: forge-chest-four }
+
+forge-chest-five:
+  - sound: chest
+  - { give: first-attempt, once: forge-chest-five }
+
+forge-chest-six:
+  - sound: chest
+  - { give: heartwood, count: 8, once: forge-chest-six }
+
+# The First Forge ------------------------------------------------------------------------------------
+
+first-forge:
+  - if: '!found-first-forge'
+    then:
+      - set: found-first-forge
+      - look: up 8
+      - wait: 900
+      - The whole of Hearthmere would fit in here, with the green, and the goose.
+      - At the far end there's a hearth as large as a house. It's black. It's so black that you feel sorry for it.
+      - sound: secret
+      - wait: 700
+      - Osric: "Every fire that I ever lit came out of another fire. And that one out of another."
+      - Osric: "I never thought about where one would get to, if one went on asking."
+      - look: hero
+
+forge-shrine:
+  - if: forge-lit
+    then:
+      - A small stone figure. Somebody has made her a hammer, as long as a finger.
+    else:
+      - A small stone figure, and even she's cold. She's got her hands in her sleeves.
+  - sound: shrine
+  - rest: everyone
+  - shrine: here
+  - Your wounds close. If you fall in battle, you will wake up here.
+  - if: forge-lit
+    then:
+      - ask: Tamsin holds her lamp next to it. The flame leans over, towards another light, a long way off. Go with it?
+        options:
+          - label: Stay here
+            then:
+              - The flame sits up straight again.
+          - label: Go with it
+            then:
+              - travel: open
+
+great-hearth:
+  - if: forge-lit
+    then:
+      - Twenty embers, and none of them trembles any more. They're all humming, but not to anybody in particular.
+    else:
+      - A hearth with twenty hollows. Five of them are taken already. Those five couldn't wait.
+      - ask: All the others are looking at you out of the bag. One would think that they were holding their breath.
+        options:
+          - label: Put them in
+            then:
+              - take: hurrying-ember
+                count: 15
+                then:
+                  - music: none
+                  - One after the other they roll into their hollows. Every one of them knows which is its own.
+                  - wait: 900
+                  - Then it's quiet.
+                  - wait: 1500
+                  - sound: ember-song
+                  - wait: 3600
+                  - They sing it, from the beginning. When they get to the end, they don't stop. They go on.
+                  - sound: flame
+                  - flash: 900
+                  - shake: 600
+                  - set: forge-lit
+                  - music: first-forge
+                  - wait: 1200
+                  - It isn't loud. It only takes a deep breath, that fire, and then it's there, as if it had never been anywhere else.
+                  - Everywhere above you, iron goes "tock". All the doors are open.
+                  - wait: 900
+                  - Next to the hearth something cracks. It's dust. There's somebody underneath.
+                else:
+                  - It isn't enough. Some of the hollows are left over, and you can see that they're going to stay cold like that.
+                  - Somebody must still be sitting up there, in a corner or in a bowl, and wondering where everybody is.
+          - label: Not yet
+            then:
+              - The bag lets out its breath. It sounds disappointed.
+
+first-anvil:
+  - if: beat-una
+    then:
+      - The First Anvil. It's worn down in the middle, like a step. There's a new dent in it, and that one's yours.
+    else:
+      - An anvil as large as a table for six. It's worn down in the middle, like a step.
+      - Rowan puts his hand on it. He takes it away again rather quickly, as one does in somebody else's kitchen.
+
+una:
+  - if: '!forge-lit'
+    then:
+      - An old woman of stone, on a block next to the hearth, with her hands in her sleeves. The dust on her is as thick as a thumb.
+      - wait: 900
+      - Somebody: "Close the door, love. There's a draught."
+      - wait: 900
+      - Wren: "...Osric. Did you say that?"
+      - Osric didn't say that.
+    else:
+      - if: '!met-una'
+        then:
+          - look: up 2
+          - The old woman takes one hand out of her sleeve, and holds it towards the fire. Then the other one.
+          - wait: 1200
+          - Una: "That's better."
+          - Una: "All twenty. I counted. I counted them out, and I've just counted them in again."
+          - Osric: "Ma'am... how long have you been sitting here?"
+          - Una: "Since it went out. What have you got up there now? Still kings?"
+          - Tamsin: "You're the First Smith."
+          - Una: "I'm Una. I was the first one who STAYED. It gave me a fire, just like that, that dragon. So I thought, somebody'd better keep it in."
+          - wait: 700
+          - Una: "Then somebody came to the door who was cold. So I gave her a coal. Well, and then the next one came."
+          - Wren: "Twenty times."
+          - Una: "It was a hard winter. And when I turned round again, it was dark in here."
+          - Osric: "You could have asked for one of them back."
+          - Una looks at him as if he'd suggested stealing it.
+          - Una: "You don't ask for it back."
+          - wait: 1500
+          - Nobody says anything for a while. The fire does the talking.
+          - set: met-una
+          - if: '!stone-name-done'
+            then:
+              - Tamsin: "There's a statue of you, up there. It's got a beard."
+              - Una: "It's got a WHAT?"
+          - Then she sees the sword.
+          - Una: "That's mine. I made that one on a Tuesday. Give it here."
+          - She runs her thumb along it, very slowly, and stops three times.
+          - Una: "Mended. Mended again. And here somebody's breathed on it, and I know who THAT was. Who did the mending?"
+          - Rowan doesn't say anything. He's looking at his boots.
+          - Una: "I see. One of those."
+      - if: '!beat-una'
+        then:
+          - Una: "One can't tell by looking. One's got to hit something with it."
+          - She takes a hammer off the wall. It's the largest one. She doesn't even look at it while she does it.
+          - Una: "Don't make a face like that. I've been sitting down for nine hundred years. It'll do me good."
+          - ask: "Well? Show me your work."
+            by: Una
+            options:
+              - label: Show her
+                then:
+                  - battle: [una]
+                    background: first-forge
+                    music: una
+                  - set: beat-una
+                  - rest: everyone
+                  - music: none
+                  - Una: "Good. That's good, that is. The left edge is a bit proud. So are you. Leave it."
+                  - wait: 900
+                  - Una: "Now take hold of the other end."
+                  - She puts the sword on the anvil. You'd think that something like that would take a whole night.
+                  - sound: hammer
+                  - wait: 900
+                  - sound: hammer
+                  - wait: 900
+                  - sound: hammer
+                  - flash: 700
+                  - wait: 1200
+                  - reforge: [dawnbrand-whole, dawnbrand-awake]
+                  - Three blows. There always was something in it that was asleep. Now it's sitting up, and looking round.
+                  - Una scratches something into the tang, where nobody's ever going to see it. UNA, it says. She moves over a little.
+                  - Una: "There's room next to it. We both did it."
+                  - wait: 900
+                  - Rowan takes the smallest hammer. He writes it very small.
+                  - Una: "Bigger."
+                  - sound: hammer
+                  - wait: 900
+                  - Una: "And now the rest of you. I've had time to think about what I'd make next."
+                  - It turns out that she's been thinking about it for nine hundred years, and that it takes her until supper.
+                  - give: winter-wren
+                  - Una: "For the one who's listening. It's named after a bird. That's the smallest there is, and you can hear it right across a wood."
+                  - give: unas-walking-stick
+                  - Una: "I won't be needing that. I've got you people to fetch things for me now."
+                  - give: first-spark
+                  - Una: "And that jumped out on the very first evening. I caught it in a cup. It's never once sat still. You'll get on."
+                  - music: first-forge
+              - label: In a moment
+                then:
+                  - Una: "I've got time. You can tell, can't you?"
+        else:
+          - if: stone-name-done
+            then:
+              - if: '!una-saw-statue'
+                then:
+                  - Una: "I went up last night and had a look at it. They've spelt it right."
+                  - Una: "The hammer's too small."
+                  - set: una-saw-statue
+                else:
+                  - Una: "A girl came down this morning who was cold. I gave her a coal. Now don't look like that. This time she's bringing it BACK."
+            else:
+              - Una: "A beard. Nine hundred years, and all of them went past it, and not ONE of them asked."
+          - ask: "Shall we put something on the anvil?"
+            by: Una
+            options:
+              - label: Put something on it
+                then:
+                  - forge: open
+              - label: Not today
+                then:
+                  - Una: "It isn't going to go out."
+
+fenn-forge:
+  - if: '!met-una'
+    then:
+      - Fenn: "I saw it from the top! It came up the stairs, the light, one step after the other! I didn't stop to think, I just..."
+      - Fenn: "Is that woman over there MOVING?"
+    else:
+      - if: '!fenn-sat-down'
+        then:
+          - Fenn: "I've brought the chair. I thought, now I've got one, and up there I always sat with my back to the door."
+          - Fenn: "I collected them for thirty years so that they shouldn't be cold. And they only wanted to be somewhere where OTHER people are cold."
+          - He sits down. Nobody has ever sat down so carefully.
+          - set: fenn-sat-down
+        else:
+          - Fenn: "Ssh. The low one's just coming in."
+          - He has left the door of his shop open. He mentions it three times. He's very proud of it.
+
+# The stonemason beside the statue -------------------------------------------------------------------
+
+petra:
+  - if: stone-name-done
+    then:
+      - Petra: "Somebody came by yesterday evening. An old woman, with soot on her. She stood here for an hour."
+      - Petra: "Then she said that the hammer was too small, and patted it on the foot. I've got a good mind to leave the sooty bit on."
+    else:
+      - if: '!stone-name-asked'
+        then:
+          - Petra: "Don't lean on him, please. He's older than the castle."
+          - Petra: "There was a name on it once. I can still feel it with my thumb. Three letters, or four. The rain's had the rest."
+          - Petra: "I could carve it again. That's a morning's work. I'd only have to know what it was."
+          - set: stone-name-asked
+      - if: forge-lit
+        then:
+          - ask: She's holding the chisel, and looking at an empty place.
+            options:
+              - label: '"Una"'
+                then:
+                  - Rowan: "Una."
+                  - Petra puts her thumb on the stone. She closes her eyes.
+                  - Petra: "U... N... That fits. That FITS!"
+                  - wait: 900
+                  - Petra: "But that's a woman. Then what's the BEARD doing there?"
+                  - Nobody knows what the beard is doing there.
+                  - Petra: "Would you stand back a bit?"
+                  - sound: hammer
+                  - wait: 700
+                  - sound: hammer
+                  - wait: 700
+                  - sound: shatter
+                  - flash: 400
+                  - set: stone-name-done
+                  - It comes off all in one piece. Under it there's a chin, and it looks as if it had been waiting for this.
+                  - Petra: "Nine hundred years! I've WASHED that beard!"
+                  - Petra: "Here. My teacher gave it to me, and he had it from his. You find out what's straight with it. I think you can do that by yourselves, but it's nice to be sure."
+                  - give: plumb-line
+              - label: (say nothing)
+                then:
+                  - Petra: "I'll wait. That's most of it, with stone."
+        else:
+          - Petra: "I've asked at the castle. They gave me eleven names. They were all kings."
+
+statue-moved:
+  - if: stone-name-done
+    then:
+      - '"UNA. THE FIRST SMITH." She''s got a chin, and a hammer that''s too small for her.'
+    else:
+      - The statue has taken one step to the side. It's still looking straight ahead, as if nothing had happened.
+      - if: forge-lit
+        then:
+          - '"THE FIRST SMITH." Under it there''s an empty place, and a stonemason is looking at it.'
+
+# Behind the coats -----------------------------------------------------------------------------------
+
+cellar-stairs:
+  - warp: [spire-cellar, 12, 19, up]
+
+coats-moved:
+  - if: found-cellar
+    then:
+      - A coat rack that has been pushed aside. The coats on it are still swinging. They've been doing that for some time.
+    else:
+      - Coats. This rack isn't where it was. Behind it there are stairs, and they go down.
+      - Tamsin: "The Spire hasn't got a cellar."
+      - wait: 700
+      - Tamsin: "He always said that it hadn't got a cellar. He said it without being asked."
+      - set: found-cellar
+
+cellar-first:
+  - if: '!saw-cellar'
+    then:
+      - set: saw-cellar
+      - More coats. There aren't any labels on these. Nobody has brushed them, either.
+      - It's very quiet. It's as quiet as when somebody's standing behind a curtain.
+
+cellar-coats:
+  - Coats, without labels. When you turn away, one of them always seems to have moved up.
+
+cellar-heap:
+  - They've been thrown on a heap, one on top of the other, as children do who have been told to go to bed.
+
+bird-drawing:
+  - if: knows-robin
+    then:
+      - A bird, in red chalk. Somebody has written something underneath it, just now, in large letters. The N is the wrong way round.
+    else:
+      - A bird, in red chalk, pinned up at the height of a child. It's small and brown and round, and it's got a red front.
+      - Wren: "It's got everything, apart from feet. He must have run out of brown."
+      - It's hanging where one would write one's name, if one could write.
+
+empty-coat:
+  - if: '!met-nameless'
+    then:
+      - Somebody has left a coat standing in the middle of the room. A coat hangs, or it lies. This one's standing.
+      - You walk round it. There isn't anybody in it.
+      - wait: 900
+      - Somebody: "Close the door, close the door, they don't like draughts!"
+      - Osric: "Fenn?"
+      - Tamsin: "No. That's only what Fenn SAYS."
+      - Somebody: "Stop dreaming and come here, lad. I've a job for you."
+      - It even coughs in the same place as Brannoc.
+      - Wren: "Stop that."
+      - Somebody: "Stop that."
+      - It says it exactly as she did. It isn't mocking her. It's trying it on.
+      - wait: 900
+      - Tamsin: "It hasn't got any words of its own. So it takes what's been left lying about."
+      - Osric: "Who are you?"
+      - Somebody: "Who are you?"
+      - wait: 1200
+      - Somebody: "Who are you?"
+      - The second time it sounded as if it really wanted to know.
+      - set: met-nameless
+  - ask: The coat is shivering, although it's quite warm down here. It has turned up its collar. It takes a step towards you.
+    options:
+      - label: Draw your sword
+        then:
+          - battle: [nameless]
+            background: coats
+            music: nameless
+          - set: beat-nameless
+          - music: small-coat
+          - wait: 900
+          - There are coats lying everywhere. It had put on every one of them over the last.
+          - Under the smallest one somebody's sitting. He's about as big as Pip, and you can see the wall through him.
+          - Osric goes down on his knees. It takes him a moment. He holds out his hand, and leaves it there.
+          - wait: 1200
+          - Somebody: "Don't be afraid. I'm afraid as well."
+          - Wren: "...That was me. I said that to Alder's dog. When I was SIX."
+          - Tamsin is looking at the wall, at a drawing. She has put her hand over her mouth.
+          - Tamsin: "The first name that he ever took out was his own. He was nine. I always asked where the names went. I never asked where HE went."
+      - label: One moment
+        then:
+          - Somebody: "One moment."
+          - warp: [spire-cellar, 12, 16, up]
+
+robin:
+  - He's looking at you, one after the other. He's waiting, just as the dragon did.
+  - ask: Five letters. Somebody unpicked them, with very small scissors. You can still count the holes.
+    options:
+      - label: Say his name
+        then:
+          - spell: ROBIN
+            notes: [note-a, note-g, note-f, note-g, note-d]
+            hints:
+              - Children draw what they're called, long before they can write it.
+              - "It's small and brown, and it's got a red front. In winter, when all the others go south, it stays."
+              - "Wren whistles, very quietly, as one does to a bird. \"Hello, red one,\" she says. \"It begins like RED, and it isn't red.\""
+          - wait: 900
+          - Rowan: "Robin."
+          - wait: 1800
+          - Robin: "Robin."
+          - That one's his own. You can hear it. It fits him everywhere.
+          - sound: secret
+          - flash: 700
+          - set: named-robin
+          - wait: 1200
+          - He looks at his hands, on both sides. You can't see the wall any more.
+          - Robin: "Did you see a dragon? A REAL one?"
+          - Rowan nods.
+          - Robin: "How many legs has it got?"
+          - Rowan: "Four."
+          - He thinks about that for a while.
+          - Robin: "I've drawn six. It's faster like that."
+          - wait: 900
+          - Robin: "Is he still up there? The old one?"
+          - Tamsin: "...He was. He's looking for something."
+          - Robin: "He always puts things away too WELL."
+          - He gets up, and puts on the small coat. It's his size.
+          - Robin: "You can have that. I know it by heart now."
+          - give: name-tape
+          - Robin: "I'm going to bed. It's been made. I looked."
+          - He goes up the stairs, with one hand on the wall, as one does in the dark when one knows the way.
+          - set: knows-robin
+          - music: spire
+          - wait: 900
+          - Osric is still kneeling there. He says that he's looking for a button.
+      - label: Not yet
+        then:
+          - He nods. He's good at waiting.

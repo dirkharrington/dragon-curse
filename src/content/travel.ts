@@ -53,4 +53,5 @@ export const TRAVEL: readonly TravelPlace[] = [
   passed('spire-moor', 'The Moor', SPIRE, [26, 23], 'Heather, a swept path, and somebody with a cart who asks whether you are real.', since('saw-moor')),
   passed('spire-three', 'The Long Table', SPIRE, [29, 38], 'Halfway up the Spire. Somebody dusts it.', since('saw-long-table')),
   passed('spire-five', 'The Study', SPIRE, [39, 7], 'All the way up, next to a purple door. There is a cushion.', since('saw-last-door')),
+  passed('forge-fire', 'The First Forge', VALE, [8, 22], 'Under a statue in Aldercrest. It is warm there again.', since('forge-lit')),
 ];

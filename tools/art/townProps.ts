@@ -128,24 +128,6 @@ const bunting = (): Canvas => {
   return canvas.outline('ink');
 };
 
-/** Somebody on a pedestal who has been looking at the sea for a long time. */
-const statue = (): Canvas => {
-  const rock: Ramp = ['stone0', 'stone1', 'stone2', 'stone3', 'stone4'];
-  return sculpt(28, 52, [
-    { ramp: rock, balls: limb([14, 34, 0, 6.4], [14, 24, 0, 5.6], [14, 18, 0, 4]), rough: 0.1 },
-    { ramp: rock, balls: [{ x: 14, y: 11, z: 3, r: 4.4 }], rough: 0.08 },
-    { ramp: rock, balls: limb([10, 20, 4, 2.4], [9, 27, 6, 2.2], [14, 30, 7, 2]), rough: 0.08 },
-    { ramp: rock, balls: limb([18, 20, 4, 2.4], [20, 27, 6, 2.2], [15, 30, 7, 2]), rough: 0.08 },
-    { ramp: ['stone1', 'stone3', 'stone4'], balls: limb([14, 28, 10, 1.4], [14, 40, 10, 1]) },
-    { ramp: rock, balls: limb([11, 29, 9, 1], [18, 29, 9, 1]) },
-  ])
-    .box(5, 40, 18, 11, 'stone2', 'stone0')
-    .rect(5, 40, 18, 2, 'stone4')
-    .rect(8, 45, 12, 1, 'stone1')
-    .rect(9, 47, 10, 1, 'stone1')
-    .outline('ink');
-};
-
 const hedge = (): Canvas => {
   const balls: Ball[] = Array.from({ length: 14 }, (_, index) => ({
     x: 2 + (index % 5) * 3,
@@ -187,7 +169,6 @@ export function buildTownProps(): Record<string, Canvas> {
     'town-house-red': house({ width: 80, height: 108, wall: 60, floors: 2, walls: 'plaster', roof: RED, door: 40, windows: [16, 64], chimney: 18 }),
     fountain: fountain(),
     bunting: bunting(),
-    statue: statue(),
     hedge: hedge(),
     'flower-tub': flowerTub(),
     bench: bench(),

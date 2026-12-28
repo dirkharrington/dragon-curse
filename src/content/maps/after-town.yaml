@@ -97,7 +97,10 @@ place:
   - { prop: fountain, at: [20, 20] }
   - { prop: bunting, at: [19, 12] }
   - { prop: bunting, at: [19, 27] }
-  - { prop: statue, at: [16, 19] }
+  - { prop: statue, at: [16, 19], when: ['!fenn-twenty', '!stone-name-done'] }
+  - { prop: statue, at: [17, 19], when: [fenn-twenty, '!stone-name-done'] }
+  - { prop: statue-una, at: [17, 19], when: stone-name-done }
+  - { prop: stairs-down, at: [16, 19], when: fenn-twenty }
   - { prop: bench, at: [25, 19] }
   - { prop: bench, at: [15, 23] }
 people:
@@ -117,10 +120,12 @@ people:
   - { id: after-halla, sprite: halla, at: [24, 32], facing: left, script: after-halla }
   - { id: after-juno, sprite: juno, at: [18, 28], facing: right, script: after-juno }
   - { id: after-samira, sprite: samira, at: [27, 22], facing: left, script: after-samira }
+  - { id: after-petra, sprite: petra, at: [15, 20], facing: up, script: after-petra }
 exits:
   - { at: [21, 5], to: [after-hall, 10, 18, up] }
   - { at: [21, 38], to: [after-home, 19, 24, up] }
 spots:
+  - { id: after-stairs, at: [16, 19], on: touch, script: after-stairs, when: fenn-twenty }
   - { id: after-door-0, at: [5, 12], on: touch, script: after-door }
   - { id: after-door-1, at: [6, 22], on: touch, script: after-door }
   - { id: after-door-2, at: [5, 31], on: touch, script: after-door }

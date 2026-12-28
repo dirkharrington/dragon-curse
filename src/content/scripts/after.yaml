@@ -1,6 +1,16 @@
 # The day after, in the great hall, in Aldercrest and in Hearthmere. Everybody has two things to say, one for each way
 # in which it can end. Nothing is given away here, and nothing is set: the whole day is undone after the credits.
 
+after-stairs:
+  - It's warm, all the way up to the second step. Somebody's hammering down there, and somebody else is talking. It sounds like Fenn.
+
+after-petra:
+  - if: now-name
+    then:
+      - Petra: "They want a dragon now, in stone, as large as it is. I've told them that it can come by and sit for me. It said yes. I think that was a yes."
+    else:
+      - Petra: "They've asked me for a stone, and for what to put on it. I said that I'd leave it smooth. Whoever finds out can come and tell me. I know how that goes."
+
 after-door:
   - Nobody's in. They're all out in the street.
 
@@ -128,11 +138,20 @@ after-dorrit:
       - Dorrit: "They're sleeping again, dear. Not well. But they're sleeping. I go round at night and tuck in the ones who are too big for it."
 
 after-fenn:
-  - if: now-name
+  - if: [fenn-twenty, now-name]
+    then:
+      - Fenn: "They're all down there, and I'm up here, because somebody's got to tell them. It flew over, and they SANG. Every one of them. You could hear it through the stone."
+      - Fenn: "I'm not crying. It's the draught. I like draughts."
+  - if: [fenn-twenty, '!now-name']
+    then:
+      - Fenn: "It's warm down there, all the way up to the second step. People are going down with cups, and sitting for a bit. Nobody says much."
+      - Fenn: "There's one place in the song where they wait now. They never used to. I think they know."
+  - if: [now-name, '!fenn-twenty']
     then:
       - Fenn: "They've stopped. In the middle of a bar, all of them, and they looked UP. Do you know what a dragon sings while it's flying? It sings the part on TOP."
       - Fenn: "I had to go outside. I'm not crying. It's the draught."
-    else:
+  - if: ['!now-name', '!fenn-twenty']
+    then:
       - Fenn: "They only sing at night now, and very low. There's always the same place where they wait. I've stopped hoping that nobody's going to come in there."
       - Fenn: "So I do it myself. I've got a terrible voice. They don't mind."
 

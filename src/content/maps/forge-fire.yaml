@@ -1,0 +1,122 @@
+id: forge-fire
+name: The First Forge
+music: cold-halls
+later:
+  - { music: first-forge, when: forge-lit }
+ground: |2
+  ))))))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))))))
+  )))))(((((((((((((((((((((((((((((()))))
+  )))))(((((((((((((((((((((((((((((()))))
+  )))))(((((((((((((((((((((((((((((()))))
+  )))))(((((((((((((((((((((((((((((()))))
+  )))))(((((((((((((([[(((((((((((((()))))
+  )))))(((((((((((((([[(((((((((((((()))))
+  )))))(((((((((((((([[(((((((((((((()))))
+  )))))(((((((((((((([[(((((((((((((()))))
+  )))))(((([[[[[[[[[[[[[[[[[[[[[[(((()))))
+  )))))(((([[[[[[[[[[[[[[[[[[[[[[(((()))))
+  )))))(((((((((((((([[(((((((((((((()))))
+  )))))(((((((((((((([[(((((((((((((()))))
+  )))))(((((((((((((([[(((((((((((((()))))
+  )))))(((((((((((((([[(((((((((((((()))))
+  )))))(((((((((((((([[(((((((((((((()))))
+  )))))(((((((((((((([[(((((((((((((()))))
+  )))))))))))))))))(([[(()))))))))))))))))
+  )))))))))))))))))(([[(()))))))))))))))))
+  )))))))))))))))))(([[(()))))))))))))))))
+  )))))))))))))))))(([[(()))))))))))))))))
+  )))))))))))))))))(([[(()))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))))))
+props: |2
+  ........................................
+  ........................................
+  ........................................
+  ........................................
+  ........................................
+  ........................................
+  ........................................
+  ......j.......j..........j.......j......
+  ........................................
+  ........................................
+  ........................................
+  ........................................
+  ........I...............................
+  ........................................
+  ...............................I........
+  ........................................
+  ........................................
+  ........................................
+  ........................................
+  ..............I..........I..............
+  ........................................
+  ........................................
+  ........................................
+  ........................................
+  ........................................
+  ........................................
+  ........................................
+  ........................................
+  ........................................
+  ........................................
+  ........................................
+place:
+  - { prop: stairs-up, at: [19, 28] }
+  - { prop: great-hearth, at: [17, 8], when: '!forge-lit' }
+  - { prop: great-hearth-lit, at: [17, 8], when: forge-lit }
+  - { prop: first-anvil, at: [12, 13], when: '!beat-una' }
+  - { prop: first-anvil-bright, at: [12, 13], when: beat-una }
+  - { prop: great-bellows, at: [13, 9] }
+  - { prop: hammer-wall, at: [8, 7] }
+  - { prop: hammer-wall, at: [29, 7] }
+  - { prop: quench-trough, at: [25, 13] }
+  - { prop: sword-rack, at: [31, 10] }
+  - { prop: shrine, at: [8, 21] }
+  - { prop: coal-trail, at: [19, 24], when: '!forge-lit' }
+  - { prop: coal-trail, at: [20, 20], when: '!forge-lit' }
+  - { prop: coal-trail, at: [19, 14], when: '!forge-lit' }
+  - { prop: spire-chair, at: [29, 20], when: forge-lit }
+  - { prop: chest, at: [33, 21], when: '!forge-chest-six' }
+  - { prop: chest-open, at: [33, 21], when: forge-chest-six }
+people:
+  - { id: una-dusty, sprite: una-dusty, at: [24, 10], script: una, when: '!forge-lit' }
+  - { id: una, sprite: una, at: [24, 10], script: una, when: forge-lit }
+  - { id: fenn-forge, sprite: fenn, at: [27, 19], facing: left, script: fenn-forge, when: forge-lit }
+exits:
+  - { at: [19, 28], to: [forge-halls, 22, 22, down] }
+spots:
+  - { id: great-hearth-0, at: [17, 9], on: search, script: great-hearth }
+  - { id: great-hearth-1, at: [18, 9], on: search, script: great-hearth }
+  - { id: great-hearth-2, at: [19, 9], on: search, script: great-hearth }
+  - { id: great-hearth-3, at: [20, 9], on: search, script: great-hearth }
+  - { id: great-hearth-4, at: [21, 9], on: search, script: great-hearth }
+  - { id: first-anvil-0, at: [12, 13], on: search, script: first-anvil }
+  - { id: first-anvil-1, at: [13, 13], on: search, script: first-anvil }
+  - { id: first-anvil-2, at: [14, 13], on: search, script: first-anvil }
+  - { id: bellows-three, at: [13, 9], on: search, script: cold-bellows, when: '!forge-lit' }
+  - { id: bellows-threeb, at: [14, 9], on: search, script: cold-bellows, when: '!forge-lit' }
+  - { id: bellows-warm, at: [13, 9], on: search, script: warm-bellows, when: forge-lit }
+  - { id: bellows-warmb, at: [14, 9], on: search, script: warm-bellows, when: forge-lit }
+  - { id: hammers-three-0, at: [8, 7], on: search, script: forge-hammers }
+  - { id: hammers-three-1, at: [9, 7], on: search, script: forge-hammers }
+  - { id: hammers-three-2, at: [29, 7], on: search, script: forge-hammers }
+  - { id: hammers-three-3, at: [30, 7], on: search, script: forge-hammers }
+  - { id: trough-three, at: [25, 13], on: search, script: cold-trough }
+  - { id: trough-threeb, at: [26, 13], on: search, script: cold-trough }
+  - { id: swords-three, at: [31, 10], on: search, script: same-swords }
+  - { id: swords-threeb, at: [32, 10], on: search, script: same-swords }
+  - { id: forge-shrine, at: [8, 21], on: search, script: forge-shrine }
+  - { id: first-forge-0, at: [17, 24], on: touch, script: first-forge, when: '!found-first-forge' }
+  - { id: first-forge-1, at: [18, 24], on: touch, script: first-forge, when: '!found-first-forge' }
+  - { id: first-forge-2, at: [19, 24], on: touch, script: first-forge, when: '!found-first-forge' }
+  - { id: first-forge-3, at: [20, 24], on: touch, script: first-forge, when: '!found-first-forge' }
+  - { id: first-forge-4, at: [21, 24], on: touch, script: first-forge, when: '!found-first-forge' }
+  - { id: first-forge-5, at: [22, 24], on: touch, script: first-forge, when: '!found-first-forge' }
+  - { id: forge-chest-six, at: [33, 21], on: search, script: forge-chest-six, when: '!forge-chest-six' }

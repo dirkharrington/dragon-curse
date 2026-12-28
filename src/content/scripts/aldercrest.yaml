@@ -277,10 +277,45 @@ fenn:
                   - Fenn: "Ssh. The low one has just come in again."
                   - Fenn: "They both stop at the same place, every time. I think that they're waiting for a third."
             else:
-              - Fenn: "I've got a chair now. I sit on it with my back to the door, and if anybody comes in, I don't notice. It's a dreadful way to run a shop."
+              - if: '!fenn-twenty'
+                then:
+                  - take: lost-ember
+                    count: 5
+                    then:
+                      - Fenn doesn't get up. He's only looking at the bag.
+                      - Fenn: "Don't say it. I know. Don't say it. ...Say it."
+                      - Rowan: "Twenty."
+                      - He lays the last five on the last five cushions. It takes him a long time. His hands aren't quite steady.
+                      - music: none
+                      - wait: 1200
+                      - All the others have stopped. It's as quiet as before the first word of a speech.
+                      - sound: ember-song
+                      - wait: 3600
+                      - Then they sing it, right through, and there's somebody on top. It's got a beginning. It's got an END.
+                      - Fenn: "That's not a song about coals. That's a song for WORKING. You can hear where the hammer goes."
+                      - wait: 900
+                      - Then one of them rolls off its cushion.
+                      - Fenn: "No. No, no, no. Careful! You'll..."
+                      - It drops onto the floor, hops twice, and rolls to the door. The next one follows it, and the next. Then all twenty of them are sitting in front of the door, and waiting, as cats do.
+                      - wait: 1200
+                      - Fenn: "Thirty years. For thirty years I've been telling people to close that door."
+                      - He gets up. He opens it, as wide as it will go.
+                      - sound: door
+                      - wait: 700
+                      - set: fenn-twenty
+                      - music: capital
+                      - Somebody shouts outside. It's about small fires, and about a statue.
+                      - Fenn: "Well, go AFTER them! ...Wait! Take the poker. I've never hit anybody with it. I've POINTED."
+                      - give: fenns-poker
+                    else:
+                      - Fenn: "I've got a chair now. I sit on it with my back to the door, and if anybody comes in, I don't notice. It's a dreadful way to run a shop."
+                      - Fenn: "Somebody ought to be singing on top. I keep thinking that I can hear it. It always seems to be coming from OUTSIDE."
 
 ember-cases:
-  - if: fenn-five
+  - if: fenn-twenty
+    then:
+      - Twenty cushions, and in every one of them there's a small round hollow. They're still warm.
+  - if: [fenn-five, '!fenn-twenty']
     then:
       - if: fenn-ten
         then:
@@ -291,8 +326,31 @@ ember-cases:
               - Ten embers glow on velvet and hum in two voices. Ten cushions are waiting.
         else:
           - Five embers glow on velvet and hum to themselves. Fifteen cushions are waiting.
-    else:
+  - if: '!fenn-five'
+    then:
       - Twenty velvet cushions, and not one ember. Each cushion has a name on it. Most of the names are his own guesses.
+
+# The last ember of all, where he walks past it every morning. He only stops looking once he has got a chair.
+door-lamp:
+  - if: ember-doorstep
+    then:
+      - The lantern beside Fenn's door. It isn't burning any more. He hasn't noticed yet.
+    else:
+      - A lantern beside the door. It's burning, in the middle of the day.
+      - if: '!fenn-fifteen'
+        then:
+          - Somebody knocks on the window from inside. It's Fenn. He's shaking his head. One doesn't touch other people's lamps.
+        else:
+          - '"It came with the house," Fenn always says. "It''s never needed any oil."'
+          - wait: 900
+          - Wren: "It's never needed any OIL?"
+          - Osric looks in at the window. Fenn is sitting on his chair, with his back to the door.
+          - You open the little glass door. There isn't a wick in it.
+          - sound: secret
+          - { give: lost-ember, once: ember-doorstep }
+          - Tamsin: "Thirty years. He's hung his HAT on it."
+          - Osric: "We needn't tell him where it was."
+          - Wren: "Oh, we're telling him."
 
 ember-notes:
   - '"One behind a smithy? One in a cold place? Heat hides where nobody expects it. NOT IN VOLCANOES. Have checked. Have scars."'

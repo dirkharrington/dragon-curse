@@ -1,0 +1,180 @@
+id: forge-halls
+name: The Cold Halls
+music: cold-halls
+ground: |2
+  ))))))))))))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))((((((((((((()))
+  )))((((())(((((())))))))))))))((((((((((((()))
+  )))((((())(((((())))))))))))))((((((((((((()))
+  )))((((())(((((())))))))))))))((([[[[[[[((()))
+  )))((((())(((((())))))))))))))((([[[[[[[((()))
+  )))((((())(((((())))))))))))))((([[[[[[[((()))
+  )))((((())(((((())))))))))))))((((((((((((()))
+  )))((((())(((((())))))))))))))((((((((((((()))
+  )))((((())(((((())))))))))))))((((((((((((()))
+  )))))())))))()))))))))))))))))))))))()))))))))
+  )))))())))))())))))(((((((()))))))))()))))))))
+  )))((((((((((((()))(((((((()))((((((((((((()))
+  )))((((((((((((()))((([[((()))((((((((((((()))
+  )))((((((((((((()))((([[((()))((((((((((((()))
+  )))((((((((((((()))((([[((()))((((((((((((()))
+  )))((((((((((((()))((([[((()))((((((((((((()))
+  )))((((((((((((()))((([[((()))((((((((((((()))
+  )))((((((((((((()))((([[((()))((((((((((((()))
+  )))((((((((((((()))((([[((()))((((((((((((()))
+  )))))))))))))()))))))))())))))))()))))))))))))
+  )))))))))))))()))))))))())))))))()))))))))))))
+  ))))))))))))(((((((((((((((((((((())))))))))))
+  ))))))))))))(((((((((([[(((((((((())))))))))))
+  ))))))))))))(((((((((([[(((((((((())))))))))))
+  ))))))))))))(((((((((([[(((((((((())))))))))))
+  ))))))))))))([[[[[[[[[[[[[[[[[[[[())))))))))))
+  ))))))))))))([[[[[[[[[[[[[[[[[[[[())))))))))))
+  ))))))))))))(((((((((([[(((((((((())))))))))))
+  ))))))))))))(((((((((([[(((((((((())))))))))))
+  ))))))))))))(((((((((([[(((((((((())))))))))))
+  ))))))))))))))))))))))))))))))))))))))))))))))
+  ))))))))))))))))))))))))))))))))))))))))))))))
+props: |2
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ....................j....j....................
+  .........j.......................j.......j....
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ....................I....I....................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  .................j..........j.................
+  ..............................................
+  ..............................................
+  ..................I........I..................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..............................................
+  ..................I........I..................
+  ..............................................
+  ..............................................
+  ..............................................
+zones:
+  forge-floor: forge-lower
+  forge-grate: forge-lower
+place:
+  - { prop: stairs-up, at: [15, 31] }
+  - { prop: iron-door, at: [13, 30], when: ['!bowl-wing', '!forge-lit'] }
+  - { prop: iron-door-open, at: [13, 30], when: bowl-wing }
+  - { prop: iron-door-open, at: [13, 30], when: ['!bowl-wing', forge-lit] }
+  - { prop: coal-bowl-3, at: [12, 31], when: '!bowl-wing' }
+  - { prop: coal-bowl-3-warm, at: [12, 31], when: bowl-wing }
+  - { prop: iron-door, at: [5, 20], when: ['!bowl-store', '!forge-lit'] }
+  - { prop: iron-door-open, at: [5, 20], when: bowl-store }
+  - { prop: iron-door-open, at: [5, 20], when: ['!bowl-store', forge-lit] }
+  - { prop: coal-bowl-2, at: [3, 21], when: '!bowl-store' }
+  - { prop: coal-bowl-2-warm, at: [3, 21], when: bowl-store }
+  - { prop: coal-heap, at: [4, 12], when: '!coals-store' }
+  - { prop: chest, at: [7, 12], when: '!forge-chest-three' }
+  - { prop: chest-open, at: [7, 12], when: forge-chest-three }
+  - { prop: iron-door, at: [12, 20], when: ['!bowl-bench', '!forge-lit'] }
+  - { prop: iron-door-open, at: [12, 20], when: bowl-bench }
+  - { prop: iron-door-open, at: [12, 20], when: ['!bowl-bench', forge-lit] }
+  - { prop: coal-bowl-4, at: [14, 21], when: '!bowl-bench' }
+  - { prop: coal-bowl-4-warm, at: [14, 21], when: bowl-bench }
+  - { prop: coal-heap, at: [14, 12], when: '!coals-bench' }
+  - { prop: iron-door, at: [32, 30], when: ['!bowl-hall', '!forge-lit'] }
+  - { prop: iron-door-open, at: [32, 30], when: bowl-hall }
+  - { prop: iron-door-open, at: [32, 30], when: ['!bowl-hall', forge-lit] }
+  - { prop: coal-bowl-5, at: [30, 31], when: '!bowl-hall' }
+  - { prop: coal-bowl-5-warm, at: [30, 31], when: bowl-hall }
+  - { prop: iron-door, at: [36, 20], when: ['!bowl-swords', '!forge-lit'] }
+  - { prop: iron-door-open, at: [36, 20], when: bowl-swords }
+  - { prop: iron-door-open, at: [36, 20], when: ['!bowl-swords', forge-lit] }
+  - { prop: coal-bowl-6, at: [38, 21], when: '!bowl-swords' }
+  - { prop: coal-bowl-6-warm, at: [38, 21], when: bowl-swords }
+  - { prop: coal-heap, at: [41, 11], when: '!coals-swords' }
+  - { prop: chest, at: [31, 11], when: '!forge-chest-four' }
+  - { prop: chest-open, at: [31, 11], when: forge-chest-four }
+  - { prop: chest, at: [42, 24], when: '!forge-chest-five' }
+  - { prop: chest-open, at: [42, 24], when: forge-chest-five }
+  - { prop: iron-door, at: [23, 30], when: ['!bowl-last', '!forge-lit'] }
+  - { prop: iron-door-open, at: [23, 30], when: bowl-last }
+  - { prop: iron-door-open, at: [23, 30], when: ['!bowl-last', forge-lit] }
+  - { prop: coal-bowl-8, at: [25, 31], when: '!bowl-last' }
+  - { prop: coal-bowl-8-warm, at: [25, 31], when: bowl-last }
+  - { prop: coal-bowl-8, at: [25, 28], when: '!bowl-last' }
+  - { prop: coal-bowl-8-warm, at: [25, 28], when: bowl-last }
+  - { prop: stairs-down, at: [22, 20] }
+  - { prop: sword-rack, at: [34, 11] }
+  - { prop: sword-rack, at: [37, 11] }
+  - { prop: hammer-wall, at: [12, 10] }
+  - { prop: great-bellows, at: [4, 26] }
+  - { prop: quench-trough, at: [10, 26] }
+  - { prop: desk, at: [38, 27] }
+exits:
+  - { at: [15, 31], to: [forge-stair, 17, 11, down] }
+  - { at: [22, 20], to: [forge-fire, 20, 26, up] }
+spots:
+  - { id: bowl-wing-door, at: [13, 30], on: search, script: iron-door, when: ['!bowl-wing', '!forge-lit'] }
+  - { id: bowl-wing, at: [12, 31], on: search, script: bowl-wing }
+  - { id: bowl-store-door, at: [5, 20], on: search, script: iron-door, when: ['!bowl-store', '!forge-lit'] }
+  - { id: bowl-store, at: [3, 21], on: search, script: bowl-store }
+  - { id: coals-store, at: [4, 12], on: search, script: coals-store, when: '!coals-store' }
+  - { id: forge-chest-three, at: [7, 12], on: search, script: forge-chest-three, when: '!forge-chest-three' }
+  - { id: bowl-bench-door, at: [12, 20], on: search, script: iron-door, when: ['!bowl-bench', '!forge-lit'] }
+  - { id: bowl-bench, at: [14, 21], on: search, script: bowl-bench }
+  - { id: coals-bench, at: [14, 12], on: search, script: coals-bench, when: '!coals-bench' }
+  - { id: bowl-hall-door, at: [32, 30], on: search, script: iron-door, when: ['!bowl-hall', '!forge-lit'] }
+  - { id: bowl-hall, at: [30, 31], on: search, script: bowl-hall }
+  - { id: bowl-swords-door, at: [36, 20], on: search, script: iron-door, when: ['!bowl-swords', '!forge-lit'] }
+  - { id: bowl-swords, at: [38, 21], on: search, script: bowl-swords }
+  - { id: coals-swords, at: [41, 11], on: search, script: coals-swords, when: '!coals-swords' }
+  - { id: forge-chest-four, at: [31, 11], on: search, script: forge-chest-four, when: '!forge-chest-four' }
+  - { id: forge-chest-five, at: [42, 24], on: search, script: forge-chest-five, when: '!forge-chest-five' }
+  - { id: bowl-last-door, at: [23, 30], on: search, script: iron-door, when: ['!bowl-last', '!forge-lit'] }
+  - { id: bowl-last, at: [25, 31], on: search, script: bowl-last }
+  - { id: bowl-last-far, at: [25, 28], on: search, script: bowl-last }
+  - { id: forge-second-0, at: [15, 33], on: touch, script: forge-second, when: '!saw-forge-halls' }
+  - { id: forge-second-1, at: [16, 32], on: touch, script: forge-second, when: '!saw-forge-halls' }
+  - { id: forge-second-2, at: [16, 31], on: touch, script: forge-second, when: '!saw-forge-halls' }
+  - { id: swords-one, at: [34, 11], on: search, script: same-swords }
+  - { id: swords-oneb, at: [35, 11], on: search, script: same-swords }
+  - { id: swords-two, at: [37, 11], on: search, script: same-swords }
+  - { id: swords-twob, at: [38, 11], on: search, script: same-swords }
+  - { id: hammers-two, at: [12, 10], on: search, script: forge-hammers }
+  - { id: hammers-twob, at: [13, 10], on: search, script: forge-hammers }
+  - { id: bellows-two, at: [4, 26], on: search, script: cold-bellows }
+  - { id: bellows-twob, at: [5, 26], on: search, script: cold-bellows }
+  - { id: trough-two, at: [10, 26], on: search, script: cold-trough }
+  - { id: trough-twob, at: [11, 26], on: search, script: cold-trough }
+  - { id: order-book, at: [38, 27], on: search, script: order-book }
+  - { id: order-bookb, at: [39, 27], on: search, script: order-book }

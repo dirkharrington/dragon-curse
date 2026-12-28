@@ -167,12 +167,27 @@ summit:
                   - wait: 1500
                   - He's looking for it. You can see that he's looking in the right place, and that there isn't anything there.
                   - Vezarin: "How odd. I always meant to look that up."
-                  - Osric: "Never mind. We'll go down first. Give me your arm. There are a lot of steps, and somebody has polished them."
+                  - if: knows-robin
+                    then:
+                      - Rowan: "Robin."
+                      - wait: 1800
+                      - He stands quite still, as one does when somebody has lit a lamp.
+                      - Vezarin: "...Would you say that again?"
+                      - Rowan: "Robin."
+                      - Vezarin: "Yes. That is it. I used to be called in to supper by that."
+                      - wait: 900
+                      - Osric: "Then come along, Robin. There's supper. Give me your arm. There are a lot of steps, and somebody has polished them."
+                    else:
+                      - Osric: "Never mind. We'll go down first. Give me your arm. There are a lot of steps, and somebody has polished them."
                   - Osric gives him his arm, as he does with everybody. On the top step the cat's sitting. It goes along.
                   - set: vezarin-gone
                   - wait: 1500
                   - After a while Osric comes back by himself.
-                  - Osric: "He's sitting at the table, next to the captain. They've laid a place for him. Perpetua's looking for his label."
+                  - if: knows-robin
+                    then:
+                      - Osric: "He's sitting at the table, next to the captain. He's asked for a second plate, a small one. He says that he isn't by himself."
+                    else:
+                      - Osric: "He's sitting at the table, next to the captain. They've laid a place for him. Perpetua's looking for his label."
                   - wait: 900
                   - Aurelis has lain down flat on the stones. It's looking at Rowan. Then it's looking at its own back. Then it's looking at Rowan.
                   - Wren: "Oh, no."
@@ -259,11 +274,22 @@ summit:
                       - He has climbed onto the parapet. He's leaning right over. He has quite forgotten that you're there.
                       - Tamsin: "The edge. Sir. The EDGE."
                       - Vezarin: "One moment. I have very nearly..."
-                      - wait: 1800
-                      - set: vezarin-gone
-                      - Then there's only the parapet.
-                      - wait: 1200
-                      - Osric goes over to it, and looks. He takes out his list. He holds the pencil over it for a while. He doesn't know what to write.
+                      - if: knows-robin
+                        then:
+                          - Rowan: "ROBIN!"
+                          - wait: 1800
+                          - He turns round, as one does when one is called in to supper.
+                          - Then he looks down, and sees where he's standing. He climbs back, very slowly, the wrong way round, as children come down from a wall.
+                          - Vezarin: "I only wanted to know."
+                          - Osric: "Yes. I know."
+                          - He sits down next to the dragon, and puts his hand on its nose. It's still warm. He leaves it there.
+                          - Later the captain comes up the stairs with a coat, and puts it round his shoulders. It hasn't got a label.
+                        else:
+                          - wait: 1800
+                          - set: vezarin-gone
+                          - Then there's only the parapet.
+                          - wait: 1200
+                          - Osric goes over to it, and looks. He takes out his list. He holds the pencil over it for a while. He doesn't know what to write.
                       - You stay until it's dark. Nobody wants to be the first to go.
                       - wait: 1200
                       - It's three weeks to Aldercrest, on foot. Brannoc carries his anvil. After four days he lets Rowan take the other end.
