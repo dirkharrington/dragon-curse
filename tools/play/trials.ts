@@ -1,4 +1,5 @@
 import type { Formation } from '../../src/core/battle/battle';
+import { MAX_LEVEL } from '../../src/core/party/hero';
 import type { Content } from '../../src/core/state/state';
 import { lookup } from '../../src/core/state/lookup';
 import { outlook, type Outlook, type Trial } from './balance';
@@ -7,6 +8,8 @@ import { outlook, type Outlook, type Trial } from './balance';
 export const TARGETS = {
   /** A boss, for a party that is as strong as it should be by then. */
   boss: { least: 0.6, most: 0.85 },
+  /** The same for the hardest fight of the game, which is one for the highest level. */
+  hardest: { least: 0.45, most: 0.65 },
   /** How much less often the boss is beaten by a party that did not prepare. */
   gearIsWorth: 0.2,
   /** A boss, for a party that is `extraLevels` stronger than that. */
@@ -74,6 +77,14 @@ const ON_THE_MOOR = {
   wren: { weapon: 'quiet-longbow', armour: 'winter-greatcoat', shield: 'scale-shield' },
   osric: { weapon: 'night-watch-staff', armour: 'keepers-felt', shield: 'scale-shield' },
   tamsin: { weapon: 'candle-snuffer', armour: 'winter-greatcoat', shield: 'scale-shield' },
+} as const;
+
+/** What no gold can buy: from the First Smith, and out of the chests around her. */
+const FROM_THE_FIRST_FORGE = {
+  rowan: { weapon: 'dawnbrand-awake', armour: 'scorched-apron', shield: 'first-attempt', charm: 'duty-whistle' },
+  wren: { weapon: 'winter-wren', armour: 'parade-plate', shield: 'guards-tower-shield', charm: 'plumb-line' },
+  osric: { weapon: 'unas-walking-stick', armour: 'winter-greatcoat', shield: 'serving-lid', charm: 'leave-of-absence' },
+  tamsin: { weapon: 'first-spark', armour: 'winter-greatcoat', shield: 'serving-lid', charm: 'keepers-badge' },
 } as const;
 
 /** What is in the bag of somebody who has seen the last door. */
@@ -209,6 +220,25 @@ export const BOSS_TRIALS: readonly BossTrial[] = [
       { what: 'the dragon', changes: { isAlone: true } },
     ],
   },
+  {
+    id: 'una',
+    ready: {
+      level: 52,
+      party: {
+        ...ON_THE_MOOR,
+        rowan: { ...ON_THE_MOOR.rowan, armour: 'scorched-apron' },
+        osric: { ...ON_THE_MOOR.osric, shield: 'first-attempt' },
+      },
+      forged: 3,
+      bag: FOR_THE_LAST_DOOR,
+    },
+    without: [{ what: 'upgrades', changes: { forged: 0 } }],
+  },
+  {
+    id: 'nameless',
+    ready: { level: 60, party: FROM_THE_FIRST_FORGE, forged: 3, bag: { 'great-potion': 9, 'waking-salts': 4, salve: 3, 'mana-tonic': 3 } },
+    without: [{ what: 'upgrades', changes: { forged: 0 } }],
+  },
 ];
 
 /** What everyone still wears on the first day in the north. */
@@ -323,6 +353,10 @@ export const ZONE_TRIALS: readonly { readonly id: string; readonly ready: Trial 
     id,
     ready: { level: 37 + part, party: IN_THE_NORTH, forged: 3, bag: {} },
   })),
+  ...['forge-upper', 'forge-lower'].map((id) => ({
+    id,
+    ready: { level: 50, party: ON_THE_MOOR, forged: 3, bag: {} },
+  })),
   ...['moor', 'spire-lower', 'spire-upper'].map((id, part) => ({
     id,
     ready: { level: 44 + 2 * part, party: IN_THE_MOUNTAIN, forged: 3, bag: {} },
@@ -334,7 +368,8 @@ export interface BossOutlook extends Omit<BossTrial, 'without'> {
   readonly asPlanned: Outlook;
   /** How it goes without each of the things that a party should have done. */
   readonly unprepared: readonly { readonly what: string; readonly outlook: Outlook }[];
-  readonly stronger: Outlook;
+  /** How it goes some levels later, or null if there are none. */
+  readonly stronger: Outlook | null;
 }
 
 /** How the fights against one group of wild creatures go. */
@@ -386,7 +421,7 @@ export function weigh(
         ready,
         asPlanned: go({}),
         unprepared: without.map(({ what, changes }) => ({ what, outlook: go(changes) })),
-        stronger: go({ level: ready.level + TARGETS.extraLevels }),
+        stronger: ready.level >= MAX_LEVEL ? null : go({ level: ready.level + TARGETS.extraLevels }),
       };
     }),
     wild: zones.flatMap(({ id, ready }) => {
@@ -408,7 +443,7 @@ export const percent = (share: number): string => `${Math.round(share * 100)}%`;
 export function complaints({ bosses, wild }: Balance): readonly string[] {
   const problems: string[] = [];
   for (const { id, asPlanned, unprepared, stronger } of bosses) {
-    const { least, most } = TARGETS.boss;
+    const { least, most } = stronger === null ? TARGETS.hardest : TARGETS.boss;
     if (asPlanned.won < least || asPlanned.won > most) {
       problems.push(`${id}: won ${percent(asPlanned.won)}, not ${percent(least)} to ${percent(most)}`);
     }
@@ -417,7 +452,7 @@ export function complaints({ bosses, wild }: Balance): readonly string[] {
         problems.push(`${id}: ${what} makes too little difference (${percent(seen.won)} without)`);
       }
     }
-    if (stronger.won < TARGETS.strong) {
+    if (stronger !== null && stronger.won < TARGETS.strong) {
       problems.push(`${id}: a strong party still wins only ${percent(stronger.won)}`);
     }
   }

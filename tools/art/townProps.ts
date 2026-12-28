@@ -1,7 +1,7 @@
 import { Canvas, noise } from './canvas';
 import { house } from './house';
 import { RAMPS, type Colour, type Ramp } from './palette';
-import { limb, sculpt, type Ball } from './sculpt';
+import { sculpt, type Ball } from './sculpt';
 
 const RED: Ramp = ['fire0', 'fire1', 'fire1', 'fire2'];
 const BLUE: Ramp = ['sky0', 'sky1', 'sky1', 'sky2'];

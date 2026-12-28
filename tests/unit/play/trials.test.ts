@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Enemy } from '../../../src/core/battle/battle';
+import { MAX_LEVEL } from '../../../src/core/party/hero';
 import { balancePage } from '../../../tools/docs/balance';
 import { outlook, type Outlook } from '../../../tools/play/balance';
-import { complaints, weigh, type Balance } from '../../../tools/play/trials';
+import { BOSS_TRIALS, complaints, weigh, type Balance, type BossTrial } from '../../../tools/play/trials';
 import { buildContent } from '../../../tools/content/build';
 import { makeContent } from '../../helpers/world';
 
@@ -203,5 +204,18 @@ describe('the report', () => {
       'wood, wolf + wolf: won only 50%',
       'wood, wolf + wolf: a victory costs 90% of all health',
     ]);
+  });
+
+  it('asks less of the hardest fight, which nobody can be too strong for', () => {
+    const seen = (won: number): Outlook => ({ won, hurt: 0, rounds: 5 });
+    const hardest = { id: 'ogre', ready: { ...ready, level: MAX_LEVEL }, stronger: null, unprepared: [] };
+    const at = (won: number): readonly string[] => complaints({ bosses: [{ ...hardest, asPlanned: seen(won) }], wild: [] });
+    expect(at(0.5)).toEqual([]);
+    expect(at(0.7)).toEqual(['ogre: won 70%, not 45% to 65%']);
+
+    const [rat] = BOSS_TRIALS as readonly [BossTrial];
+    const { bosses } = weigh(content, { boss: 1, wild: 1 }, { bosses: [{ ...rat, ready: { ...rat.ready, level: MAX_LEVEL } }], zones: [] });
+    expect(bosses[0]?.stronger).toBeNull();
+    expect(balancePage(content, { bosses, wild: [] }, [])).toMatch(/\| Gnawbrand \| 60 \|.*\| - \|/);
   });
 });

@@ -973,9 +973,9 @@ const GEARS: readonly Gear[] = [
     ...GEAR,
     id: 'name-tape',
     name: 'Name Tape',
-    description: 'White tape with five letters on it, sewn by somebody who was nine. One of them is the wrong way round.',
+    description: 'Five letters, sewn by somebody who was nine. One of them is the wrong way round.',
     slot: 'charm',
-    bonus: { attack: 14, defence: 16, wisdom: 14, maxMp: 24 },
+    bonus: { attack: 18, defence: 20, wisdom: 18 },
     price: null,
   },
   {

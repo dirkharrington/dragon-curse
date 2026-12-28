@@ -105,9 +105,9 @@ describe('the content of the game', () => {
   it('has a loop for every song and an end for every sound', () => {
     expect(Object.values(content.songs).every(({ loop }) => loop)).toBe(true);
     expect(Object.values(content.sounds).every(({ loop }) => !loop)).toBe(true);
-    // Only the dragon takes its time.
+    // Only the dragon takes its time, and twenty embers that sing right to the end.
     const long = Object.entries(content.sounds).filter(([, { seconds }]) => seconds >= 3);
-    expect(long.map(([id]) => id).sort()).toEqual(['dragon-line', 'dragon-line-right']);
+    expect(long.map(([id]) => id).sort()).toEqual(['dragon-line', 'dragon-line-right', 'ember-song']);
   });
 });
 
@@ -383,11 +383,11 @@ describe('the enemies', () => {
 
   it('stay below the message, even in the air', () => {
     const { floor, ceiling, flight } = THEME.battle;
-    const flyers = Object.values(content.enemies).filter(({ phases }) =>
-      phases?.list.some(({ high }) => high !== undefined),
+    const flyers = Object.values(content.enemies).flatMap(({ id, phases }) =>
+      (phases?.list ?? []).filter(({ high }) => high !== undefined).map(({ picture = id }) => picture),
     );
-    expect(flyers.length).toBeGreaterThan(0);
-    for (const { id } of flyers) {
+    expect(new Set(flyers).size).toBeGreaterThan(1);
+    for (const id of flyers) {
       const [low, high] = [id, `${id}-high`].map((name) => sprites[`enemy/${name}`]?.height ?? Infinity);
       const feet = Math.max(floor, ceiling + (low as number));
       expect(feet - flight - (high as number), id).toBeGreaterThanOrEqual(ceiling);

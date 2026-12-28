@@ -129,21 +129,22 @@ export function findRuleProblems(
     moves.forEach(({ skillId }) => {
       use(where, 'skills', skillId);
     });
-    enemy.phases?.list.forEach(({ background, picture, nears, begins }) => {
+    enemy.phases?.list.forEach(({ background, picture, high, nears, begins }) => {
       if (picture !== undefined && !art.enemyPictures.has(picture)) {
         report(where, `turns into "${picture}", which nobody has painted`);
+      }
+      const inTheAir = `${picture ?? enemy.id}-high`;
+      if (high !== undefined && !art.enemyPictures.has(inTheAir)) {
+        report(where, `has no picture "${inTheAir}" for when it is in the air`);
       }
       checkBackground(where, background);
       checkText(where, nears + begins);
     });
-    const { plates, riddles, phases, thief, yields = '' } = enemy;
+    const { plates, riddles, thief, yields = '' } = enemy;
     checkText(where, yields);
     if (thief !== undefined) {
       const said = Object.values(thief.words).map(({ nears, goes }) => nears + goes);
       checkText(where, thief.returns + said.join(''));
-    }
-    if (phases?.list.some(({ high }) => high !== undefined) === true && !art.enemyPictures.has(`${enemy.id}-high`)) {
-      report(where, 'has no picture for when it is in the air');
     }
     // A hero who loses three turns has to have had the chance to do something about it.
     moves.forEach(({ skillId }) => {

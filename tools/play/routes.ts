@@ -1,3 +1,4 @@
+import { MAX_LEVEL } from '../../src/core/party/hero';
 import type { Robot } from './robot';
 
 /** One thing to do on the way through the game. */
@@ -35,6 +36,20 @@ const forgeWith = (smith: string): readonly Stop[] =>
 
 /** The day after the last fight: a word with the king, a walk home, and back to work. */
 export const DAY_AFTER: readonly Stop[] = visit('after-ilse', 'after-hobb', 'after-nettie', 'after-joss', 'after-work');
+
+/**
+ * The embers have gone down ahead, and lie in heaps. Three of them in a bowl open a door, and
+ * come out again on its other side, or have to stay behind. There is no way with fewer stops.
+ */
+const THROUGH_THE_FIRST_FORGE: readonly Stop[] = visit(
+  ...['coals-first', 'bowl-first', 'bowl-first-far'],
+  ...['bowl-west', 'coals-west', 'forge-chest-one', 'bowl-west'],
+  ...['bowl-east', 'coals-east', 'forge-chest-two', 'bowl-east'],
+  ...['bowl-stair', 'bowl-stair-far', 'bowl-wing', 'bowl-store', 'coals-store', 'forge-chest-three', 'bowl-store'],
+  ...['bowl-bench', 'coals-bench', 'bowl-bench', 'bowl-wing'],
+  ...['bowl-hall', 'forge-chest-five', 'bowl-swords', 'coals-swords', 'forge-chest-four', 'bowl-swords', 'bowl-hall'],
+  ...['bowl-last', 'bowl-last-far', 'great-hearth-0'],
+);
 
 /** Every way through the game that has to work. */
 export const ROUTES: readonly Route[] = [
@@ -346,11 +361,29 @@ export const ROUTES: readonly Route[] = [
       { travel: 'spire-moor' },
       ...visit('pettibone'),
       ...forgeWith('brannoc-moor'),
+      // The last ember, and where all twenty of them go
+      { travel: 'aldercrest' },
+      ...visit('petra', 'door-lamp', 'fenn', 'fenn-stairs', 'under-statue'),
+      ...THROUGH_THE_FIRST_FORGE,
+      ...visit('una', 'forge-chest-six', 'fenn-forge', 'una', 'una'),
+      { travel: 'aldercrest' },
+      ...visit('petra'),
+      { travel: 'forge-fire' },
+      ...visit('una', 'una'),
       { travel: 'spire-five' },
       ...visit('last-door-0', 'summit-0'),
       ...DAY_AFTER,
       // And once more, without saying anything
       { visit: 'summit-0', answer: 'Say nothing' },
+      ...DAY_AFTER,
+      // Down to the cellar, for what waits there. It is no fight for anybody who is in a hurry.
+      { train: MAX_LEVEL, on: 'forge-halls' },
+      { travel: 'spire-moor' },
+      ...visit('pettibone'),
+      ...forgeWith('brannoc-moor'),
+      ...visit('coats-moved-0', 'cellar-stairs', 'bird-drawing', 'empty-coat', 'robin-faint'),
+      { travel: 'spire-five' },
+      ...visit('summit-0'),
       ...DAY_AFTER,
     ],
   },

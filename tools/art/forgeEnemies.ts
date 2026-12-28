@@ -4,7 +4,6 @@ import { limb, sculpt, type Part } from './sculpt';
 
 const STEEL: Ramp = ['ink', 'stone0', 'stone1', 'stone2', 'stone3', 'stone4'];
 const IRON: Ramp = ['ink', 'dusk', 'stone0', 'stone1', 'stone2'];
-const LEATHER: Ramp = ['ink', 'bark0', 'bark1', 'bark2', 'bark3'];
 const SKIN: Ramp = ['bark1', 'skin0', 'skin1', 'skin2', 'skin2'];
 
 /** What fell off the anvil in nine hundred years. It has pulled itself together. */
@@ -187,12 +186,12 @@ const asScholar = (): Canvas =>
   });
 
 /** A coat of feathers. It came from a man who said that he could fly. Now it can. */
-const asFeathers = (isUp: boolean): Canvas =>
-  hollow(['ink', 'dusk', 'stone0', 'stone1', 'stone2'], 13, (canvas) => {
+const asFeathers = (isUp: boolean): Canvas => {
+  const canvas = hollow(['ink', 'dusk', 'stone0', 'stone1', 'stone2'], 13, (canvas) => {
     for (const side of [-1, 1]) {
       for (let at = 0; at < 7; at += 1) {
         const from = [60 + side * (26 + at * 1.5), 40 + at * 3] as const;
-        const to = [60 + side * (isUp ? 58 - at * 2.5 : 46 - at * 2), isUp ? 12 + at * 14 : 78 + at * 5] as const;
+        const to = [60 + side * (isUp ? 58 - at * 2.5 : 46 - at * 2), isUp ? 12 + at * 10 : 78 + at * 5] as const;
         canvas.polygon([[from[0], from[1] - 3], [to[0], to[1]], [from[0], from[1] + 5]], at % 2 === 0 ? 'stone0' : 'stone1').line(Math.round(from[0]), from[1], Math.round(to[0]), to[1], 'stone3');
       }
     }
@@ -200,6 +199,14 @@ const asFeathers = (isUp: boolean): Canvas =>
     canvas.polygon([[52, 22], [68, 22], [60, 34]], 'fire3').line(52, 22, 60, 33, 'fire4');
     return eyes(canvas, 'fire4');
   });
+  // In the air it pulls up its hem, by two rows of feathers.
+  const [waist, hem] = [78, 94];
+  return isUp
+    ? new Canvas(canvas.width, canvas.height - hem + waist)
+        .draw(canvas.cut(0, 0, canvas.width, waist), 0, 0)
+        .draw(canvas.cut(0, hem, canvas.width, canvas.height - hem), 0, waist)
+    : canvas;
+};
 
 /** The small coat. It does not reach down to the ground, and there is nothing under it. */
 const asItself = (): Canvas => {

@@ -1,14 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { perform } from '../../src/core/engine';
-import { meets } from '../../src/core/state/conditions';
 import { lookup } from '../../src/core/state/lookup';
-import { isFree, type GameState } from '../../src/core/state/state';
+import type { GameState } from '../../src/core/state/state';
 import type { Position, WorldMap } from '../../src/core/world/map';
-import { stepFrom, type Direction, type Point } from '../../src/core/world/direction';
-import type { GameContent } from '../../src/content/types';
 import { buildContent } from '../../tools/content/build';
-import { nearestErrand } from '../../tools/play/way';
+import { explore, type Ground } from '../helpers/explore';
 import { makeState } from '../helpers/world';
 
 const content = buildContent();
@@ -58,9 +54,17 @@ const waysFrom = ({ exits, spots, actors }: WorldMap): readonly Position[] => [
     .flatMap((line) => (line.op === 'warp' ? [line.to] : [])),
 ];
 
+/** Whether a map is only a room of a floor. Whoever comes out of it went in there from that floor, words and all. */
+const isRoomOf = (floor: string, map: WorldMap): boolean =>
+  waysFrom(map).every(({ mapId }) => mapId === floor || mapId === map.id) &&
+  !content.travel.some(({ to }) => to.mapId === map.id);
+
 /** Every way onto a floor: up or down the stairs, and by shrine, which is also where somebody wakes up after a defeat. */
 const entrancesOf = (floor: string): readonly Position[] =>
-  [...Object.values(content.maps).flatMap(waysFrom), ...content.travel.map(({ to }) => to)]
+  [
+    ...Object.values(content.maps).filter((map) => !isRoomOf(floor, map)).flatMap(waysFrom),
+    ...content.travel.map(({ to }) => to),
+  ]
     .filter(({ mapId }) => mapId === floor)
     .filter(({ x, y }, index, all) => index === all.findIndex((other) => other.x === x && other.y === y));
 
@@ -76,81 +80,17 @@ const deedsOn = (floor: string): readonly string[] => {
     .map(({ id }) => id);
 };
 
-/** Everything that can come of using something, one state for every answer. */
-function outcomes(world: GameContent, state: GameState): readonly GameState[] {
-  if (isFree(state)) {
-    return [state];
-  }
-  const { scriptId, line } = state.script as NonNullable<GameState['script']>;
-  const question = lookup(world.scripts, scriptId, 'script')[line];
-  if (question?.op !== 'ask') {
-    return outcomes(world, perform(world, state, { type: 'continue' }).state);
-  }
-  return question.options
-    .filter(({ when = [] }) => meets(state.flags, when))
-    .flatMap((_, option) => outcomes(world, perform(world, state, { type: 'choose', option }).state));
-}
-
-/**
- * Walks through everything that can be done with words on a floor, in any order, and tells
- * from where nothing leads to the stairs up any more. Nobody leaves the floor in between.
- */
-function explore(
-  { id, up }: Floor,
-  starts: readonly GameState[],
-  scripts = content.scripts,
-): { readonly all: number; readonly stuck: readonly string[] } {
-  const floor = { ...lookup(content.maps, id, 'map'), exits: [] };
-  const world = { ...content, scripts, maps: { ...content.maps, [id]: floor } };
-  const deeds = deedsOn(id).filter((deed) => deed !== up);
-  const nameOf = (state: GameState, within: readonly string[]): string =>
-    [...Object.keys(state.flags).filter((flag) => state.flags[flag]).sort(), '|', ...within].join(' ');
-
-  interface Node {
-    readonly name: string;
-    readonly state: GameState;
-    readonly within: readonly string[];
-    readonly from: Set<string>;
-  }
-  const nodes = new Map<string, Node>();
-  const queue: Node[] = [];
-  const open: string[] = [];
-  const add = (state: GameState, from: string | null): void => {
-    const within = [...deeds, up].filter((deed) => nearestErrand(world, state, [deed]) !== null);
-    const name = nameOf(state, within);
-    const known = nodes.get(name);
-    if (known !== undefined) {
-      if (from !== null) known.from.add(from);
-      return;
-    }
-    const node: Node = { name, state, within, from: new Set(from === null ? [] : [from]) };
-    nodes.set(name, node);
-    queue.push(node);
-    if (within.includes(up)) open.push(name);
-  };
-
-  starts.forEach((start) => { add(start, null); });
-  for (const { name, state, within } of queue) {
-    for (const deed of within.filter((one) => one !== up)) {
-      const { way, facing } = nearestErrand(world, state, [deed]) as NonNullable<ReturnType<typeof nearestErrand>>;
-      const { x, y } = way.reduce<Point>(stepFrom, state.position);
-      // Whatever can be done with words is searched or spoken to, and never just stepped on.
-      const before = { ...state, position: { mapId: id, x, y, facing: facing as Direction } };
-      outcomes(world, perform(world, before, { type: 'interact' }).state).forEach((next) => { add(next, name); });
-    }
-  }
-  // Back from everywhere where the stairs can be reached, to everywhere from where that can be brought about.
-  const good = new Set(open);
-  for (const name of good) {
-    (nodes.get(name) as Node).from.forEach((before) => good.add(before));
-  }
-  return { all: nodes.size, stuck: [...nodes.keys()].filter((name) => !good.has(name)) };
-}
+/** A floor as a place to be locked in. Whoever can reach the stairs up is out of it. */
+const groundOf = ({ id, up }: Floor): Ground => ({
+  maps: [id],
+  deeds: [...deedsOn(id).filter((deed) => deed !== up), up],
+  isThere: (_state, within) => within.includes(up),
+});
 
 describe('the words of the Spire', () => {
   it.each(FLOORS)('lock nobody in who comes onto $id for the first time', (floor) => {
     const entrance = waysFrom(lookup(content.maps, floor.after, 'map')).find(({ mapId }) => mapId === floor.id);
-    const { all, stuck } = explore(floor, [visitor(entrance as Position, floor.known, floor.known)]);
+    const { all, stuck } = explore(content, groundOf(floor), [visitor(entrance as Position, floor.known, floor.known)]);
     expect(all).toBeGreaterThan(5);
     expect(stuck).toEqual([]);
   });
@@ -159,14 +99,14 @@ describe('the words of the Spire', () => {
     const entrances = entrancesOf(floor.id);
     expect(entrances.length).toBeGreaterThanOrEqual(2);
     const starts = entrances.flatMap((entrance) => subsets(WORDS).map((held) => visitor(entrance, WORDS, held)));
-    expect(explore(floor, starts).stuck).toEqual([]);
+    expect(explore(content, groundOf(floor), starts).stuck).toEqual([]);
   });
 
   it('would lock somebody in without the drawer', () => {
     const [, floor] = FLOORS as readonly [Floor, Floor];
     const [entrance] = content.scripts['one-up']?.flatMap((line) => (line.op === 'warp' ? [line.to] : [])) ?? [];
     const start = visitor(entrance as Position, WORDS, []);
-    expect(explore(floor, [start]).stuck).toEqual([]);
-    expect(explore(floor, [start], { ...content.scripts, 'lost-drawer': [] }).stuck.length).toBeGreaterThan(0);
+    expect(explore(content, groundOf(floor), [start]).stuck).toEqual([]);
+    expect(explore({ ...content, scripts: { ...content.scripts, 'lost-drawer': [] } }, groundOf(floor), [start]).stuck.length).toBeGreaterThan(0);
   });
 });

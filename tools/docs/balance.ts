@@ -1,4 +1,4 @@
-import { GEAR_SLOTS } from '../../src/core/party/hero';
+import { GEAR_SLOTS, MAX_LEVEL } from '../../src/core/party/hero';
 import type { Content } from '../../src/core/state/state';
 import { lookup } from '../../src/core/state/lookup';
 import type { Trial, Wardrobe } from '../play/balance';
@@ -58,7 +58,7 @@ export function balancePage(
 ): string {
   const nameOfItem = (id: string): string => lookup(content.items, id, 'item').name;
   const nameOfEnemy = (id: string): string => lookup(content.enemies, id, 'enemy').name;
-  const { boss, gearIsWorth, strong, extraLevels, wild: calm } = TARGETS;
+  const { boss, hardest, gearIsWorth, strong, extraLevels, wild: calm } = TARGETS;
   const wardrobeOf = (wardrobe: Wardrobe, forged: number): string =>
     GEAR_SLOTS.flatMap((slot) =>
       wardrobe[slot] === undefined ? [] : [nameOfItem(wardrobe[slot]) + (forged > 0 ? ` +${forged}` : '')],
@@ -85,6 +85,7 @@ misses its target.`,
 Each number is the share of ${FIGHTS.boss} fights that were won.
 
 - **As planned**, at the level and with the gear given here: ${percent(boss.least)} to ${percent(boss.most)}.
+  The hardest fight is one for level ${MAX_LEVEL} and the best gear there is: ${percent(hardest.least)} to ${percent(hardest.most)}.
 - **Unprepared**, at the same level but without what the table names: at least ${percent(gearIsWorth)} less.
 - **Stronger**, ${extraLevels} levels above: at least ${percent(strong)}.
 
@@ -97,7 +98,7 @@ ${table(
     percent(asPlanned.won),
     asPlanned.rounds.toFixed(0),
     unprepared.map(({ what, outlook: seen }) => `${percent(seen.won)} without ${what}`).join(', '),
-    percent(stronger.won),
+    stronger === null ? '-' : percent(stronger.won),
   ]),
 )}
 

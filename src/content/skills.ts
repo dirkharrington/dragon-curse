@@ -1697,7 +1697,7 @@ const ENEMY_SKILLS: readonly Skill[] = [
     name: 'Cold Draught',
     target: 'all-foes',
     effects: [{ type: 'blast', amount: 60, perWisdom: 0.5, element: 'frost' }],
-    says: '{name} breathes in, and then out. It is nine hundred years old, that air!',
+    says: '{name} breathes out. That air is nine hundred years old!',
   },
   {
     ...ENEMY,
@@ -1817,7 +1817,7 @@ const ENEMY_SKILLS: readonly Skill[] = [
     name: 'It Cries',
     target: 'all-foes',
     effects: [{ type: 'blast', amount: 50, perWisdom: 0.5, element: 'frost' }],
-    says: "{name} cries. It is somebody else's crying, and it does not stop.",
+    says: "{name} cries. It is somebody else's crying.",
   },
   {
     ...ENEMY,

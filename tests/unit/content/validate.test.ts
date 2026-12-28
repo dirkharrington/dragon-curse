@@ -421,7 +421,12 @@ exits:
     [
       'somebody in the air without a picture',
       wild({ enemies: { ...base.enemies, Rat: { ...rat, phases: { rounds: 2, list: [{ ...night, high: 3 }] } } } }),
-      'enemy Rat: has no picture for when it is in the air',
+      'enemy Rat: has no picture "Rat-high" for when it is in the air',
+    ],
+    [
+      'somebody else in the air without a picture',
+      wild({ enemies: { ...base.enemies, Rat: { ...rat, phases: { rounds: 2, list: [{ ...night, picture: 'Moth', high: 3 }] } } } }),
+      'enemy Rat: has no picture "Moth-high" for when it is in the air',
     ],
     [
       'frost without a warning',

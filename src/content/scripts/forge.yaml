@@ -706,11 +706,11 @@ cellar-first:
   - if: '!saw-cellar'
     then:
       - set: saw-cellar
-      - More coats. There aren't any labels on these. Nobody has brushed them, either.
+      - More coats. All of these have got a label as well, but there's nothing written on it. Nobody has brushed them, either.
       - It's very quiet. It's as quiet as when somebody's standing behind a curtain.
 
 cellar-coats:
-  - Coats, without labels. When you turn away, one of them always seems to have moved up.
+  - Coats, with empty labels. When you turn away, one of them always seems to have moved up.
 
 cellar-heap:
   - They've been thrown on a heap, one on top of the other, as children do who have been told to go to bed.
@@ -721,7 +721,7 @@ bird-drawing:
       - A bird, in red chalk. Somebody has written something underneath it, just now, in large letters. The N is the wrong way round.
     else:
       - A bird, in red chalk, pinned up at the height of a child. It's small and brown and round, and it's got a red front.
-      - Wren: "It's got everything, apart from feet. He must have run out of brown."
+      - Wren: "Look, even the tail's right. Somebody must have sat very still for that."
       - It's hanging where one would write one's name, if one could write.
 
 empty-coat:
