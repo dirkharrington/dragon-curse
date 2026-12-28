@@ -435,9 +435,9 @@ describe('orders', () => {
     game.listen();
     game.go('down', 'down', 'down', 'ok');
     game.listen();
-    expect(game.model.heroes[0]?.ailments).toEqual(['Silenced']);
+    expect(game.model.heroes[0]?.ailments).toEqual(['Silent']);
     game.go('down', 'ok');
-    expect(game.model.lines).toEqual([' Silenced: skills do not work.']);
+    expect(game.model.lines).toEqual([' Silent: skills do not work.']);
   });
 });
 
@@ -568,13 +568,24 @@ describe('the story of a round', () => {
       ...content,
       skills: { ...content.skills, smash: { ...shelter, id: 'smash', target: 'all-allies' } },
     } as GameContent;
-    const { model, listen, go } = start({ content: world });
+    const party = [hero(world, 'rowan', 3, { hp: 20 }), hero(world, 'wren')];
+    const { model, listen, go } = start({ content: world, party, bag: { 'minor-potion': 1 } });
+    const pick = (id: string) => {
+      model.menu?.select(model.menu.items.findIndex((item) => item.id === id));
+      go('ok');
+    };
     listen();
     expect(model.heroes[0]?.isShielded).toBe(false);
-    go('down', 'ok', 'ok');
+    pick('skills');
+    go('ok');
+    pick('guard');
     listen();
     expect(model.heroes[0]).toMatchObject({ ailments: [], isShielded: true });
     expect(model.words).toContain('Shielded');
+    // The cursor stands where the little shield was, so the message says it.
+    pick('items');
+    go('ok');
+    expect(model.lines).toEqual(['For Rowan?', 'Shielded.']);
   });
 
   it('spends magic, and brings the fallen back', () => {

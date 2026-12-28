@@ -12,7 +12,7 @@ const GAUGE_DROP = 10;
 const NUMBER_DROP = 8;
 
 const { space } = THEME;
-const { width: WIDTH, name: NAME, hpGauge: HP_WIDTH, mpGauge: MP_WIDTH } = THEME.battle.party;
+const { width: WIDTH, name: NAME, hpGauge: HP_WIDTH, mpGauge: MP_WIDTH, ailments: ROOM } = THEME.battle.party;
 /** The right end of the line in a battle. What is wrong with a hero stands there. */
 const END = WIDTH - space.window * 2;
 const HP_X = space.cursor + NAME;
@@ -76,8 +76,7 @@ export class HeroRow extends Phaser.GameObjects.Container {
     this.#hpGauge.show(hp / maxHp);
     this.#mpGauge.show(maxMp === 0 ? 0 : mp / maxMp);
     if (this.layout === 'wide') {
-      const room = END - this.#mp.x - this.#mp.width - space.gap;
-      const wrong = shortened(ailments, (text) => this.#end.setText(text).width <= room);
+      const wrong = shortened(ailments, (text) => this.#end.setText(text).width <= ROOM);
       this.#end.setText(hp === 0 ? FALLEN : wrong).setTone(isCold ? 'cold' : 'worse');
     } else {
       this.#end.setText(`Level ${level}`);

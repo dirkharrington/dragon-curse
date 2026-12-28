@@ -60,7 +60,7 @@ describe('what is wrong with someone', () => {
     expect(wordsIn(row.show({ ...CARD, hp: 0 }, null))).toContain('Fallen');
   });
 
-  it('never writes what is wrong across the magic', () => {
+  it('counts what would run across the magic', () => {
     const row = new HeroRow(scene, 0, 0, 'wide');
     const full = { ...CARD, mp: 188, maxMp: 188, ailments: ['Poisoned', 'Stunned', 'Stronger'] };
     row.show(full, null);

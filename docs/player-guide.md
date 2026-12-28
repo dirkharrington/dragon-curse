@@ -62,7 +62,7 @@ Some creatures cannot stand fire, frost or storm, and some hardly notice them. T
 | Weaker | You deal a quarter less harm |
 | Shielded | You take a quarter less harm. This one is good news |
 
-Every status ends with the battle.
+Every status ends with the battle. If more is wrong with a hero than there is room for, a number says how much more: `Poisoned +2`. Choose the hero for an item or a skill to read all of it.
 
 ## Companions
 

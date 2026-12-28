@@ -145,6 +145,9 @@ const sentence = (parts: readonly string[]): readonly string[] => {
 /** What is wrong with somebody. */
 const troubles = ({ ailments }: Told): readonly string[] => [...ailments].map((status) => STATUS_WORDS[status]);
 
+/** The same in the middle of a sentence. */
+const inSentence = (told: Told): readonly string[] => troubles(told).map((word) => word.toLowerCase());
+
 /** Everything that stands beside somebody in a battle. */
 const words = (told: Told): readonly string[] => [
   ...troubles(told),
@@ -204,12 +207,12 @@ export class BattleModel {
     if (this.#picking !== null) {
       const { side, index } = this.picking as Picking;
       if (side === 'party') {
-        const { name, ailments } = this.#cards[index] as HeroCard;
-        return [`For ${name}?`, ...sentence(ailments.map((word) => word.toLowerCase()))];
+        const { name } = this.#cards[index] as HeroCard;
+        return [`For ${name}?`, ...sentence(inSentence(this.#heroes[index] as Told))];
       }
       const foe = this.#foes[index] as Told;
       const facts = [
-        ...sentence([...troubles(foe).map((word) => word.toLowerCase()), ...stance(foe)]),
+        ...sentence([...inSentence(foe), ...stance(foe)]),
         ...(foe.holds === null ? [] : [`${foe.holds}.`]),
       ];
       return [`Aim at ${amid(foe.name)}?`, ...(facts.length === 0 ? [] : [facts.join(' ')])];
@@ -682,7 +685,7 @@ export class BattleModel {
         value: `${skill.cost} MP`,
         detail: skill.description,
         reason: isSilenced
-          ? `${skill.description} Silenced: skills do not work.`
+          ? `${skill.description} Silent: skills do not work.`
           : skill.cost > hero.mp
             ? `${skill.description} Not enough MP.`
             : this.#canReach(this.#hero, skill)

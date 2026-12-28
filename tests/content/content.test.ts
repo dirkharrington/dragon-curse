@@ -366,7 +366,7 @@ describe('the enemies', () => {
       const statuses = foes
         .flatMap((id) => movesOf(content.enemies[id] as Enemy))
         .flatMap(({ skillId }) => wordsFor(skillId));
-      const all = [...new Set(statuses)].join(' ');
+      const all = [...new Set(statuses)].join(', ');
       expect(measure(all, widths), `${foes.join()}: ${all}`).toBeLessThanOrEqual(
         THEME.battle.party.ailments,
       );
