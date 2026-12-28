@@ -66,6 +66,8 @@ export class Player {
   destination = '';
   /** What to try when a name has to be spelled, before the right one. */
   mistakes: readonly string[] = [];
+  /** How many battles there have been. */
+  battles = 0;
   #state: GameState;
 
   private constructor(
@@ -87,7 +89,7 @@ export class Player {
       });
     });
     await page.goto(address);
-    await expect(page.locator('#spoken')).toHaveText(/^(New Game|Continue)$/);
+    await expect(page.locator('#spoken')).toHaveText(/^(New Game|(Endings: \d of 2\. )?Continue)$/);
   }
 
   /** Puts something into the page's storage before it opens. */
@@ -391,6 +393,7 @@ export class Player {
   // Battles
 
   async #fight(answer: Answer): Promise<void> {
+    this.battles += 1;
     // Who appears is only said for a moment, before the first question.
     await expect(this.spoken).toHaveText(/((appears?|blocks the way)!|\. Attack)$/);
     let after: readonly GameEvent[] = [];

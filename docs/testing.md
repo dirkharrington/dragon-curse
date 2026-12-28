@@ -91,6 +91,14 @@ OTHER_BROWSERS=yes npm run test:e2e -- --project firefox --project webkit --proj
 
 A push to the branch `next` runs all checks and puts nothing online. That is the place to try something that may behave differently on another computer.
 
+## Hours of play
+
+`endurance.spec.ts` travels from shrine to shrine, walks into fights and opens every page of the menu, for as many minutes as you like. Each time it is back in Hearthmere, it counts what the page holds on to: memory, pictures on the graphics card, and how much work one picture is. None of it may grow from round to round. It is skipped unless you ask for it:
+
+```bash
+LONG_PLAY=40 npm run test:e2e -- endurance.spec.ts
+```
+
 ## How large the game is
 
 `loading.spec.ts` adds up everything a first visit downloads, and fails above 2 MB. If you reach the limit, look at the pictures first: they are written with a list of 32 colours, which is an eighth of what full colours take.
