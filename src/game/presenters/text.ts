@@ -32,3 +32,12 @@ export function paginate(lines: readonly string[], perPage: number): readonly (r
 /** Writes a list the way people say it: "a, b and c". */
 export const listed = (parts: readonly string[]): string =>
   parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1) as string}`;
+
+/** Writes a list in short, "a, b +1", with as many words as fit and at least the first one. */
+export function shortened(words: readonly string[], fits: (text: string) => boolean): string {
+  const texts = words.map((_word, index) => {
+    const left = words.length - index - 1;
+    return `${words.slice(0, index + 1).join(', ')}${left === 0 ? '' : ` +${left}`}`;
+  });
+  return texts.findLast(fits) ?? texts[0] ?? '';
+}

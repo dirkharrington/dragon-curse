@@ -15,6 +15,8 @@ export class TitleScene extends Phaser.Scene {
   #isLeaving = false;
   #model!: MenuModel;
   #list!: MenuList;
+  /** What is read out before the menu, once. */
+  #news = '';
   #said = '';
 
   constructor(private readonly services: Services) {
@@ -31,6 +33,7 @@ export class TitleScene extends Phaser.Scene {
     this.add.image(0, 0, picture).setOrigin(0, 0);
     const { logoY, logoDrop, noteX, noteY } = THEME.title;
     new Label(this, noteX, noteY, note, 'quiet').setOrigin(1, 0);
+    this.#news = note;
     const logo = this.add.image(VIEW.width / 2, logoY, 'sprites', 'ui/logo');
     if (!this.services.isCalm) {
       this.tweens.add({
@@ -58,7 +61,8 @@ export class TitleScene extends Phaser.Scene {
     this.#list.refresh();
     const { label } = this.#model.selected;
     if (label !== this.#said) {
-      this.services.announce(label);
+      this.services.announce(this.#news === '' ? label : `${this.#news}. ${label}`);
+      this.#news = '';
       this.#said = label;
     }
   }

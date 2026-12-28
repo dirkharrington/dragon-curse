@@ -55,9 +55,19 @@ describe('what is wrong with someone', () => {
     const row = new HeroRow(scene, 0, 0, 'wide');
     expect(wordsIn(row.show(CARD, null))).toEqual(['Rowan', 'HP 12/40', 'MP 2/9']);
     expect(wordsIn(row.show({ ...CARD, ailments: ['Poisoned', 'Asleep'] }, null))).toContain(
-      'Poisoned Asleep',
+      'Poisoned, Asleep',
     );
     expect(wordsIn(row.show({ ...CARD, hp: 0 }, null))).toContain('Fallen');
+  });
+
+  it('never writes what is wrong across the magic', () => {
+    const row = new HeroRow(scene, 0, 0, 'wide');
+    const full = { ...CARD, mp: 188, maxMp: 188, ailments: ['Poisoned', 'Stunned', 'Stronger'] };
+    row.show(full, null);
+    const [end, magic] = ['Poisoned +2', 'MP 188/188'].map((text) =>
+      row.list.find((part) => part instanceof Phaser.GameObjects.BitmapText && part.text === text),
+    ) as [Label, Label];
+    expect(end.x - end.width).toBeGreaterThan(magic.x + magic.width);
   });
 
   it('makes room for a number that floats beside the hero, and comes back', async () => {

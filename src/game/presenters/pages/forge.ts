@@ -72,7 +72,8 @@ export class ForgePage extends Page {
     const piece = this.#pieceIn(Number(row.id));
     const title = pieceName(content, piece);
     if (this.tab === TEMPER_TAB) {
-      const temper = { label: 'Temper', value: temperName(content, piece) ?? 'None' };
+      const value = piece.temper === null ? 'None' : temperName(content, piece.temper);
+      const temper = { label: 'Temper', value };
       return { kind: 'facts', title, facts: [...this.#gearFacts(piece, piece), temper] };
     }
     const price = nextUpgrade(content, piece);
@@ -149,8 +150,8 @@ export class ForgePage extends Page {
 
   #askToTemper(index: number, { id, name, price }: TemperPlan): void {
     const { content } = this.session;
-    const before = temperName(content, this.#pieceIn(index));
-    const loss = before === null ? '' : ` ${before} will be lost.`;
+    const { temper } = this.#pieceIn(index);
+    const loss = temper === null ? '' : ` ${temperName(content, temper)} will be lost.`;
     this.ask(`Temper it? That takes ${this.#words(price)}.${loss}`, 'Temper it', 'Not now', () => {
       this.session.do({ type: 'temper', place: this.#places[index] as GearPlace, temper: id });
       this.#leave(index);

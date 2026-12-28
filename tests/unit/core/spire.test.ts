@@ -51,6 +51,8 @@ const world = makeContent({
     },
     Thief: { ...big, id: 'Thief', thief: { every: 3, lasts: 2, words, returns: 'There it is.' } },
     Smith: lender,
+    'Quick Smith': { ...lender, id: 'Quick Smith', agility: 99, elements: { fire: 1.5 } },
+    Hoarder: { ...big, id: 'Hoarder', thief: { every: 2, lasts: 2, words, returns: 'There it is.' } },
     Hare: { ...big, id: 'Hare', agility: 99 },
     Dragon: { ...big, id: 'Dragon', moves: [{ skillId: 'flame', weight: 1 }] },
     Bard: { ...big, id: 'Bard', moves: [{ skillId: 'sing', weight: 1 }] },
@@ -118,6 +120,13 @@ describe('somebody who copies', () => {
     expect(state.bag).toEqual({ 'minor-potion': 1 });
   });
 
+  it('feels better for it', () => {
+    const start = against('Copycat');
+    const wounded = { ...start, battle: { ...inBattle(start), foes: [{ ...foeOf(start), hp: 100 }] } };
+    const { events } = fight(world, wounded, [drink('minor-potion', 0)]);
+    expect(eventsOf(events, 'healed').map(({ who }) => who)).toContainEqual(them);
+  });
+
   it('wastes his turn when everybody defends', () => {
     const { events } = fight(world, against('Copycat', [smith(), archer()]), [GUARD_UP, GUARD_UP]);
     expect(eventsOf(events, 'copied')).toEqual([{ type: 'copied', who: them, of: us(1), deed: { type: 'guard' } }]);
@@ -141,7 +150,10 @@ describe('somebody who copies', () => {
   it('has no words for spells either while he is silenced', () => {
     const start = against('Copycat');
     const mute = { ...start, battle: { ...inBattle(start), foes: [{ ...foeOf(start), conditions: { silence: 3 } }] } };
-    expect(eventsOf(fight(world, mute, [cast('smash')]).events, 'copied')).toEqual([]);
+    const { events } = fight(world, mute, [cast('smash')]);
+    expect(eventsOf(events, 'copied')).toEqual([]);
+    // Then he thinks of something himself.
+    expect(eventsOf(events, 'skillUsed').map(({ who }) => who)).toEqual([us(0), them]);
     expect(eventsOf(fight(world, mute, [ATTACK_FIRST]).events, 'copied')).toHaveLength(1);
     expect(eventsOf(fight(world, mute, [drink('minor-potion')]).events, 'copied')).toHaveLength(1);
   });
@@ -192,6 +204,23 @@ describe('somebody who takes words away', () => {
       [null, near.word, 1],
       [expect.any(String), null, 0],
     ]);
+  });
+
+  it('has room for one word at a time', () => {
+    // It would be time for the next word while the first is still gone.
+    let state = against('Hoarder', [smith()]);
+    const said = Array.from({ length: 4 }, () => {
+      const next = fight(world, state, [GUARD_UP]);
+      state = { ...next.state, party: [smith()] };
+      return types(next.events.filter(({ type }) => type.startsWith('word')));
+    });
+    expect(said).toEqual([['wordNears'], ['wordTaken'], [], ['wordReturned']]);
+  });
+
+  it('takes nothing more from those who have lost', () => {
+    const { events } = fight(world, against('Hoarder', [{ ...smith(), hp: 1 }]), [ATTACK_FIRST]);
+    expect(events).toContainEqual({ type: 'battleEnded', result: 'lost' });
+    expect(eventsOf(events, 'wordNears')).toEqual([]);
   });
 
   it('never takes the same word twice in a row, and leaves none out', () => {
@@ -265,6 +294,16 @@ describe('a helper', () => {
     ]);
   });
 
+  it('warns in the round right before, however long it waits', () => {
+    let state = helped({ ...dragon, every: 3 }, 'Knight');
+    const rounds = Array.from({ length: 6 }, () => {
+      const next = fight(world, state, [GUARD_UP]);
+      ({ state } = next);
+      return types(next.events.filter(({ type }) => type === 'helped' || type === 'helpNears'));
+    });
+    expect(rounds).toEqual([[], ['helpNears'], ['helped'], [], ['helpNears'], ['helped']]);
+  });
+
   it('strikes the side it is not on, and nothing gets back at it', () => {
     const second = (side: Helper['side'], helper = 'Dragon', temper: TemperId | null = null) => {
       const start = helped({ ...dragon, side, every: 1, enemyId: helper }, 'Icicle', [smith(null, temper)]);
@@ -315,6 +354,42 @@ describe('tempers that are borrowed', () => {
     };
     expect(match(state)).toBeNull();
     expect(match(against('Smith', [smith('ember')]))).toBe('weak');
+  });
+
+  /** How well the blows of the heroes went down, one after the other. */
+  const matches = (events: readonly GameEvent[]) =>
+    eventsOf(events, 'hurt')
+      .filter(({ who }) => who.side === 'foes')
+      .map(({ match }) => match);
+
+  it('are gone at once, not only in the next round', () => {
+    const { events } = fight(world, against('Quick Smith', [smith('ember')]), [ATTACK_FIRST]);
+    expect(types(events).indexOf('borrowed')).toBeLessThan(types(events).indexOf('hurt'));
+    expect(matches(events)).toEqual([null]);
+  });
+
+  it('are back at once as well', () => {
+    // Whoever breaks the shield is much quicker than whoever gets the temper back.
+    const owner = { ...smith('ember'), xp: 0 };
+    const start = against('Quick Smith', [smith(), owner]);
+    const robbed = {
+      ...start,
+      battle: {
+        ...inBattle(start),
+        foes: [{ ...foeOf(start), loan: { hero: 1, slot: 'weapon', temper: 'ember' } as const, conditions: { stun: 1 } }],
+      },
+    };
+    const { events } = fight(world, robbed, [cast('breaker'), ATTACK_FIRST]);
+    const back = types(events).indexOf('gaveBack');
+    expect(matches(events.slice(back)).at(-1)).toBe('weak');
+  });
+
+  it('go on working for the borrower until they are given back', () => {
+    const { state } = rob([smith(null, 'thorn')]);
+    const { events } = fight(world, state, [ATTACK_FIRST]);
+    const [blow, answer] = eventsOf(events, 'hurt');
+    expect(blow?.who).toEqual(them);
+    expect(answer?.who).toEqual(us(0));
   });
 
   it('come back with a blow that breaks shields, and with no other', () => {

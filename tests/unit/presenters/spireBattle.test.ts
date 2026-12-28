@@ -26,6 +26,15 @@ const skills: Record<string, Skill> = {
   ...plain.skills,
   attack: { ...attack, name: 'Attack' },
   smash: { ...(plain.skills['smash'] as Skill), name: 'Smash' },
+  sting: { ...attack, id: 'sting', name: 'Sting', effects: [{ type: 'afflict', status: 'poison', chance: 1 }] },
+  spit: {
+    ...attack,
+    id: 'spit',
+    effects: [
+      { type: 'afflict', status: 'poison', chance: 1 },
+      { type: 'afflict', status: 'exposed', chance: 1 },
+    ],
+  },
   borrow: { ...attack, id: 'borrow', effects: [{ type: 'borrow' }] },
   flame: { ...attack, id: 'flame', says: '{name} breathes fire!', effects: [{ type: 'blast', amount: 9, perWisdom: 0, element: 'fire' }] },
 };
@@ -36,13 +45,15 @@ const world = makeContent({
     Copycat: { ...big, id: 'Copycat', name: 'The Copycat', mirrors: true },
     Thief: { ...big, id: 'Thief', name: 'Thief', thief: { every: 2, lasts: 2, words, returns: 'There it is again.' } },
     Smith: { ...big, id: 'Smith', name: 'The Smith', moves: [{ skillId: 'borrow', weight: 1 }] },
+    'Old Smith': { ...big, id: 'Old Smith', hp: 1, moves: [{ skillId: 'borrow', weight: 1 }] },
+    Viper: { ...big, id: 'Viper', moves: [{ skillId: 'spit', weight: 1 }] },
     Dragon: { ...big, id: 'Dragon', name: 'The Dragon', moves: [{ skillId: 'flame', weight: 1 }] },
     Changer: { ...big, id: 'Changer', phases: { rounds: 1, list: [{ ...way, picture: 'Moth' }, way] } },
     Bird: { ...big, id: 'Bird', phases: { rounds: 9, list: [{ ...way, high: 3 }, way] } },
   } satisfies Record<string, Enemy>,
   heroes: {
     ...plain.heroes,
-    rowan: { ...rowan, skills: ['smash', 'breaker'].map((skillId) => ({ level: 1, skillId })) },
+    rowan: { ...rowan, skills: ['smash', 'breaker', 'sting'].map((skillId) => ({ level: 1, skillId })) },
   },
 });
 
@@ -57,10 +68,13 @@ const start = (formation: Partial<Formation>, changes: Partial<GameState> = {}) 
   });
   const session = new Session(world, outcome.state);
   const model = new BattleModel(session, outcome.events[0] as GameEvent);
+  /** Everything that has been read out. */
+  const heard: string[] = [];
   const listen = (): string[] => {
     const told: string[] = [];
     for (let turn = 0; turn < 200 && model.menu === null && !model.isWaiting; turn += 1) {
       model.update(50, IDLE, 100);
+      heard.push(model.words);
       const line = model.lines.join(' / ');
       if (line !== told.at(-1)) told.push(line);
     }
@@ -77,7 +91,7 @@ const start = (formation: Partial<Formation>, changes: Partial<GameState> = {}) 
     go('ok');
   };
   listen();
-  return { model, session, listen, go, pick };
+  return { model, session, listen, heard, go, pick };
 };
 
 const tempered = (temper: TemperId) => {
@@ -103,12 +117,14 @@ describe('somebody who copies', () => {
 
 describe('somebody who takes words', () => {
   it('says which, and it can be seen on him and in the menu', () => {
-    const { model, session, listen, pick, go } = start({ foes: ['Thief'] }, { party: strong });
+    const { model, session, listen, heard, pick, go } = start({ foes: ['Thief'] }, { party: strong });
     pick('guard');
     expect(listen().join(' ')).toMatch(/He looks at (attack|skills|items|guard)\./);
     const word = session.state.battle?.words.nears as OrderWord;
     const label = { attack: 'Attack', skills: 'Skills', items: 'Items', guard: 'Defend' }[word];
     expect(model.foes[0]?.ailments).toEqual([`Next: ${label}`]);
+    // What stands below him is read out as well, in the words of the menu.
+    expect(heard).toContain(`He looks at ${word}. Next: ${label}.`);
     pick('guard');
     expect(listen()).toContain(`He takes ${word}.`);
     expect(model.foes[0]?.ailments).toEqual([`Has: ${label}`]);
@@ -214,12 +230,44 @@ describe('somebody who borrows', () => {
     expect(listen().join(' ')).toContain('The Smith borrows a temper from Rowan: Ember.');
     expect(model.foes[0]?.ailments).toEqual(['Has: Ember']);
     pick('attack');
-    expect(model.lines).toEqual(['Aim at the Smith?', 'Has: ember.']);
+    expect(model.lines).toEqual(['Aim at the Smith?', 'Has: Ember.']);
     go('ok');
     listen();
     pick('skills');
     go('down', 'ok', 'ok');
     expect(listen().join(' ')).toContain('Rowan has it back: Ember.');
+  });
+
+  it('is told apart from what is wrong with them', () => {
+    const { model, listen, pick, go } = start({ foes: ['Smith'] }, { party: [tempered('ember')] });
+    pick('skills');
+    go('down', 'down', 'ok', 'ok');
+    listen();
+    pick('attack');
+    expect(model.lines).toEqual(['Aim at the Smith?', 'Poisoned. Has: Ember.']);
+    go('ok');
+  });
+
+  it('has nothing any more once they have given in', () => {
+    const { model, listen, pick, go } = start({ foes: ['Old Smith'] }, { party: [tempered('ember')] });
+    pick('guard');
+    listen();
+    expect(model.foes[0]?.ailments).toEqual(['Has: Ember']);
+    pick('attack');
+    go('ok');
+    expect(listen().join(' ')).toContain('Victory!');
+    expect(model.foes[0]?.ailments).toEqual([]);
+  });
+});
+
+describe('a hero with whom much is wrong', () => {
+  it('is described in full to whoever wants to help', () => {
+    const { model, listen, pick, go } = start({ foes: ['Viper'] }, { party: strong, bag: { 'minor-potion': 1 } });
+    pick('guard');
+    listen();
+    pick('items');
+    go('ok');
+    expect(model.lines).toEqual(['For Rowan?', 'Poisoned and exposed.']);
   });
 });
 

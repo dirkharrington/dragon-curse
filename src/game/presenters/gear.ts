@@ -1,4 +1,5 @@
-import { isMarked, type Mark } from '../../core/forge/forge';
+import { isMarked, type Mark, type TemperPlan } from '../../core/forge/forge';
+import type { TemperId } from '../../core/forge/tempers';
 import type { Content } from '../../core/state/state';
 import { gearOf, type GearPiece } from '../../core/party/hero';
 
@@ -8,10 +9,9 @@ export function pieceName({ items }: Pick<Content, 'items'>, piece: GearPiece): 
   return piece.level === 0 ? name : `${name} +${piece.level}`;
 }
 
-/** What the temper of a piece is called, or null if it has none. */
-export function temperName({ forge }: Content, { temper }: GearPiece): string | null {
-  return forge.tempers.find(({ id }) => id === temper)?.name ?? null;
-}
+/** What a temper is called. */
+export const temperName = ({ forge }: Pick<Content, 'forge'>, temper: TemperId): string =>
+  (forge.tempers.find(({ id }) => id === temper) as TemperPlan).name;
 
 /** The mark that a smith puts on a piece like this once it is finished. */
 export function markOf({ items, forge }: Content, piece: GearPiece): Mark {

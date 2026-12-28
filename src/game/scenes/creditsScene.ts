@@ -3,14 +3,12 @@ import Phaser from 'phaser';
 import type { CreditsCard } from '../../content/types';
 import { lookup } from '../../core/state/lookup';
 import { creditsOf, creditsWords } from '../presenters/credits';
+import { WALK_CYCLE } from '../presenters/field';
 import { VIEW } from '../presenters/view';
 import type { Services } from '../services';
 import { Label } from '../ui/label';
 import { isLit, THEME } from '../ui/theme';
 import { SCENES } from './keys';
-
-/** The legs of somebody who walks on the spot. */
-const STRIDE = [1, 0, 2, 0] as const;
 
 /** The credits: one screen after the other, with the party walking below them. */
 export class CreditsScene extends Phaser.Scene {
@@ -65,7 +63,7 @@ export class CreditsScene extends Phaser.Scene {
     const { actions } = this.services;
     const now = this.services.clock(time);
     this.#more.setVisible(isLit(now));
-    const step = this.services.isCalm ? 0 : STRIDE[Math.floor(now / THEME.time.stride) % STRIDE.length];
+    const step = this.services.isCalm ? 0 : WALK_CYCLE[Math.floor(now / THEME.time.stride) % WALK_CYCLE.length];
     for (const { sprite, image } of this.#party) {
       image.setFrame(`character/${sprite}/down/${step}`);
     }
@@ -93,7 +91,7 @@ export class CreditsScene extends Phaser.Scene {
 
   #show(): void {
     const card = this.#cards[this.#index] as CreditsCard;
-    const { titleY, linesY, width } = THEME.credits;
+    const { titleY, linesY, lineGap, width } = THEME.credits;
     const [left, right] = [(VIEW.width - width) / 2, (VIEW.width + width) / 2];
     this.#labels.forEach((label) => {
       label.destroy();
@@ -101,7 +99,7 @@ export class CreditsScene extends Phaser.Scene {
     this.#labels = [
       this.#middle(new Label(this, 0, titleY, card.title, 'accent').setFontSize(THEME.font.large)),
       ...card.lines.flatMap(({ label, value }, index) => {
-        const y = linesY + index * THEME.font.lineHeight * 1.5;
+        const y = linesY + index * lineGap;
         return value === undefined
           ? [this.#middle(new Label(this, 0, y, label))]
           : [new Label(this, left, y, label, 'quiet'), new Label(this, right, y, value).setOrigin(1, 0)];

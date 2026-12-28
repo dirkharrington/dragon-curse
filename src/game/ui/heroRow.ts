@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 
 import { FALLEN, type HeroCard } from '../presenters/party';
+import { shortened } from '../presenters/text';
 import { Gauge } from './gauge';
 import { Label } from './label';
 import type { Pointing } from './menuList';
@@ -75,7 +76,9 @@ export class HeroRow extends Phaser.GameObjects.Container {
     this.#hpGauge.show(hp / maxHp);
     this.#mpGauge.show(maxMp === 0 ? 0 : mp / maxMp);
     if (this.layout === 'wide') {
-      this.#end.setText(hp === 0 ? FALLEN : ailments.join(' ')).setTone(isCold ? 'cold' : 'worse');
+      const room = END - this.#mp.x - this.#mp.width - space.gap;
+      const wrong = shortened(ailments, (text) => this.#end.setText(text).width <= room);
+      this.#end.setText(hp === 0 ? FALLEN : wrong).setTone(isCold ? 'cold' : 'worse');
     } else {
       this.#end.setText(`Level ${level}`);
     }

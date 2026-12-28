@@ -139,7 +139,7 @@ There are fifty of them, and some only open up once the story has ended. Look be
 
 ## The end, and after it
 
-The story has two endings. What you have found on the way decides which of them you can reach, and somebody says so in good time, before the last door. Nothing is lost by going in too early: after the credits you stand before that door again, with your levels, your gear and your gold. The Journal and the title screen say which endings you have seen.
+The story has two endings. What you have found on the way decides which of them you can reach, and somebody says so in good time, before the last door. Nothing is lost by going in too early: after the credits you stand before that door again, with your levels, your gear and your gold. The Journal says which endings you have seen, and the title screen how many.
 
 ## Saving
 

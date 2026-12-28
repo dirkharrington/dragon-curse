@@ -1,3 +1,4 @@
+import content from 'virtual:content';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SCENES } from '../../src/game/scenes/keys';
@@ -23,6 +24,12 @@ describe('the title screen', () => {
     play = await Play.open({ state: { gold: 77 } });
     expect(play.game.session.state.gold).toBe(77);
     expect(play.game.session.seconds).toBeGreaterThanOrEqual(60);
+  });
+
+  it('says first how many endings have been seen, and only once', async () => {
+    play = await Play.open({ state: { flags: { [content.endings[0]?.seen as string]: true } } });
+    expect(play.spoken[0]).toBe('Endings: 1 of 2. Continue');
+    expect(play.spoken.filter((text) => text.includes('Endings'))).toHaveLength(1);
   });
 
   it('opens the settings and comes back', async () => {

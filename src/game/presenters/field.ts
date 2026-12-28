@@ -105,7 +105,8 @@ export function messageOf(
   }
 }
 
-const WALK_CYCLE = [1, 0, 2, 0] as const;
+/** The legs of somebody who walks, one picture after the other. */
+export const WALK_CYCLE = [1, 0, 2, 0] as const;
 
 /** The legs of somebody who has taken some steps and is part of the way into the next. */
 const frameOf = (steps: number, progress: number): Figure['frame'] =>

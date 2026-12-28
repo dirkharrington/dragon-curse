@@ -19,7 +19,8 @@ import { skillsOf, type Hero } from '../../core/party/hero';
 import type { GameEvent } from '../../core/state/events';
 import { lookup } from '../../core/state/lookup';
 import type { Direction } from '../../core/world/direction';
-import { amid, beatOf, ORDER_LABELS, temperName, type Look } from './battleWords';
+import { amid, beatOf, ORDER_LABELS, type Look } from './battleWords';
+import { temperName } from './gear';
 import { MenuModel, wrapAround, type MenuItem } from './menu';
 import { cardOf, cardWords, STATUS_WORDS, type HeroCard } from './party';
 import type { Session } from './session';
@@ -135,10 +136,24 @@ const stance = ({ isCovered, isPreparing, isHigh, plates }: Told): readonly stri
   ...(isPreparing ? ['getting ready for something terrible'] : []),
 ];
 
-const words = ({ ailments, holds }: Told): readonly string[] => [
-  ...[...ailments].map((status) => STATUS_WORDS[status]),
-  ...(holds === null ? [] : [holds]),
+/** Makes a sentence of what there is to say, if there is anything. */
+const sentence = (parts: readonly string[]): readonly string[] => {
+  const text = listed(parts);
+  return text === '' ? [] : [`${text[0]?.toUpperCase()}${text.slice(1)}.`];
+};
+
+/** What is wrong with somebody. */
+const troubles = ({ ailments }: Told): readonly string[] => [...ailments].map((status) => STATUS_WORDS[status]);
+
+/** Everything that stands beside somebody in a battle. */
+const words = (told: Told): readonly string[] => [
+  ...troubles(told),
+  ...(told.holds === null ? [] : [told.holds]),
 ];
+
+/** What stands below somebody who takes words, in the words of the menu. */
+const takenWord = ({ type, word }: Extract<GameEvent, { type: 'wordNears' | 'wordTaken' }>): string =>
+  `${type === 'wordNears' ? 'Next' : 'Has'}: ${ORDER_LABELS[word]}`;
 
 /**
  * Tells a battle moment by moment, and collects the orders for the next round
@@ -189,11 +204,15 @@ export class BattleModel {
     if (this.#picking !== null) {
       const { side, index } = this.picking as Picking;
       if (side === 'party') {
-        return [`For ${this.#cards[index]?.name as string}?`];
+        const { name, ailments } = this.#cards[index] as HeroCard;
+        return [`For ${name}?`, ...sentence(ailments.map((word) => word.toLowerCase()))];
       }
       const foe = this.#foes[index] as Told;
-      const what = listed([...words(foe).map((word) => word.toLowerCase()), ...stance(foe)]);
-      return [`Aim at ${amid(foe.name)}?`, ...(what === '' ? [] : [`${what[0]?.toUpperCase()}${what.slice(1)}.`])];
+      const facts = [
+        ...sentence([...troubles(foe).map((word) => word.toLowerCase()), ...stance(foe)]),
+        ...(foe.holds === null ? [] : [`${foe.holds}.`]),
+      ];
+      return [`Aim at ${amid(foe.name)}?`, ...(facts.length === 0 ? [] : [facts.join(' ')])];
     }
     const menu = this.#menus.at(-1);
     if (menu === undefined) {
@@ -410,7 +429,11 @@ export class BattleModel {
       // Who did it stays in the first line, and what came of it goes below.
       this.#lines = [...this.#lines.slice(0, 1), ...beat.lines];
     }
-    this.#news = beat.lines.length > 0 ? beat.lines : this.#news;
+    if (beat.lines.length > 0) {
+      // Which order is meant only stands below whoever takes it, so it is read out as well.
+      const isAboutWord = event.type === 'wordNears' || event.type === 'wordTaken';
+      this.#news = isAboutWord ? [...beat.lines, `${takenWord(event)}.`] : beat.lines;
+    }
     if (event.type === 'battleWon' || event.type === 'battleLost') {
       signals.push({ type: 'decided' });
     }
@@ -453,8 +476,9 @@ export class BattleModel {
         this.#told(event.who).isStanding = false;
         this.#told(event.who).isPreparing = false;
         this.#told(event.who).isCovered = false;
-        // Nobody stays up there who is beaten.
+        // Nobody stays up there who is beaten, or keeps what was taken.
         this.#told(event.who).isHigh = false;
+        this.#told(event.who).holds = null;
         this.#refreshCard(event.who, {});
         break;
       case 'coverRaised':
@@ -494,7 +518,7 @@ export class BattleModel {
       }
       case 'wordNears':
       case 'wordTaken':
-        this.#hold(event.enemyId, `${event.type === 'wordNears' ? 'Next' : 'Has'}: ${ORDER_LABELS[event.word]}`);
+        this.#hold(event.enemyId, takenWord(event));
         break;
       case 'wordReturned':
         this.#hold(event.enemyId, null);
@@ -526,7 +550,7 @@ export class BattleModel {
     if (side === 'party') {
       const card = this.#cards[index] as HeroCard;
       const told = this.#heroes[index] as Told;
-      const ailments = words(told).filter((word) => word !== STATUS_WORDS.shielded);
+      const ailments = troubles(told).filter((word) => word !== STATUS_WORDS.shielded);
       this.#cards[index] = {
         ...card,
         ailments,

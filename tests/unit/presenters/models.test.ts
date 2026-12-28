@@ -11,7 +11,7 @@ import {
   lettersPerSecond,
   parseSettings,
 } from '../../../src/game/presenters/settings';
-import { measure, paginate, wrap } from '../../../src/game/presenters/text';
+import { measure, paginate, shortened, wrap } from '../../../src/game/presenters/text';
 import { cameraScroll, fitZoom, isBoxOnTop, spreadOut } from '../../../src/game/presenters/view';
 
 const WIDTHS = Object.fromEntries(Array.from('abcdefghijklmnopqrstuvwxyz ', (letter) => [letter, 1]));
@@ -29,6 +29,17 @@ describe('text', () => {
 
   it('fills pages', () => {
     expect(paginate(['a', 'b', 'c'], 2)).toEqual([['a', 'b'], ['c']]);
+  });
+
+  it('counts what does not fit', () => {
+    const within = (room: number) => shortened(['one', 'two', 'three'], (text) => text.length <= room);
+    expect(within(15)).toBe('one, two, three');
+    expect(within(14)).toBe('one, two +1');
+    expect(within(10)).toBe('one +2');
+    // The first word is always there.
+    expect(within(1)).toBe('one +2');
+    expect(shortened([], () => true)).toBe('');
+    expect(shortened(['one'], () => false)).toBe('one');
   });
 });
 

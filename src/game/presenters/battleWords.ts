@@ -1,12 +1,11 @@
 import type { GameContent } from '../../content/types';
 import type { Deed, Enemy, OrderWord, Phase, Riddle, Riddler, Thief, Who } from '../../core/battle/battle';
 import type { Skill, Status } from '../../core/battle/effects';
-import type { TemperPlan } from '../../core/forge/forge';
-import type { TemperId } from '../../core/forge/tempers';
 import type { Power, Stats } from '../../core/party/hero';
 import type { GameEvent } from '../../core/state/events';
 import { lookup } from '../../core/state/lookup';
 import { messageOf } from './field';
+import { temperName } from './gear';
 import { STAT_WORDS } from './party';
 import { listed } from './text';
 
@@ -109,10 +108,6 @@ const ADDS_TO: Readonly<Record<keyof Stats, keyof Power>> = {
   agility: 'agility',
   wisdom: 'wisdom',
 };
-
-/** What a temper is called. */
-export const temperName = ({ forge }: GameContent, temper: TemperId): string =>
-  (forge.tempers.find(({ id }) => id === temper) as TemperPlan).name;
 
 /** What is told of a skill, with the name of whoever uses it. */
 const saidOf = ({ says }: Skill, name: string): string =>

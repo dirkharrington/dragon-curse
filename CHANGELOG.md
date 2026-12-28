@@ -2,6 +2,17 @@
 
 Milestones are listed newest first.
 
+## Milestone 7, afterwards: all seven chapters weighed together
+
+- Whole games were played 24 times over once more, from the first chapter to the last secret. Nobody loses more than three times in a chapter, and nothing had to be changed.
+- A second look at the new screens found a few things:
+  - What an enemy has taken no longer stands below it once it is beaten.
+  - The title screen reads out how many endings have been seen, and a battle reads out which order is about to go.
+  - When you aim at somebody who has borrowed a temper, its name begins with a capital letter, as everywhere else.
+  - Two things that are wrong with a hero are written with a comma between them, as with enemies. If there is no room for all of them, a number says how many are left, and choosing the hero lists them. Before, they were written across the magic.
+  - The settings say that gentle effects keep ash from falling, too.
+- Seven new tests for the rules of chapter 7. Mistakes planted in those rules went unnoticed before.
+
 ## Milestone 7, second half: the last secrets
 
 - The last Lost Ember can be found, and Fenn has a fourth reward. What the twenty of them do then is not in here.

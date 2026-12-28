@@ -31,8 +31,11 @@ const belongings = ({ state }: Save): unknown => ({
   })),
 });
 
+/** Whom, or what, one can simply walk to at the end of a chapter in the north. */
+const NEIGHBOURS = { 'chapter-5': 'olaf', 'chapter-6': 'hadda', 'chapter-7': 'drawer-six' };
+
 describe('saves from earlier versions', () => {
-  it.each(['milestone-2', 'milestone-3', 'chapter-2', 'chapter-3', 'dunmarrow', 'chapter-4', 'chapter-5', 'chapter-6'])('are kept for %s', (part) => {
+  it.each(['milestone-2', 'milestone-3', 'chapter-2', 'chapter-3', 'dunmarrow', 'chapter-4', 'chapter-5', 'chapter-6', 'chapter-7'])('are kept for %s', (part) => {
     expect(kept).toContain(`${part}-story.json`);
     expect(kept).toContain(`${part}-secrets.json`);
   });
@@ -47,8 +50,8 @@ describe('saves from earlier versions', () => {
     expect(belongings(reading.save)).toEqual(belongings(written));
     expect(summarise(content, reading.save).seconds).toBe(written.seconds);
     // The game goes on from there: people can still be reached. From the north nobody walks home.
-    const friend = name.startsWith('chapter-5') ? 'olaf' : name.startsWith('chapter-6') ? 'hadda' : 'brannoc';
-    expect(errandFor(content, reading.save.state, friend).facing).not.toBeNull();
+    const neighbour = Object.entries(NEIGHBOURS).find(([part]) => name.startsWith(part))?.[1] ?? 'brannoc';
+    expect(errandFor(content, reading.save.state, neighbour).facing).not.toBeNull();
   });
 
   /** Goes on from the end of a chapter, as somebody would who comes back after an update. */
@@ -107,5 +110,17 @@ describe('saves from earlier versions', () => {
     expect(chapter).toBe(7);
     expect(flags).toMatchObject({ 'saw-moor': true, 'saw-spire': true, 'met-perpetua': true });
     expect(position.mapId).toBe('spire-one');
+  });
+
+  it.each(['story', 'secrets'])('from the end of chapter 7 find the way out of the Spire, %s', (route) => {
+    expect(goOn(`chapter-7-${route}`, ['pettibone']).position.mapId).toBe('spire-moor');
+  });
+
+  it.each(['story', 'secrets'])('from the end of chapter 7 go through the last door once more, %s', (route) => {
+    const { flags, position } = goOn(`chapter-7-${route}`, ['last-door-in-0']);
+    expect(position.mapId).toBe('spire-top');
+    expect(flags).toMatchObject({ 'saw-an-ending': true });
+    // Up there it is as it was before.
+    expect(flags['vezarin-beaten']).toBeUndefined();
   });
 });

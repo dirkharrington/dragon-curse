@@ -40,7 +40,7 @@ export class SettingsPage extends Page {
         id: 'effects',
         label: 'Effects',
         value: capitalised(effects),
-        detail: `Gentle keeps the screen from shaking and flashing, and snow from falling. ${HOW}`,
+        detail: `Gentle keeps the screen from shaking and flashing, and snow and ash from falling. ${HOW}`,
       },
       { id: 'music', label: 'Music', value: volumeLabel(music), detail: `How loud the music is. ${HOW}` },
       {
