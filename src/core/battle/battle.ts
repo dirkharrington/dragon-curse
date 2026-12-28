@@ -292,7 +292,13 @@ export type BattleResult = 'won' | 'lost' | 'fled' | 'scene';
 /** Something that happened in a battle. */
 export type BattleEvent =
   | { readonly type: 'battleStarted'; readonly formation: Formation; readonly names: readonly string[] }
-  | { readonly type: 'skillUsed'; readonly who: Who; readonly skillId: string }
+  | {
+      readonly type: 'skillUsed';
+      readonly who: Who;
+      readonly skillId: string;
+      /** The element that the weapon in hand adds to it, if any. */
+      readonly blade?: Element;
+    }
   | { readonly type: 'itemUsed'; readonly who: Who; readonly itemId: string }
   | { readonly type: 'guarded'; readonly who: Who }
   /** The turn was lost to a status. */

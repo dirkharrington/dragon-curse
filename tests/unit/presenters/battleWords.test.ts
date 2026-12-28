@@ -94,6 +94,12 @@ describe('beatOf', () => {
   it('gives fire a sound of its own', () => {
     expect(tell({ type: 'skillUsed', who: rowan, skillId: 'sparks' }).soundId).toBe('flame');
     expect(tell({ type: 'skillUsed', who: rowan, skillId: 'attack' }).soundId).toBeNull();
+    expect(tell({ type: 'skillUsed', who: rowan, skillId: 'attack', blade: 'frost' }).soundId).toBeNull();
+    expect(tell({ type: 'skillUsed', who: rowan, skillId: 'attack', blade: 'fire' }).soundId).toBe('flame');
+    const lit = { ...content.skills['attack'], effects: [{ type: 'strike', power: 1, element: 'fire' }] } as Skill;
+    const world = { ...content, skills: { ...content.skills, attack: lit } };
+    const arrow = { type: 'skillUsed', who: rowan, skillId: 'attack', blade: 'frost' } as const;
+    expect(beatOf(world, arrow, () => 'Rowan').soundId).toBe('flame');
     expect(tell({ type: 'skillUsed', who: rat, skillId: 'rear-up' })).toMatchObject({
       soundId: 'warning',
       look: { kind: 'warn' },

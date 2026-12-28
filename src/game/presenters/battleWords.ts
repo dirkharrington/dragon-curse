@@ -1,6 +1,6 @@
 import type { GameContent } from '../../content/types';
 import type { Deed, Enemy, OrderWord, Phase, Riddle, Riddler, Thief, Who } from '../../core/battle/battle';
-import type { Skill, Status } from '../../core/battle/effects';
+import type { Element, Skill, Status } from '../../core/battle/effects';
 import type { Power, Stats } from '../../core/party/hero';
 import type { GameEvent } from '../../core/state/events';
 import { lookup } from '../../core/state/lookup';
@@ -140,13 +140,16 @@ const appearing = (content: GameContent, foes: readonly string[], names: readonl
     : `${listed(names)} appear!`;
 };
 
-const soundOf = ({ effects }: Skill): string | null => {
+const soundOf = ({ effects }: Skill, blade?: Element): string | null => {
   if (effects.some(({ type }) => type === 'windUp')) {
     return 'warning';
   }
-  return effects.some((effect) => effect.type === 'blast' && effect.element === 'fire')
-    ? 'flame'
-    : null;
+  const burns = effects.some(
+    (effect) =>
+      (effect.type === 'blast' && effect.element === 'fire') ||
+      (effect.type === 'strike' && (effect.element ?? blade) === 'fire'),
+  );
+  return burns ? 'flame' : null;
 };
 
 /**
@@ -177,7 +180,7 @@ export function beatOf(
       return {
         lines: [saidOf(skill, nameOf(event.who))],
         isNew: true,
-        soundId: soundOf(skill),
+        soundId: soundOf(skill, event.blade),
         look: at(event.who, isWarning ? 'warn' : 'act'),
         time: isWarning ? 2.2 : 0.9,
       };

@@ -57,6 +57,17 @@ describe('a tempered weapon', () => {
     expect(blow('ember', 'Boss')).toBeCloseTo(blow(null, 'Boss'), 0);
   });
 
+  it('says so, for the ears', () => {
+    const used = (order: Parameters<typeof fight>[2][number], temper: TemperId | null) => {
+      const start = battleWith(content, ['Boss'], { party: [wearing('weapon', 'sword', temper)] });
+      return eventsOf(fight(content, start, [order]).events, 'skillUsed').find(({ who }) => who.side === 'party');
+    };
+    expect(used(ATTACK_FIRST, 'ember')).toMatchObject({ skillId: 'attack', blade: 'fire' });
+    expect(used(ATTACK_FIRST, null)).not.toHaveProperty('blade');
+    // No weapon is in it.
+    expect(used(cast('sparks'), 'ember')).not.toHaveProperty('blade');
+  });
+
   it('does not change what a skill is made of', () => {
     const sparks = (temper: TemperId | null) =>
       averageHurt('Moth', [wearing('weapon', 'sword', temper)], cast('sparks'), 'foes');

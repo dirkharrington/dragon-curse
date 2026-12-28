@@ -462,7 +462,14 @@ class Round {
 
   #useSkill(user: Fighter, skill: Skill, targets: readonly Fighter[]): void {
     const { events } = this.#arena;
-    events.push({ type: 'skillUsed', who: user.who, skillId: skill.id });
+    const { element } = user.traits;
+    const isBare = skill.effects.some((effect) => effect.type === 'strike' && effect.element === null);
+    events.push({
+      type: 'skillUsed',
+      who: user.who,
+      skillId: skill.id,
+      ...(element !== null && isBare ? { blade: element } : {}),
+    });
     if (skill.cost > 0 && user.who.side === 'party') {
       user.mp -= skill.cost;
       events.push({ type: 'magicSpent', who: user.who, mp: user.mp });
