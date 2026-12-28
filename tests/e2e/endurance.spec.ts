@@ -60,6 +60,10 @@ const metricsOf = async (devtools: CDPSession): Promise<ReadonlyMap<string, numb
 };
 
 const read = async (page: Page, devtools: CDPSession, since: number): Promise<Reading> => {
+  // The robot has the page remember everything that is said. That is not the game's fault.
+  await page.evaluate(() => {
+    (window as unknown as { heard: string[] }).heard.length = 0;
+  });
   await devtools.send('HeapProfiler.collectGarbage');
   await devtools.send('HeapProfiler.collectGarbage');
   const before = await metricsOf(devtools);

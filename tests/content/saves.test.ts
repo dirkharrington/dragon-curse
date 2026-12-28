@@ -32,10 +32,10 @@ const belongings = ({ state }: Save): unknown => ({
 });
 
 /** Whom, or what, one can simply walk to at the end of a chapter in the north. */
-const NEIGHBOURS = { 'chapter-5': 'olaf', 'chapter-6': 'hadda', 'chapter-7': 'drawer-six' };
+const NEIGHBOURS = { 'chapter-5': 'olaf', 'chapter-6': 'hadda', 'chapter-7': 'drawer-six', 'release-1': 'drawer-six' };
 
 describe('saves from earlier versions', () => {
-  it.each(['milestone-2', 'milestone-3', 'chapter-2', 'chapter-3', 'dunmarrow', 'chapter-4', 'chapter-5', 'chapter-6', 'chapter-7'])('are kept for %s', (part) => {
+  it.each(['milestone-2', 'milestone-3', 'chapter-2', 'chapter-3', 'dunmarrow', 'chapter-4', 'chapter-5', 'chapter-6', 'chapter-7', 'release-1'])('are kept for %s', (part) => {
     expect(kept).toContain(`${part}-story.json`);
     expect(kept).toContain(`${part}-secrets.json`);
   });

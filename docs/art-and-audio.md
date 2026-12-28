@@ -9,7 +9,7 @@
 | Character | 16 x 24, three frames in each of four directions |
 | Prop | Any size. Its base covers whole tiles |
 | Wild creature | About 48 to 68 on each side, facing left |
-| Boss | Up to about 148 x 112 |
+| Boss | Up to about 136 x 135. The dragon in the air is wider, and lower |
 | Battle background | 384 x 216. The middle stays calm, because enemies stand there |
 
 If a whole number would leave too much of the window empty, the picture fills it instead. Phones and other dense screens do this sooner.
@@ -29,11 +29,11 @@ Because there are so few of them, `tools/art/png.ts` writes every file as a list
 | `canvas.ts` | Rectangles, lines, polygons, outlines, and pictures written as rows of letters |
 | `sculpt.ts` | Round things. You place balls of a material, and it lights and shades them |
 | `characters.ts` | People: a shared body, with hair, clothes and extras for each |
-| `props.ts`, `townProps.ts`, `castleProps.ts`, `valeProps.ts`, `woodProps.ts`, `coastProps.ts`, `desertProps.ts`, `mineProps.ts`, `caravanProps.ts`, `templeProps.ts` | Things on the map |
+| `props.ts`, and `woodProps.ts`, `iceProps.ts` and so on | Things on the map, with a file for every region |
 | `ship.ts` | The Homeward, at the pier and at sea |
-| `tiles.ts`, `castleTiles.ts`, `valeTiles.ts`, `woodTiles.ts`, `coastTiles.ts`, `desertTiles.ts`, `mineTiles.ts`, `templeTiles.ts` | The ground. In the Vale, one tile stands for a whole field or hill |
-| `enemies.ts`, `roadEnemies.ts`, `cryptEnemies.ts`, `woodEnemies.ts`, `coastEnemies.ts`, `mineEnemies.ts`, `templeEnemies.ts`, `bosses.ts` | Everything that fights. The picture has the id of the enemy |
-| `backdrops.ts`, `coastBackdrops.ts`, `desertBackdrops.ts`, `templeBackdrops.ts`, `title.ts` | Pictures that fill the screen |
+| `tiles.ts`, and `woodTiles.ts`, `iceTiles.ts` and so on | The ground, in the same way. In the Vale, one tile stands for a whole field or hill |
+| `enemies.ts`, `woodEnemies.ts`, `iceEnemies.ts` and so on, `bosses.ts` | Everything that fights. The picture has the id of the enemy. `allEnemies.ts` puts them together |
+| `backdrops.ts`, `coastBackdrops.ts`, `iceBackdrops.ts` and so on, `title.ts` | Pictures that fill the screen |
 | `ui.ts` | Cursors, frames and marks |
 | `icon.ts` | The dragon's head that stands for the game on a home screen |
 

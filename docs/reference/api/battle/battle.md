@@ -346,6 +346,7 @@ type BattleEvent =
   type: "battleStarted";
 }
   | {
+  blade?: Element;
   skillId: string;
   type: "skillUsed";
   who: Who;
@@ -590,11 +591,19 @@ Something that happened in a battle.
 
 ```ts
 {
+  blade?: Element;
   skillId: string;
   type: "skillUsed";
   who: Who;
 }
 ```
+
+| Name | Type | Description |
+| ------ | ------ | ------ |
+| `blade?` | [`Element`](effects.md#element) | The element that the weapon in hand adds to it, if any. |
+| `skillId` | `string` | - |
+| `type` | `"skillUsed"` | - |
+| `who` | [`Who`](#who) | - |
 
 ***
 

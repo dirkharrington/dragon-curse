@@ -123,7 +123,7 @@ Everything the party can carry. Shops pay half the price.
 | King's Blade | Key item | A ceremonial sword for the king, wrapped in oilcloth. | Up to 1 | - | `kings-blade` |
 | King's Scabbard | Key item | Black leather and silver. There are tooth marks on it now. | Up to 1 | - | `kings-scabbard` |
 | Lost Ember | Key item | A warm red stone that never cools. Someone must collect these. | Up to 20 | - | `lost-ember` |
-| Letter of a Name | Key item | Dragon script, in the hand of Ilse. One letter of something longer. | Up to 7 | - | `name-letter` |
+| Letter of a Name | Key item | Dragon script. One letter of something longer. | Up to 7 | - | `name-letter` |
 | Heart of Dawnbrand | Key item | A piece of old steel. It glows like the first light under a door. | Up to 1 | - | `dawn-heart` |
 | Two Hinges | Key item | For the mill. They do not squeak. You are very proud of them. | Up to 1 | - | `door-hinges` |
 | Loaf for the Gate | Key item | Still warm. The note says who must not have it. | Up to 1 | - | `gate-loaf` |

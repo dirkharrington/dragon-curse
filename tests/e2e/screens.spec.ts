@@ -77,6 +77,19 @@ const TRIO: Partial<GameState> = {
   bag: { potion: 5 },
 };
 
+/** All four of them, a long way north. */
+const FOUR: Partial<GameState> = {
+  chapter: 5,
+  flags: flags('has-blade', 'king-cursed', 'wren-joined', 'osric-joined', 'tamsin-joined', 'saw-frostgate', 'saw-glacier'),
+  party: [
+    ready('rowan', 34, { weapon: 'dawnbrand', armour: 'seal-coat', shield: 'whalebone-shield' }),
+    ready('wren', 34, { weapon: 'crank-bow', armour: 'seal-coat' }),
+    ready('osric', 34, { weapon: 'whalebone-staff', armour: 'bark-mail' }),
+    ready('tamsin', 34, { weapon: 'glass-rod', armour: 'glassblowers-coat' }),
+  ],
+  bag: { potion: 5 },
+};
+
 /** The same person at the royal forge, some time later. */
 const SMITH: Partial<GameState> = {
   ...SEASONED,
@@ -282,6 +295,26 @@ test.describe('the screens look as approved', () => {
     await player.press('ArrowDown', 'Enter');
     await expect(player.spoken).toContainText('Pin Down');
     await picture(page, 'battle-second');
+  });
+
+  test('a battle of four, in the snow', async ({ page }) => {
+    const player = await Player.resume(page, {
+      ...FOUR,
+      position: { mapId: 'snowfield', x: 28, y: 9, facing: 'up' },
+      untilBattle: 6,
+    });
+    for (let step = 0; step < 5; step += 1) {
+      await player.press('ArrowLeft');
+      await page.waitForTimeout(200);
+    }
+    await page.waitForTimeout(BANNER_MS);
+    await picture(page, 'snow');
+    for (let step = 0; step < 20 && !/Attack$/.test((await player.spoken.textContent()) ?? ''); step += 1) {
+      await player.press(step % 2 === 0 ? 'ArrowRight' : 'ArrowLeft');
+      await page.waitForTimeout(200);
+    }
+    await expect(player.spoken).toHaveText(/\. Attack$/);
+    await picture(page, 'battle-four');
   });
 
   test('the ship', async ({ page }) => {

@@ -176,6 +176,7 @@ You can also keep it like an app:
 | Text speed | How quickly people speak and battles go by |
 | Battles | Fewer or more wild creatures |
 | Effects | Gentle keeps the screen from shaking and flashing, and snow and ash from falling |
+| Large text | What is said also stands in large letters below the picture. [More about it](#larger-letters) |
 | Music, Sounds | How loud they are, from off to 10 |
 
 The game reads out what it shows to screen readers. If your device asks for less motion, water, arrows, snow and ash stand still, and nothing shakes or flashes.

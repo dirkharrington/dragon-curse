@@ -12,7 +12,7 @@ Each entry says what was decided, why, and what it costs.
 
 **Decided:** Phaser 4.3 draws maps, sprites and text. Its keyboard, gamepad and sound parts are switched off.
 **Why:** Maps, sprites and cameras are solved problems. Input and sound are small enough to own, and owning them lets one test cover every device.
-**Cost:** Phaser is most of the download, about 430 KB compressed.
+**Cost:** Phaser is most of the download, about 410 KB compressed.
 
 ## Pictures and music are made by code
 
@@ -34,9 +34,9 @@ Each entry says what was decided, why, and what it costs.
 
 ## The rules are broken on purpose
 
-**Decided:** After every push, Stryker puts about 2,000 small faults into `core`, one at a time, and at least 85% of them have to make a test fail.
+**Decided:** After every push, Stryker puts more than 3,000 small faults into `core`, one at a time, and at least 85% of them have to make a test fail.
 **Why:** With 100% coverage, a line can still be run by a test that checks nothing about it.
-**Cost:** Ten to fifteen minutes of computing for each push, and two more packages. Both depend on a library with a known weakness against hostile patterns, which only matters for programs that read patterns from strangers. The game itself contains none of it.
+**Cost:** Half an hour of computing for each push, and two more packages. Both depend on a library with a known weakness against hostile patterns, which only matters for programs that read patterns from strangers. The game itself contains none of it.
 
 ## A robot decides whether a fight is fair
 
@@ -78,7 +78,7 @@ Each entry says what was decided, why, and what it costs.
 
 **Decided:** The game on the device is one complete version, checked file by file. It answers first, even with a connection, and a new version shows at the next visit.
 **Why:** Pictures and the lists that describe them must fit together. While a site is being updated, a browser can get old and new files at once. It also makes the game open at once on a slow connection.
-**Cost:** After an update, the first visit still shows the old version. Every update downloads all files again, about 3 MB.
+**Cost:** After an update, the first visit still shows the old version. Every update downloads all files again, about 1.5 MB.
 
 ## TypeScript 6, not 7
 

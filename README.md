@@ -4,13 +4,20 @@ A role-playing game for the browser, in the spirit of the 16-bit classics. Rowan
 
 ![The title screen: a dragon over a castle at dusk](tests/e2e/pictures/title.png)
 
-**The game is being built in milestones.** The story can now be played to its end, in seven chapters and with two endings: from the smithy across a forest that forgets its own paths, a lighthouse that lies, a city where people are numbers, a temple under the desert, a glacier where everybody is asleep and the crater of the dragon to the tower of the wizard. Thirteen bosses, three companions, a ship, forges to upgrade weapons and armour, eighteen side quests and fifty secrets. That takes about ten hours. What is left before version 1.0 is polish. [The changelog](CHANGELOG.md) says what works today.
+His way leads from the smithy across a forest that forgets its own paths, a lighthouse that lies, a city where people are numbers, a temple under the desert, a glacier where everybody is asleep and the crater of the dragon to the tower of the wizard.
 
-![A battle against Gnawbrand, a rat the size of a cart](tests/e2e/pictures/boss.png)
+- **Seven chapters and two endings**, about ten hours long, and more if you look into every corner
+- **Three companions**, and battles in turns in which you give the orders
+- **Thirteen bosses.** Each of them wants to be understood before it is beaten
+- **Forges** that make weapons, armour, shields and charms better, and give them something of their own
+- **A ship**, eighteen side quests, and fifty secrets
+- Plays in any new browser on a computer, a tablet or a phone, with keyboard, gamepad, mouse or finger, and **without a connection** after the first visit
 
-![Rowan and Wren in Thornwood](tests/e2e/pictures/party-field.png)
-
-![The Homeward on the Grey Sound](tests/e2e/pictures/ship.png)
+| | |
+|---|---|
+| ![Hearthmere, a village with a well and a market stall](tests/e2e/pictures/village.png) | ![A battle against Gnawbrand, a rat the size of a cart](tests/e2e/pictures/boss.png) |
+| ![Rowan and Wren in Thornwood](tests/e2e/pictures/party-field.png) | ![The forge, where an iron sword gets better](tests/e2e/pictures/forge.png) |
+| ![The Homeward on the Grey Sound](tests/e2e/pictures/ship.png) | ![Four heroes against three creatures in the snow](tests/e2e/pictures/battle-four.png) |
 
 ## Play it
 
@@ -36,7 +43,7 @@ Then open the address it prints.
 
 With a mouse, click what you want. The arrow in the upper left corner goes back.
 
-The [player guide](docs/player-guide.md) explains battles, gear and saving, without spoilers.
+The [player guide](docs/player-guide.md) explains battles, gear and saving, without spoilers. If something is wrong, [here is how to report it](docs/reporting-mistakes.md). [The changelog](CHANGELOG.md) says what is new.
 
 ## Work on it
 
@@ -46,7 +53,7 @@ The [player guide](docs/player-guide.md) explains battles, gear and saving, with
 | `npm run lint`, `npm run types` | Style, layer rules and types |
 | `npm test` | All tests with coverage |
 | `npm run test:e2e` | Plays the built game in Chromium. Needs `npm run build` first |
-| `npm run test:mutation` | Breaks the rules on purpose, over 2,000 times, and counts how often a test notices. Takes about half an hour |
+| `npm run test:mutation` | Breaks the rules on purpose, over 3,000 times, and counts how often a test notices. Takes about half an hour |
 | `npm run content:check` | Looks for broken references and dead ends in the story and the maps |
 | `npm run playthrough` | Lets a robot play the game to the end, on every route |
 | `npm run balance` | Fights every battle many times over, and complains if one is too hard or too easy |

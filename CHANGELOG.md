@@ -2,6 +2,15 @@
 
 Milestones are listed newest first.
 
+## Version 1.0: a last look at everything
+
+- The whole story was read once more, from the first morning to the last. Eleven places said something twice in different ways, such as how long ago something was, or who had written it. Now everybody agrees.
+- Weapons that burn sound like fire, as the spells do.
+- All songs and sounds were measured. Five quiet songs are a little louder, and so are the sounds that got lost in a battle: being hurt, flames, a creature that falls. A test keeps it that way.
+- Two games were played for forty minutes each, with travels, battles and menus, to see whether the game gets slower or bigger. It does not.
+- [How to report a mistake](docs/reporting-mistakes.md) is written down.
+- Two more pictures are compared after every change: four heroes on their way, and in a battle.
+
 ## Milestone 8, first half: lighter, and easier to read
 
 - **Large text**, a new setting. Everything that is said, and whatever the cursor is on, also stands in large letters below the picture. It works on computers and on phones, upright and sideways.
