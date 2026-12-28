@@ -32,6 +32,25 @@ const visitor: GameState = {
   flags: Object.fromEntries(['saw-forge-stair', 'saw-forge-halls', 'found-first-forge'].map((flag) => [flag, true] as const)),
 };
 
+describe('the embers', () => {
+  /** How many of something all scripts together give away, each of them only once, or take. */
+  const count = (op: 'give' | 'take', itemId: string): number =>
+    Object.values(content.scripts).flat().reduce((sum, line) => {
+      const counts = line.op === op && line.itemId === itemId && !(line.op === 'give' && line.once === null);
+      return counts ? sum + line.count : sum;
+    }, 0);
+
+  it('are as many as Fenn has cushions for, and none is left over', () => {
+    expect(count('give', 'lost-ember')).toBe(20);
+    expect(count('take', 'lost-ember')).toBe(20);
+  });
+
+  it('lie about in heaps, just as many as the great hearth has room for', () => {
+    const [hearth] = (content.scripts['great-hearth'] ?? []).filter(({ op }) => op === 'take');
+    expect(hearth).toMatchObject({ itemId: EMBER, count: count('give', EMBER) });
+  });
+});
+
 describe('the doors of the First Forge', () => {
   it('lock nobody in, whichever embers they put where, and in which order', () => {
     const { all, stuck } = explore(content, forge, [visitor]);

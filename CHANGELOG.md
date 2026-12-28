@@ -2,6 +2,17 @@
 
 Milestones are listed newest first.
 
+## Milestone 7, second half: the last secrets
+
+- The last Lost Ember can be found, and Fenn has a fourth reward. What the twenty of them do then is not in here.
+- Four new places that nobody has to visit, one of them with a puzzle of its own. A test tries every order, and nobody can lock themselves in.
+- Two bosses that nobody has to beat, so thirteen in all. The second one is the hardest fight in the game, and is meant for level 60.
+- Dawnbrand can be mended for a fourth time.
+- Three new wild creatures, nine new pieces of gear, one side quest and four secrets, so eighteen and fifty in all. That is all of them.
+- Both endings go a little differently for those who have found the very last one.
+- Five new songs.
+- The table of bosses in the docs has a target of its own for the hardest fight: 45 to 65% of the time, with the best gear there is.
+
 ## Milestone 7, first half: chapter 7, What Was the Question
 
 - **The story has an end.** A moor lies behind the crater, and in the middle of it stands the Spire, with five floors and a roof. Seven new places, and three more for the day after.

@@ -129,7 +129,7 @@ In the Spire a word is an item of the bag, `word-bridge`, and a card on a stand 
 - The drawer at the entrance of every floor, and the stairs up, return whatever lies about anywhere.
 - Steps that many stands share are written once, with a YAML name (`&gap-back`), and used again with `*gap-back`.
 
-`tests/content/spire.test.ts` tries every order in which words can be handed over and taken back, and fails if one of them locks somebody in.
+`tests/content/spire.test.ts` tries every order in which words can be handed over and taken back, and fails if one of them locks somebody in. For a new puzzle of this kind, describe its maps and its deeds as a `Ground` for `explore` in `tests/helpers/explore.ts`, as `forge.test.ts` does.
 
 ### An ending that can be seen again
 

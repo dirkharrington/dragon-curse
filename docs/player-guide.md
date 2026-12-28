@@ -135,7 +135,7 @@ Upgrade what you will wear for a while. What was put into a piece is lost when y
 
 The Journal counts them, says where each one is, and keeps the last clue you heard.
 
-Look behind things. Read books twice. Search walls that look newer than their neighbours, and listen to children. Every secret has a clue somewhere, and none of them can be missed for good.
+There are fifty of them, and some only open up once the story has ended. Look behind things. Read books twice. Search walls that look newer than their neighbours, and listen to children. Every secret has a clue somewhere, and none of them can be missed for good.
 
 ## The end, and after it
 

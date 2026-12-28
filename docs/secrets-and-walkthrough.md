@@ -159,6 +159,27 @@ These words open nothing that you need, but something else:
 | CAT | In the study, on a bowl in the south-east. The gap in front of it needs BRIDGE | The grey thing on the carpet of the study. It leaves you the seventh letter |
 | SOUP | In the store of nothing, in a jar in the north | The hatch in the wall of the Long Table |
 
+## The fires, bowl by bowl
+
+Once Fenn has all twenty embers, they roll off to the statue in the square, and it turns out that there are stairs under it. Fifteen of them have gone on ahead, and lie about in heaps.
+
+Beside every iron door there is a bowl. As long as there are enough embers in it, the iron is warm and the door stands open. You can take them out again at any time, and then it shuts. Some doors have a second bowl on the other side, **so go through and take them out there**. If there is no second bowl, you have to come back the same way anyway. Nobody can lock themselves in.
+
+| Where | Door | Takes | What to do |
+|---|---|---|---|
+| Under the Statue | At the foot of the stairs | 2 | The first three embers lie beside it. Go through, and take the two out on the other side |
+| Under the Statue | West | 3 | Two more embers, and a chest with Old Steel. Take the three back when you leave |
+| Under the Statue | East | 4 | Two more embers, and a chest. Take the four back. Now you have seven |
+| Under the Statue | North | 5 | Take them out on the other side, and go down |
+| The Cold Halls | West | 3 | Leave them there for now. It leads to the next two |
+| The Cold Halls | The store | 2 | One more ember, and Sunsteel. Take the two back |
+| The Cold Halls | The benches | 4 | Three more embers. Take the four back, and then the three from the door in the west. Now you have eleven |
+| The Cold Halls | East | 5 | Leave them there for now. Behind it stands a chest with the First Attempt, a shield |
+| The Cold Halls | The swords | 6 | The last four embers, and the Scorched Apron. Take the six back, and then the five from the door in the east. Now you have all fifteen |
+| The Cold Halls | The middle | 8 | Take them out on the other side, go down, and lay them on the great hearth |
+
+When the fire burns, all the doors stay open.
+
 ## The two endings
 
 After the first fight Vezarin calls the dragon. Now it depends on whether you have all seven letters.
@@ -167,6 +188,8 @@ After the first fight Vezarin calls the dragon. Now it depends on whether you ha
 - **The Right Tune.** With a letter missing, or if you say nothing, the dragon has to fight on his side.
 
 After the credits you stand before the last door again, with everything that you have. So you can see the other ending as well. Under Endings the Journal says which ones you have seen.
+
+Both endings go a little differently for somebody who has said the name in the cellar of the Spire.
 
 ## Side quests
 
@@ -188,11 +211,12 @@ After the credits you stand before the last door again, with everything that you
 | Eleven Colours | Talk to Ottilie at the last camp. A rose grows on the slopes, in the east, where the lava has gone cold. Bring it to her | Ottilie's Palette, a shield for Tamsin |
 | The Name on the Stone | Talk to Sefa in the hidden valley, take her letter to Elder Maud in Hearthmere, and then look for the two of them in the valley | Keeper's Badge, a charm |
 | The Dumb Waiter | Pull the rope in the wall of the Long Table. Bring the word SOUP from the store of nothing, one floor up, and say it into the hatch | Serving Lid, a shield |
+| A Name in Stone | Talk to Petra, who is cleaning the statue in Aldercrest. Go and see who is sitting next to the great hearth, and come back with her name | Plumb Line, a charm |
 | Flowers for Nobody | After Gnawbrand, talk to Elder Maud. Pick the dawnbells in the northern hills of the Vale, lay them on the stone without a name in the Old Barrow, and tell her | Silver Bell, a charm |
 
 ## Secrets
 
-The Journal counts 50, which is how many the finished game will have. Forty-six of them can be found now.
+The Journal counts 50, and all of them can be found.
 
 | Secret | Where | Clue |
 |---|---|---|
@@ -242,8 +266,12 @@ The Journal counts 50, which is how many the finished game will have. Forty-six 
 | The Last Page | In the Reading Room, search the last shelf in the north-east. It holds the recipe for the temper Last Word | Every other book stops two pages before the end |
 | A Room Left Over | In the Store of Nothing, a doormat lies in front of a bare wall at the entrance. Say DOOR | Whoever puts down a doormat is expecting somebody |
 | The Seventh Letter | In the Study, say CAT to the thing on the carpet | The whole Spire hums, and it has never been the pipes |
+| The Lamp by the Door | The lantern beside Fenn's front door in Aldercrest | Fenn hears somebody singing on top, and it always comes from outside |
+| The First Forge | Bring Fenn the last five embers, and follow them to the statue. [This is the way down](#the-fires-bowl-by-bowl) | He has never told anybody what he is standing on |
+| The First Smith | Lay all the embers on the great hearth, talk to whoever sits beside it, and show her your work | Somebody sits there with her hands in her sleeves |
+| The One in the Cellar | When you have seen an ending, go back to the Cloakroom of the Spire. One rack in the east has moved, and behind it there are stairs. After the fight, say the name that was on the tape: **ROBIN** | One coat is still standing there |
 
-Fenn in Aldercrest collects Lost Embers. **Five at once earn you the Ember Brooch**, a charm, **five more his waistcoat**, and **another five his firescreen**, which anyone can use. There are nineteen so far.
+Fenn in Aldercrest collects Lost Embers. **Five at once earn you the Ember Brooch**, a charm, **five more his waistcoat**, and **another five his firescreen**, which anyone can use. For the last five he gives you his poker, and you had better run after the embers.
 
 ## Bosses
 
@@ -401,3 +429,31 @@ In the second fight he takes a word every three rounds, and asks his last questi
 | **Weak to** | Fire |
 
 It has more health than anything before it, so this takes a while. Fire does half as much again. Every fourth round it breathes in, and in the next round every wick burns at once: defend then. Below a third of its health it burns faster, and strikes harder. It leaves the Lamplighter's Pole, a staff for Osric.
+
+### Una
+
+| | |
+|---|---|
+| **Where** | The First Forge, next to the great hearth, when it burns again |
+| **Ready at** | Level 52, with the gear for the roof of the Spire, the Scorched Apron and the First Attempt out of her own chests, and everything upgraded three times. The shrine stands in the same room |
+| **Resists** | Fire |
+
+She only wants to see your work. **Every third round she has a look at one of your tempers, and uses it herself in the next few rounds.** Whatever you have worked into your blades, you will feel. Every fifth round she spits on her hands, and in the round after that she strikes as she has not struck for nine hundred years: everybody defends.
+
+Fire does little to a smith. Afterwards Dawnbrand is awake, there is something for each of the others, and you may use her anvil.
+
+### The Nameless
+
+| | |
+|---|---|
+| **Where** | The cellar of the Spire, when you have seen an ending |
+| **Ready at** | Level 60, with everything that Una made and everything upgraded three times. Nine Great Potions, four Waking Salts, three Salves and three Mana Tonics |
+
+This is the hardest fight in the game, and somebody who is ready for it still loses about half of the time. It wears four coats, one over the other, and changes every three rounds. The text says a round before what comes next.
+
+- **The uniform:** blades do next to nothing. Use magic.
+- **The gown:** magic does next to nothing. Strike. It can also silence you, so keep a Salve.
+- **The feathers:** it is up among the coats. Only Wren's bow and magic reach it, and this is the time to heal.
+- **The small coat:** nothing bounces off that. Give it everything you have. In its fourth round of this it takes a breath, and then it says everything at once.
+
+After the fight, do not leave. Look at the drawing on the wall, count the holes in the tape, and say the name.

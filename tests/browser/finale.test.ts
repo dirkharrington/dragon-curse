@@ -38,13 +38,6 @@ const open = async (position: GameState['position'], flags: readonly string[], i
   });
 };
 
-/** Reads on until somebody says a certain thing. */
-const readTo = async (text: string): Promise<void> => {
-  while (!(play.spoken.at(-1) ?? '').includes(text)) {
-    await play.press('confirm');
-  }
-};
-
 const LETTERS = ['gnawbrand', 'bramble', 'keeper', 'ironmaw', 'sphinx', 'isvarra', 'spire'].map((one) => `fragment-${one}`);
 
 describe('the finale', () => {
@@ -53,7 +46,7 @@ describe('the finale', () => {
     await open({ mapId: 'spire-top', x: 13, y: 15, facing: 'up' }, [...LETTERS, ...met], false);
     const sounds = vi.spyOn(play.services, 'playSound');
     await play.walk('up', 1);
-    await readTo('A name.');
+    await play.readTo('A name.');
     expect(play.isActive(SCENES.page)).toBe(true);
     // Every letter sounds its own note below the cursor.
     await play.press('down');
@@ -86,7 +79,7 @@ describe('the finale', () => {
     const after = ['day-after', 'now-name', 'seen-name', 'saw-an-ending', 'king-free', 'dragon-free'];
     await open({ mapId: 'after-home', x: 10, y: 9, facing: 'up' }, after, false);
     await play.walk('up', 1);
-    await readTo('blows on the coals');
+    await play.readTo('blows on the coals');
     await play.press('confirm');
     // From here on nothing is pressed, or it would turn the first screen over as soon as it comes.
     while (!play.isActive(SCENES.credits)) {
@@ -98,7 +91,7 @@ describe('the finale', () => {
     await play.hears('Your journey. Time played: 0:01.');
     await play.click(200, 100);
     await play.hears('Made by hand, in code.');
-    await readTo('Thank you for playing.');
+    await play.readTo('Thank you for playing.');
     // A second tap on the last screen changes nothing.
     await play.press('cancel', 'confirm');
     await play.until(() => play.isActive(SCENES.field) && !play.isActive(SCENES.credits));

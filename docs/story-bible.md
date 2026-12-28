@@ -160,6 +160,10 @@ Rowan, a blacksmith's apprentice of eighteen, carries a sword to the castle for 
 | The dumb waiter | To be told what it is supposed to bring | Nothing. It is not dumb. It has lost its word |
 | The cat | To stay on that sleeve | Where it stops |
 | Vezarin | To be answered | That he never waits for an answer. In every one of his books there is a bookmark two pages before the end |
+| Una, the First Smith | To see good work, and to be spelt right | How cold it was |
+| Petra | To give the statue its name back | That she has always thought there was something wrong with the beard |
+| Fenn | To hear the end of the tune | That he never knew what he would do afterwards |
+| Robin | To be called in | Nothing. He is nine |
 
 **What Vezarin does here.** He takes the words out of things, to see what is left. The words hang in the cloakroom, stand in jars, and lie in the drawer, dusted. What is left of the things is nothing in particular, and that is why the Spire is full of gaps. Whoever says a word to something gives it back for a while.
 
@@ -167,7 +171,11 @@ Rowan, a blacksmith's apprentice of eighteen, carries a sword to the castle for 
 
 **The seventh letter** is on his cat. Tamsin's rule was that every letter has to be kept in something that lives, or that somebody loves. The last one was left, and there was only one thing that he loved. It purrs, and one can hear that down in the cloakroom.
 
-**His own name** was the first that he ever took. It had five letters. "Anything else would have been rude." Vezarin is what Sefa called him, and it is dragon script for "he asks". What was left over when the name was gone is not on any of these five floors.
+**His own name** was the first that he ever took. It had five letters. "Anything else would have been rude." Vezarin is what Sefa called him, and it is dragon script for "he asks". What was left over when the name was gone is not on any of these five floors, but below them.
+
+**The one in the cellar.** The first name was taken from a boy of nine. A name that is taken out leaves something behind, and nobody had asked what. It has no words of its own, so it says what others have said, and it wears what others have worn, because it is cold. Under the soldier, the scholar and the feathers there is a small coat, and in that there is Robin. He gives the tape away, because he knows it by heart now, and goes up to bed. In both endings Rowan then says the name on the roof, and Vezarin turns round, as one does when one is called in to supper. With the Right Word he goes home with a second, small plate beside him. With the Right Tune he climbs back from the parapet.
+
+**The First Forge** lies under the statue in Aldercrest. Una was not the first smith, but the first one who stayed. A dragon gave her the fire freely, and she thought that somebody had better keep it in. Then there was a hard winter. She gave a coal to everybody who came to the door, twenty times, and when she turned round it was dark. You don't ask for it back, so she sat down. She is the opposite of Vezarin: he takes, to see what is left, and she gave until nothing was left. Fenn has looked for her coals for thirty years, so that they shouldn't be cold. They only wanted to be somewhere where other people are cold.
 
 **The question.** What would a dragon be, if you took away its name? Rowan says: the same dragon. "That is not an answer," says Vezarin. "That is a claim. I should like to see it proved." Both endings prove it.
 
@@ -179,14 +187,15 @@ Rowan, a blacksmith's apprentice of eighteen, carries a sword to the castle for 
 
 ## What has happened before
 
-1. **Two hundred years ago** Dawnbrand broke in the last dragon war. Sir Halvard carried it. He was buried with the heart of the steel, and the rest went into the vault.
-2. **Seventy years ago** the dragon Aurelis crossed the valley, singing. Maud was six.
-3. **Fifty years ago** Sefa, Maud's elder sister, was the last of the dragonkeepers. She taught a clever boy called Vezarin too much. When he used it, the village scratched her name from her stone.
-4. **Thirty years ago** Vezarin asked his question at court. King Aldric, young and new to the crown, banished him instead of asking how he knew the answer.
+1. **Nine hundred years ago** a dragon gave Una a fire, and she forged Dawnbrand in it, on a Tuesday. She gave the fire away, coal by coal, in one winter.
+2. **Two hundred years ago** Dawnbrand broke in the last dragon war. Sir Halvard carried it. He was buried with the heart of the steel, and the rest went into the vault.
+3. **Seventy years ago** the dragon Aurelis crossed the valley, singing. Maud was six.
+4. **Fifty years ago** Sefa, Maud's elder sister, was the last of the dragonkeepers. She taught a clever boy called Vezarin too much. When he used it, the village scratched her name from her stone.
 5. **Forty years ago** the white winter came to Frostgate, and Isvarra carried her daughter Signe into the ice.
-6. **Eight years ago** Vezarin opened his school in Frostgate. Tamsin was one of six pupils, and the only one who stayed.
-7. **Four years ago** he asked the Sphinx his question. Tamsin held the lamp, and left him that night.
-8. **This spring** Vezarin took the name of Aurelis and called what was left Cindermaw.
+6. **Thirty years ago** Vezarin asked his question at court. King Aldric, young and new to the crown, banished him instead of asking how he knew the answer.
+7. **Eight years ago** Vezarin opened his school in Frostgate. Tamsin was one of six pupils, and the only one who stayed.
+8. **Four years ago** he asked the Sphinx his question. Tamsin held the lamp, and left him that night.
+9. **This spring** Vezarin took the name of Aurelis and called what was left Cindermaw.
 
 The name has seven letters, and so there are seven fragments: A, U, R, E, L, I, S. The A was on Gnawbrand, the U in Mother Bramble, the R in the lamp of Saltwick, the E in the fire of Ironmaw, the L on the forehead of the Sphinx, the I on the apron of Isvarra, the S on the cat.
 

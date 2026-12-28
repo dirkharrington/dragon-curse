@@ -168,6 +168,25 @@ export class Play {
   /** Reads on until nobody speaks any more, giving the first answer to every question. */
   async readOn(): Promise<void> {
     while (this.game.session.state.script !== null) {
+      await this.#readMore();
+    }
+  }
+
+  /** Reads on until somebody says a certain thing. */
+  async readTo(text: string): Promise<void> {
+    while (!(this.spoken.at(-1) ?? '').includes(text)) {
+      await this.#readMore();
+    }
+  }
+
+  /**
+   * Presses the button, but not while a scene pauses. A line is drawn one frame
+   * after it has begun, and a press in between would take it away unsaid.
+   */
+  async #readMore(): Promise<void> {
+    if (this.spoken.at(-1) === '' && this.game.session.state.script !== null) {
+      await this.frames(1);
+    } else {
       await this.press('confirm');
     }
   }

@@ -40,16 +40,35 @@ const ENDINGS: Readonly<Record<string, { readonly stops: readonly Stop[]; readon
   'by its name': { stops: [{ visit: 'summit-0' }, ...DAY_AFTER], leaves: ['saw-an-ending', 'seen-name'] },
 };
 
+/** Somebody who has been everywhere, the cellar of the Spire included, and so has seen an ending already. */
+const EVERYTHING = [
+  ...['fenn-five', 'fenn-ten', 'fenn-fifteen', 'fenn-twenty', 'ember-doorstep', 'found-first-forge', 'forge-lit', 'met-una', 'beat-una'],
+  ...['fenn-sat-down', 'stone-name-asked', 'stone-name-done', 'found-cellar', 'met-nameless', 'beat-nameless', 'named-robin', 'knows-robin'],
+  'saw-an-ending',
+];
+const withEverything = (): GameState => {
+  const state = withTheName(content);
+  return { ...state, flags: { ...state.flags, ...Object.fromEntries(EVERYTHING.map((flag) => [flag, true] as const)) } };
+};
+const WHO: Readonly<Record<string, () => GameState>> = {
+  'the name': () => withTheName(content),
+  'every secret': withEverything,
+};
+
 const raised = ({ flags }: GameState): readonly string[] => Object.keys(flags).filter((flag) => flags[flag]);
 
 describe('the end of the story', () => {
-  it.each(Object.keys(ENDINGS))('leaves nothing behind but the memory of it, %s', (how) => {
+  it.each(
+    Object.keys(ENDINGS).flatMap((how) => Object.keys(WHO).map((who) => [how, who] as const)),
+  )('leaves nothing behind but the memory of it, %s, for somebody with %s', (how, who) => {
     const { stops, leaves } = ENDINGS[how] as (typeof ENDINGS)[string];
-    const before = withTheName(content);
+    const before = (WHO[who] as () => GameState)();
     const robot = new Robot(content, before);
     follow(robot, { stops });
     const after = robot.state;
-    expect(raised(after).filter((flag) => !raised(before).includes(flag)).sort()).toEqual([...leaves].sort());
+    expect(raised(after).filter((flag) => !raised(before).includes(flag)).sort()).toEqual(
+      leaves.filter((flag) => !raised(before).includes(flag)).sort(),
+    );
     expect(raised(before).filter((flag) => !raised(after).includes(flag))).toEqual([]);
     expect(after.position).toEqual(before.position);
     expect(after.shrine).toEqual(before.shrine);

@@ -4,7 +4,7 @@ A role-playing game for the browser, in the spirit of the 16-bit classics. Rowan
 
 ![The title screen: a dragon over a castle at dusk](tests/e2e/pictures/title.png)
 
-**The game is being built in milestones.** The story can now be played to its end, in seven chapters and with two endings: from the smithy across a forest that forgets its own paths, a lighthouse that lies, a city where people are numbers, a temple under the desert, a glacier where everybody is asleep and the crater of the dragon to the tower of the wizard. Eleven bosses, three companions, a ship, forges to upgrade weapons and armour, seventeen side quests and forty-six secrets. That takes about ten hours. A last secret dungeon is still to come. [The changelog](CHANGELOG.md) says what works today.
+**The game is being built in milestones.** The story can now be played to its end, in seven chapters and with two endings: from the smithy across a forest that forgets its own paths, a lighthouse that lies, a city where people are numbers, a temple under the desert, a glacier where everybody is asleep and the crater of the dragon to the tower of the wizard. Thirteen bosses, three companions, a ship, forges to upgrade weapons and armour, eighteen side quests and fifty secrets. That takes about ten hours. What is left before version 1.0 is polish. [The changelog](CHANGELOG.md) says what works today.
 
 ![A battle against Gnawbrand, a rat the size of a cart](tests/e2e/pictures/boss.png)
 
