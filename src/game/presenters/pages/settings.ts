@@ -22,13 +22,19 @@ export class SettingsPage extends Page {
   }
 
   protected rows(): readonly PageRow[] {
-    const { textSpeed, encounters, effects, music, sound: sounds } = this.holder.settings;
+    const { textSpeed, largeText, encounters, effects, music, sound: sounds } = this.holder.settings;
     return [
       {
         id: 'textSpeed',
         label: 'Text speed',
         value: capitalised(textSpeed),
         detail: `How quickly people speak and battles go by. ${HOW}`,
+      },
+      {
+        id: 'largeText',
+        label: 'Large text',
+        value: capitalised(largeText),
+        detail: `Shows what is said and what is chosen in large letters, below the picture. ${HOW}`,
       },
       {
         id: 'encounters',

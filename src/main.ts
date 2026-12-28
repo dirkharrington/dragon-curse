@@ -6,6 +6,7 @@ import { Speakers } from './platform/audio/speakers';
 import { ActionState } from './platform/input/actions';
 import { connectKeyboard, connectTouchPad } from './platform/input/devices';
 import { playOffline } from './platform/offline';
+import { Spoken } from './platform/spoken';
 import { Store } from './platform/store';
 import { TransferBox } from './platform/transfer';
 import './style.css';
@@ -31,7 +32,7 @@ for (const name of ['keydown', 'pointerup'] as const) {
 // ?seed=7 makes a game that can be repeated exactly, for tests and bug reports.
 const fixedSeed = new URLSearchParams(window.location.search).get('seed');
 
-const spoken = element('spoken');
+const spoken = new Spoken(element('spoken'), document.body);
 const dates = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
 
 startGame({
@@ -45,7 +46,12 @@ startGame({
   now: () => Date.now(),
   formatDate: (time) => dates.format(time),
   announce: (text) => {
-    spoken.textContent = text;
+    spoken.say(text);
+  },
+  showLargeText: (isShown) => {
+    spoken.enlarge(isShown);
+    // The picture has more or less room now, and looks for its size when the window changes.
+    window.dispatchEvent(new Event('resize'));
   },
   makeSeed: () =>
     fixedSeed === null ? Math.floor(Math.random() * 0x1_0000_0000) : Number(fixedSeed),
@@ -56,5 +62,9 @@ startGame({
     if (import.meta.env.PROD && window.parent === window) {
       void playOffline(() => navigator.serviceWorker, 'offline.js');
     }
+  },
+  // The page itself listens for errors until the game is ready, and says what to do.
+  onBroken: () => {
+    window.reportError(new Error('Some of the pictures did not arrive'));
   },
 });

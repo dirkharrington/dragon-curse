@@ -97,10 +97,11 @@ describe('Speakers', () => {
     await context.close();
   });
 
-  it('try again when the browser is not ready to play', () => {
+  // A telephone call interrupts the sound on an iPhone.
+  it.each(['suspended', 'interrupted'])('try again while the browser says %s', (state) => {
     const resume = vi.fn(() => Promise.reject(new Error('NotAllowedError')));
     const context = new AudioContext();
-    Object.defineProperties(context, { state: { value: 'suspended' }, resume: { value: resume } });
+    Object.defineProperties(context, { state: { value: state }, resume: { value: resume } });
     const speakers = new Speakers(() => context);
     speakers.turnOn();
     speakers.turnOn();

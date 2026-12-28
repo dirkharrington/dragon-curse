@@ -18,6 +18,8 @@ If a whole number would leave too much of the window empty, the picture fills it
 
 All pictures share the 32 colours in `src/content/palette.ts`. They come in families from dark to light, such as `leaf0` to `leaf4`. The menus use the same colours through `src/game/ui/theme.ts`.
 
+Because there are so few of them, `tools/art/png.ts` writes every file as a list of colours and one byte for each pixel. Any program can open such a file.
+
 ## How pictures are made
 
 `npm run assets` draws everything into `public/assets`. It runs by itself before `dev`, `build` and `test`.

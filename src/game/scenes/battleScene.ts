@@ -362,6 +362,7 @@ export class BattleScene extends Phaser.Scene {
     this.#isLeaving = true;
     this.cameras.main.fadeOut(TIME.fade * 2);
     this.time.delayedCall(TIME.fade * 2, () => {
+      this.services.announce('');
       this.#game.field.comeBack(events);
       this.scene.resume(SCENES.field);
       this.scene.stop();

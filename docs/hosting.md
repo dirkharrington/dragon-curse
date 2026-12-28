@@ -37,7 +37,7 @@ After the first visit the game opens without a connection. The build adds one mo
 
 | Moment | What happens |
 |---|---|
-| First visit | The game loads as usual. Then the worker downloads all files, about 3 MB, and keeps them |
+| First visit | The game loads as usual. Then the worker downloads all files, about 1.5 MB, and keeps them |
 | Every later visit | Everything comes from the device, with or without a connection |
 | A new version is online | The visit starts with the version on the device, and the new one is downloaded meanwhile. **It shows at the next visit or reload** |
 | A download fails, or files of two versions are mixed | Nothing is kept of it. The old version goes on working, and the next visit tries again |

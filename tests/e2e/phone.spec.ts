@@ -1,6 +1,8 @@
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
-const boxOf = async (locator: Locator): Promise<{ x: number; width: number }> => {
+import { Player } from './player';
+
+const boxOf = async (locator: Locator): Promise<{ x: number; y: number; width: number; height: number }> => {
   const box = await locator.boundingBox();
   if (box === null) {
     throw new Error('It is not on the page');
@@ -36,4 +38,42 @@ test('held sideways, the buttons lie beside the picture', async ({ page }) => {
   }
   await page.waitForTimeout(400);
   await expect(page).toHaveScreenshot('phone-sideways.png');
+});
+
+/** Opens the opening of the story with large text, and makes sure that nothing covers anything else. */
+const readLargeText = async (page: Page): Promise<number> => {
+  await Player.store(page, 'settings', '{"textSpeed":"instant","largeText":"on"}');
+  await Player.open(page);
+  await page.getByRole('button', { name: 'OK' }).tap();
+  const spoken = page.locator('#spoken');
+  await expect(spoken).toContainText('Dawn over Hearthmere');
+  await expect(spoken).toBeInViewport({ ratio: 1 });
+  const words = await boxOf(spoken);
+  const things = [page.locator('#game canvas'), ...(await page.locator('#pad button').all())];
+  for (const thing of things) {
+    const { x, y, width, height } = await boxOf(thing);
+    const isApart =
+      x + width <= words.x || x >= words.x + words.width || y + height <= words.y + 1 || y >= words.y + words.height;
+    expect(isApart, `the words cover ${await thing.evaluate((element) => element.outerHTML)}`).toBe(true);
+  }
+  expect(await spoken.evaluate((element) => element.scrollHeight <= element.clientHeight)).toBe(true);
+  return spoken.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
+};
+
+test('large text stands between the picture and the buttons', async ({ page }) => {
+  expect(await readLargeText(page)).toBeGreaterThan(24);
+});
+
+test('held sideways, large text stands below the picture', async ({ page }) => {
+  await page.setViewportSize({ width: 839, height: 412 });
+  expect(await readLargeText(page)).toBeGreaterThanOrEqual(20);
+});
+
+test('on the narrowest phones no button touches another', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/?seed=7');
+  await expect(page.locator('#spoken')).toHaveText('New Game');
+  const right = await boxOf(page.getByRole('button', { name: 'Right' }));
+  const menu = await boxOf(page.getByRole('button', { name: 'Menu' }));
+  expect(menu.x - (right.x + right.width)).toBeGreaterThanOrEqual(8);
 });
