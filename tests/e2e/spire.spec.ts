@@ -64,7 +64,7 @@ test('without the name the story ends one way, and the last door is there again'
   expect(player.state.position.mapId).toBe('spire-five');
   expect(player.state.flags['saw-an-ending']).toBe(true);
   expect(player.state.flags['day-after']).not.toBe(true);
-  await comeBack(page, player, 'The Study');
+  await comeBack(page, player, 'The Study', 'Endings: 1 of 2. ');
 });
 
 test('the name is spelled wrong, and then right, and it ends the other way', async ({ page }) => {
@@ -82,5 +82,5 @@ test('the name is spelled wrong, and then right, and it ends the other way', asy
   await player.visit('after-work');
   expect(player.state.flags['saw-an-ending']).toBe(true);
   expect(player.state.flags['dragon-free']).not.toBe(true);
-  await comeBack(page, player, 'The Study');
+  await comeBack(page, player, 'The Study', 'Endings: 1 of 2. ');
 });

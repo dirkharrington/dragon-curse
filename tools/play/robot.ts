@@ -354,6 +354,10 @@ export class Robot {
   /** Goes to the nearest person or thing whose script has a certain line. Tells whether there was any. */
   #retreatTo(isWanted: (line: Instruction) => boolean): boolean {
     const ids = this.#whereverThereIs(isWanted);
+    if (ids.length === 0) {
+      // Otherwise it would try every lever in the world, to get to nobody.
+      return false;
+    }
     this.#takeShortcut((state) => nearestErrand(this.content, state, ids));
     return this.#goTo(ids, isWanted);
   }

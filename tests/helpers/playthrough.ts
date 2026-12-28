@@ -6,6 +6,9 @@ import type { Robot } from '../../tools/play/robot';
 
 const content = buildContent();
 
+/** A game may take this many milliseconds. How fast the computer is, is not what is tested. */
+const LONGEST = 600_000;
+
 /** Somebody who takes the time to prepare should hardly ever lose. */
 const MOST_DEFEATS = 3;
 
@@ -83,6 +86,6 @@ export function playToTheEnd(route: string, games: readonly number[]): void {
       for (const { defeats } of robot.chapters) {
         expect(defeats).toBeLessThanOrEqual(MOST_DEFEATS);
       }
-    });
+    }, LONGEST);
   });
 }

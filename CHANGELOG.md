@@ -12,6 +12,7 @@ Milestones are listed newest first.
   - Two things that are wrong with a hero are written with a comma between them, as with enemies. If there is no room for all of them, a number says how many are left, and choosing the hero lists them. Before, they were written across the magic. "Silenced" is "Silent" now, because it is shorter.
   - The settings say that gentle effects keep ash from falling, too.
 - Seven new tests for the rules of chapter 7. Mistakes planted in those rules went unnoticed before.
+- The robot plays the same games in two thirds of the time. When there is nobody it wants to go to, it no longer tries every lever in the world.
 
 ## Milestone 7, second half: the last secrets
 

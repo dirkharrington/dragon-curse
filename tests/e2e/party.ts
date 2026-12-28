@@ -26,13 +26,17 @@ export const ready = (
   return { ...hero, hp: maxHp, mp: maxMp };
 };
 
-/** Saves into the first place, closes the page, and goes on from there. */
-export const comeBack = async (page: Page, player: Player, place: string): Promise<void> => {
+/**
+ * Saves into the first place, closes the page, and goes on from there.
+ *
+ * @param note What the title says before that about the endings somebody has seen.
+ */
+export const comeBack = async (page: Page, player: Player, place: string, note = ''): Promise<void> => {
   await player.press('Escape', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'Enter');
   await expect(player.spoken).toContainText('Saved.');
   expect(await player.saved('save-1')).toEqual(player.state);
   await page.reload();
-  await expect(player.spoken).toHaveText('Continue');
+  await expect(player.spoken).toHaveText(`${note}Continue`);
   await player.press('ArrowDown', 'ArrowDown', 'Enter', 'Enter');
   await expect(player.spoken).toHaveText(place);
   await page.waitForTimeout(900);
