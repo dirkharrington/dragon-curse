@@ -39,12 +39,16 @@
     "predev": "npm run assets",
     "dev": "vite",
     "prebuild": "npm run assets",
-    "build": "vite build",
+    "build": "npm run bundle --",
+    "bundle": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "types": "tsc -p tsconfig.core.json && tsc -p tsconfig.json",
+    "types": "npm run types:core && npm run types:all",
+    "types:core": "tsc -p tsconfig.core.json --incremental --tsBuildInfoFile node_modules/.cache/dragon-curse/types-core",
+    "types:all": "tsc -p tsconfig.json --incremental --tsBuildInfoFile node_modules/.cache/dragon-curse/types-all",
     "pretest": "npm run assets",
-    "test": "vitest run --coverage",
+    "test": "npm run test:all --",
+    "test:all": "vitest run --coverage",
     "test:unit": "vitest run --project unit",
     "pretest:browser": "npm run assets",
     "test:browser": "vitest run --project browser",
@@ -56,6 +60,6 @@
     "saves:keep": "tsx tools/build-save.ts",
     "docs:build": "tsx tools/build-docs.ts",
     "docs:check": "tsx tools/build-docs.ts --check",
-    "check": "npm run lint && npm run types && npm run content:check && npm run docs:check && npm test && npm run build"
+    "check": "tsx tools/check-all.ts"
   }
 }

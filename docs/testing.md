@@ -22,6 +22,24 @@ npm run build
 npm run test:e2e
 ```
 
+## Everything at once
+
+```bash
+npm run check
+```
+
+runs all checks but the ones in the finished game. It takes about eight minutes with four processors. Whatever needs only one of them runs side by side, and a check that passes takes one line. If one fails, you see all it said, and the checks after it are left out.
+
+GitHub does the same after every push, on many computers at once (`.github/workflows/check.yml`). The tests and the journeys are split into three parts each, and the deliberate faults into four. The job `coverage` puts the three parts of the tests together, because only all of them together reach every line. To run one part on your own computer:
+
+```bash
+npm test -- --shard=1/3
+```
+
+```bash
+npm run test:e2e -- --shard=1/3
+```
+
 ## Coverage
 
 Everything needs 100% of lines, branches and functions, except scenes and UI, which need 90%. [Why](decisions/README.md#100-coverage-except-for-drawing). The report is in `coverage/index.html`.
@@ -34,11 +52,11 @@ Coverage says that a line has run, not that a test would notice if it were wrong
 npm run test:mutation
 ```
 
-It fails if fewer than 85% of the faults are noticed. It takes 25 to 40 minutes on GitHub, so it is not part of `npm run check`, but GitHub runs it after every push. `coverage/mutation.html` shows every fault that got away. Many of those change nothing that could be seen, such as the words of an error that should never happen.
+It fails if fewer than 85% of the faults are noticed. It takes 25 to 40 minutes, so it is not part of `npm run check`, but GitHub runs it after every push, in four parts side by side. `PART=2/4 npm run test:mutation` runs the second of them. `coverage/mutation.html` shows every fault that got away. Many of those change nothing that could be seen, such as the words of an error that should never happen.
 
 ## The robot
 
-`tools/play` holds a player of middling skill that knows the rules but not the screens. It finds its own way across all maps, shops, fights, upgrades its gear, breaks raised shields, burns what grows back, saves its magic for the rounds in which it works, wakes the fallen, works the chains of the lighthouse, the points of the mines and the mirrors of the temple, takes plates off, answers riddles, carries words to where they are needed, minds what the last in the row does when somebody copies it, heals before a word is taken away, rests when it is hurt, buys what it needs after a defeat, gets a level stronger after two, where it trained last or, if there is no way back to that, where it is, and goes back by shrine if that is quicker.
+`tools/play` holds a player of middling skill that knows the rules but not the screens. It finds its own way across all maps, shops, fights, upgrades its gear, breaks raised shields, burns what grows back, saves its magic for the rounds in which it works, wakes the fallen, works the chains of the lighthouse, the points of the mines and the mirrors of the temple, takes plates off, answers riddles, carries words to where they are needed, minds what the last in the row does when somebody copies it, heals before a word is taken away, rests when it is hurt, buys what it needs after a defeat, gets a level stronger after two, where it trained last or, if there is no way back to that, where it is, and goes back by shrine if that is quicker. It remembers what it has worked out, such as that no lever in the world helps as long as nothing has changed, because it plays forty whole games in every check.
 
 | Used by | For |
 |---|---|

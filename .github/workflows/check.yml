@@ -14,86 +14,125 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  rules:
+  # Everything that is played below, and put online in the end, is exactly this one build.
+  build:
     runs-on: ubuntu-24.04
-    # It takes 10 to 20, because some of the computers there are half as fast as others.
-    timeout-minutes: 40
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run lint
-      - run: npm run types
-      - run: npm run content:check
-      - run: npm test
-
-  # Plays every whole game and fights every fight again, and compares the numbers with the docs.
-  docs:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run docs:check
-
-  faults:
-    runs-on: ubuntu-24.04
-    # It takes 25 to 40, and more with every new rule.
-    timeout-minutes: 75
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run test:mutation
-
-  journeys:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - uses: ./.github/actions/prepare
       - run: npm run build
-      - run: npm run test:e2e
-      # Exactly the files that were just played are the ones that go online.
+      - uses: actions/upload-artifact@v6
+        with:
+          name: game
+          path: dist
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
           path: dist
+
+  rules:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/prepare
+      - run: npm run lint
+      - run: npm run types
+      - run: npm run content:check
+
+  tests:
+    runs-on: ubuntu-24.04
+    # It takes 3 to 6, because some of the computers there are half as fast as others.
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/prepare
+        with:
+          browsers: chromium
+      - run: npm test -- --shard=${{ matrix.part }}/3 --reporter=default --reporter=blob
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: tests-${{ matrix.part }}
+          path: .vitest/blob
+          include-hidden-files: true
+
+  # Puts the parts together, and fails if they have not reached every line between them.
+  coverage:
+    needs: tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/prepare
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: tests-*
+          path: .vitest/blob
+          merge-multiple: true
+      - run: npx vitest --merge-reports=.vitest/blob --coverage
+
+  # Plays every whole game and fights every fight again, and compares the numbers with the docs.
+  docs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/prepare
+      - run: npm run docs:check
+
+  faults:
+    runs-on: ubuntu-24.04
+    # It takes 5 to 15, and more with every new rule.
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/prepare
+      - run: npm run test:mutation
+        env:
+          PART: ${{ matrix.part }}/4
+
+  journeys:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/prepare
+        with:
+          browsers: chromium
+          game: true
+      - run: npm run test:e2e -- --shard=${{ matrix.part }}/3
       - uses: actions/upload-artifact@v6
         if: failure()
         with:
-          name: test-results
+          name: test-results-${{ matrix.part }}
           path: test-results
 
   # The same files in Firefox and in the engine of Safari.
   browsers:
+    needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: ./.github/actions/prepare
         with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps firefox webkit
-      - run: npm run build
+          browsers: firefox webkit
+          game: true
       - run: npm run test:e2e -- --project firefox --project webkit --project iphone
         env:
           OTHER_BROWSERS: 'yes'
@@ -106,7 +145,7 @@ jobs:
   # Puts the game online at https://<owner>.github.io/<repository>/.
   # docs/hosting.md says how to switch this on and off.
   publish:
-    needs: [rules, docs, journeys]
+    needs: [rules, coverage, docs, journeys]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -129,13 +168,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: ./.github/actions/prepare
         with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run build
+          browsers: chromium
+          game: true
       - run: npm run test:e2e -- live.spec.ts --project desktop
         env:
           LIVE_SITE: ${{ needs.publish.outputs.address }}

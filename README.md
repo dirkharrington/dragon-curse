@@ -51,7 +51,7 @@ The [player guide](docs/player-guide.md) explains battles, gear and saving, with
 
 | Command | What it does |
 |---|---|
-| `npm run check` | Everything below except the end-to-end tests. Run it before you push |
+| `npm run check` | Lint, types, content, docs, all tests with coverage and the build, in about eight minutes. Run it before you push |
 | `npm run lint`, `npm run types` | Style, layer rules and types |
 | `npm test` | All tests with coverage |
 | `npm run test:e2e` | Plays the built game in Chromium. Needs `npm run build` first |

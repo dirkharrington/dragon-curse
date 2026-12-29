@@ -22,7 +22,7 @@ Because there are so few of them, `tools/art/png.ts` writes every file as a list
 
 ## How pictures are made
 
-`npm run assets` draws everything into `public/assets`. It runs by itself before `dev`, `build` and `test`.
+`npm run assets` draws everything into `public/assets`. It runs by itself before `dev`, `build` and `test`, and does nothing if neither the drawing code nor a picture has changed since the last time.
 
 | Tool in `tools/art` | Use it for |
 |---|---|

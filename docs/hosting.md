@@ -6,7 +6,7 @@ The finished game is a folder of files. It needs no server of its own, so any pl
 
 Every push to `main` that passes the rules and the browser tests goes online at `https://<owner>.github.io/<repository>/`. For this repository that is <https://dirkharrington.github.io/dragon-curse/>.
 
-The job `publish` in `.github/workflows/check.yml` does it. It uploads the very files that the browser tests have just played. It does not wait for the tests with deliberate faults, which take longer and are about the tests, not the game.
+The job `publish` in `.github/workflows/check.yml` does it. The game is built once, in the job `build`. All journeys play those very files, and those are the ones that go online. It does not wait for the tests with deliberate faults, which take longer and are about the tests, not the game.
 
 The job `visit` then opens the game at its real address, checks that it is the version just tested, cuts the connection and plays on. If it fails, look at the site before anything else.
 

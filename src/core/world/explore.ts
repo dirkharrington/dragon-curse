@@ -5,7 +5,7 @@ import type { GameEvent, Outcome } from '../state/events';
 import { lookup } from '../state/lookup';
 import { isFree, type Content, type GameState } from '../state/state';
 import { opposite, stepFrom, type Direction, type Point } from './direction';
-import { isInside, terrainAt, type Actor, type PlacedProp, type Spot, type WorldMap } from './map';
+import { isInside, terrainAt, type Actor, type PlacedProp, type Prop, type Spot, type WorldMap } from './map';
 
 const isAt = (a: Point, b: Point): boolean => a.x === b.x && a.y === b.y;
 
@@ -29,17 +29,27 @@ export function musicOf(map: WorldMap, flags: Flags): string {
   return map.later.findLast(({ when }) => meets(flags, when))?.music ?? map.music;
 }
 
-const propsCovering = (
+/** Whether a prop of a certain kind covers a square. `isKind` gets the prop, and how solid it is there. */
+const isCovered = (
   content: Content,
   map: WorldMap,
   flags: Flags,
   at: Point,
-): readonly { readonly solid: boolean; readonly counter: boolean }[] =>
-  visibleProps(map, flags).flatMap((placed) => {
+  isKind: (prop: Prop, mark: string) => boolean,
+): boolean =>
+  map.props.some((placed) => {
+    // Where it stands rules out nearly all of them, so that comes first and the flags come last.
+    if (at.y < placed.y || at.x < placed.x) {
+      return false;
+    }
     const prop = lookup(content.props, placed.prop, 'prop');
     const mark = prop.solid[at.y - placed.y]?.[at.x - placed.x];
-    return mark === undefined ? [] : [{ solid: mark === '#', counter: prop.counter }];
+    return mark !== undefined && isKind(prop, mark) && meets(flags, placed.when);
   });
+
+/** Whoever stands on a square at this point of the story. */
+const actorAt = (map: WorldMap, flags: Flags, at: Point): Actor | undefined =>
+  map.actors.find((actor) => isAt(actor, at) && meets(flags, actor.when));
 
 /** Whether the ground and the props leave a square free, ignoring people. */
 export function isOpenGround(content: Content, map: WorldMap, flags: Flags, at: Point): boolean {
@@ -50,16 +60,13 @@ export function isOpenGround(content: Content, map: WorldMap, flags: Flags, at: 
   const { walkable, sailable = false } = lookup(content.terrains, id, 'terrain');
   return (
     (map.travel === 'ship' ? sailable : walkable) &&
-    !propsCovering(content, map, flags, at).some(({ solid }) => solid)
+    !isCovered(content, map, flags, at, (_prop, mark) => mark === '#')
   );
 }
 
 /** Whether the party can step onto a square right now. */
 export function canEnter(content: Content, map: WorldMap, flags: Flags, at: Point): boolean {
-  return (
-    isOpenGround(content, map, flags, at) &&
-    !visibleActors(map, flags).some((actor) => isAt(actor, at))
-  );
+  return isOpenGround(content, map, flags, at) && actorAt(map, flags, at) === undefined;
 }
 
 const spotAt = (
@@ -139,14 +146,12 @@ export function personInFront(content: Content, state: GameState): Actor | undef
   const map = currentMap(content, state);
   const { flags, position } = state;
   const front = stepFrom(position, position.facing);
-  const actors = visibleActors(map, flags);
-  const beside = actors.find((actor) => isAt(actor, front));
+  const beside = actorAt(map, flags, front);
   if (beside !== undefined) {
     return beside;
   }
-  const overCounter = propsCovering(content, map, flags, front).some(({ counter }) => counter);
-  const beyond = stepFrom(front, position.facing);
-  return overCounter ? actors.find((actor) => isAt(actor, beyond)) : undefined;
+  const isCounter = isCovered(content, map, flags, front, (prop) => prop.counter);
+  return isCounter ? actorAt(map, flags, stepFrom(front, position.facing)) : undefined;
 }
 
 /** Talks to whoever is in front, or searches the square in front or underfoot. */

@@ -79,10 +79,18 @@ const skillsWith = (content: Content, hero: Hero): readonly Skill[] =>
     .map((id) => lookup(content.skills, id, 'skill'))
     .filter(({ cost }) => cost <= hero.mp);
 
+const potions = new WeakMap<Content, readonly Potion[]>();
+
+/** Every potion of the game. Somebody asks in every round of a million fights, so it is only looked up once. */
+function potionsOf(content: Content): readonly Potion[] {
+  const all =
+    potions.get(content) ?? Object.values(content.items).filter((item): item is Potion => item.kind === 'potion');
+  potions.set(content, all);
+  return all;
+}
+
 const potionsIn = (content: Content, state: GameState): readonly Potion[] =>
-  Object.values(content.items).filter(
-    (item): item is Potion => item.kind === 'potion' && countOf(state.bag, item.id) > 0,
-  );
+  potionsOf(content).filter(({ id }) => countOf(state.bag, id) > 0);
 
 /** The smallest help that makes up for at least half of the harm, or else the greatest there is. */
 const bestHelp = (helps: readonly Help[], missing: number): Help | undefined => {

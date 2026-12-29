@@ -1,0 +1,28 @@
+name: prepare
+description: Node and everything from package-lock.json, and on request a browser and the finished game.
+
+inputs:
+  browsers:
+    description: Which browsers to install, such as "firefox webkit". None if it is left out.
+    default: ''
+  game:
+    description: Whether to fetch the game that the job "build" has built into dist.
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v5
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+    - run: npm ci
+      shell: bash
+    - run: npx playwright install --with-deps ${{ inputs.browsers }}
+      if: inputs.browsers != ''
+      shell: bash
+    - uses: actions/download-artifact@v7
+      if: inputs.game == 'true'
+      with:
+        name: game
+        path: dist

@@ -370,21 +370,38 @@ const REACH = [-2, -1, 0, 1, 2].flatMap((x) =>
   [-2, -1, 0, 1, 2].filter((y) => Math.abs(x) + Math.abs(y) <= 2).map((y) => ({ x, y })),
 );
 
+/** How to use something from each square from which it can be used. */
+type Uses = readonly (readonly [square: number, use: Errand])[];
+
+const stillUses = new WeakMap<Target, Uses>();
+
+/** From where something can be used right now, and how. */
+function usesOf(content: Content, state: GameState, target: Target): Uses {
+  // What is searched never moves, and there are levers that are tried a hundred thousand times.
+  const known = stillUses.get(target);
+  if (known !== undefined) {
+    return known;
+  }
+  const map = lookup(content.maps, target.mapId, 'map');
+  const uses = REACH.flatMap(({ x, y }) => {
+    const place = { mapId: target.mapId, x: target.x + x, y: target.y + y };
+    const use = isInside(map, place) ? useFrom(content, state, target, place) : null;
+    return use === null ? [] : [[numberOf(content, place), use] as const];
+  });
+  if (target.on === 'search') {
+    stillUses.set(target, uses);
+  }
+  return uses;
+}
+
 /** The shortest way to one of several people or things, or null if there is none to any of them. */
 export function nearestErrand(content: Content, state: GameState, ids: readonly string[]): Errand | null {
-  const present = ids
-    .flatMap((id) => directoryOf(content).get(id) ?? [])
-    .filter(({ when }) => meets(state.flags, when));
   const uses = new Map<number, Errand>();
-  for (const target of present) {
-    for (const { x, y } of REACH) {
-      const place = { mapId: target.mapId, x: target.x + x, y: target.y + y };
-      if (isInside(lookup(content.maps, target.mapId, 'map'), place)) {
-        const square = numberOf(content, place);
-        const use = uses.has(square) ? null : useFrom(content, state, target, place);
-        if (use !== null) {
-          uses.set(square, use);
-        }
+  for (const target of ids.flatMap((id) => directoryOf(content).get(id) ?? [])) {
+    if (meets(state.flags, target.when)) {
+      for (const [square, use] of usesOf(content, state, target)) {
+        // Whatever was named first is used first.
+        uses.set(square, uses.get(square) ?? use);
       }
     }
   }
@@ -485,25 +502,43 @@ interface Standing {
 const leadsTo = (one: Standing, other: Standing): boolean =>
   one.flags === other.flags && one.search.order[other.search.found[0] as number] !== 0;
 
+function standing(content: Content, state: GameState, first: Errand | null): Standing {
+  const flags = Object.keys(state.flags).filter((flag) => state.flags[flag]);
+  return { state, first, search: searchFrom(content, state), flags: flags.sort().join() };
+}
+
+/** Where somebody who asked for a way stood when nothing helped. */
+const deadEnds = new WeakMap<(state: GameState) => boolean, Standing>();
+
 /** Whoever has tried this many ways to set all the switches may stop. The mirrors of Qasr need 36. */
 const MOST_STANDINGS = 120;
 
 /**
  * What to use first when there is no way to somewhere: the chain, the lever or the
  * ship after which there is one, over as many of them as it takes. Null if none helps.
+ *
+ * @param isOpen Whether there is a way. Whoever asks with the same one again on the way
+ *   to somewhere else is told at once that nothing helps, unless a flag has changed.
  */
 export function switchTowards(
   content: Content,
   state: GameState,
   isOpen: (state: GameState) => boolean,
 ): Errand | null {
+  const start = standing(content, state, null);
+  const deadEnd = deadEnds.get(isOpen);
+  if (deadEnd !== undefined && leadsTo(deadEnd, start)) {
+    return null;
+  }
   const here = switchesOn(content, [lookup(content.maps, state.position.mapId, 'map')]);
   const all = switchesOn(content, Object.values(content.maps));
   // Most ways are opened close by, and there are far too many levers in the world to try them all.
-  return (
-    tryOut(content, state, isOpen, here) ??
-    (here.length < all.length ? tryOut(content, state, isOpen, all) : null)
-  );
+  const first =
+    tryOut(content, start, isOpen, here) ?? (here.length < all.length ? tryOut(content, start, isOpen, all) : null);
+  if (first === null) {
+    deadEnds.set(isOpen, start);
+  }
+  return first;
 }
 
 /** Everything on some maps that opens ways again and again. */
@@ -516,15 +551,11 @@ const switchesOn = (content: Content, maps: readonly WorldMap[]): readonly strin
 
 function tryOut(
   content: Content,
-  state: GameState,
+  start: Standing,
   isOpen: (state: GameState) => boolean,
   ids: readonly string[],
 ): Errand | null {
-  const standing = (at: GameState, first: Errand | null): Standing => {
-    const flags = Object.keys(at.flags).filter((flag) => at.flags[flag]);
-    return { state: at, first, search: searchFrom(content, at), flags: flags.sort().join() };
-  };
-  const open: Standing[] = [standing(state, null)];
+  const open = [start];
   for (const here of open) {
     for (const id of ids) {
       const errand = nearestErrand(content, here.state, [id]);
@@ -532,7 +563,7 @@ function tryOut(
         continue;
       }
       const first = here.first ?? errand;
-      const next = standing(afterwards(content, here.state, errand), first);
+      const next = standing(content, afterwards(content, here.state, errand), first);
       if (open.some((one) => leadsTo(one, next))) {
         continue;
       }

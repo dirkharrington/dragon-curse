@@ -18,7 +18,7 @@ export default tseslint.config(
   {
     languageOptions: {
       parserOptions: {
-        projectService: { allowDefaultProject: ['eslint.config.js'] },
+        projectService: { allowDefaultProject: ['*.config.js'] },
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -30,7 +30,7 @@ export default tseslint.config(
       '@typescript-eslint/consistent-type-imports': 'error',
     },
   },
-  { files: ['eslint.config.js'], ...tseslint.configs.disableTypeChecked },
+  { files: ['*.config.js'], ...tseslint.configs.disableTypeChecked },
   layer(['src/core/**'], [
     [['phaser', 'phaser/*'], 'core holds rules only: no Phaser.'],
     [['**/content/**', '**/game/**', '**/platform/**', '**/tools/**'], 'core depends on nothing else.'],

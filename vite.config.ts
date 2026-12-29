@@ -6,6 +6,9 @@ import { offlinePlugin } from './tools/vite/offlinePlugin.ts';
 
 const ALL = { lines: 100, branches: 100, functions: 100, statements: 100 };
 
+/** GitHub runs the tests in parts. No part reaches every line, so the limits count once all are put together. */
+const isPart = process.argv.some((argument) => argument.startsWith('--shard'));
+
 export default defineConfig({
   // Relative paths, so that a build runs from any folder of any site.
   base: './',
@@ -51,14 +54,16 @@ export default defineConfig({
       include: ['src/**/*.ts', 'tools/**/*.ts'],
       exclude: ['src/main.ts', 'src/worker.ts', '**/*.d.ts', 'tools/build-*.ts', 'tools/check-*.ts'],
       reporter: ['text', 'html', 'json-summary'],
-      thresholds: {
-        'src/core/**': ALL,
-        'src/content/**': ALL,
-        'src/platform/**': ALL,
-        'src/game/presenters/**': ALL,
-        'tools/**': ALL,
-        'src/game/{scenes,ui}/**': { lines: 90, branches: 90, functions: 90, statements: 90 },
-      },
+      thresholds: isPart
+        ? {}
+        : {
+            'src/core/**': ALL,
+            'src/content/**': ALL,
+            'src/platform/**': ALL,
+            'src/game/presenters/**': ALL,
+            'tools/**': ALL,
+            'src/game/{scenes,ui}/**': { lines: 90, branches: 90, functions: 90, statements: 90 },
+          },
     },
   },
 });

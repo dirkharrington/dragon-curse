@@ -213,6 +213,7 @@ export class Robot {
    */
   #go(maps: readonly string[], find: (state: GameState) => Errand | null, answer: Answer = 0): boolean {
     let { defeats: known } = this.diary;
+    const isOpen = (state: GameState): boolean => find(state) !== null;
     for (;;) {
       const isFedUp = this.diary.defeats - known >= TRIES && !this.#isRetreating;
       if (isFedUp && this.#trainingGround !== null) {
@@ -225,7 +226,7 @@ export class Robot {
         this.#restock();
       }
       const errand = find(this.#state);
-      const next = errand ?? this.#open(find) ?? this.#comeNearer(maps);
+      const next = errand ?? switchTowards(this.content, this.#state, isOpen) ?? this.#comeNearer(maps);
       if (next === null) {
         return false;
       }
@@ -250,11 +251,6 @@ export class Robot {
     }
   }
 
-  /** What to use first when there is no way to something. */
-  #open(find: (state: GameState) => Errand | null): Errand | null {
-    return switchTowards(this.content, this.#state, (state) => find(state) !== null);
-  }
-
   /** A way to a map from which it is not as far any more, or what to use first to open one. */
   #comeNearer(maps: readonly string[]): Errand | null {
     const nearer = mapsTowards(this.content, this.#state.position.mapId, maps);
@@ -262,7 +258,9 @@ export class Robot {
       const way = findWay(this.content, state, ({ mapId }) => nearer.has(mapId));
       return way && { way, facing: null };
     };
-    return nearer.size === 0 ? null : (find(this.#state) ?? this.#open(find));
+    return nearer.size === 0
+      ? null
+      : (find(this.#state) ?? switchTowards(this.content, this.#state, (state) => find(state) !== null));
   }
 
   /**

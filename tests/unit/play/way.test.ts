@@ -229,6 +229,26 @@ ambush:
     expect(switchTowards(content, state, () => false)).toBeNull();
   });
 
+  it('remembers that nothing helps, until somebody pulls a lever or cannot go back', () => {
+    let tries = 0;
+    const isOpen = (): boolean => {
+      tries += 1;
+      return false;
+    };
+    const triesFrom = (x: number, y: number, flags: typeof start.flags = {}, mapId = 'field'): number => {
+      tries = 0;
+      const at = { ...start, flags, position: { mapId, x, y, facing: 'down' as const } };
+      expect(switchTowards(quay, at, isOpen)).toBeNull();
+      return tries;
+    };
+    expect(triesFrom(0, 0)).toBeGreaterThan(0);
+    expect(triesFrom(1, 0)).toBe(0);
+    expect(triesFrom(1, 0, { open: true })).toBeGreaterThan(0);
+    expect(triesFrom(0, 0, { open: true })).toBe(0);
+    // From the other side of the gate, nobody knows yet.
+    expect(triesFrom(5, 0, { open: true })).toBeGreaterThan(0);
+  });
+
   it('stops looking some time, however many levers there are', () => {
     const names = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
     const levers = names.map((name) => `${name}: [{ if: ${name}, then: [{ clear: ${name} }], else: [{ set: ${name} }] }]`);
