@@ -1,4 +1,3 @@
-import type Phaser from 'phaser';
 import content from 'virtual:content';
 import { expect, vi } from 'vitest';
 
@@ -7,10 +6,12 @@ import { newGame, type GameState } from '../../src/core/state/state';
 import { startGame } from '../../src/game/game';
 import type { Transfer } from '../../src/game/presenters/transfer';
 import type { Game, Services } from '../../src/game/services';
+import type { FrugalGame } from '../../src/game/ui/frugalGame';
 import { Speakers } from '../../src/platform/audio/speakers';
 import { ActionState, type Action } from '../../src/platform/input/actions';
 import { Controls } from '../../src/platform/input/controls';
 import { Store } from '../../src/platform/store';
+import { PixelGuard } from './guard';
 
 const WAIT = { timeout: 5000, interval: 16 };
 const QUIET = { textSpeed: 'instant', music: 0, sound: 0 };
@@ -39,7 +40,9 @@ export class Play {
   /** What screen readers are told about the game as a whole. */
   description = '';
   readonly #actions = new ActionState();
-  phaser!: Phaser.Game;
+  phaser!: FrugalGame;
+  /** Compares every picture that the game leaves out. */
+  guard!: PixelGuard;
   services!: Services;
 
   constructor({ state, settings = {}, controls }: Visit) {
@@ -108,15 +111,17 @@ export class Play {
           reject(new Error('The game is broken'));
         },
       });
+      this.guard = new PixelGuard(this.phaser, () => `after "${this.spoken.at(-1) ?? ''}"`);
     });
     await this.until(() => this.spoken.length > 0);
   }
 
-  /** Closes the page. */
+  /** Closes the page. By then, no picture may have been left out that would have looked different. */
   async close(): Promise<void> {
     this.phaser.destroy(true);
     await new Promise((resolve) => setTimeout(resolve, 50));
     this.#parent.remove();
+    expect(this.guard.missed).toEqual([]);
   }
 
   /** The game being played. */

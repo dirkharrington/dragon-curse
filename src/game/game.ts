@@ -14,6 +14,7 @@ import { SCENES } from './scenes/keys';
 import { PageScene } from './scenes/pageScene';
 import { TitleScene } from './scenes/titleScene';
 import { Services, type Outside } from './services';
+import { FrugalGame } from './ui/frugalGame';
 
 /** What the game needs from the page it runs on. */
 export interface Host extends Outside {
@@ -28,7 +29,7 @@ export interface Host extends Outside {
 }
 
 /** Starts the game inside an element of the page. */
-export function startGame(host: Host): Phaser.Game {
+export function startGame(host: Host): FrugalGame {
   const { parent, content, actions, controls, speakers } = host;
   const gamepads = new Gamepads(actions, controls);
   const zoom = (): number =>
@@ -50,7 +51,7 @@ export function startGame(host: Host): Phaser.Game {
     game.scene.stop(SCENES.boot);
   }, host.onBroken);
 
-  const game = new Phaser.Game({
+  const game = new FrugalGame({
     type: Phaser.AUTO,
     pixelArt: true,
     backgroundColor: PALETTE.ink,
