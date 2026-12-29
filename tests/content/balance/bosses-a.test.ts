@@ -1,3 +1,3 @@
 import { expectFairFights } from '../../helpers/balance';
 
-expectFairFights(0);
+expectFairFights('bosses', 1);

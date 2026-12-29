@@ -45,7 +45,7 @@ A battle, a running script, an open shop and an open forge are part of the state
 
 ## Battles
 
-A battle waits for one order from each hero. The `fight` command then plays a whole round and returns everything that happened as a list of events: who acted, what it cost, who fell.
+A battle waits for one order from each hero. The `fight` command then plays a whole round and returns everything that happened as a list of events: who acted, what it cost, who fell. The command also says how hard the enemies hit, because that is a setting and not part of the state.
 
 1. `Round` in `battle/fight.ts` puts everyone in order by agility, with some luck.
 2. `Arena` in `battle/arena.ts` carries out the effects of skills and items. Strikes, healing and statuses are the same data for heroes, enemies and potions.

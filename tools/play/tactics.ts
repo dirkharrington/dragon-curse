@@ -9,6 +9,7 @@ import {
   type Phase,
   type Riddle,
 } from '../../src/core/battle/battle';
+import type { Difficulty } from '../../src/core/battle/difficulty';
 import { ATTACK, STATUS_RULES, type Element, type Skill, type Status } from '../../src/core/battle/effects';
 import { getsUp, liftOf, traitsOf, type Traits } from '../../src/core/forge/tempers';
 import { canPay, gearPlaces, missingFor, nextUpgrade, pieceAt, type GearPlace, type Price } from '../../src/core/forge/forge';
@@ -464,12 +465,18 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
  * What comes next in a battle: orders, or the answer to a riddle.
  *
  * @param isGuessing Whether it has not read what is written on the walls.
+ * @param difficulty How hard the enemies hit, if that is not as hard as ever.
  */
-export function replyTo(content: Content, state: GameState, isGuessing = false): Command {
+export function replyTo(
+  content: Content,
+  state: GameState,
+  isGuessing = false,
+  difficulty?: Difficulty,
+): Command {
   const { battle } = state;
   const open = battle?.riddle ?? null;
   if (battle === null || open === null) {
-    return { type: 'fight', orders: ordersFor(content, state) };
+    return { type: 'fight', orders: ordersFor(content, state), ...(difficulty && { difficulty }) };
   }
   const { enemyId, hp } = battle.foes[open.foe] as Foe;
   const { answers, right } = lookup(content.enemies, enemyId, 'enemy').riddles?.list[open.index] as Riddle;

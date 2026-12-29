@@ -17,7 +17,8 @@ new Arena(
    party, 
    foes, 
    items, 
-   leastHp?
+   leastHp?, 
+   difficulty?
 ): Arena;
 ```
 
@@ -30,6 +31,7 @@ new Arena(
 | `foes` | readonly [`Fighter`](#fighter)[] | `undefined` | - |
 | `items` | `Readonly`\<`Record`\<`string`, [`Item`](../items/bag.md#item)\>\> | `undefined` | - |
 | `leastHp?` | `number` | `0` | The least health a blow can leave. More than 0 when nobody may fall. |
+| `difficulty?` | `"easy"` \| `"normal"` \| `"hard"` | `'normal'` | - |
 
 ###### Returns
 

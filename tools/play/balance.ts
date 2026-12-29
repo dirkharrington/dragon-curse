@@ -1,6 +1,7 @@
 import { startBattle } from '../../src/core/battle/fight';
 import type { Formation } from '../../src/core/battle/battle';
 import { perform } from '../../src/core/engine';
+import type { Difficulty } from '../../src/core/battle/difficulty';
 import type { Effect, Element } from '../../src/core/battle/effects';
 import type { Bag } from '../../src/core/items/bag';
 import { GEAR_SLOTS, newHero, newPiece, powerOf, rested, xpForLevel, type GearSlot, type Outfit } from '../../src/core/party/hero';
@@ -32,6 +33,8 @@ export interface Trial {
   readonly isGuessing?: boolean;
   /** Whether nobody comes to help them. */
   readonly isAlone?: boolean;
+  /** How hard the enemies hit, if that is not as hard as ever. */
+  readonly difficulty?: Difficulty;
 }
 
 /** How a number of fights went. */
@@ -149,7 +152,7 @@ export function outlook(world: Content, trial: Trial, { helper, ...foes }: Forma
         throw new Error(`Nobody wins against ${formation.foes.join(', ')}`);
       }
       rounds += state.battle.riddle === null ? 1 : 0;
-      const next = perform(content, state, replyTo(seen, state, trial.isGuessing));
+      const next = perform(content, state, replyTo(seen, state, trial.isGuessing, trial.difficulty));
       if (next.events.some(({ type }) => type === 'battleWon')) {
         won += 1;
         hurt += 1 - healthAfter(next) / most;

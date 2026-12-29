@@ -35,10 +35,12 @@ type Command =
   type: "choose";
 }
   | {
+  difficulty?: Difficulty;
   orders: readonly Order[];
   type: "fight";
 }
   | {
+  difficulty?: Difficulty;
   type: "flee";
 }
   | {
@@ -154,6 +156,7 @@ Goes on after a line of text, a found item, a pause, a battle or a visit to a sh
 
 ```ts
 {
+  difficulty?: Difficulty;
   orders: readonly Order[];
   type: "fight";
 }
@@ -161,15 +164,24 @@ Goes on after a line of text, a found item, a pause, a battle or a visit to a sh
 
 Plays a round of a battle, with one order for each hero.
 
+| Name | Type | Description |
+| ------ | ------ | ------ |
+| `difficulty?` | [`Difficulty`](../battle/difficulty.md#difficulty) | How hard the enemies hit in this round. Without it, as hard as ever. |
+| `orders` | readonly [`Order`](../battle/battle.md#order)[] | - |
+| `type` | `"fight"` | - |
+
 ***
 
 ##### Type Literal
 
 ```ts
 {
+  difficulty?: Difficulty;
   type: "flee";
 }
 ```
+
+Tries to run away. If that fails, the enemies hit as hard as in any other round.
 
 ***
 

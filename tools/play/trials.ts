@@ -1,4 +1,5 @@
 import type { Formation } from '../../src/core/battle/battle';
+import type { Difficulty } from '../../src/core/battle/difficulty';
 import { MAX_LEVEL } from '../../src/core/party/hero';
 import type { Content } from '../../src/core/state/state';
 import { lookup } from '../../src/core/state/lookup';
@@ -17,7 +18,41 @@ export const TARGETS = {
   extraLevels: 5,
   /** Wild creatures. */
   wild: { least: 0.95, mostHurt: 0.6 },
+  /** The same on the other levels, where a boss also has to be easier or harder than on Normal. */
+  levels: {
+    easy: {
+      boss: { least: 0.85, most: 1 },
+      hardest: { least: 0.85, most: 1 },
+      strong: 0.95,
+      wild: 0.95,
+    },
+    hard: {
+      boss: { least: 0.35, most: 0.8 },
+      hardest: { least: 0.2, most: 1 },
+      strong: 0.85,
+      wild: 0.8,
+    },
+  },
 } as const;
+
+/**
+ * Bosses whose fight hangs on when a wounded hero is helped. They do their harm in a few great
+ * blows. The robot helps whoever is below a certain share of health, and a little more harm can
+ * bring somebody just below it in time. So it says little how often a party as planned wins on
+ * Hard. The stronger party does not hang on that, and is what counts for them.
+ */
+export const UNEVEN: ReadonlySet<string> = new Set(['morrow']);
+
+/** The levels besides Normal. */
+export const OTHER_LEVELS = ['easy', 'hard'] as const satisfies readonly Difficulty[];
+
+/** Something for each level besides Normal. */
+export type OnOtherLevels<T> = Readonly<Record<(typeof OTHER_LEVELS)[number], T>>;
+
+const onOtherLevels = <T>(find: (level: (typeof OTHER_LEVELS)[number]) => T): OnOtherLevels<T> => ({
+  easy: find('easy'),
+  hard: find('hard'),
+});
 
 /** How often everything is fought. */
 export const FIGHTS = { boss: 1000, wild: 300 } as const;
@@ -370,6 +405,8 @@ export interface BossOutlook extends Omit<BossTrial, 'without'> {
   readonly unprepared: readonly { readonly what: string; readonly outlook: Outlook }[];
   /** How it goes some levels later, or null if there are none. */
   readonly stronger: Outlook | null;
+  /** How both go when the enemies hit less or more hard. */
+  readonly elsewhere: OnOtherLevels<Pick<BossOutlook, 'asPlanned' | 'stronger'>>;
 }
 
 /** How the fights against one group of wild creatures go. */
@@ -378,6 +415,7 @@ export interface WildOutlook {
   readonly ready: Trial;
   readonly foes: readonly string[];
   readonly outlook: Outlook;
+  readonly elsewhere: OnOtherLevels<Outlook>;
 }
 
 /** Everything there is to know about how hard the game is. */
@@ -416,22 +454,26 @@ export function weigh(
       const formation = formationOf(content, id);
       const go = (changes: Partial<Trial>): Outlook =>
         outlook(content, { ...ready, ...changes }, formation, fights.boss);
+      const goBoth = (changes: Partial<Trial>): Pick<BossOutlook, 'asPlanned' | 'stronger'> => ({
+        asPlanned: go(changes),
+        stronger:
+          ready.level >= MAX_LEVEL ? null : go({ ...changes, level: ready.level + TARGETS.extraLevels }),
+      });
       return {
         id,
         ready,
-        asPlanned: go({}),
+        ...goBoth({}),
         unprepared: without.map(({ what, changes }) => ({ what, outlook: go(changes) })),
-        stronger: ready.level >= MAX_LEVEL ? null : go({ level: ready.level + TARGETS.extraLevels }),
+        elsewhere: onOtherLevels((difficulty) => goBoth({ difficulty })),
       };
     }),
     wild: zones.flatMap(({ id, ready }) => {
       const { groups, background } = lookup(content.zones, id, 'zone');
-      return groups.map(({ foes }) => ({
-        id,
-        ready,
-        foes,
-        outlook: outlook(content, ready, { foes, background, canFlee: true }, fights.wild),
-      }));
+      return groups.map(({ foes }) => {
+        const go = (changes: Partial<Trial>): Outlook =>
+          outlook(content, { ...ready, ...changes }, { foes, background, canFlee: true }, fights.wild);
+        return { id, ready, foes, outlook: go({}), elsewhere: onOtherLevels((difficulty) => go({ difficulty })) };
+      });
     }),
   };
 }
@@ -439,8 +481,40 @@ export function weigh(
 /** A share as people write it. */
 export const percent = (share: number): string => `${Math.round(share * 100)}%`;
 
+/** Where Easy and Hard are not what they should be. */
+const complaintsElsewhere = ({ bosses, wild }: Balance): readonly string[] =>
+  OTHER_LEVELS.flatMap((level) => {
+    const targets = TARGETS.levels[level];
+    const problems: string[] = [];
+    for (const boss of bosses) {
+      const { id } = boss;
+      const { asPlanned, stronger } = boss.elsewhere[level];
+      const isUneven = level === 'hard' && UNEVEN.has(id);
+      const { least, most } = stronger === null ? targets.hardest : targets.boss;
+      if (asPlanned.won < least || (asPlanned.won > most && !isUneven)) {
+        problems.push(`${id}: won ${percent(asPlanned.won)} on ${level}, not ${percent(least)} to ${percent(most)}`);
+      }
+      const usual = isUneven ? boss.stronger : boss.asPlanned;
+      const seen = isUneven ? stronger : asPlanned;
+      const gain = (seen?.won ?? 0) - (usual?.won ?? 0);
+      if (level === 'easy' ? gain <= 0 : gain >= 0) {
+        problems.push(`${id}: no ${level === 'easy' ? 'easier' : 'harder'} on ${level}`);
+      }
+      if (stronger !== null && stronger.won < targets.strong) {
+        problems.push(`${id}: a strong party still wins only ${percent(stronger.won)} on ${level}`);
+      }
+    }
+    for (const { id, foes, elsewhere } of wild) {
+      if (elsewhere[level].won < targets.wild) {
+        problems.push(`${id}, ${foes.join(' + ')}: won only ${percent(elsewhere[level].won)} on ${level}`);
+      }
+    }
+    return problems;
+  });
+
 /** Where the game is harder or easier than it should be. Empty when all is well. */
-export function complaints({ bosses, wild }: Balance): readonly string[] {
+export function complaints(balance: Balance): readonly string[] {
+  const { bosses, wild } = balance;
   const problems: string[] = [];
   for (const { id, asPlanned, unprepared, stronger } of bosses) {
     const { least, most } = stronger === null ? TARGETS.hardest : TARGETS.boss;
@@ -465,5 +539,5 @@ export function complaints({ bosses, wild }: Balance): readonly string[] {
       problems.push(`${who}: a victory costs ${percent(seen.hurt)} of all health`);
     }
   }
-  return problems;
+  return [...problems, ...complaintsElsewhere(balance)];
 }

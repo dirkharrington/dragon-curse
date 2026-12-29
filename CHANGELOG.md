@@ -2,6 +2,13 @@
 
 Milestones are listed newest first.
 
+## Version 1.1: Easy, Normal and Hard
+
+- **Difficulty**, a new setting. On Easy the blows and spells of enemies do 20% less harm, on Hard 10% more. It can be changed at any time outside battles, works with every saved game, and pays the same on every level. It starts at Normal, which is the game as it was.
+- Every boss and every group of wild creatures is now fought on all three levels, and whole games are played on them, too. [How they compare](docs/reference/balance.md#easy-and-hard).
+- The settings have one line more than fit, so the list moves with the cursor.
+- The robot no longer gives up when it wants to train at a place it cannot walk back to. It trains where it is.
+
 ## Version 1.0: a last look at everything
 
 - The whole story was read once more, from the first morning to the last. Eleven places said something twice in different ways, such as how long ago something was, or who had written it. Now everybody agrees.

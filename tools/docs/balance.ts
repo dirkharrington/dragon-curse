@@ -1,14 +1,52 @@
+import { DIFFICULTIES, HARM, type Difficulty } from '../../src/core/battle/difficulty';
 import { GEAR_SLOTS, MAX_LEVEL } from '../../src/core/party/hero';
 import type { Content } from '../../src/core/state/state';
 import { lookup } from '../../src/core/state/lookup';
-import type { Trial, Wardrobe } from '../play/balance';
-import { GAMES, middles, ranges, type Journey } from '../play/journeys';
+import type { Outlook, Trial, Wardrobe } from '../play/balance';
+import { FEWER_GAMES, GAMES, middle, middles, ranges, type Journey } from '../play/journeys';
 import type { ChapterNote } from '../play/robot';
-import { FIGHTS, percent, TARGETS, type Balance } from '../play/trials';
+import { ROUTES } from '../play/routes';
+import { FIGHTS, percent, TARGETS, UNEVEN, type Balance } from '../play/trials';
 import { page, table } from './markdown';
 
-/** What each chapter was like in the middle of all games, with a line for every chapter of every route. */
-export const journeyTable = (journeys: readonly Journey[]): string => {
+/** The names of the levels, as the settings show them. */
+const NAMES: Readonly<Record<Difficulty, string>> = { easy: 'Easy', normal: 'Normal', hard: 'Hard' };
+
+/** A number from the middle, with the least and the most unless they are the same. */
+const withRange = (inTheMiddle: number, least: number, most: number): string =>
+  least === most ? String(inTheMiddle) : `${inTheMiddle} (${least} to ${most})`;
+
+/** What whole games were like on each level, from beginning to end. */
+export const levelTable = (journeys: readonly Journey[]): string =>
+  table(
+    ['Route', 'Difficulty', 'Games', 'Hours', 'Battles', 'Defeats', 'Level at the end'],
+    ROUTES.flatMap(({ id, name }) =>
+      DIFFICULTIES.flatMap((difficulty) => {
+        const games = journeys.filter((one) => one.route === id && one.difficulty === difficulty);
+        if (games.length === 0) {
+          return [];
+        }
+        const sums = (count: 'seconds' | 'battles' | 'defeats'): readonly number[] =>
+          games.map(({ chapters }) => chapters.reduce((sum, note) => sum + note[count], 0));
+        const defeats = sums('defeats');
+        return [
+          [
+            name,
+            NAMES[difficulty],
+            String(games.length),
+            (middle(sums('seconds')) / 3600).toFixed(1),
+            String(middle(sums('battles'))),
+            withRange(middle(defeats), Math.min(...defeats), Math.max(...defeats)),
+            String(middle(games.map(({ chapters }) => chapters.at(-1)?.level ?? 1))),
+          ],
+        ];
+      }),
+    ),
+  );
+
+/** What each chapter was like in the middle of all games on Normal, with a line for every chapter of every route. */
+export const journeyTable = (all: readonly Journey[]): string => {
+  const journeys = all.filter(({ difficulty }) => difficulty === 'normal');
   const apart = ranges(journeys);
   const minutes = ({ seconds }: ChapterNote): number => Math.round(seconds / 60);
   const defeats = (note: ChapterNote): number => note.defeats;
@@ -17,17 +55,15 @@ export const journeyTable = (journeys: readonly Journey[]): string => {
     middles(journeys).flatMap(({ route, chapters }, at) =>
       chapters.map((note, index) => {
         const { least, most } = apart[at]?.[index] as (typeof apart)[number][number];
-        const withRange = (count: (one: ChapterNote) => number): string =>
-          count(least) === count(most)
-            ? String(count(note))
-            : `${count(note)} (${count(least)} to ${count(most)})`;
+        const apartIn = (count: (one: ChapterNote) => number): string =>
+          withRange(count(note), count(least), count(most));
         return [
           route,
           String(index + 1),
           String(note.level),
-          withRange(minutes),
+          apartIn(minutes),
           String(note.battles),
-          withRange(defeats),
+          apartIn(defeats),
           percent(note.plainRounds / Math.max(note.rounds, 1)),
           ...[note.earned, note.spent, note.gold].map(String),
         ];
@@ -40,7 +76,7 @@ const wholeGames = (journeys: readonly Journey[]): string => `
 
 ## Whole games
 
-The robot also plays the game from beginning to end, ${GAMES} times on every route here, each time with
+The robot also plays the game from beginning to end, ${GAMES.normal} times on every route here, each time with
 different luck. Each number is the one in the middle of these games. The least and the most are in
 brackets. The minutes are those of somebody who never hesitates.
 
@@ -48,14 +84,80 @@ brackets. The minutes are those of somebody who never hesitates.
 - **Only blows** is the share of rounds in which everybody just strikes, so that "All attack" would do.
 - **Gold earned** and **Spent** leave out what a defeat costs.
 
-${journeyTable(journeys)}`;
+${journeyTable(journeys)}
+
+On Easy and on Hard it plays ${FEWER_GAMES} games each on every route. Here they are next to the games on
+Normal, from beginning to end:
+
+${levelTable(journeys)}`;
+
+/** By how much harm changes on a level, in words. */
+const changeOf = (difficulty: 'easy' | 'hard'): string =>
+  `${percent(Math.abs(HARM[difficulty] - 1))} ${HARM[difficulty] < 1 ? 'less' : 'more'}`;
+
+/** How the same fights go on the other levels. */
+const everyLevel = ({ bosses, wild }: Balance, nameOf: (enemyId: string) => string): string => {
+  const { easy, hard } = TARGETS.levels;
+  const notes = bosses.filter(({ id }) => UNEVEN.has(id)).map(({ id }) => nameOf(id));
+  const wins = (all: readonly Outlook[]): readonly string[] => {
+    const shares = all.map(({ won }) => won);
+    return [
+      percent(Math.min(...shares)),
+      String(shares.filter((won) => won < TARGETS.wild.least).length),
+      percent(Math.max(...all.map(({ hurt }) => hurt))),
+    ];
+  };
+  return `## Easy and Hard
+
+The settings offer two more levels. On Easy the blows and spells of all enemies do ${changeOf('easy')} harm, and on
+Hard ${changeOf('hard')}. Nothing else is different. Each number is again the share of fights that were won.
+
+- **As planned**: at least ${percent(easy.boss.least)} on Easy, and ${percent(hard.boss.least)} to ${percent(hard.boss.most)} on Hard. For the hardest fight, at least ${percent(easy.hardest.least)}
+  and ${percent(hard.hardest.least)}. Every boss is easier on Easy than on Normal, and harder on Hard.
+- **Stronger**: at least ${percent(easy.strong)} on Easy, and ${percent(hard.strong)} on Hard.
+- **Wild creatures**: at least ${percent(easy.wild)} on Easy, and ${percent(hard.wild)} on Hard.
+
+${table(
+  ['Boss', 'As planned: Easy', 'Normal', 'Hard', 'Stronger: Easy', 'Normal', 'Hard'],
+  bosses.map(({ id, asPlanned, stronger, elsewhere }) => [
+    nameOf(id),
+    ...[elsewhere.easy.asPlanned, asPlanned, elsewhere.hard.asPlanned].map(({ won }) => percent(won)),
+    ...[elsewhere.easy.stronger, stronger, elsewhere.hard.stronger].map((seen) =>
+      seen === null ? '-' : percent(seen.won),
+    ),
+  ]),
+)}${notes
+    .map(
+      (name) => `
+
+${name} is an exception on Hard. That fight has a few great blows, and hangs on when a wounded hero is
+helped. The robot helps whoever has less than a certain share of health left. A little more harm can
+bring somebody just below it, and so in time. For this fight, the stronger party has to win less often
+on Hard instead.`,
+    )
+    .join('')}
+
+Wild creatures, for a party that has just arrived:
+
+${table(
+  ['Difficulty', 'Least won of any group', `Groups below ${percent(TARGETS.wild.least)}`, 'Most health lost'],
+  wild.length === 0
+    ? []
+    : [
+        ['Easy', ...wins(wild.map(({ elsewhere }) => elsewhere.easy))],
+        ['Normal', ...wins(wild.map(({ outlook: seen }) => seen))],
+        ['Hard', ...wins(wild.map(({ elsewhere }) => elsewhere.hard))],
+      ],
+)}`;
+};
 
 /** The report as a page of the documentation. The part about whole games needs some that have been played. */
 export function balancePage(
   content: Content,
-  { bosses, wild }: Balance,
+  balance: Balance,
   journeys: readonly Journey[],
 ): string {
+  const { bosses, wild } = balance;
   const nameOfItem = (id: string): string => lookup(content.items, id, 'item').name;
   const nameOfEnemy = (id: string): string => lookup(content.enemies, id, 'enemy').name;
   const { boss, hardest, gearIsWorth, strong, extraLevels, wild: calm } = TARGETS;
@@ -117,6 +219,8 @@ ${table(
     percent(seen.hurt),
     seen.rounds.toFixed(1),
   ]),
-)}${journeys.length === 0 ? '' : wholeGames(journeys)}`,
+)}
+
+${everyLevel(balance, nameOfEnemy)}${journeys.length === 0 ? '' : wholeGames(journeys)}`,
   );
 }

@@ -4,6 +4,7 @@
 
 - [battle/arena](battle/arena.md)
 - [battle/battle](battle/battle.md)
+- [battle/difficulty](battle/difficulty.md)
 - [battle/effects](battle/effects.md)
 - [battle/encounters](battle/encounters.md)
 - [battle/fight](battle/fight.md)

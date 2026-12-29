@@ -175,6 +175,47 @@ For a party that has just arrived, without potions, in 300 fights each. At least
 | spire-upper | 48 | Proofreader | 100% | 22% | 4.2 |
 | spire-upper | 48 | Proofreader, Parenthesis | 100% | 27% | 7.8 |
 
+## Easy and Hard
+
+The settings offer two more levels. On Easy the blows and spells of all enemies do 20% less harm, and on
+Hard 10% more. Nothing else is different. Each number is again the share of fights that were won.
+
+- **As planned**: at least 85% on Easy, and 35% to 80% on Hard. For the hardest fight, at least 85%
+  and 20%. Every boss is easier on Easy than on Normal, and harder on Hard.
+- **Stronger**: at least 95% on Easy, and 85% on Hard.
+- **Wild creatures**: at least 95% on Easy, and 80% on Hard.
+
+| Boss | As planned: Easy | Normal | Hard | Stronger: Easy | Normal | Hard |
+| --- | --- | --- | --- | --- | --- | --- |
+| Gnawbrand | 100% | 74% | 43% | 100% | 100% | 100% |
+| Sir Halvard | 93% | 67% | 52% | 100% | 100% | 100% |
+| Mother Bramble | 99% | 82% | 63% | 100% | 100% | 100% |
+| The Drowned Keeper | 99% | 73% | 50% | 100% | 100% | 100% |
+| The Tallow Ghost | 99% | 73% | 44% | 100% | 100% | 100% |
+| Ironmaw | 98% | 80% | 59% | 100% | 98% | 93% |
+| Sphinx | 100% | 83% | 61% | 100% | 100% | 99% |
+| Isvarra | 88% | 80% | 73% | 98% | 96% | 95% |
+| Cindermaw | 99% | 78% | 52% | 100% | 99% | 94% |
+| Captain Morrow | 99% | 84% | 89% | 100% | 100% | 98% |
+| Vezarin | 98% | 76% | 56% | 100% | 98% | 94% |
+| Vezarin | 92% | 69% | 51% | 100% | 98% | 94% |
+| Vezarin | 97% | 77% | 56% | 100% | 97% | 88% |
+| Una | 99% | 75% | 49% | 100% | 95% | 86% |
+| The Nameless | 99% | 60% | 27% | - | - | - |
+
+Captain Morrow is an exception on Hard. That fight has a few great blows, and hangs on when a wounded hero is
+helped. The robot helps whoever has less than a certain share of health left. A little more harm can
+bring somebody just below it, and so in time. For this fight, the stronger party has to win less often
+on Hard instead.
+
+Wild creatures, for a party that has just arrived:
+
+| Difficulty | Least won of any group | Groups below 95% | Most health lost |
+| --- | --- | --- | --- |
+| Easy | 99% | 0 | 54% |
+| Normal | 96% | 0 | 50% |
+| Hard | 87% | 6 | 53% |
+
 ## Whole games
 
 The robot also plays the game from beginning to end, 12 times on every route here, each time with
@@ -201,3 +242,15 @@ brackets. The minutes are those of somebody who never hesitates.
 | Every secret and every chest | 5 | 42 | 53 (50 to 56) | 23 | 0 | 65% | 17745 | 12870 | 6506 |
 | Every secret and every chest | 6 | 48 | 77 (75 to 82) | 46 | 0 | 65% | 25005 | 16900 | 15041 |
 | Every secret and every chest | 7 | 60 | 158 (142 to 167) | 55 | 1 (0 to 3) | 45% | 54240 | 48570 | 15029 |
+
+On Easy and on Hard it plays 4 games each on every route. Here they are next to the games on
+Normal, from beginning to end:
+
+| Route | Difficulty | Games | Hours | Battles | Defeats | Level at the end |
+| --- | --- | --- | --- | --- | --- | --- |
+| The story and nothing else | Easy | 4 | 7.4 | 269 | 2 (1 to 2) | 52 |
+| The story and nothing else | Normal | 12 | 7.9 | 289 | 4 (1 to 8) | 52 |
+| The story and nothing else | Hard | 4 | 8.6 | 316 | 8 (6 to 9) | 53 |
+| Every secret and every chest | Easy | 4 | 9.2 | 348 | 0 | 60 |
+| Every secret and every chest | Normal | 12 | 9.7 | 362 | 2 (0 to 4) | 60 |
+| Every secret and every chest | Hard | 4 | 9.5 | 368 | 2 (1 to 3) | 60 |

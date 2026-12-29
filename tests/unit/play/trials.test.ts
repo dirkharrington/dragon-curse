@@ -4,7 +4,7 @@ import type { Enemy } from '../../../src/core/battle/battle';
 import { MAX_LEVEL } from '../../../src/core/party/hero';
 import { balancePage } from '../../../tools/docs/balance';
 import { outlook, type Outlook } from '../../../tools/play/balance';
-import { BOSS_TRIALS, complaints, weigh, type Balance, type BossTrial } from '../../../tools/play/trials';
+import { BOSS_TRIALS, complaints, UNEVEN, weigh, type Balance, type BossTrial } from '../../../tools/play/trials';
 import { buildContent } from '../../../tools/content/build';
 import { makeContent } from '../../helpers/world';
 
@@ -162,9 +162,15 @@ describe('the report', () => {
     expect(page).toContain('| Sir Halvard | 10 | Steel Sword +1, Chain Shirt +1, Kite Shield +1, 5');
     expect(page).toMatch(/\d+% without upgrades/);
     expect(page).toContain('| mill-cellar | 2 | Cellar Rat, Cellar Rat |');
+    expect(page).toContain('do 20% less harm, and on\nHard 10% more.');
+    expect(page).toMatch(/\| Gnawbrand( \| \d+%){6} \|/);
+    expect(page).toMatch(/\| Hard \| \d+% \| \d+ \| \d+% \|/);
+    expect(page).toContain('Captain Morrow is an exception on Hard.');
     expect(page).not.toContain('Whole games');
     const chapter = { level: 5, gold: 70, battles: 9, defeats: 1, rounds: 40, plainRounds: 10, earned: 300, spent: 230, seconds: 600 };
-    const played = balancePage(content, { bosses: [], wild: [] }, [{ route: 'story', seed: 1, chapters: [chapter] }]);
+    const played = balancePage(content, { bosses: [], wild: [] }, [
+      { route: 'story', difficulty: 'normal', seed: 1, chapters: [chapter] },
+    ]);
     expect(played).toContain('## Whole games');
     expect(played).toContain('| The story and nothing else | 1 | 5 | 10 |');
     const pair = {
@@ -181,11 +187,16 @@ describe('the report', () => {
 
   it('complains about everything that is out of balance', () => {
     const seen = (won: number, hurt = 0): Outlook => ({ won, hurt, rounds: 5 });
+    const elsewhere = {
+      easy: { asPlanned: seen(0.96), stronger: seen(1) },
+      hard: { asPlanned: seen(0.5), stronger: seen(0.95) },
+    };
     const boss = {
-      ...{ id: 'ogre', ready, stronger: seen(1) },
+      ...{ id: 'ogre', ready, stronger: seen(1), elsewhere },
       ...{ asPlanned: seen(0.7), unprepared: [{ what: 'gear', outlook: seen(0.2) }] },
     };
-    const wild = { id: 'wood', ready, foes: ['wolf', 'wolf'], outlook: seen(1, 0.2) };
+    const onWolves = { easy: seen(1), hard: seen(0.9) };
+    const wild = { id: 'wood', ready, foes: ['wolf', 'wolf'], outlook: seen(1, 0.2), elsewhere: onWolves };
     const good: Balance = { bosses: [boss], wild: [wild] };
     expect(complaints(good)).toEqual([]);
     expect(
@@ -203,15 +214,53 @@ describe('the report', () => {
       'ogre: a strong party still wins only 80%',
       'wood, wolf + wolf: won only 50%',
       'wood, wolf + wolf: a victory costs 90% of all health',
+      // Hard is measured against Normal, so this one is out of place as well.
+      'ogre: no harder on hard',
     ]);
+  });
+
+  it('complains about Easy and Hard as well', () => {
+    const seen = (won: number): Outlook => ({ won, hurt: 0, rounds: 5 });
+    const both = (asPlanned: number, stronger = 1) => ({ asPlanned: seen(asPlanned), stronger: seen(stronger) });
+    const ogre = { id: 'ogre', ready, unprepared: [], ...both(0.7), elsewhere: { easy: both(0.96), hard: both(0.5, 0.9) } };
+    const wolf = { id: 'wood', ready, foes: ['wolf'], outlook: seen(1), elsewhere: { easy: seen(1), hard: seen(0.8) } };
+    const on = (elsewhere: typeof ogre.elsewhere, id = 'ogre'): readonly string[] =>
+      complaints({ bosses: [{ ...ogre, id, elsewhere }], wild: [] });
+    expect(complaints({ bosses: [ogre], wild: [wolf] })).toEqual([]);
+    expect(on({ easy: both(0.7, 0.9), hard: both(0.85, 0.8) })).toEqual([
+      'ogre: won 70% on easy, not 85% to 100%',
+      'ogre: no easier on easy',
+      'ogre: a strong party still wins only 90% on easy',
+      'ogre: won 85% on hard, not 35% to 80%',
+      'ogre: no harder on hard',
+      'ogre: a strong party still wins only 80% on hard',
+    ]);
+    expect(on({ easy: both(0.96), hard: both(0.3, 0.9) })).toEqual(['ogre: won 30% on hard, not 35% to 80%']);
+    const tame = { ...wolf, elsewhere: { easy: seen(0.9), hard: seen(0.7) } };
+    expect(complaints({ bosses: [], wild: [tame] })).toEqual([
+      'wood, wolf: won only 90% on easy',
+      'wood, wolf: won only 70% on hard',
+    ]);
+    // Where a fight hangs on a few great blows, the stronger party has to have it harder on Hard.
+    const [uneven] = UNEVEN;
+    expect(on({ easy: both(0.96), hard: both(0.9, 0.95) }, uneven)).toEqual([]);
+    expect(on({ easy: both(0.96), hard: both(0.9, 1) }, uneven)).toEqual([`${uneven}: no harder on hard`]);
+    expect(on({ easy: both(0.96), hard: both(0.3, 0.9) }, uneven)).toEqual([`${uneven}: won 30% on hard, not 35% to 80%`]);
   });
 
   it('asks less of the hardest fight, which nobody can be too strong for', () => {
     const seen = (won: number): Outlook => ({ won, hurt: 0, rounds: 5 });
     const hardest = { id: 'ogre', ready: { ...ready, level: MAX_LEVEL }, stronger: null, unprepared: [] };
-    const at = (won: number): readonly string[] => complaints({ bosses: [{ ...hardest, asPlanned: seen(won) }], wild: [] });
+    const at = (won: number, onHard = 0.25): readonly string[] => {
+      const elsewhere = {
+        easy: { asPlanned: seen(0.98), stronger: null },
+        hard: { asPlanned: seen(onHard), stronger: null },
+      };
+      return complaints({ bosses: [{ ...hardest, asPlanned: seen(won), elsewhere }], wild: [] });
+    };
     expect(at(0.5)).toEqual([]);
     expect(at(0.7)).toEqual(['ogre: won 70%, not 45% to 65%']);
+    expect(at(0.5, 0.1)).toEqual(['ogre: won 10% on hard, not 20% to 100%']);
 
     const [rat] = BOSS_TRIALS as readonly [BossTrial];
     const { bosses } = weigh(content, { boss: 1, wild: 1 }, { bosses: [{ ...rat, ready: { ...rat.ready, level: MAX_LEVEL } }], zones: [] });

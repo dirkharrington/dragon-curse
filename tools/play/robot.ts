@@ -1,3 +1,4 @@
+import type { Difficulty } from '../../src/core/battle/difficulty';
 import { beginGame, perform } from '../../src/core/engine';
 import { countOf } from '../../src/core/items/bag';
 import { levelAt, MAX_LEVEL } from '../../src/core/party/hero';
@@ -93,6 +94,8 @@ export class Robot {
     start: number | GameState,
     /** How many commands it may take before the robot gives up. */
     private patience = PATIENCE,
+    /** How hard the enemies hit. */
+    private readonly difficulty: Difficulty = 'normal',
   ) {
     const { state, events } =
       typeof start === 'number' ? beginGame(content, start) : { state: start, events: [] };
@@ -160,15 +163,23 @@ export class Robot {
   /** Fights on a map until the hero in front has reached a level, or the highest one that there is. */
   train(level: number, mapId: string): void {
     this.#trainingGround = mapId;
+    if (!this.#grow(level, mapId)) {
+      throw new Error(`There is no way to "${mapId}"`);
+    }
+  }
+
+  /** Fights on a map until the hero in front has reached a level. Tells whether there was any way there. */
+  #grow(level: number, mapId: string): boolean {
     while (this.level < Math.min(level, MAX_LEVEL)) {
       const { position } = this.#state;
       const to = position.mapId === mapId ? this.#prowl(position) : undefined;
       if (to !== undefined) {
         this.#step(to);
       } else if (!this.#go([mapId], (state) => this.#wayTo(state, mapId, (at) => this.#prowl(at) !== undefined))) {
-        throw new Error(`There is no way to "${mapId}"`);
+        return false;
       }
     }
+    return true;
   }
 
   #do(command: Command): readonly GameEvent[] {
@@ -206,7 +217,10 @@ export class Robot {
       const isFedUp = this.diary.defeats - known >= TRIES && !this.#isRetreating;
       if (isFedUp && this.#trainingGround !== null) {
         known = this.diary.defeats;
-        this.train(this.level + 1, this.#trainingGround);
+        if (!this.#grow(this.level + 1, this.#trainingGround)) {
+          // It has slid down somewhere, or come by shrine. There are creatures here as well.
+          this.train(this.level + 1, this.#state.position.mapId);
+        }
         // That has filled the purse as well.
         this.#restock();
       }
@@ -407,7 +421,7 @@ export class Robot {
   #reply(answer: Answer): Command {
     const { battle, script } = this.#state;
     if (battle !== null) {
-      const reply = replyTo(this.content, this.#state);
+      const reply = replyTo(this.content, this.#state, false, this.difficulty);
       const orders = reply.type === 'fight' ? reply.orders : [];
       this.diary.seconds += TIME.order * Math.max(orders.length, 1);
       this.diary.rounds += Math.sign(orders.length);

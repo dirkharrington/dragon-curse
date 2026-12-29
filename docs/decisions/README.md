@@ -44,6 +44,12 @@ Each entry says what was decided, why, and what it costs.
 **Why:** Numbers that feel right to whoever wrote them are usually wrong, and a change to one sword can spoil a boss three chapters later.
 **Cost:** The robot has no fun. Whether a fight is a good one still has to be played by people.
 
+## The difficulty is a setting
+
+**Decided:** Easy and Hard change one number: how much harm the blows and spells of enemies do. It is a setting that can be changed at any time. It pays the same on every level, and is not saved with the game. It travels with the orders in a battle, so that the rules still need nothing but the state and a command.
+**Why:** Whoever is stuck at a boss should not have to begin again, and nobody should have to play on Hard to see everything. Health stays as it is, because longer fights are not better ones. With one number, the same tests can say for all three levels whether every fight is fair.
+**Cost:** A saved game does not say on which level it was played, so a report of a mistake has to. Nobody gets anything for playing on Hard but the fight.
+
 ## The journal is worked out, not kept
 
 **Decided:** Quests and secrets are lists of texts with conditions. No progress is stored for them.

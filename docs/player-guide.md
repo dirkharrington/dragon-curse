@@ -117,7 +117,7 @@ You wake up at the last shrine you touched or the last bed you slept in, healthy
 - **Shops** show what a piece would change before you pay. They buy things back for half the price.
 - **Forges** make gear better. An upgrade never fails, and the forge shows what it brings before you pay.
 
-Gear matters more than a level or two. If a boss keeps beating you, visit a shop and a forge first.
+Gear matters more than a level or two. If a boss keeps beating you, visit a shop and a forge first. If that is not enough, or you would rather see how the story goes on, [make the game easier](#easier-or-harder).
 
 ## The forge
 
@@ -175,8 +175,23 @@ You can also keep it like an app:
 |---|---|
 | Text speed | How quickly people speak and battles go by |
 | Battles | Fewer or more wild creatures |
+| Difficulty | How hard enemies hit. [More about it](#easier-or-harder) |
 | Effects | Gentle keeps the screen from shaking and flashing, and snow and ash from falling |
 | Large text | What is said also stands in large letters below the picture. [More about it](#larger-letters) |
 | Music, Sounds | How loud they are, from off to 10 |
 
 The game reads out what it shows to screen readers. If your device asks for less motion, water, arrows, snow and ash stand still, and nothing shakes or flashes.
+
+### Easier or harder
+
+**Difficulty** stands under Settings in the menu, and on the title screen as well. You can change it whenever you are not in a battle, as often as you like.
+
+| Difficulty | Blows and spells of enemies | For whom |
+|---|---|---|
+| Easy | 20% less harm | You are here for the story. Fights still want some care, but a prepared party hardly ever loses |
+| Normal | As they were made | You like to prepare for a boss, and to need a second try now and then |
+| Hard | 10% more harm | You have good gear, know your skills, and do not mind losing to a boss about every second time |
+
+Nothing else changes. Enemies have the same health, poison hurts as much as before, and you get the same gold, experience and things. No secret and no ending asks for a level of its own.
+
+The setting belongs to the device, like all the others, and not to a saved game. If you take a save to another device, look there as well.

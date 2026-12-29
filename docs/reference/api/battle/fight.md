@@ -44,7 +44,8 @@ Answers the riddle that somebody asked. Ignores answers that do not exist.
 function enterArena(
    content, 
    state, 
-   battle
+   battle, 
+   difficulty?
 ): Arena;
 ```
 
@@ -57,6 +58,7 @@ Puts everyone in their places, as they were at the end of the last round.
 | `content` | [`Content`](../state/state.md#content) |
 | `state` | [`GameState`](../state/state.md#gamestate) |
 | `battle` | [`Battle`](battle.md#battle) \| `null` |
+| `difficulty?` | `"easy"` \| `"normal"` \| `"hard"` |
 
 #### Returns
 
@@ -70,7 +72,8 @@ Puts everyone in their places, as they were at the end of the last round.
 function fight(
    content, 
    state, 
-   orders
+   orders, 
+   difficulty?
 ): Outcome;
 ```
 
@@ -84,6 +87,7 @@ are ignored. If any other order is impossible, nothing happens at all.
 | `content` | [`Content`](../state/state.md#content) |
 | `state` | [`GameState`](../state/state.md#gamestate) |
 | `orders` | readonly [`Order`](battle.md#order)[] |
+| `difficulty?` | `"easy"` \| `"normal"` \| `"hard"` |
 
 #### Returns
 
@@ -94,7 +98,11 @@ are ignored. If any other order is impossible, nothing happens at all.
 ### flee()
 
 ```ts
-function flee(content, state): Outcome;
+function flee(
+   content, 
+   state, 
+   difficulty?
+): Outcome;
 ```
 
 Tries to run away. If that fails, the foes get a round to themselves.
@@ -105,6 +113,7 @@ Tries to run away. If that fails, the foes get a round to themselves.
 | ------ | ------ |
 | `content` | [`Content`](../state/state.md#content) |
 | `state` | [`GameState`](../state/state.md#gamestate) |
+| `difficulty?` | `"easy"` \| `"normal"` \| `"hard"` |
 
 #### Returns
 

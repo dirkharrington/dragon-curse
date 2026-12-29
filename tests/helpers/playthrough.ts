@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Difficulty } from '../../src/core/battle/difficulty';
 import { buildContent } from '../../tools/content/build';
 import { play } from '../../tools/play/journeys';
 import type { Robot } from '../../tools/play/robot';
@@ -9,8 +10,8 @@ const content = buildContent();
 /** A game may take this many milliseconds. How fast the computer is, is not what is tested. */
 const LONGEST = 600_000;
 
-/** Somebody who takes the time to prepare should hardly ever lose. */
-const MOST_DEFEATS = 3;
+/** How often a chapter may be lost. Somebody who takes the time to prepare should hardly ever lose. */
+const MOST_DEFEATS: Readonly<Record<Difficulty, number>> = { easy: 1, normal: 3, hard: 6 };
 
 /** Whatever goes on and off again, such as a lever. How it stands at the end means nothing. */
 const SWITCHES = new Set(
@@ -78,13 +79,17 @@ const GOALS: Readonly<Record<string, (robot: Robot) => void>> = {
  * Plays some games on a route to the end, each with its own luck. They take long, so
  * every file that calls this has a few of them, and the files run side by side.
  */
-export function playToTheEnd(route: string, games: readonly number[]): void {
-  describe(`the route "${route}"`, () => {
+export function playToTheEnd(
+  route: string,
+  games: readonly number[],
+  difficulty: Difficulty = 'normal',
+): void {
+  describe(`the route "${route}" on ${difficulty}`, () => {
     it.each(games)('leads through the whole game, game %i', (seed) => {
-      const robot = play(content, route, seed);
+      const robot = play(content, route, seed, difficulty);
       GOALS[route]?.(robot);
       for (const { defeats } of robot.chapters) {
-        expect(defeats).toBeLessThanOrEqual(MOST_DEFEATS);
+        expect(defeats).toBeLessThanOrEqual(MOST_DEFEATS[difficulty]);
       }
     }, LONGEST);
   });

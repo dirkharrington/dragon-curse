@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Enemy } from '../../../src/core/battle/battle';
+import type { Difficulty } from '../../../src/core/battle/difficulty';
 import { MAX_LEVEL, newHero, newPiece, xpForLevel } from '../../../src/core/party/hero';
 import { Robot } from '../../../tools/play/robot';
 import { follow } from '../../../tools/play/routes';
@@ -153,6 +154,47 @@ describe('Robot', () => {
     expect(robot.diary.defeats - defeats).toBeLessThan(stubborn.diary.defeats);
     // It fought something else in between.
     expect(robot.diary.battles - battles).toBeGreaterThan(robot.diary.defeats - defeats + 1);
+  });
+
+  it('gets stronger where it is, if there is no way back to where it has trained', () => {
+    const burrow = `
+id: burrow
+name: Burrow
+music: calm
+ground: |2
+  ,,,,,,
+  ,,,,,,
+zones:
+  grass: wilds
+people:
+  - { id: mole, sprite: pip, at: [5, 0], script: bed }
+spots:
+  - { id: moles-nest, at: [3, 1], on: touch, script: duel, when: '!won' }
+`;
+    const meadow = map(MEADOW.replace('[shed, 1, 1, up]', '[burrow, 1, 1, up]'));
+    const Boss = { ...world.enemies['Boss'], hp: 150 } as Enemy;
+    const maps = { ...world.maps, field: meadow, burrow: map(burrow) };
+    const robot = new Robot({ ...world, maps, enemies: { ...world.enemies, Boss } }, 1);
+    robot.train(3, 'field');
+    robot.visit('mole');
+    const { level } = robot;
+    robot.visit('moles-nest');
+    expect(robot.state.flags).toEqual({ won: true });
+    expect(robot.diary.defeats).toBeGreaterThan(0);
+    expect(robot.level).toBeGreaterThan(level);
+    expect(() => {
+      robot.train(MAX_LEVEL, 'field');
+    }).toThrow('There is no way to "field"');
+  });
+
+  it('can play against enemies who hit harder', () => {
+    const secondsOn = (difficulty: Difficulty): number => {
+      const robot = new Robot(world, 1, undefined, difficulty);
+      robot.train(5, 'field');
+      robot.visit('rats-nest');
+      return robot.diary.seconds;
+    };
+    expect(secondsOn('hard')).not.toBe(secondsOn('easy'));
   });
 
   it('goes shopping after a defeat, before it tries again', () => {
