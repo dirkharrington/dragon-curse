@@ -36,12 +36,21 @@ interface Visit {
 
 /** A visit by somebody who has never been here, with a clock in every frame. */
 const visit = async (browser: Browser, look: (visit: Visit) => Promise<void>): Promise<void> => {
-  const context = await browser.newContext({ ...(ADDRESS === undefined ? {} : { baseURL: ADDRESS }) });
+  const context = await browser.newContext({
+    reducedMotion: 'no-preference',
+    ...(ADDRESS === undefined ? {} : { baseURL: ADDRESS }),
+  });
   const page = await context.newPage();
   await watchCard(page);
   await page.addInitScript(() => {
     const frames: number[] = [];
-    Object.assign(window, { frames });
+    const clock = { title: 0 };
+    Object.assign(window, { frames, clock });
+    document.addEventListener('DOMContentLoaded', () => {
+      new MutationObserver(() => {
+        clock.title ||= performance.now();
+      }).observe(document.querySelector('#spoken') as Element, { childList: true });
+    });
     const ask = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (draw) =>
       ask((time) => {
@@ -123,14 +132,16 @@ test('how fast the game is', async ({ browser }) => {
     await visit(browser, async ({ page, devtools }) => {
       await slowDown(devtools);
       await Player.open(page, '/');
-      note('Until the title screen (ms)', await page.evaluate(() => performance.now()));
+      const title = await page.evaluate(() => (window as unknown as { clock: { title: number } }).clock.title);
+      note('Until the title screen (ms)', title);
+      await slowDown(devtools, 1);
+      await devtools.send('HeapProfiler.collectGarbage');
+      note('Memory of the program (MB)', (await metric(devtools, 'JSHeapUsedSize')) / MEGABYTE);
     });
 
     await visit(browser, async (here) => {
-      const { page, devtools } = here;
+      const { page } = here;
       await Player.resume(page, { ...secrets, position: HOUSE });
-      await devtools.send('HeapProfiler.collectGarbage');
-      note('Memory of the program (MB)', (await metric(devtools, 'JSHeapUsedSize')) / MEGABYTE);
       note('Pictures in the graphics card (MB)', (await bytesInCard(page)) / MEGABYTE);
       await busy('in a house', here);
       note('Pictures in a second, in a house', await picturesAtRest(page));
@@ -148,17 +159,23 @@ test('how fast the game is', async ({ browser }) => {
         await pause('moving a cursor', page, () => page.keyboard.press('ArrowDown', KEY));
       }
       await page.keyboard.press('Escape', KEY);
-      await pause('closing the menu', page, () => page.keyboard.press('Escape', KEY));
-      await pause('opening the menu again', page, () => page.keyboard.press('Escape', KEY));
+      for (let turn = 0; turn < 4; turn += 1) {
+        await pause('closing the menu', page, () => page.keyboard.press('Escape', KEY));
+        await pause('opening the menu again', page, () => page.keyboard.press('Escape', KEY));
+      }
     });
 
     await visit(browser, async (here) => {
       await Player.resume(here.page, { ...secrets, position: VILLAGE });
       await busy('in the village', here);
+      note('Pictures in a second, in the village', await picturesAtRest(here.page));
       await garbage('walking', here, () => walkAbout(here.page));
     });
   }
 
-  const lines = [...readings].map(([name, values]) => `| ${name} | ${middle(values).toFixed(1)} |`);
-  console.log(['| What | Middle value |', '|---|---|', ...lines].join('\n'));
+  const lines = [...readings].map(([name, values]) => {
+    const numbers = [middle(values), Math.min(...values), Math.max(...values)];
+    return `| ${name} | ${numbers.map((value) => value.toFixed(1)).join(' | ')} |`;
+  });
+  console.log(['| What | Middle | Lowest | Highest |', '|---|---|---|---|', ...lines].join('\n'));
 });

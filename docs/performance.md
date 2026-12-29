@@ -4,9 +4,35 @@ How the game stays light: on the processor, on memory, and on the way to the pla
 
 ## What version 1.3 has changed
 
-@@TABLE@@
+| On a slow phone | 1.2 | 1.3 |
+|---|---|---|
+| Until the title screen | 2130 ms | **1390 ms** |
+| Processor busy, standing in a house | 47% | **13%** |
+| Processor busy, standing in the village | 65% | **17%** |
+| Processor busy, with the menu open | 70% | **12%** |
+| Pictures drawn in a second in all three | 60 | **0** |
+| Longest frame, opening the menu for the first time | 68 ms | **36 ms** |
+| Longest frame, opening the items for the first time | 42 ms | **29 ms** |
+| Longest frame, moving a cursor | 19 ms | **15 ms** |
+| Longest frame, closing the menu | 16 ms | **9 ms** |
+| Longest frame, opening the menu again | 14 ms | 18 ms |
 
-A slow phone here means one processor of an ordinary computer, slowed down six times, without a graphics card. A real device shows other numbers, but they go in the same direction. Every number is the middle one of five.
+| Memory | 1.2 | 1.3 |
+|---|---|---|
+| Pictures on the graphics card | 25.7 MB | **14.5 MB** |
+| The program and its data | 15.4 MB | **14.2 MB** |
+| Thrown away in every frame while walking | 82 KB | **27 KB** |
+
+| Building | 1.2 | 1.3 |
+|---|---|---|
+| From a push until the game is online | 14 min | **7 min** |
+| From a push until every check is done | 43 min | **9 min** |
+| `npm run check` with four processors | 12 to 17 min | **8 min** |
+| The program, packed for the way to the player | 786 KB | **714 KB** |
+
+**One thing has become slower.** Opening the menu a second or later time takes a few milliseconds longer. The game now draws so rarely that the browser does not polish that part of the program as thoroughly.
+
+A slow phone here means one processor of an ordinary computer, slowed down six times, without a graphics card. A real device shows other numbers, but they should go in the same direction. Both versions were measured eight times, in turns and on the same day. The same computer is up to a fifth faster or slower from one hour to the next, so only the difference between two columns means something. The longest frames vary most, some by half.
 
 ## How it works
 
@@ -19,6 +45,10 @@ The browser asks for a new picture with `requestAnimationFrame`, 60 times a seco
 - **When in doubt, it draws.** That goes for fades, shakes, a window of another size, a page that comes back to the front, and for every kind of thing it does not know.
 - **While something moves, it stops looking at the first difference.** The picture has to be drawn anyway.
 - **It cannot see inside a picture.** Whoever fills one with something else calls `FrugalGame.redraw()`.
+
+A window that is being resized tells about it many times between two pictures. The game remembers that and fits the picture once, in the next frame.
+
+Sound does not follow `requestAnimationFrame`. It is planned ahead by the clock of the sound card, which is more exact and goes on while a frame is late.
 
 ### Nothing to throw away
 
@@ -44,8 +74,8 @@ Phones take the graphics memory away from pages that nobody looks at. Then the f
 
 | What | Limit |
 |---|---|
-| Pictures drawn with the menu open, or on the title screen | None |
-| Pictures drawn in a second in a house or a village, while the player stands still | 25 of 60 |
+| Pictures drawn on the title screen, in a house or with the menu open, while nothing moves | None |
+| Pictures drawn in a second beside water | 5 of 60 |
 | Pictures in the memory of the graphics card | 15 MB |
 | The program, packed for the way to the player | 740 KB |
 
@@ -63,6 +93,6 @@ npm run build
 SPEED=5 npx playwright test --trace off --workers 1 --project=desktop tests/e2e/speed.spec.ts
 ```
 
-This measures everything in the table five times and shows the middle values. It takes about three minutes. Do nothing else on the computer meanwhile. `ADDRESS=http://localhost:4198` measures another build that is served there, such as an older version. Always compare two builds on the same computer and on the same day.
+This measures the times and the memory five times and shows the middle values, with the lowest and the highest. It takes about three minutes. Do nothing else on the computer meanwhile. `ADDRESS=http://localhost:4198` measures another build that is served there, such as an older version. Always compare two builds on the same computer and on the same day.
 
 Whether hours of play slow the game down is [another test](testing.md#hours-of-play).

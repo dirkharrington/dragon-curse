@@ -11,47 +11,44 @@ import { content, Player } from './player';
 
 // These tests count things instead of measuring time, because no two computers are equally fast.
 
+// The other journeys ask for less motion, and then even water stands still.
+test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+
 const PROGRAM = new URL('../../dist/assets', import.meta.url).pathname;
 const MOST_PROGRAM_BYTES = 740_000;
 const MOST_PICTURE_BYTES = 15_000_000;
 
+/** How long the name of a place can be seen, and a little longer. */
+const SIGN_MS = 4000;
+
 const secrets = kept(content, 'release-1-secrets');
 
-const at = async (page: Page, position: GameState['position'], more: Partial<GameState> = {}): Promise<Player> => {
+/** Goes on at a place, and waits until the sign with its name is gone. */
+const at = async (page: Page, position: GameState['position']): Promise<Player> => {
   await watchCard(page);
-  const player = await Player.resume(page, { ...secrets, position, ...more });
-  // The curtain has to be up.
-  await page.waitForTimeout(LOOK_MS);
+  const player = await Player.resume(page, { ...secrets, position });
+  await page.waitForTimeout(SIGN_MS);
   return player;
 };
 
 test('nothing is drawn while nothing moves', async ({ page }) => {
-  const player = await at(page, { mapId: 'smithy', x: 5, y: 5, facing: 'down' });
-  await player.press('Escape');
-  await page.waitForTimeout(LOOK_MS);
-  expect(await picturesAtRest(page)).toBe(0);
-});
-
-test('the title screen draws nothing once it has settled', async ({ page }) => {
   await watchCard(page);
   await Player.open(page);
   await page.waitForTimeout(LOOK_MS * 2);
-  expect(await picturesAtRest(page)).toBe(0);
+  expect(await picturesAtRest(page), 'on the title screen').toBe(0);
+  const player = await at(page, { mapId: 'inn', x: 3, y: 5, facing: 'down' });
+  expect(await picturesAtRest(page), 'in a house').toBe(0);
+  await player.press('Escape');
+  await page.waitForTimeout(LOOK_MS);
+  expect(await picturesAtRest(page), 'with the menu open').toBe(0);
 });
 
-for (const [place, position] of Object.entries({
-  'a house': { mapId: 'inn', x: 3, y: 5, facing: 'down' },
-  'a village with a brook': { mapId: 'hearthmere', x: 14, y: 14, facing: 'down' },
-} as const)) {
-  test(`in ${place}, pictures are only drawn for people and water that move`, async ({ page }) => {
-    await at(page, position);
-    const pictures = await picturesAtRest(page);
-    // Otherwise this test has overlooked them.
-    expect(pictures).toBeGreaterThan(0);
-    // People who walk on the spot take 5 or 6 steps in a second, but not all at once.
-    expect(pictures).toBeLessThan(25);
-  });
-}
+test('water moves, but not in every frame', async ({ page }) => {
+  await at(page, { mapId: 'hearthmere', x: 31, y: 11, facing: 'right' });
+  const pictures = await picturesAtRest(page);
+  expect(pictures).toBeGreaterThan(0);
+  expect(pictures).toBeLessThan(6);
+});
 
 test('pictures take little of the memory of the graphics card', async ({ page }) => {
   await at(page, { mapId: 'hearthmere', x: 14, y: 14, facing: 'down' });
