@@ -59,7 +59,7 @@ describe('the parts of a page', () => {
     expect(isNew.length).toBeGreaterThan(0);
     expect(isNew.length).toBeLessThan(6);
     // Whatever is no longer needed is gone.
-    expect([...before].filter((part) => !after.has(part)).every(({ scene }) => scene === undefined)).toBe(true);
+    expect([...before].filter((part) => !after.has(part)).some(({ active }) => active)).toBe(false);
   });
 
   it('stay when somebody is picked, and show what has changed about them', async () => {

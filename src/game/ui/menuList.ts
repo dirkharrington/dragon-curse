@@ -61,7 +61,8 @@ export function menuSize(
 
 interface Row {
   readonly label: Label;
-  readonly value: Label;
+  /** Not every line has one. */
+  readonly value: Label | null;
   readonly zone: Phaser.GameObjects.Zone;
 }
 
@@ -80,7 +81,8 @@ export class MenuList extends Phaser.GameObjects.Container {
   #model: MenuModel;
   readonly #fits: number;
   readonly #cursor: Phaser.GameObjects.Image;
-  readonly #ends: readonly [up: End, down: End];
+  /** Up and down, or nothing if every line fits. */
+  readonly #ends: readonly End[];
   readonly #rows: readonly Row[];
 
   constructor(
@@ -98,12 +100,20 @@ export class MenuList extends Phaser.GameObjects.Container {
 
     this.#rows = model.items.map((item, index) => {
       const label = new Label(scene, THEME.space.cursor, 0, item.label);
-      const value = new Label(scene, width, 0, item.value ?? '').setOrigin(1, 0);
+      const value = item.value === undefined ? null : new Label(scene, width, 0, item.value).setOrigin(1, 0);
       const zone = new Phaser.GameObjects.Zone(scene, width / 2, 0, width, ROW_HEIGHT);
-      this.add([label, value, pickable(zone, index, pointing)]);
+      this.add([label, ...(value === null ? [] : [value]), pickable(zone, index, pointing)]);
       return { label, value, zone };
     });
     this.#cursor = new Phaser.GameObjects.Image(scene, 0, 0, 'sprites', 'ui/cursor').setOrigin(0, 0);
+    this.add(this.#cursor);
+    this.#ends = model.items.length > this.#fits ? this.#addEnds(width, pointing) : [];
+    window.add(this);
+    this.refresh();
+  }
+
+  #addEnds(width: number, pointing: Pointing): readonly [up: End, down: End] {
+    const { scene } = this;
     const end = (arrowY: number, zoneY: number, lineBeyond: () => number): End => {
       const arrow = new Phaser.GameObjects.Image(scene, width, arrowY, 'sprites', 'ui/more');
       const zone = new Phaser.GameObjects.Zone(scene, width / 2, zoneY, width, EDGE);
@@ -120,13 +130,11 @@ export class MenuList extends Phaser.GameObjects.Container {
     const page = this.#fits - 1;
     const up = end(-4, -3 - EDGE / 2, () => Math.max(0, this.#model.follow(this.#fits) - page));
     const down = end(arrowBottom, bottom + EDGE / 2, () =>
-      Math.min(model.items.length - 1, this.#model.follow(this.#fits) + page * 2),
+      Math.min(this.#model.items.length - 1, this.#model.follow(this.#fits) + page * 2),
     );
     up.arrow.setFlipY(true);
-    this.#ends = [up, down];
-    this.add([this.#cursor, up.arrow, up.zone, down.arrow, down.zone]);
-    window.add(this);
-    this.refresh();
+    this.add([up.arrow, up.zone, down.arrow, down.zone]);
+    return [up, down];
   }
 
   /** Goes on with another list of the very same lines, such as when a page has worked them out anew. */
@@ -146,7 +154,7 @@ export class MenuList extends Phaser.GameObjects.Container {
       const isBlocked = items[index]?.reason !== undefined;
       const isSelected = index === at && !isBlocked;
       label.setY(y).setVisible(isShown).setTone(isBlocked ? 'quiet' : isSelected ? 'accent' : 'normal');
-      value.setY(y).setVisible(isShown).setTone(isSelected ? 'accent' : 'quiet');
+      value?.setY(y).setVisible(isShown).setTone(isSelected ? 'accent' : 'quiet');
       // What cannot be seen cannot be tapped either.
       zone.setY(y + 4).setVisible(isShown);
     });

@@ -112,6 +112,20 @@ describe('the title screen', () => {
     window.dispatchEvent(new Event('resize'));
     await play.until(() => scale.zoom === 1);
   });
+
+  it('fits the picture once for every frame, however often the page changes', async () => {
+    play = await Play.open();
+    const { scale } = play.phaser;
+    const fitted = vi.spyOn(scale, 'setZoom');
+    for (const width of [1000, 900, 700, 500, 384]) {
+      play.parent.style.width = `${width}px`;
+      window.dispatchEvent(new Event('resize'));
+    }
+    expect(fitted).not.toHaveBeenCalled();
+    await play.frames(3);
+    expect(fitted).toHaveBeenCalledOnce();
+    expect(scale.zoom).toBe(1);
+  });
 });
 
 describe('own keys', () => {

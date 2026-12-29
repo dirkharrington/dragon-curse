@@ -70,13 +70,16 @@ export function startGame(host: Host): FrugalGame {
     scene: [boot],
   });
 
+  let isResized = false;
   game.scale.on(Phaser.Scale.Events.RESIZE, () => {
-    const next = zoom();
-    if (next !== game.scale.zoom) {
-      game.scale.setZoom(next);
-    }
+    isResized = true;
   });
   game.events.on(Phaser.Core.Events.PRE_STEP, (_time: number, delta: number) => {
+    // A window that is being resized tells so many times, but once for every picture will do.
+    if (isResized) {
+      game.scale.setZoom(zoom());
+      isResized = false;
+    }
     gamepads.poll(navigator.getGamepads());
     services?.pass(delta);
     speakers.update();
