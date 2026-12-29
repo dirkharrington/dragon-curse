@@ -82,6 +82,16 @@ describe('pictures', () => {
     await play.until(() => backdrops().length === 0);
   });
 
+  it('are missed if only a part of a file has arrived, or if nobody has drawn them', async () => {
+    play = await Play.open();
+    const { pictures } = play.services.art;
+    expect(() => {
+      pictures.keepAll(new ArrayBuffer(3), { whole: [0, 3], half: [3, 6] });
+    }).toThrow('Only a part of "half" has arrived');
+    await expect(pictures.show('nobody')).rejects.toThrow('There is no picture called "nobody"');
+    await expect(pictures.show('whole')).rejects.toThrow();
+  });
+
   it('are unpacked the old way in a browser that knows no other', async () => {
     play = await Play.open();
     await play.frames(30);

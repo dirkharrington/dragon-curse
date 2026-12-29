@@ -3,6 +3,7 @@ import { defineConfig } from 'vitest/config';
 
 import { contentPlugin } from './tools/vite/contentPlugin.ts';
 import { offlinePlugin } from './tools/vite/offlinePlugin.ts';
+import { smallPhaser } from './tools/vite/smallPhaser.ts';
 
 const ALL = { lines: 100, branches: 100, functions: 100, statements: 100 };
 
@@ -12,7 +13,7 @@ const isPart = process.argv.some((argument) => argument.startsWith('--shard'));
 export default defineConfig({
   // Relative paths, so that a build runs from any folder of any site.
   base: './',
-  plugins: [contentPlugin(), offlinePlugin()],
+  plugins: [smallPhaser(), contentPlugin(), offlinePlugin()],
   build: {
     target: 'es2023',
     chunkSizeWarningLimit: 5000,

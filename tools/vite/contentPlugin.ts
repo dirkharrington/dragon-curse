@@ -21,7 +21,9 @@ export function contentPlugin(): Plugin {
       const { module } = await runnerImport<typeof Builder>(join(ROOT, 'tools/content/build.ts'), {
         configFile: false,
       });
-      return `export default ${JSON.stringify(module.buildContent())};`;
+      // Browsers read data several times as fast as they read a program.
+      const text = JSON.stringify(module.buildContent());
+      return `export default JSON.parse(${JSON.stringify(text)});`;
     },
     configureServer(server) {
       server.watcher.on('change', (file) => {

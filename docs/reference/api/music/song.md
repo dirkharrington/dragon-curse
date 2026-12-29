@@ -100,6 +100,7 @@ function cuesBetween(
 
 The notes that start from `from` up to, but not including, `to`. Times go on
 counting when a song loops, so the caller never has to know that it did.
+This is asked in every frame, so it looks notes up instead of going through all of them.
 
 #### Parameters
 

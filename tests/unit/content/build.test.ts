@@ -34,7 +34,8 @@ describe('contentPlugin', () => {
   it('hands the content over as a module', async () => {
     const id = resolve('virtual:content') as string;
     const source = (await load(id)) as string;
-    expect(JSON.parse(source.replace(/^export default |;$/g, ''))).toEqual(buildContent());
+    const run = (await import(/* @vite-ignore */ `data:text/javascript,${encodeURIComponent(source)}`)) as { default: unknown };
+    expect(run.default).toEqual(buildContent());
   });
 
   it('reloads the page when a content file changes', () => {

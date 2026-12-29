@@ -34,10 +34,13 @@ export class Pictures {
     this.#files.set(name, new Blob([file], { type: PNG }));
   }
 
-  /** Keeps several packed pictures that came in one file. */
+  /** Keeps several packed pictures that came in one file. Fails if the end of it is missing. */
   keepAll(file: ArrayBuffer, places: Places): void {
     const whole = new Blob([file]);
     for (const [name, [start, end]] of Object.entries(places)) {
+      if (end > whole.size) {
+        throw new Error(`Only a part of "${name}" has arrived`);
+      }
       this.#files.set(name, whole.slice(start, end, PNG));
     }
   }
