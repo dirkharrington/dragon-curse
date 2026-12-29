@@ -26,7 +26,7 @@ How the game stays light: on the processor, on memory, and on the way to the pla
 | Building | 1.2 | 1.3 |
 |---|---|---|
 | From a push until the game is online | 14 min | **7 min** |
-| From a push until every check is done | 43 min | **9 min** |
+| From a push until every check is done | 43 min | **9 to 12 min** |
 | `npm run check` with four processors | 12 to 17 min | **8 min** |
 | The program, packed for the way to the player | 786 KB | **714 KB** |
 
