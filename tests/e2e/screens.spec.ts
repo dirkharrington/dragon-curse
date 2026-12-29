@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { newPiece } from '../../src/core/party/hero';
 import type { GameState } from '../../src/core/state/state';
 import { THEME } from '../../src/game/ui/theme';
+import { USUAL, writeControls } from '../../src/platform/input/keys';
 import { flags, ready } from './party';
 import { Player } from './player';
 
@@ -132,6 +133,24 @@ test.describe('the screens look as approved', () => {
     await page.keyboard.press('Enter', { delay: 40 });
     await expect(page.locator('#spoken')).toContainText('Text speed: Normal');
     await picture(page, 'settings');
+  });
+
+  test('own keys', async ({ page }) => {
+    const keyboard = { ...USUAL.keyboard, up: ['KeyI'], confirm: ['ShiftRight'] };
+    const gamepad = { confirm: ['4'], cancel: ['9'] };
+    await Player.store(page, 'controls', writeControls({ keyboard, gamepad }, new Map()));
+    await Player.open(page);
+    await page.waitForTimeout(300);
+    await picture(page, 'title-own-keys');
+    for (const key of ['KeyI', 'ShiftRight', 'KeyI', 'KeyI', 'ShiftRight']) {
+      await page.keyboard.press(key, { delay: 40 });
+      await page.waitForTimeout(40);
+    }
+    await expect(page.locator('#spoken')).toContainText('Up: I');
+    await picture(page, 'keys');
+    await page.keyboard.press('ShiftRight', { delay: 40 });
+    await expect(page.locator('#spoken')).toContainText('Press the new key for Up.');
+    await picture(page, 'keys-waiting');
   });
 
   test('field and dialogue', async ({ page }) => {

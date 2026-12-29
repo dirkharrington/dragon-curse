@@ -4,6 +4,7 @@ import { startGame } from './game/game';
 import { TRANSFER_WORDS } from './game/presenters/transfer';
 import { Speakers } from './platform/audio/speakers';
 import { ActionState } from './platform/input/actions';
+import { Controls, type KeyboardLayout } from './platform/input/controls';
 import { connectKeyboard, connectTouchPad } from './platform/input/devices';
 import { playOffline } from './platform/offline';
 import { Spoken } from './platform/spoken';
@@ -21,7 +22,10 @@ const element = (id: string): HTMLElement => {
 
 const actions = new ActionState();
 const speakers = new Speakers(() => new AudioContext());
-connectKeyboard(window, actions);
+const controls = new Controls();
+// Only some browsers can tell which letters are on the keyboard.
+void controls.askFor((navigator as { readonly keyboard?: KeyboardLayout }).keyboard);
+connectKeyboard(window, actions, controls);
 connectTouchPad(element('pad'), actions);
 for (const name of ['keydown', 'pointerup'] as const) {
   window.addEventListener(name, () => {
@@ -40,6 +44,7 @@ startGame({
   content,
   assets: 'assets/',
   actions,
+  controls,
   speakers,
   store: new Store(() => window.localStorage, 'dragon-curse/'),
   transfer: new TransferBox(element('stage'), TRANSFER_WORDS, () => navigator.clipboard),
@@ -52,6 +57,9 @@ startGame({
     spoken.enlarge(isShown);
     // The picture has more or less room now, and looks for its size when the window changes.
     window.dispatchEvent(new Event('resize'));
+  },
+  describe: (text) => {
+    element('game').setAttribute('aria-label', text);
   },
   makeSeed: () =>
     fixedSeed === null ? Math.floor(Math.random() * 0x1_0000_0000) : Number(fixedSeed),

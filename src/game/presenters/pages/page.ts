@@ -1,11 +1,12 @@
 import type { Save } from '../../../core/save/save';
 import type { GameEvent } from '../../../core/state/events';
 import type { Action } from '../../../platform/input/actions';
+import type { Device } from '../../../platform/input/keys';
 import { MenuModel, wrapAround, type MenuItem } from '../menu';
 import { cardWords, type HeroCard } from '../party';
 
 /** The pages that can be opened from another one. */
-export type PageId = 'items' | 'equipment' | 'skills' | 'journal' | 'save' | 'load' | 'settings';
+export type PageId = 'items' | 'equipment' | 'skills' | 'journal' | 'save' | 'load' | 'settings' | 'keys';
 
 /** Something the screen or the speakers have to do. */
 export type PageSignal =
@@ -20,7 +21,9 @@ export type PageSignal =
   /** Hands the player a save as text. */
   | { readonly type: 'exported'; readonly text: string }
   /** Asks the player for a save as text. The answer goes to `receive`. */
-  | { readonly type: 'importing' };
+  | { readonly type: 'importing' }
+  /** Waits for the next key or button of a device, or stops waiting. It goes to `receive`. */
+  | { readonly type: 'listening'; readonly to: Device | null };
 
 /** A fact at the side of a page, such as a stat and what it would become. */
 export interface Fact {
@@ -188,7 +191,7 @@ export abstract class Page {
     return [sound('cancel'), { type: 'closed' }];
   }
 
-  /** The text the player gave after `importing`. Most pages never ask for one. */
+  /** What the player gave after `importing` or `listening`. Most pages never ask for anything. */
   receive(_text: string): readonly PageSignal[] {
     return [];
   }
@@ -321,6 +324,14 @@ export abstract class Page {
     };
   }
 
+  /**
+   * Asks for something that has to come from outside the page. The only answer
+   * is for those who change their mind.
+   */
+  protected askOutside(text: string, leave: string, then: () => readonly PageSignal[]): void {
+    this.#question = { text, answers: new MenuModel([{ id: 'no', label: leave }]), then };
+  }
+
   /** Asks for a number of things that cost something each. */
   protected askCount(
     label: string,
@@ -336,9 +347,10 @@ export abstract class Page {
     this.#picker = { index: first, count, then };
   }
 
-  /** Stops picking heroes. */
+  /** Stops picking heroes, or takes back a question. */
   protected stopAsking(): void {
     this.#picker = null;
+    this.#question = null;
   }
 
   /** Makes the list anew, for when something else is in it. */
@@ -407,8 +419,7 @@ export abstract class Page {
       return [sound(answer === YES ? 'confirm' : 'cancel'), ...question.then(answer)];
     }
     const by = action === 'up' || action === 'left' ? -1 : 1;
-    question.answers.move(by);
-    return [sound('cursor')];
+    return question.answers.move(by) ? [sound('cursor')] : [];
   }
 
   #step(stepper: Stepper, action: Action): readonly PageSignal[] {
@@ -517,7 +528,9 @@ const sideOf = ({ side, list, question, stepper }: PageView): string | null => {
 const focusOf = (view: PageView): string => {
   const { list, empty, side, detail, question, stepper } = view;
   if (question !== null) {
-    return question.answers.selected.label;
+    const { items, selected } = question.answers;
+    // A single answer is not what the question asks for, but the way out.
+    return items.length === 1 ? `Or: ${selected.label}` : selected.label;
   }
   if (stepper !== null) {
     return sentences(`${stepper.label}: ${stepper.count}`, stepper.total);

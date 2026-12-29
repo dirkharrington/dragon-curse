@@ -7,25 +7,6 @@ export type Action = (typeof ACTIONS)[number];
 /** One of the four actions that point somewhere. */
 export type DirectionAction = Extract<Action, 'up' | 'down' | 'left' | 'right'>;
 
-/** Which keys do what, by their place on the keyboard rather than their letter. */
-export const KEYS: Readonly<Record<string, Action>> = {
-  ArrowUp: 'up',
-  KeyW: 'up',
-  ArrowDown: 'down',
-  KeyS: 'down',
-  ArrowLeft: 'left',
-  KeyA: 'left',
-  ArrowRight: 'right',
-  KeyD: 'right',
-  Enter: 'confirm',
-  Space: 'confirm',
-  KeyZ: 'confirm',
-  KeyE: 'confirm',
-  Escape: 'cancel',
-  Backspace: 'cancel',
-  KeyX: 'cancel',
-};
-
 const isDirection = (action: Action): action is DirectionAction =>
   action !== 'confirm' && action !== 'cancel';
 
@@ -120,38 +101,4 @@ export class ActionState {
       }
     }
   }
-}
-
-/** The parts of a gamepad that matter here. */
-export interface PadLike {
-  readonly buttons: readonly { readonly pressed: boolean }[];
-  readonly axes: readonly number[];
-}
-
-const PAD_BUTTONS: readonly (readonly [index: number, action: Action])[] = [
-  [0, 'confirm'],
-  [1, 'cancel'],
-  [9, 'cancel'],
-  [12, 'up'],
-  [13, 'down'],
-  [14, 'left'],
-  [15, 'right'],
-];
-const DEAD_ZONE = 0.5;
-
-/** What is held down on a gamepad with the standard layout. */
-export function padActions(pad: PadLike): ReadonlySet<Action> {
-  const held = new Set<Action>();
-  for (const [index, action] of PAD_BUTTONS) {
-    if (pad.buttons[index]?.pressed === true) {
-      held.add(action);
-    }
-  }
-  const [x = 0, y = 0] = pad.axes;
-  if (Math.abs(x) > DEAD_ZONE && Math.abs(x) >= Math.abs(y)) {
-    held.add(x < 0 ? 'left' : 'right');
-  } else if (Math.abs(y) > DEAD_ZONE) {
-    held.add(y < 0 ? 'up' : 'down');
-  }
-  return held;
 }

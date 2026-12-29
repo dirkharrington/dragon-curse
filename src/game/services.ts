@@ -2,16 +2,20 @@ import type { GameContent } from '../content/types';
 import { beginGame } from '../core/engine';
 import { canSave, type Save } from '../core/save/save';
 import type { GameEvent } from '../core/state/events';
-import type { ActionState } from '../platform/input/actions';
 import type { Speakers } from '../platform/audio/speakers';
+import type { ActionState } from '../platform/input/actions';
+import type { Controls } from '../platform/input/controls';
+import type { Chosen } from '../platform/input/keys';
 import type { Store } from '../platform/store';
 import { DialogueModel } from './presenters/dialogue';
 import { FieldModel } from './presenters/field';
+import { describeGame } from './presenters/keyNames';
 import type { MenuModel } from './presenters/menu';
 import { EquipmentPage } from './presenters/pages/equipment';
 import { ForgePage } from './presenters/pages/forge';
 import { ItemsPage } from './presenters/pages/items';
 import { JournalPage } from './presenters/pages/journal';
+import { KeysPage } from './presenters/pages/keys';
 import { MainMenuPage } from './presenters/pages/mainMenu';
 import type { Page, PageId } from './presenters/pages/page';
 import { SettingsPage } from './presenters/pages/settings';
@@ -30,6 +34,7 @@ import type { Pointing } from './ui/menuList';
 import { DIALOGUE_LINE_WIDTH } from './ui/theme';
 
 const SETTINGS_NAME = 'settings';
+const CONTROLS_NAME = 'controls';
 const VOLUME_STEPS = 10;
 
 /** What the art builder tells the game about its pictures. */
@@ -41,6 +46,8 @@ export interface ArtInfo {
 /** What the screens need from the world outside the game. */
 export interface Outside {
   readonly actions: ActionState;
+  /** What every key and button does. */
+  readonly controls: Controls;
   readonly speakers: Speakers;
   readonly store: Store;
   readonly transfer: Transfer;
@@ -48,6 +55,8 @@ export interface Outside {
   readonly announce: (text: string, about: string) => void;
   /** Shows what is announced in large letters, or stops doing so. */
   readonly showLargeText: (isShown: boolean) => void;
+  /** Tells screen readers what the game is and how it is played. */
+  readonly describe: (text: string) => void;
   /** Picks the luck of a new game. */
   readonly makeSeed: () => number;
   /** The time, in milliseconds since 1970. */
@@ -83,6 +92,12 @@ export class Services {
     this.slots = new SaveSlots(content, outside.store);
     this.#settings = parseSettings(outside.store.read(SETTINGS_NAME));
     this.#applySettings();
+    this.controls.restore(outside.store.read(CONTROLS_NAME));
+    outside.describe(describeGame(this.controls));
+  }
+
+  get controls(): Controls {
+    return this.outside.controls;
   }
 
   get actions(): ActionState {
@@ -112,6 +127,13 @@ export class Services {
     this.#settings = settings;
     this.#applySettings();
     this.outside.store.write(SETTINGS_NAME, JSON.stringify(settings));
+  }
+
+  /** Uses other keys and buttons from now on, and keeps them for the next visit. */
+  changeControls(chosen: Chosen): void {
+    this.controls.choose(chosen);
+    this.outside.describe(describeGame(this.controls));
+    this.outside.store.write(CONTROLS_NAME, this.controls.text);
   }
 
   /** Starts a new game. */
@@ -146,6 +168,10 @@ export class Services {
         return new LoadPage(this.content, this.slots, formatDate);
       case 'settings':
         return new SettingsPage(this);
+      case 'keys':
+        return new KeysPage(this.controls, (chosen) => {
+          this.changeControls(chosen);
+        });
       case 'menu':
         return new MainMenuPage(this.#session);
       case 'items':

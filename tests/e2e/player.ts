@@ -45,6 +45,9 @@ const STORE = 'dragon-curse/';
 export const content = buildContent();
 const WIDTHS = fontWidths(GLYPHS);
 
+/** The key that somebody has chosen in place of a usual one. */
+export type OwnKeys = Readonly<Record<string, string>>;
+
 /** Which answer to give: its number, counted from 0, or what stands on it. Where that is not on offer it is the first. */
 type Answer = number | string;
 
@@ -69,6 +72,8 @@ export class Player {
   mistakes: readonly string[] = [];
   /** What is chosen in the settings of the page. The rules here have to know it too. */
   difficulty: Difficulty = 'normal';
+  /** Which key to press instead of a usual one, for somebody who has chosen their own. */
+  own: OwnKeys = {};
   /** How many battles there have been. */
   battles = 0;
   #state: GameState;
@@ -92,7 +97,9 @@ export class Player {
       });
     });
     await page.goto(address);
-    await expect(page.locator('#spoken')).toHaveText(/^(New Game|(Endings: \d of 2\. )?Continue)$/);
+    await expect(page.locator('#spoken')).toHaveText(
+      /^((Keyboard: .+\. )?New Game|(Endings: \d of 2\. )?(Keyboard: .+\. )?Continue)$/,
+    );
   }
 
   /** Puts something into the page's storage before it opens. */
@@ -119,13 +126,14 @@ export class Player {
   }
 
   /** Goes on with a saved game in the given state. */
-  static async resume(page: Page, changes: Partial<GameState>): Promise<Player> {
+  static async resume(page: Page, changes: Partial<GameState>, own: OwnKeys = {}): Promise<Player> {
     const state = { ...newGame(content, 7), ...changes };
     await Player.store(page, 'settings', '{"textSpeed":"instant"}');
     await Player.store(page, 'autosave', writeSave({ state, seconds: 3600, savedAt: 0 }));
     await Player.open(page);
-    await page.keyboard.press('Enter', { delay: 50 });
+    await page.keyboard.press(own['Enter'] ?? 'Enter', { delay: 50 });
     const player = new Player(page, state);
+    player.own = own;
     await expect(player.spoken).toHaveText(currentMap(content, state).name);
     await page.waitForTimeout(CURTAIN_MS);
     return player;
@@ -157,7 +165,7 @@ export class Player {
 
   async press(...keys: string[]): Promise<void> {
     for (const key of keys) {
-      await this.page.keyboard.press(key, { delay: 40 });
+      await this.page.keyboard.press(this.own[key] ?? key, { delay: 40 });
       await this.page.waitForTimeout(40);
     }
   }
@@ -200,7 +208,7 @@ export class Player {
 
   /** Takes a step, or turns. */
   async step(direction: Direction, answer: Answer = 0): Promise<void> {
-    await this.page.keyboard.press(KEYS[direction], { delay: 40 });
+    await this.page.keyboard.press(this.own[KEYS[direction]] ?? KEYS[direction], { delay: 40 });
     await this.page.waitForTimeout(170);
     const events = this.do({ type: 'move', direction });
     // On ice there may be more of the way still to come.

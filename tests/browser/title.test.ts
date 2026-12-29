@@ -2,6 +2,7 @@ import content from 'virtual:content';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SCENES } from '../../src/game/scenes/keys';
+import { assign, readControls, USUAL, writeControls } from '../../src/platform/input/keys';
 import { Play } from './play';
 
 let play: Play;
@@ -55,7 +56,7 @@ describe('the title screen', () => {
     await play.press('left');
     await play.hears('Difficulty: Easy');
     expect(play.kept.get('settings')).toContain('"difficulty":"easy"');
-    await play.press('down', 'down', 'down', 'down');
+    await play.press('down', 'down', 'down', 'down', 'down');
     await play.hears('Back');
     await play.press('confirm');
     await play.hears('Settings');
@@ -110,6 +111,87 @@ describe('the title screen', () => {
     play.parent.style.height = '216px';
     window.dispatchEvent(new Event('resize'));
     await play.until(() => scale.zoom === 1);
+  });
+});
+
+describe('own keys', () => {
+  const OWN = { ...USUAL, keyboard: assign(USUAL.keyboard, 'up', 'KeyI') };
+
+  it('are chosen on a page of the settings, used at once and kept', async () => {
+    play = await Play.open();
+    expect(play.description).toContain('Move with the arrow keys');
+    await play.press('up', 'confirm', 'up', 'up');
+    await play.hears('Keys. Choose which');
+    await play.press('confirm');
+    await play.hears('Up: Arrow up, W');
+    await play.press('confirm');
+    await play.hears('Press the new key for Up. Or: Leave it');
+    play.controls.hear('keyboard', 'KeyI');
+    await play.hears('Up: I. I is for Up now.');
+    expect(play.controls.jobOf('keyboard', 'KeyI')).toBe('up');
+    expect(play.description).toContain('Move up with I');
+    expect(readControls(play.kept.get('controls') ?? null).chosen).toEqual(OWN);
+    await play.press('cancel');
+    await play.hears('Keys. Choose which');
+  });
+
+  it('can be left as they are with a mouse', async () => {
+    play = await Play.open();
+    await play.press('up', 'confirm', 'up', 'up', 'confirm', 'confirm');
+    await play.hears('Press the new key for Up.');
+    expect(play.controls.isListeningTo('keyboard')).toBe(true);
+    // The arrow beside the title leads back, out of the question first.
+    await play.click(40, 20);
+    await play.hears('Up: Arrow up, W');
+    expect(play.controls.isListeningTo('keyboard')).toBe(false);
+    expect(play.kept.has('controls')).toBe(false);
+  });
+
+  it('are still there at the next visit, and the title tells which they are', async () => {
+    play = await Play.open({ controls: writeControls(OWN, new Map([['KeyI', 'c']])) });
+    expect(play.controls.chosen).toEqual(OWN);
+    expect(play.spoken[0]).toBe('Keyboard: Up is C. New Game');
+    expect(play.description).toContain('Move up with C');
+    // It is told once.
+    await play.press('down');
+    await play.hears('Load');
+    expect(play.spoken.at(-1)).toBe('Load');
+  });
+
+  it('are called something else as soon as the browser knows better', async () => {
+    play = await Play.open({ controls: writeControls(OWN, new Map()) });
+    expect(play.spoken[0]).toBe('Keyboard: Up is I. New Game');
+    play.controls.learn('KeyI', 'c');
+    await play.press('down');
+    await play.hears('Keyboard: Up is C. Load');
+  });
+
+  it('are taken from something else only when asked, and the title forgets them with the usual ones', async () => {
+    play = await Play.open({ controls: writeControls(OWN, new Map()) });
+    await play.press('up', 'confirm', 'up', 'up', 'confirm', 'confirm');
+    await play.hears('Press the new key');
+    play.controls.hear('keyboard', 'KeyS');
+    await play.hears('S is for Down. Use it for Up instead? Leave it');
+    await play.press('cancel');
+    await play.hears('Up: I');
+    expect(play.controls.chosen).toEqual(OWN);
+
+    await play.press('up', 'up', 'confirm', 'down', 'confirm');
+    await play.hears('These are the usual keys.');
+    expect(play.controls.chosen).toEqual(USUAL);
+    await play.press('cancel', 'cancel');
+    await play.hears('Settings');
+    expect(play.spoken.at(-1)).toBe('Settings');
+  });
+
+  it('are told anew when they have changed', async () => {
+    play = await Play.open();
+    await play.press('up', 'confirm', 'up', 'up', 'confirm', 'confirm');
+    await play.hears('Press the new key');
+    play.controls.hear('keyboard', 'KeyI');
+    await play.hears('I is for Up now.');
+    await play.press('cancel', 'cancel');
+    await play.hears('Keyboard: Up is I. Settings');
   });
 });
 

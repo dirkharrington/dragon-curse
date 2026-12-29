@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 
 import type { GameEvent } from '../../core/state/events';
 import { ACTIONS } from '../../platform/input/actions';
+import type { Device } from '../../platform/input/keys';
 import { PageNarrator, type Page, type PageSignal } from '../presenters/pages/page';
 import { VIEW } from '../presenters/view';
 import type { AnyPageId, Services } from '../services';
@@ -124,8 +125,24 @@ export class PageScene extends Phaser.Scene {
         case 'importing':
           void this.#import();
           break;
+        case 'listening':
+          this.#listen(signal.to);
+          break;
       }
     }
+  }
+
+  /** Hands the next key or button to the page. The other device and the mouse go on as always. */
+  #listen(device: Device | null): void {
+    const { controls } = this.services;
+    if (device === null) {
+      controls.stopListening();
+      return;
+    }
+    controls.listen(device, (part) => {
+      this.#handle(this.#page.receive(part));
+      this.#draw();
+    });
   }
 
   /** Closes every other screen and opens one of them anew. */

@@ -1,4 +1,5 @@
 import { adjust, cycle, type SettingName, type Settings } from '../settings';
+import { capitalised } from '../text';
 import { Page, sound, type PageRow, type PageSignal } from './page';
 
 /** Where the settings are kept. */
@@ -6,8 +7,6 @@ export interface SettingsHolder {
   readonly settings: Settings;
   changeSettings(settings: Settings): void;
 }
-
-const capitalised = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
 
 const volumeLabel = (value: number): string => (value === 0 ? 'Off' : String(value));
 
@@ -62,6 +61,7 @@ export class SettingsPage extends Page {
         value: volumeLabel(sounds),
         detail: `How loud everything else is. ${HOW}`,
       },
+      { id: 'keys', label: 'Keys', detail: 'Choose which keys and buttons do what.' },
       { id: 'back', label: 'Back', detail: 'Settings are kept as soon as you change them.' },
     ];
   }
@@ -71,11 +71,16 @@ export class SettingsPage extends Page {
   }
 
   protected pick({ id }: PageRow): readonly PageSignal[] {
+    if (id === 'keys') {
+      return [sound('confirm'), { type: 'opened', page: id }];
+    }
     return id === 'back' ? this.back() : this.#change(cycle(this.holder.settings, id as SettingName));
   }
 
   protected override nudge({ id }: PageRow, by: 1 | -1): readonly PageSignal[] {
-    return id === 'back' ? [] : this.#change(adjust(this.holder.settings, id as SettingName, by));
+    return id === 'back' || id === 'keys'
+      ? []
+      : this.#change(adjust(this.holder.settings, id as SettingName, by));
   }
 
   #change(settings: Settings): readonly PageSignal[] {

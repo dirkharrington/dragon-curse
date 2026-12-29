@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 
 import { PALETTE } from '../content/palette';
 import type { GameContent } from '../content/types';
-import { pollGamepads } from '../platform/input/devices';
+import { Gamepads } from '../platform/input/gamepads';
 import { fitZoom, VIEW } from './presenters/view';
 import { BattleScene } from './scenes/battleScene';
 import { BootScene } from './scenes/bootScene';
@@ -29,7 +29,8 @@ export interface Host extends Outside {
 
 /** Starts the game inside an element of the page. */
 export function startGame(host: Host): Phaser.Game {
-  const { parent, content, actions, speakers } = host;
+  const { parent, content, actions, controls, speakers } = host;
+  const gamepads = new Gamepads(actions, controls);
   const zoom = (): number =>
     fitZoom({ width: parent.clientWidth, height: parent.clientHeight }, window.devicePixelRatio);
   let services: Services | null = null;
@@ -75,7 +76,7 @@ export function startGame(host: Host): Phaser.Game {
     }
   });
   game.events.on(Phaser.Core.Events.PRE_STEP, (_time: number, delta: number) => {
-    pollGamepads(navigator.getGamepads(), actions);
+    gamepads.poll(navigator.getGamepads());
     services?.pass(delta);
     speakers.update();
   });

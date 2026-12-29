@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ActionState, padActions, type PadLike } from '../../../src/platform/input/actions';
+import { ActionState } from '../../../src/platform/input/actions';
 import { Store } from '../../../src/platform/store';
 
 describe('Store', () => {
@@ -105,30 +105,5 @@ describe('ActionState', () => {
     expect(state.cursor).toBe('down');
     state.endFrame(400);
     expect(state.cursor).toBe('down');
-  });
-});
-
-describe('padActions', () => {
-  const pad = (pressed: readonly number[], axes: readonly number[] = []): PadLike => ({
-    buttons: Array.from({ length: 16 }, (_button, index) => ({ pressed: pressed.includes(index) })),
-    axes,
-  });
-
-  it('reads buttons', () => {
-    expect([...padActions(pad([0, 9, 12]))]).toEqual(['confirm', 'cancel', 'up']);
-    expect([...padActions({ buttons: [], axes: [] })]).toEqual([]);
-  });
-
-  it.each([
-    [[0.9, 0.2], 'right'],
-    [[-0.9, 0.2], 'left'],
-    [[0.2, 0.9], 'down'],
-    [[0.2, -0.9], 'up'],
-  ])('reads the stick at %j as %s', (axes, action) => {
-    expect([...padActions(pad([], axes))]).toEqual([action]);
-  });
-
-  it('ignores a stick that is barely touched', () => {
-    expect(padActions(pad([], [0.3, -0.3])).size).toBe(0);
   });
 });

@@ -179,6 +179,7 @@ You can also keep it like an app:
 | Effects | Gentle keeps the screen from shaking and flashing, and snow and ash from falling |
 | Large text | What is said also stands in large letters below the picture. [More about it](#larger-letters) |
 | Music, Sounds | How loud they are, from off to 10 |
+| Keys | Which keys and buttons do what. [More about it](#your-own-keys) |
 
 The game reads out what it shows to screen readers. If your device asks for less motion, water, arrows, snow and ash stand still, and nothing shakes or flashes.
 
@@ -195,3 +196,23 @@ The game reads out what it shows to screen readers. If your device asks for less
 Nothing else changes. Enemies have the same health, poison hurts as much as before, and you get the same gold, experience and things. No secret and no ending asks for a level of its own.
 
 The setting belongs to the device, like all the others, and not to a saved game. If you take a save to another device, look there as well.
+
+### Your own keys
+
+Open **Settings**, then **Keys**. Go to what you want to change, press OK, and then press the new key. It takes the place of the ones that were there, and works at once.
+
+| One hand | Walk | OK | Menu, back |
+|---|---|---|---|
+| Left, with nothing to change | W, A, S, D | E | X |
+| Right, with nothing to change | Arrow keys | Enter | Backspace |
+| Right, all close together | I, J, K, L | O | P |
+
+- **A key can only do one thing.** If you choose one that is taken, the game asks first. If it was the only one for something else, the two swap, so that nothing is ever left without a key.
+- **You would rather leave it?** Press any key that already does something, and answer "Leave it".
+- **A few keys cannot be chosen**, because the browser, your system or a screen reader needs them: Ctrl, Alt, Tab, Caps Lock, Insert, and F1 to F12. Page Up and Page Down move the large text.
+- **On a gamepad**, OK and Menu can be changed, on the second tab. The directional pad and both sticks always walk.
+- **Back to the start?** "Usual keys" brings all keys back, and "Usual buttons" on the second tab those of the gamepad.
+
+Forgotten what you chose? The title screen says so, beside the menu. If your keys do not work at all, for example because another keyboard does not have them, a mouse, a finger or a gamepad still do: choose Settings, Keys and "Usual keys".
+
+The keys are called what your keyboard writes on them. Firefox and Safari do not tell the game before you press a key, and until then it shows the letters of an American keyboard. If the game has no such letter, it says where the key is, such as "the key right of L".

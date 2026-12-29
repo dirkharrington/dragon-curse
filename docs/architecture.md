@@ -64,9 +64,17 @@ Which order somebody has taken away, and for how long, is in `words` of the batt
 
 `GameState.party` is a list, and the first hero leads. Everyone else is only a picture: `FieldModel` lets each companion walk to the square that the one in front has just left. The rules know nothing about it, so nobody can ever stand in the way, and after a door or a load they all start on one square.
 
+## Controls
+
+`ActionState` knows six actions, such as `up` and `confirm`, and scenes ask for nothing else. Which key or button means which action is in `Controls`, for every device a list of jobs. `src/platform/input/keys.ts` holds the usual ones and the rules for changing them. A key goes by its place on the keyboard (`KeyboardEvent.code`), and `keyNames.ts` finds out what to call it.
+
+The keyboard and `Gamepads` remember what each key that is held has begun, and end exactly that when it is let go. So a key may get another job while it is down.
+
+While somebody waits for a key, `Controls` hands them the next one instead of using it. The page with the keys asks for one with the signal `listening`, and gets it through `receive`.
+
 ## Pages
 
-The menu, items, equipment, skills, the journal, shops, the forge, saves, settings and the page where something is spelled are one scene, `PageScene`. Each has a presenter based on `Page`, which says what the lines are and what choosing one does. A new page needs no drawing code.
+The menu, items, equipment, skills, the journal, shops, the forge, saves, settings, the keys and the page where something is spelled are one scene, `PageScene`. Each has a presenter based on `Page`, which says what the lines are and what choosing one does. A new page needs no drawing code.
 
 The journal keeps nothing of its own. What it shows follows from the story flags and from the count of beaten creatures.
 

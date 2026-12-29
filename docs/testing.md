@@ -6,7 +6,7 @@
 | Property | `tests/property` | Rules hold for 1,000 rounds of random play each |
 | Content | `tests/content` | The real story and maps have no broken references or dead ends, every route can be finished, every fight is fair, and old saves still open |
 | Browser | `tests/browser` | Input, sound and every screen work in Chromium |
-| End to end | `tests/e2e` | A robot plays the built game with the keyboard, screens look as approved, the game goes on when its site is switched off, and the page says what to do when a file is missing |
+| End to end | `tests/e2e` | A robot plays the built game with the keyboard, the usual keys and others, screens look as approved, the game goes on when its site is switched off, and the page says what to do when a file is missing |
 
 ```bash
 npm test
@@ -77,7 +77,7 @@ The tests ask for less motion, so water, arrows and the logo stand still. The wo
 
 ## Firefox and Safari
 
-GitHub also plays the first adventure, the loading page and the tests for phones in Firefox and in WebKit, which is the engine of Safari. The job `browsers` in `.github/workflows/check.yml` does it. Pictures are only compared in Chromium, because every browser draws letters differently.
+GitHub also plays the first adventure, the journeys with own keys, the loading page and the tests for phones in Firefox and in WebKit, which is the engine of Safari. The job `browsers` in `.github/workflows/check.yml` does it. Pictures are only compared in Chromium, because every browser draws letters differently.
 
 To do the same on your own computer, install both browsers once:
 

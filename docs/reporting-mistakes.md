@@ -6,6 +6,7 @@ Found something that is wrong, or somebody who is stuck? [Open an issue](https:/
 2. **What happened**, and what should have happened.
 3. **What you play on**, for example "Safari on an iPhone 14".
 4. **The difficulty**, if it happened in a battle and is not Normal. A saved game does not contain it.
+5. **Your keys**, if you have chosen your own and it has to do with them. The title screen says which they are.
 
 A picture of the screen helps. So does one of the two things below, because then others can see the same mistake.
 

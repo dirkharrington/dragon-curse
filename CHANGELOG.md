@@ -2,6 +2,13 @@
 
 Milestones are listed newest first.
 
+## Version 1.2: your own keys
+
+- **Keys**, a new page under Settings. Every key can be changed, the arrows, Enter and Escape as well, and so can OK and Menu on a gamepad. [How it works](docs/player-guide.md#your-own-keys).
+- Nobody can lock themselves out. A line always keeps a key, the title screen tells which keys you have chosen, and a mouse or a finger can always bring the usual ones back.
+- Keys are called what your keyboard writes on them, so that a French one says Z where an American one says W.
+- The right stick of a gamepad walks as well as the left one. One hand is enough, whichever it is.
+
 ## Version 1.1: Easy, Normal and Hard
 
 - **Difficulty**, a new setting. On Easy the blows and spells of enemies do 20% less harm, on Hard 10% more. It can be changed at any time outside battles, works with every saved game, and pays the same on every level. It starts at Normal, which is the game as it was.

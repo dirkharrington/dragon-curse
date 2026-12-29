@@ -25,7 +25,7 @@ import { temperName } from './gear';
 import { MenuModel, wrapAround, type MenuItem } from './menu';
 import { cardOf, cardWords, STATUS_WORDS, type HeroCard } from './party';
 import type { Session } from './session';
-import { listed } from './text';
+import { capitalised, listed } from './text';
 
 /** What the player is pressing. */
 export interface BattleInput {
@@ -140,7 +140,7 @@ const stance = ({ isCovered, isPreparing, isHigh, plates }: Told): readonly stri
 /** Makes a sentence of what there is to say, if there is anything. */
 const sentence = (parts: readonly string[]): readonly string[] => {
   const text = listed(parts);
-  return text === '' ? [] : [`${text[0]?.toUpperCase()}${text.slice(1)}.`];
+  return text === '' ? [] : [`${capitalised(text)}.`];
 };
 
 /** What is wrong with somebody. */

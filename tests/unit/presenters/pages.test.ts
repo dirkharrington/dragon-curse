@@ -653,6 +653,7 @@ describe('settings', () => {
       ['Effects', 'Full'],
       ['Music', '6'],
       ['Sounds', 'Off'],
+      ['Keys', undefined],
       ['Back', undefined],
     ]);
     expect(sounds(press(page, 'right'))).toEqual(['cursor']);
@@ -666,6 +667,17 @@ describe('settings', () => {
     press(page, 'up');
     expect(press(page, 'left')).toEqual([]);
     expect(press(page, 'confirm')).toContainEqual({ type: 'closed' });
+  });
+
+  it('lead to the keys, which are not changed with left and right', () => {
+    const { page } = make();
+    press(page, 'up', 'up');
+    expect(page.view.detail).toBe('Choose which keys and buttons do what.');
+    expect(press(page, 'left')).toEqual([]);
+    expect(press(page, 'confirm')).toEqual([
+      { type: 'sound', soundId: 'confirm' },
+      { type: 'opened', page: 'keys' },
+    ]);
   });
 });
 

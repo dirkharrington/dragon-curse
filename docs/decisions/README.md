@@ -56,6 +56,18 @@ Each entry says what was decided, why, and what it costs.
 **Why:** The story flags already say what has happened. A second record could contradict them, and every new quest would change the save format.
 **Cost:** A quest can only say what a flag knows, so some flags exist just for the journal.
 
+## Keys go by their place
+
+**Decided:** The game keeps the place of a key and not its letter. It shows what the player's keyboard writes there, as far as the browser can tell.
+**Why:** Keys that lie well together do so on every keyboard, whatever is written on them. A letter would also change with the language, or with Shift.
+**Cost:** The name of a key has to be found out, and only some browsers tell it before the key is pressed.
+
+## Two keys swap instead of leaving nothing
+
+**Decided:** Every action keeps at least one key, and every key does one thing. Whoever chooses the last key of something else is asked, and then the two swap.
+**Why:** Every key can be changed, even Enter. Without this rule, two careless choices could lock somebody out of the page that would repair it.
+**Cost:** A chosen key stands alone. Who wants two keys for one thing has to keep the usual ones.
+
 ## An upgrade never fails
 
 **Decided:** The forge shows the exact result before it takes anything, and always delivers it.

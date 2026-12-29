@@ -9,6 +9,7 @@ import type { Transfer } from '../../src/game/presenters/transfer';
 import type { Game, Services } from '../../src/game/services';
 import { Speakers } from '../../src/platform/audio/speakers';
 import { ActionState, type Action } from '../../src/platform/input/actions';
+import { Controls } from '../../src/platform/input/controls';
 import { Store } from '../../src/platform/store';
 
 const WAIT = { timeout: 5000, interval: 16 };
@@ -19,6 +20,8 @@ export interface Visit {
   /** Goes straight on with a game in this state. */
   readonly state?: Partial<GameState>;
   readonly settings?: object;
+  /** What is kept about the keys. */
+  readonly controls?: string;
   readonly isCalm?: boolean;
   /** Where the pictures are, if not where they should be. */
   readonly assets?: string;
@@ -32,12 +35,18 @@ export class Play {
   readonly kept: Map<string, string>;
   readonly transfer = { show: vi.fn<Transfer['show']>(), ask: vi.fn<Transfer['ask']>() };
   readonly #parent = document.createElement('div');
+  readonly controls = new Controls();
+  /** What screen readers are told about the game as a whole. */
+  description = '';
   readonly #actions = new ActionState();
   phaser!: Phaser.Game;
   services!: Services;
 
-  constructor({ state, settings = {} }: Visit) {
+  constructor({ state, settings = {}, controls }: Visit) {
     this.kept = new Map([['settings', JSON.stringify({ ...QUIET, ...settings })]]);
+    if (controls !== undefined) {
+      this.kept.set('controls', controls);
+    }
     if (state !== undefined) {
       const whole = { ...newGame(content, 7), ...state };
       this.kept.set('autosave', writeSave({ state: whole, seconds: 60, savedAt: 1 }));
@@ -69,6 +78,7 @@ export class Play {
         content,
         assets,
         actions: this.#actions,
+        controls: this.controls,
         speakers: new Speakers(() => new AudioContext()),
         store: new Store(
           () => ({
@@ -85,6 +95,9 @@ export class Play {
         announce: (text) => this.spoken.push(text),
         showLargeText: (isShown) => {
           this.isLarge = isShown;
+        },
+        describe: (text) => {
+          this.description = text;
         },
         makeSeed: () => 7,
         isCalm,
