@@ -95,4 +95,4 @@ SPEED=5 npx playwright test --trace off --workers 1 --project=desktop tests/e2e/
 
 This measures the times and the memory five times and shows the middle values, with the lowest and the highest. It takes about three minutes. Do nothing else on the computer meanwhile. `ADDRESS=http://localhost:4198` measures another build that is served there, such as an older version. Always compare two builds on the same computer and on the same day.
 
-Whether hours of play slow the game down is [another test](testing.md#hours-of-play).
+Whether hours of play slow the game down is [another test](testing.md#hours-of-play). After twelve minutes of travelling with 31 battles, version 1.3 held as much memory as at the start, and a frame took 1.0 ms of work, compared with 5.2 ms in 1.2.
