@@ -35,6 +35,8 @@ const sticks = ({ axes, mapping }: PadLike): DirectionAction | null => {
 export class Gamepads {
   /** What every button that is held has begun. It ends that, whatever it would do by then. */
   readonly #held = Array.from({ length: PAD_SLOTS }, () => new Map<number, Action | null>());
+  /** Which gamepads were there last time. */
+  readonly #wasThere = this.#held.map(() => false);
 
   /** Turns buttons and sticks into actions. */
   constructor(
@@ -46,6 +48,12 @@ export class Gamepads {
   poll(pads: readonly (PadLike | null)[]): void {
     this.controls.hasUnknownPad = pads.some((pad) => pad !== null && pad.mapping !== STANDARD);
     this.#held.forEach((held, slot) => {
+      const isThere = Boolean(pads[slot]);
+      if (!isThere && this.#wasThere[slot] === false) {
+        // Hardly anybody has four of them.
+        return;
+      }
+      this.#wasThere[slot] = isThere;
       // A gamepad that has gone lets go of everything it held.
       const pad = pads[slot] ?? UNPLUGGED;
       this.#feel(held, pad);

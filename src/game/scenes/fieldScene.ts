@@ -14,6 +14,7 @@ import { encounterRate, lettersPerSecond } from '../presenters/settings';
 import { planGround, type AnimatedTile } from '../presenters/tiles';
 import { TILE_SIZE, VIEW } from '../presenters/view';
 import type { AnyPageId, Services } from '../services';
+import { PageBoard } from '../ui/pageBoard';
 import { THEME } from '../ui/theme';
 import { WeatherLayer } from '../ui/weatherLayer';
 import { SCENES } from './keys';
@@ -39,6 +40,7 @@ type Ground = Phaser.Tilemaps.TilemapLayer | Phaser.Tilemaps.TilemapGPULayer;
 /** The world: draws the map and everyone on it, and passes the controls on. */
 export class FieldScene extends Phaser.Scene {
   #model!: FieldModel;
+  #hasRehearsed = false;
   #ground: Ground | null = null;
   /** The map that is drawn, and the point of the story at which its props are. */
   #map: WorldMap | null = null;
@@ -85,7 +87,22 @@ export class FieldScene extends Phaser.Scene {
     });
     this.#drawMap();
     this.#syncBodies(0);
+    this.#rehearse();
     this.cameras.main.fadeIn(THEME.time.fade * 2);
+  }
+
+  /**
+   * Builds the menu once while the screen is still dark. The first time takes a slow phone
+   * much longer than any later one, and there nobody waits for it.
+   */
+  #rehearse(): void {
+    if (!this.#hasRehearsed) {
+      this.#hasRehearsed = true;
+      const nothing = (): void => undefined;
+      new PageBoard(this, this.services.art.widths, { onPoint: nothing, onTap: nothing })
+        .show(this.services.makePage('menu').view)
+        .destroy();
+    }
   }
 
   override update(time: number, delta: number): void {

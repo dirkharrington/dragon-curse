@@ -25,13 +25,19 @@ interface Shown {
   readonly filters: unknown;
 }
 
+const isDrawn = ({ sys }: Phaser.Scene): boolean => {
+  const { status, visible } = sys.settings;
+  return visible && status >= LOADING && status < SLEEPING;
+};
+
 /**
  * Compares what is about to be drawn with the last picture. It looks at the things
  * themselves, so no screen has to say, or can forget to say, that it has changed something.
  *
  * While something moves in every frame, it stops at the first difference. What comes after
  * it has not been looked at then, so once everything stands still, it takes one more
- * picture until that is known again.
+ * picture until that is known again. The same goes for the frame in which a screen opens or
+ * closes: that is a new picture anyway, and there is enough to do.
  */
 export class Changes {
   /**
@@ -47,6 +53,8 @@ export class Changes {
   #thing = 0;
   #number = 0;
   #isNew = false;
+  /** The scenes in the last picture. */
+  #shown: readonly Phaser.Scene[] = [];
   /** Whether something that was known has changed, now and in the frame before. */
   #isMoving = false;
   #wasMoving = false;
@@ -58,9 +66,12 @@ export class Changes {
     this.#isNew = false;
     this.#wasMoving = this.#isMoving;
     this.#isMoving = false;
-    for (const { sys } of scenes) {
-      const { status, visible } = sys.settings;
-      if (!this.#isEnough && visible && status >= LOADING && status < SLEEPING) {
+    if (this.#haveOthersOpened(scenes)) {
+      this.forget();
+      return true;
+    }
+    for (const { sys } of this.#shown) {
+      if (!this.#isEnough) {
         // Phaser sorts them while it draws, but then it would be too late for this.
         sys.displayList.depthSort();
         for (const camera of sys.cameras.cameras) {
@@ -79,6 +90,23 @@ export class Changes {
   forget(): void {
     this.#knownThings = 0;
     this.#knownNumbers = 0;
+  }
+
+  /** Whether other scenes will be drawn than last time, or in another order. */
+  #haveOthersOpened(scenes: readonly Phaser.Scene[]): boolean {
+    let count = 0;
+    let isSame = true;
+    for (const scene of scenes) {
+      if (isDrawn(scene)) {
+        isSame &&= scene === this.#shown[count];
+        count += 1;
+      }
+    }
+    if (isSame && count === this.#shown.length) {
+      return false;
+    }
+    this.#shown = scenes.filter(isDrawn);
+    return true;
   }
 
   get #isEnough(): boolean {
