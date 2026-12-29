@@ -39,6 +39,8 @@ Because there are so few of them, `tools/art/png.ts` writes every file as a list
 
 The font is drawn in `tools/art/glyphs.txt`, where `#` is ink. A letter the font lacks fails the content check.
 
+All small pictures go onto one sheet, `sprites.png`. What is seen behind a battle is large, and only one is ever needed, so those are in `backdrops.bin`, one file behind the other, and `backdrops.json` says where each begins. The game [unpacks one at a time](performance.md#pictures-stay-packed).
+
 ## Replacing a picture
 
 Save a PNG in `art/overrides`, named after the picture with `__` instead of `/`. For example, `prop__oak.png` replaces `prop/oak`, and `character__rowan__down__0.png` replaces one frame of Rowan. Colours are matched to the palette. A name that fits nothing stops the build.

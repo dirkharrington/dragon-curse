@@ -65,6 +65,33 @@ for (const file of ['assets/sprites.png', 'assets/backdrops.bin', 'assets/tiles.
   });
 }
 
+test('pictures arrive on the screen the right way up, in every browser', async ({ page }) => {
+  await Player.open(page);
+  await expect(page.getByRole('status')).toBeHidden();
+  /** How much of the left edge of the title looks as it was drawn, from 0 to 1. */
+  const alike = async (): Promise<number> => {
+    const shot = (await page.locator('canvas').screenshot()).toString('base64');
+    return page.evaluate(async (screen) => {
+      const [width, height, x] = [384, 216, 4];
+      const edgeOf = async (address: string): Promise<Uint8ClampedArray> => {
+        const image = new Image();
+        image.src = address;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        Object.assign(canvas, { width, height });
+        const context = canvas.getContext('2d') as CanvasRenderingContext2D;
+        context.imageSmoothingEnabled = false;
+        context.drawImage(image, 0, 0, width, height);
+        return context.getImageData(x, 0, 1, height).data;
+      };
+      const [seen, drawn] = await Promise.all([edgeOf(`data:image/png;base64,${screen}`), edgeOf('assets/title.png')]);
+      const isNear = (value: number, index: number): boolean => Math.abs(value - (drawn[index] ?? 0)) < 12;
+      return [...seen].filter(isNear).length / seen.length;
+    }, shot);
+  };
+  await expect.poll(alike).toBeGreaterThan(0.95);
+});
+
 test('the game stays small enough for a phone on the road', () => {
   const sizes = readdirSync(DIST, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())

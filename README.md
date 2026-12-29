@@ -68,6 +68,7 @@ The [player guide](docs/player-guide.md) explains battles, gear and saving, with
 | Adding people, maps, dialogue and items | [Content guide](docs/content-guide.md) |
 | The palette, sizes and replacing pictures | [Art and audio](docs/art-and-audio.md) |
 | Running and writing tests | [Testing](docs/testing.md) |
+| How the game stays light, and how to measure it | [Performance](docs/performance.md) |
 | Putting the game online, and how it works offline | [Hosting](docs/hosting.md) |
 | What a save looks like, and how old ones stay readable | [Save format](docs/save-format.md) |
 | What the functions in `src/core` do | [The rules](docs/reference/api/README.md) |

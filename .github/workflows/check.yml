@@ -145,7 +145,7 @@ jobs:
   # Puts the game online at https://<owner>.github.io/<repository>/.
   # docs/hosting.md says how to switch this on and off.
   publish:
-    needs: [rules, coverage, docs, journeys]
+    needs: [rules, coverage, docs, journeys, browsers]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15

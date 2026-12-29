@@ -93,9 +93,15 @@ npx playwright test --update-snapshots
 
 The tests ask for less motion, so water, arrows and the logo stand still. The words on the touch buttons are left out, because they use the font of the device (`tests/e2e/pictures.css`).
 
+## Pictures that are left out
+
+The game [does not draw a picture](performance.md#draw-only-what-changes) that would look like the last one. `PixelGuard` in `tests/browser/guard.ts` makes sure of it. In every browser test it has each of those pictures drawn all the same and compares every pixel. One that differs fails the test and says after which words it was.
+
+`guard.test.ts` goes through snow, water, menus and a battle, and then hides a change from the game on purpose, to show that the guard sees it.
+
 ## Firefox and Safari
 
-GitHub also plays the first adventure, the journeys with own keys, the loading page and the tests for phones in Firefox and in WebKit, which is the engine of Safari. The job `browsers` in `.github/workflows/check.yml` does it. Pictures are only compared in Chromium, because every browser draws letters differently.
+GitHub also plays the first adventure, the journeys with own keys, the loading page and the tests for phones in Firefox and in WebKit, which is the engine of Safari. The job `browsers` in `.github/workflows/check.yml` does it. Pictures are only compared in Chromium, because every browser draws letters differently. One test looks everywhere whether they are the right way up. If anything fails, the version does not go online.
 
 To do the same on your own computer, install both browsers once:
 
@@ -120,6 +126,8 @@ LONG_PLAY=40 npm run test:e2e -- endurance.spec.ts
 ## How large the game is
 
 `loading.spec.ts` adds up everything a first visit downloads, and fails above 2 MB. If you reach the limit, look at the pictures first: they are written with a list of 32 colours, which is an eighth of what full colours take.
+
+How much it draws and how much memory pictures take has [a budget, too](performance.md#the-budget).
 
 ## Without a connection
 

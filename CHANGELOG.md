@@ -2,6 +2,17 @@
 
 Milestones are listed newest first.
 
+## Version 1.3: faster and lighter
+
+Nothing looks different, and no rule has changed. [How it works, with all numbers](docs/performance.md).
+
+- **Less work.** The game draws a new picture only if something on it has changed, instead of 60 times a second. While a menu is open, it draws nothing at all.
+- **Less memory.** Pictures take 15 MB on the graphics card instead of 26. What is seen behind a battle is unpacked shortly before the battle.
+- **A quicker start.** The title screen comes after two thirds of the time. The program is a tenth smaller, and the browser can read the story faster.
+- If a phone takes the graphics memory away, the picture comes back.
+- Every check together takes half the time or less, here and on GitHub. Nothing is checked less.
+- New tests make sure that no picture is left out that would have been different, and that the game does not get heavier again.
+
 ## Version 1.2: your own keys
 
 - **Keys**, a new page under Settings. Every key can be changed, the arrows, Enter and Escape as well, and so can OK and Menu on a gamepad. [How it works](docs/player-guide.md#your-own-keys).

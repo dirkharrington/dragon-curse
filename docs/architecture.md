@@ -36,6 +36,7 @@ Two checks keep the layers apart. ESLint forbids imports that cross them, and `c
 4. `core` returns the new state and events such as `moved`, `mapChanged` or `said`.
 5. `FieldModel` plays the events one after the other: a step takes 160 ms, a door waits for the screen to fade, a line of text waits for the player.
 6. `FieldScene` draws what `FieldModel` says, and never decides anything itself.
+7. `FrugalGame` hands the picture to the graphics card, but only if [something on it has changed](performance.md#draw-only-what-changes).
 
 ## State
 
@@ -79,6 +80,8 @@ The menu, items, equipment, skills, the journal, shops, the forge, saves, settin
 The journal keeps nothing of its own. What it shows follows from the story flags and from the count of beaten creatures.
 
 The chapter card and the credits are scenes of their own, `ChapterScene` and `CreditsScene`. The field sleeps while one of them is on, and its script goes on afterwards.
+
+`PageBoard` draws them all. It keeps the parts that show the same as before.
 
 ## Endings
 

@@ -13,6 +13,7 @@ A browser RPG in TypeScript and Phaser 4. Read [the architecture](docs/architect
 - **Tests first.** Start every bug fix with a failing test. Coverage must stay at 100% for everything but scenes and UI.
 - **Saves live for ever.** If `GameState` changes shape, follow [the save format](docs/save-format.md#changing-the-format). Never touch the files in `tests/saves`.
 - **Fights are measured.** After changing enemies, skills, gear or prices, run `npm run balance` and `npm run playthrough`.
+- **Frames are counted.** The game [draws only what changes](docs/performance.md). Make no objects in `update`, and call `redraw()` after filling a texture. `tests/e2e/budget.spec.ts` holds the limits.
 - **`fc.assert` returns a promise.** Always await it, or the test checks nothing.
 - **Every push to `main` goes online.** The job `publish` puts the tested build on [GitHub Pages](docs/hosting.md). A new file in `public` is kept for offline play by itself. Never load anything from another site.
 

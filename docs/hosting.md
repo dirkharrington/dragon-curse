@@ -6,7 +6,7 @@ The finished game is a folder of files. It needs no server of its own, so any pl
 
 Every push to `main` that passes the rules and the browser tests goes online at `https://<owner>.github.io/<repository>/`. For this repository that is <https://dirkharrington.github.io/dragon-curse/>.
 
-The job `publish` in `.github/workflows/check.yml` does it. The game is built once, in the job `build`. All journeys play those very files, and those are the ones that go online. It does not wait for the tests with deliberate faults, which take longer and are about the tests, not the game.
+The job `publish` in `.github/workflows/check.yml` does it. The game is built once, in the job `build`. All journeys play those very files, in Firefox and in the engine of Safari as well, and those are the ones that go online. It does not wait for the tests with deliberate faults, which take longer and are about the tests, not the game.
 
 The job `visit` then opens the game at its real address, checks that it is the version just tested, cuts the connection and plays on. If it fails, look at the site before anything else.
 
@@ -37,7 +37,7 @@ After the first visit the game opens without a connection. The build adds one mo
 
 | Moment | What happens |
 |---|---|
-| First visit | The game loads as usual. Then the worker downloads all files, about 1.5 MB, and keeps them |
+| First visit | The game loads as usual. Then the worker downloads all files, about 1.4 MB, and keeps them |
 | Every later visit | Everything comes from the device, with or without a connection |
 | A new version is online | The visit starts with the version on the device, and the new one is downloaded meanwhile. **It shows at the next visit or reload** |
 | A download fails, or files of two versions are mixed | Nothing is kept of it. The old version goes on working, and the next visit tries again |

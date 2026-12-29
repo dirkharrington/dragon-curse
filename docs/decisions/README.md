@@ -96,7 +96,19 @@ Each entry says what was decided, why, and what it costs.
 
 **Decided:** The game on the device is one complete version, checked file by file. It answers first, even with a connection, and a new version shows at the next visit.
 **Why:** Pictures and the lists that describe them must fit together. While a site is being updated, a browser can get old and new files at once. It also makes the game open at once on a slow connection.
-**Cost:** After an update, the first visit still shows the old version. Every update downloads all files again, about 1.5 MB.
+**Cost:** After an update, the first visit still shows the old version. Every update downloads all files again, about 1.4 MB.
+
+## A picture is only drawn if it has changed
+
+**Decided:** The game compares everything on the screen with the last picture and leaves out those that would look the same. Phaser itself would draw 60 a second, whether anything moves or not.
+**Why:** In a game with menus and talks, most pictures are the same as the one before. Leaving them out saves a phone most of its work. Because the comparison looks at the things themselves, no screen has to report anything.
+**Cost:** Whoever uses a new kind of thing from Phaser has to teach `Changes` about it. Until then it is drawn in every frame, which is slow but right. [How it works](../performance.md#draw-only-what-changes).
+
+## Phaser is built from its sources
+
+**Decided:** The game takes Phaser's own entry without physics, and leaves out its sound, instead of using the finished package.
+**Why:** The program is a tenth smaller, starts sooner and takes less memory.
+**Cost:** The finished package is what most people use, so a new version of Phaser may need a second look. `smallPhaser.test.ts` fails if Phaser asks about a part that has no answer yet. To go back, remove the plugin from `vite.config.ts`.
 
 ## TypeScript 6, not 7
 
