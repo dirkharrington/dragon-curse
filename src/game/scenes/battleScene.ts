@@ -18,6 +18,9 @@ import { heroSpacing, isLit, THEME } from '../ui/theme';
 import { Window } from '../ui/window';
 import { SCENES } from './keys';
 
+/** The name of the picture behind a battle. */
+export const backdropOf = (background: string): string => `backdrop/${background}`;
+
 const { battle: LAYOUT, space: SPACE, font: FONT, time: TIME, more: MORE } = THEME;
 const PADDING = SPACE.window;
 const LINES = 2;
@@ -49,7 +52,10 @@ export class BattleScene extends Phaser.Scene {
   readonly #menus = new Map<MenuModel, OpenMenu>();
   #said = '';
   #isLeaving = false;
-  #backdrop!: { readonly id: string; readonly image: Phaser.GameObjects.Image };
+  /** What is seen behind the fighters, or will be in a moment. */
+  #background = '';
+  /** Every picture that has been there in this battle. Few have more than one. */
+  #backdrops: string[] = [];
 
   constructor(private readonly services: Services) {
     super(SCENES.battle);
@@ -79,7 +85,13 @@ export class BattleScene extends Phaser.Scene {
       }
     });
 
-    this.#backdrop = this.#paint(this.#model.background);
+    this.#backdrops = [];
+    void this.#paint(this.#model.background);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.#backdrops.forEach((name) => {
+        this.services.art.pictures.drop(name);
+      });
+    });
     this.#addFoes();
     this.#addMessage();
     this.#addParty();
@@ -113,25 +125,27 @@ export class BattleScene extends Phaser.Scene {
 
   // Building
 
-  /** What is seen behind the fighters, and behind everything that is there already. */
-  #paint(id: string): { readonly id: string; readonly image: Phaser.GameObjects.Image } {
-    const image = this.add.image(0, 0, 'sprites', `backdrop/${id}`).setOrigin(0, 0);
-    this.children.sendToBack(image);
-    return { id, image };
-  }
-
-  /** Lets the light change: the old picture fades away in front of the new one. */
-  #repaint(id: string): void {
-    const { image } = this.#backdrop;
-    this.#backdrop = this.#paint(id);
-    this.tweens.add({
-      targets: image,
-      alpha: 0,
-      duration: TIME.fade * 2,
-      onComplete: () => {
-        image.destroy();
-      },
-    });
+  /**
+   * Shows what is behind the fighters, and behind everything that is there already. If the
+   * light changes, the old picture fades away in front of the new one.
+   */
+  async #paint(background: string): Promise<void> {
+    const name = backdropOf(background);
+    const old = this.children.getByName(backdropOf(this.#background));
+    this.#background = background;
+    this.#backdrops.push(name);
+    await this.services.art.pictures.show(name);
+    this.children.sendToBack(this.add.image(0, 0, name).setOrigin(0, 0).setName(name));
+    if (old !== null) {
+      this.tweens.add({
+        targets: old,
+        alpha: 0,
+        duration: TIME.fade * 2,
+        onComplete: () => {
+          old.destroy();
+        },
+      });
+    }
   }
 
   #addFoes(): void {
@@ -231,8 +245,8 @@ export class BattleScene extends Phaser.Scene {
 
   #sync(now: number): void {
     const { foes, heroes, picking, activeHero, isWaiting, background } = this.#model;
-    if (background !== this.#backdrop.id) {
-      this.#repaint(background);
+    if (background !== this.#background) {
+      void this.#paint(background);
     }
     this.#foes.forEach((figure, index) => {
       figure.sync(

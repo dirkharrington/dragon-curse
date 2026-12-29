@@ -23,14 +23,21 @@ export class PixelGuard {
       this.#last = next;
     });
     game.events.on(STILL, (time: number, delta: number) => {
-      this.#isExtra = true;
-      game.draw(time, delta);
-      this.#isExtra = false;
+      // Without graphics memory there is nothing to compare.
+      if (!(game.renderer as Phaser.Renderer.WebGL.WebGLRenderer).contextLost) {
+        this.#isExtra = true;
+        game.draw(time, delta);
+        this.#isExtra = false;
+      }
     });
   }
 
   #read({ renderer }: FrugalGame): Uint32Array<ArrayBuffer> {
-    const { gl, width, height } = renderer as Phaser.Renderer.WebGL.WebGLRenderer;
+    if (renderer instanceof Phaser.Renderer.Canvas.CanvasRenderer) {
+      const { data } = renderer.gameContext.getImageData(0, 0, renderer.width, renderer.height);
+      return new Uint32Array(data.buffer);
+    }
+    const { gl, width, height } = renderer;
     const pixels = new Uint32Array(width * height);
     gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(pixels.buffer));
     return pixels;

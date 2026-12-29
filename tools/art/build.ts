@@ -8,6 +8,7 @@ import type { Canvas } from './canvas';
 import { buildCharacters } from './characters';
 import { buildFont, fontWidths, GLYPHS } from './font';
 import { drawIcon } from './icon';
+import { joinFiles } from './joined';
 import { fromPng, toPng } from './png';
 import { buildProps } from './props';
 import { buildShip } from './ship';
@@ -17,6 +18,8 @@ import { buildUi } from './ui';
 
 /** How wide the sheet of all pictures is. Few phones can load one that is wider or higher than 4096. */
 const SHEET = 2048;
+/** What the names of the pictures behind a battle begin with. */
+const BACKDROP = 'backdrop/';
 /** The title carved into the title screen. */
 export const LOGO_TEXT = 'DRAGON CURSE';
 
@@ -57,13 +60,24 @@ export function applyOverrides(
 /** Makes every image file of the game, by file name. */
 export function buildArt(overrides: string): ReadonlyMap<string, Buffer | string> {
   const tiles = buildTiles();
-  const sprites = packAtlas(applyOverrides(drawSprites(), overrides), SHEET);
+  const pictures = Object.entries(applyOverrides(drawSprites(), overrides));
+  const isBackdrop = ([name]: readonly [string, Canvas]): boolean => name.startsWith(BACKDROP);
+  // Only one of them is ever seen, and they are half of everything. So each can be unpacked alone.
+  const backdrops = joinFiles(
+    Object.fromEntries(pictures.filter(isBackdrop).map(([name, canvas]) => [name, toPng(canvas)])),
+  );
+  const sprites = packAtlas(
+    Object.fromEntries(pictures.filter((picture) => !isBackdrop(picture))),
+    SHEET,
+  );
   const font = buildFont(GLYPHS, 'font');
   return new Map<string, Buffer | string>([
     ['tiles.png', toPng(tiles.canvas)],
     ['tiles.json', JSON.stringify(tiles.sheet)],
     ['sprites.png', toPng(sprites.canvas)],
     ['sprites.json', atlasJson(sprites, 'sprites.png')],
+    ['backdrops.bin', backdrops.file],
+    ['backdrops.json', JSON.stringify(backdrops.places)],
     ['font.png', toPng(font.canvas)],
     ['font.xml', font.xml],
     ['font-widths.json', JSON.stringify(fontWidths(GLYPHS))],

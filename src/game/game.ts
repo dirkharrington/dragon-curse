@@ -15,6 +15,7 @@ import { PageScene } from './scenes/pageScene';
 import { TitleScene } from './scenes/titleScene';
 import { Services, type Outside } from './services';
 import { FrugalGame } from './ui/frugalGame';
+import { Pictures } from './ui/pictures';
 
 /** What the game needs from the page it runs on. */
 export interface Host extends Outside {
@@ -36,7 +37,8 @@ export function startGame(host: Host): FrugalGame {
     fitZoom({ width: parent.clientWidth, height: parent.clientHeight }, window.devicePixelRatio);
   let services: Services | null = null;
 
-  const boot = new BootScene(host.assets, (art) => {
+  const open = (): Pictures => new Pictures(game);
+  const boot = new BootScene(host.assets, open, (art) => {
     services = new Services(content, art, host);
     // Later screens lie over earlier ones.
     game.scene.add(SCENES.title, new TitleScene(services));

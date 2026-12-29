@@ -56,6 +56,8 @@ describe('buildArt', () => {
       'tiles.json',
       'sprites.png',
       'sprites.json',
+      'backdrops.bin',
+      'backdrops.json',
       'font.png',
       'font.xml',
       'font-widths.json',
@@ -70,6 +72,10 @@ describe('buildArt', () => {
     expect(buildArt('/nowhere')).toEqual(first);
     const title = fromPng(first.get('title.png') as Buffer);
     expect([title.width, title.height]).toEqual([384, 216]);
+    const places = JSON.parse(first.get('backdrops.json') as string) as Record<string, [number, number]>;
+    const cellar = fromPng((first.get('backdrops.bin') as Buffer).subarray(...(places['backdrop/cellar'] as [number, number])));
+    expect(toPng(cellar)).toEqual(toPng(drawSprites()['backdrop/cellar'] as Canvas));
+    expect(first.get('sprites.json')).not.toContain('backdrop/');
     const sprites = fromPng(first.get('sprites.png') as Buffer);
     expect(Math.max(sprites.width, sprites.height), 'the longest side that every phone can load').toBeLessThanOrEqual(4096);
   });

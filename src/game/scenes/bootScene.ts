@@ -1,16 +1,22 @@
 import Phaser from 'phaser';
 
-import type { TileSheet } from '../presenters/tiles';
 import type { FontWidths } from '../presenters/text';
+import type { TileSheet } from '../presenters/tiles';
 import type { ArtInfo } from '../services';
+import type { Pictures, Places } from '../ui/pictures';
 import { SCENES } from './keys';
 
-const IMAGES = ['tiles', 'title', 'title-free'] as const;
+/** The pictures that are ready all the time. */
+const IMAGES = ['tiles', 'sprites', 'title', 'title-free'] as const;
+/** The other pictures, all in one file. */
+const BACKDROPS = 'backdrops';
+const TEXTS = { frames: 'sprites', places: BACKDROPS, sheet: 'tiles', widths: 'font-widths' } as const;
 
 /** Loads the pictures. The other screens are made once it is done. */
 export class BootScene extends Phaser.Scene {
   constructor(
     private readonly folder: string,
+    private readonly openPictures: () => Pictures,
     private readonly onLoaded: (art: ArtInfo) => void,
     private readonly onBroken: () => void,
   ) {
@@ -20,34 +26,40 @@ export class BootScene extends Phaser.Scene {
   preload(): void {
     this.load.setPath(this.folder);
     for (const name of IMAGES) {
-      this.load.image(name, `${name}.png`);
+      this.load.binary(name, `${name}.png`);
     }
-    this.load.atlas('sprites', 'sprites.png', 'sprites.json');
+    this.load.binary(BACKDROPS, `${BACKDROPS}.bin`);
     this.load.bitmapFont('font', 'font.png', 'font.xml');
-    this.load.json('sheet', 'tiles.json');
-    this.load.json('widths', 'font-widths.json');
+    for (const [key, name] of Object.entries(TEXTS)) {
+      this.load.json(key, `${name}.json`);
+    }
   }
 
   create(): void {
-    if (!this.#isComplete) {
-      this.onBroken();
-      return;
-    }
-    const { json } = this.cache;
-    this.onLoaded({
-      sheet: json.get('sheet') as TileSheet,
-      widths: json.get('widths') as FontWidths,
-    });
+    this.#unpack().then(this.onLoaded, this.onBroken);
   }
 
-  /** Whether everything arrived, and in one piece. */
-  get #isComplete(): boolean {
-    const { json, bitmapFont } = this.cache;
-    return (
-      [...IMAGES, 'sprites'].every((name) => this.textures.exists(name)) &&
-      bitmapFont.exists('font') &&
-      json.exists('sheet') &&
-      json.exists('widths')
-    );
+  /** Gets everything ready. Fails unless everything arrived, and in one piece. */
+  async #unpack(): Promise<ArtInfo> {
+    const { binary, json, bitmapFont } = this.cache;
+    if (!Object.keys(TEXTS).every((key) => json.exists(key)) || !bitmapFont.exists('font')) {
+      throw new Error('Something is missing');
+    }
+    const pictures = this.openPictures();
+    for (const name of IMAGES) {
+      pictures.keep(name, binary.get(name) as ArrayBuffer);
+    }
+    pictures.keepAll(binary.get(BACKDROPS) as ArrayBuffer, json.get('places') as Places);
+    [...IMAGES, BACKDROPS].forEach((name) => {
+      binary.remove(name);
+    });
+    await Promise.all(IMAGES.map((name) => pictures.show(name)));
+    this.textures.addAtlas('', this.textures.get('sprites'), json.get('frames') as object);
+    json.remove('frames');
+    return {
+      pictures,
+      sheet: json.get('sheet') as TileSheet,
+      widths: json.get('widths') as FontWidths,
+    };
   }
 }

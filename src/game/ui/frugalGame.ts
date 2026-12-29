@@ -18,7 +18,7 @@ export class FrugalGame extends Phaser.Game {
   constructor(config: Phaser.Types.Core.GameConfig) {
     super(config);
     const redraw = (): void => {
-      this.#changes.forget();
+      this.redraw();
     };
     // Whenever the browser may have thrown the last picture away, there has to be a new one.
     this.events.on(VISIBLE, redraw);
@@ -26,6 +26,11 @@ export class FrugalGame extends Phaser.Game {
     this.events.once(Phaser.Core.Events.READY, () => {
       this.renderer.on(Phaser.Renderer.Events.RESTORE_WEBGL, redraw);
     });
+  }
+
+  /** Asks for a new picture, for a reason that cannot be seen from the things in it. */
+  redraw(): void {
+    this.#changes.forget();
   }
 
   /** Ends the game before the next frame. */

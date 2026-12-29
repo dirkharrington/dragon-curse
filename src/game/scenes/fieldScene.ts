@@ -17,6 +17,7 @@ import type { AnyPageId, Services } from '../services';
 import { PageBoard } from '../ui/pageBoard';
 import { THEME } from '../ui/theme';
 import { WeatherLayer } from '../ui/weatherLayer';
+import { backdropOf } from './battleScene';
 import { SCENES } from './keys';
 import type { PageClosing, PageOpening } from './pageScene';
 
@@ -240,6 +241,8 @@ export class FieldScene extends Phaser.Scene {
       this.services.playMusic(null);
     }
     this.services.playSound('encounter');
+    // By the time the screen is dark, it is ready.
+    void this.services.art.pictures.show(backdropOf(start.formation.background));
     if (!this.services.isGentle) {
       camera.flash(THEME.time.fade);
     }

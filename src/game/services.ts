@@ -31,6 +31,7 @@ import type { FontWidths } from './presenters/text';
 import type { TileSheet } from './presenters/tiles';
 import type { Transfer } from './presenters/transfer';
 import type { Pointing } from './ui/menuList';
+import type { Pictures } from './ui/pictures';
 import { DIALOGUE_LINE_WIDTH } from './ui/theme';
 
 const SETTINGS_NAME = 'settings';
@@ -39,6 +40,7 @@ const VOLUME_STEPS = 10;
 
 /** What the art builder tells the game about its pictures. */
 export interface ArtInfo {
+  readonly pictures: Pictures;
   readonly sheet: TileSheet;
   readonly widths: FontWidths;
 }
