@@ -494,9 +494,9 @@ const complaintsElsewhere = ({ bosses, wild }: Balance): readonly string[] =>
       if (asPlanned.won < least || (asPlanned.won > most && !isUneven)) {
         problems.push(`${id}: won ${percent(asPlanned.won)} on ${level}, not ${percent(least)} to ${percent(most)}`);
       }
-      const usual = isUneven ? boss.stronger : boss.asPlanned;
-      const seen = isUneven ? stronger : asPlanned;
-      const gain = (seen?.won ?? 0) - (usual?.won ?? 0);
+      const measured = (one: Pick<BossOutlook, 'asPlanned' | 'stronger'>): number =>
+        isUneven && one.stronger !== null ? one.stronger.won : one.asPlanned.won;
+      const gain = measured(boss.elsewhere[level]) - measured(boss);
       if (level === 'easy' ? gain <= 0 : gain >= 0) {
         problems.push(`${id}: no ${level === 'easy' ? 'easier' : 'harder'} on ${level}`);
       }
