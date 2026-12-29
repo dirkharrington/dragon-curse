@@ -1,4 +1,5 @@
 import type { BattleEvent, Order } from '../battle/battle';
+import type { Difficulty } from '../battle/difficulty';
 import type { GearPlace } from '../forge/forge';
 import type { TemperId } from '../forge/tempers';
 import type { GearPiece, GearSlot } from '../party/hero';
@@ -19,8 +20,14 @@ export type Command =
   | { readonly type: 'continue' }
   | { readonly type: 'choose'; readonly option: number }
   /** Plays a round of a battle, with one order for each hero. */
-  | { readonly type: 'fight'; readonly orders: readonly Order[] }
-  | { readonly type: 'flee' }
+  | {
+      readonly type: 'fight';
+      readonly orders: readonly Order[];
+      /** How hard the enemies hit in this round. Without it, as hard as ever. */
+      readonly difficulty?: Difficulty;
+    }
+  /** Tries to run away. If that fails, the enemies hit as hard as in any other round. */
+  | { readonly type: 'flee'; readonly difficulty?: Difficulty }
   /** Answers a riddle in the middle of a battle. */
   | { readonly type: 'answer'; readonly option: number }
   | { readonly type: 'useItem'; readonly itemId: string; readonly target: number }

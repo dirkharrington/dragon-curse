@@ -336,6 +336,7 @@ describe('orders', () => {
         { type: 'skill', skillId: 'attack', target: 0 },
         { type: 'skill', skillId: 'attack', target: 0 },
       ],
+      difficulty: 'normal',
     });
     expect(model.menu).toBeNull();
     const told = listen().join('\n');
@@ -398,7 +399,22 @@ describe('orders', () => {
     const orders = vi.spyOn(session, 'do');
     model.update(16, OK, BEAT);
     const attack = { type: 'skill', skillId: 'attack', target: 0 };
-    expect(orders).toHaveBeenCalledWith({ type: 'fight', orders: [attack, { type: 'guard' }, attack] });
+    expect(orders).toHaveBeenCalledWith({
+      type: 'fight',
+      orders: [attack, { type: 'guard' }, attack],
+      difficulty: 'normal',
+    });
+  });
+
+  it('go out with the difficulty that was chosen, and so does an escape', () => {
+    const { session } = start();
+    const model = new BattleModel(session, { type: 'fleeFailed' }, 'hard');
+    while (model.menu === null) model.update(BEAT, IDLE, BEAT);
+    const orders = vi.spyOn(session, 'do');
+    model.update(16, { ...IDLE, cursor: 'up' }, BEAT);
+    expect(model.menu.selected.id).toBe('flee');
+    model.update(16, OK, BEAT);
+    expect(orders).toHaveBeenCalledExactlyOnceWith({ type: 'flee', difficulty: 'hard' });
   });
 
   it('skip heroes who have fallen or sleep', () => {
@@ -689,6 +705,7 @@ describe('an enemy that can fly', () => {
     expect(orders).toHaveBeenCalledWith({
       type: 'fight',
       orders: [{ type: 'guard' }, { type: 'skill', skillId: 'attack', target: 0 }],
+      difficulty: 'normal',
     });
   });
 

@@ -649,6 +649,7 @@ describe('settings', () => {
       ['Text speed', 'Fast'],
       ['Large text', 'Off'],
       ['Battles', 'Normal'],
+      ['Difficulty', 'Normal'],
       ['Effects', 'Full'],
       ['Music', '6'],
       ['Sounds', 'Off'],

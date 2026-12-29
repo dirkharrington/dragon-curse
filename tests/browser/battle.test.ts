@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { newPiece } from '../../src/core/party/hero';
 import type { GameState } from '../../src/core/state/state';
@@ -84,6 +84,15 @@ describe('a battle', () => {
     }
     expect(play.game.field.map.id).toBe('inn');
     expect(play.game.session.state.gold).toBe(30);
+  });
+
+  it('is as hard as the settings say', async () => {
+    await meet({}, { settings: { difficulty: 'easy' } });
+    await toOrders();
+    const orders = vi.spyOn(play.game.session, 'do');
+    await play.press('confirm', 'confirm');
+    await toOrders();
+    expect(orders).toHaveBeenCalledWith(expect.objectContaining({ type: 'fight', difficulty: 'easy' }));
   });
 
   it('can be fought with a mouse', async () => {

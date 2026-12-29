@@ -22,7 +22,8 @@ export class SettingsPage extends Page {
   }
 
   protected rows(): readonly PageRow[] {
-    const { textSpeed, largeText, encounters, effects, music, sound: sounds } = this.holder.settings;
+    const { textSpeed, largeText, encounters, difficulty, effects, music, sound: sounds } =
+      this.holder.settings;
     return [
       {
         id: 'textSpeed',
@@ -41,6 +42,12 @@ export class SettingsPage extends Page {
         label: 'Battles',
         value: capitalised(encounters),
         detail: `How often wild creatures turn up. ${HOW}`,
+      },
+      {
+        id: 'difficulty',
+        label: 'Difficulty',
+        value: capitalised(difficulty),
+        detail: `How hard enemies hit. ${HOW}`,
       },
       {
         id: 'effects',

@@ -10,6 +10,7 @@ import type {
   Riddle,
   Who,
 } from '../../core/battle/battle';
+import type { Difficulty } from '../../core/battle/difficulty';
 import { outfitIn, sleeps } from '../../core/battle/fight';
 import { ATTACK, type Skill, type Status, type Target } from '../../core/battle/effects';
 import { getsUp, traitsOf } from '../../core/forge/tempers';
@@ -188,6 +189,8 @@ export class BattleModel {
   constructor(
     private readonly session: Session,
     start: GameEvent,
+    /** How hard the enemies hit. */
+    private readonly difficulty: Difficulty = 'normal',
   ) {
     const { content, state } = session;
     const battle = this.#battle;
@@ -614,6 +617,7 @@ export class BattleModel {
         ...this.session.do({
           type: 'fight',
           orders: this.#orders.map((order) => order ?? { type: 'guard' }),
+          difficulty: this.difficulty,
         }),
       );
       return;
@@ -782,7 +786,7 @@ export class BattleModel {
       this.#menus.push({ kind: 'items', model: new MenuModel(this.#bagItems()) });
     } else if (id === 'flee') {
       this.#menus = [];
-      this.#queue.push(...this.session.do({ type: 'flee' }));
+      this.#queue.push(...this.session.do({ type: 'flee', difficulty: this.difficulty }));
     } else if (id === ALL_ATTACK) {
       const target = this.#foes.findIndex(({ isStanding }) => isStanding);
       const blow = lookup(content.skills, ATTACK, 'skill');

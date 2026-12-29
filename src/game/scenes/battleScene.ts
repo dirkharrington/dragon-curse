@@ -60,13 +60,13 @@ export class BattleScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { game, content, actions } = this.services;
+    const { game, content, actions, settings } = this.services;
     const battle = game?.session.state.battle ?? null;
     if (game === null || battle === null) {
       throw new Error('The battle screen needs a battle');
     }
     this.#game = game;
-    this.#model = new BattleModel(game.session, this.#start);
+    this.#model = new BattleModel(game.session, this.#start, settings.difficulty);
     this.#text = { key: '', labels: [] };
     this.#menus.clear();
     this.#said = '';

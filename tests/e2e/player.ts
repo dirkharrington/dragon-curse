@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 import type { Battle, Conditions, Enemy, Foe, Order, Riddle } from '../../src/core/battle/battle';
+import type { Difficulty } from '../../src/core/battle/difficulty';
 import { ATTACK, STATUS_RULES, type Status } from '../../src/core/battle/effects';
 import { beginGame, perform } from '../../src/core/engine';
 import { gearPlaces, isForgeOpen, pieceAt } from '../../src/core/forge/forge';
@@ -66,6 +67,8 @@ export class Player {
   destination = '';
   /** What to try when a name has to be spelled, before the right one. */
   mistakes: readonly string[] = [];
+  /** What is chosen in the settings of the page. The rules here have to know it too. */
+  difficulty: Difficulty = 'normal';
   /** How many battles there have been. */
   battles = 0;
   #state: GameState;
@@ -414,7 +417,7 @@ export class Player {
       }
       const against = this.#state.battle.foes.map(({ enemyId }) => lookup(content.enemies, enemyId, 'enemy'));
       const before = (await this.heard()).length;
-      const events = this.do({ type: 'fight', orders });
+      const events = this.do({ type: 'fight', orders, difficulty: this.difficulty });
       const end = events.findIndex(({ type }) => type === 'battleEnded');
       after = end < 0 ? [] : events.slice(end + 1);
       await this.#watch(events, before, against);

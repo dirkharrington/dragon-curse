@@ -30,9 +30,9 @@ export function perform(content: Content, state: GameState, command: Command): O
     case 'choose':
       return chooseOption(content, state, command.option);
     case 'fight':
-      return fight(content, state, command.orders);
+      return fight(content, state, command.orders, command.difficulty);
     case 'flee':
-      return flee(content, state);
+      return flee(content, state, command.difficulty);
     case 'answer':
       return answer(content, state, command.option);
     case 'useItem':

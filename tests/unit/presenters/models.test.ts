@@ -110,6 +110,7 @@ describe('settings', () => {
     const own = {
       textSpeed: 'fast',
       largeText: 'on',
+      difficulty: 'hard',
       encounters: 'fewer',
       effects: 'gentle',
       music: 0,
@@ -118,7 +119,7 @@ describe('settings', () => {
     expect(parseSettings(JSON.stringify(own))).toEqual(own);
   });
 
-  it.each(['{', '3', 'null', '{"textSpeed":"warp","largeText":true,"music":11,"sound":"loud"}', '{"music":-1,"sound":0.5}'])(
+  it.each(['{', '3', 'null', '{"textSpeed":"warp","largeText":true,"difficulty":"story","music":11,"sound":"loud"}', '{"music":-1,"sound":0.5}'])(
     'fall back when %s is stored',
     (text) => {
       expect(parseSettings(text)).toEqual(DEFAULT_SETTINGS);
@@ -150,6 +151,9 @@ describe('settings', () => {
     expect(adjust(DEFAULT_SETTINGS, 'effects', -1)).toBe(DEFAULT_SETTINGS);
     expect(cycle(DEFAULT_SETTINGS, 'effects').effects).toBe('gentle');
     expect(cycle(DEFAULT_SETTINGS, 'largeText').largeText).toBe('on');
+    expect(adjust(DEFAULT_SETTINGS, 'difficulty', -1).difficulty).toBe('easy');
+    expect(adjust(DEFAULT_SETTINGS, 'difficulty', 1).difficulty).toBe('hard');
+    expect(cycle({ ...DEFAULT_SETTINGS, difficulty: 'hard' }, 'difficulty').difficulty).toBe('easy');
     expect(cycle({ ...DEFAULT_SETTINGS, encounters: 'more' }, 'encounters').encounters).toBe('fewer');
   });
 

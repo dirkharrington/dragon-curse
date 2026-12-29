@@ -48,6 +48,19 @@ describe('the title screen', () => {
     expect(play.kept.get('settings')).toContain('"textSpeed":"normal"');
   });
 
+  it('has every setting in sight, and the way back below them', async () => {
+    play = await Play.open();
+    await play.press('up', 'confirm', 'down', 'down', 'down');
+    await play.hears('Difficulty: Normal. How hard enemies hit.');
+    await play.press('left');
+    await play.hears('Difficulty: Easy');
+    expect(play.kept.get('settings')).toContain('"difficulty":"easy"');
+    await play.press('down', 'down', 'down', 'down');
+    await play.hears('Back');
+    await play.press('confirm');
+    await play.hears('Settings');
+  });
+
   it('shows large text as soon as somebody wants it, and at the next visit', async () => {
     play = await Play.open();
     expect(play.isLarge).toBe(false);

@@ -1,4 +1,6 @@
 
+import { DIFFICULTIES, type Difficulty } from '../../core/battle/difficulty';
+
 /** How quickly text appears. */
 export const TEXT_SPEEDS = ['slow', 'normal', 'fast', 'instant'] as const;
 
@@ -28,6 +30,7 @@ export interface Settings {
   readonly textSpeed: TextSpeed;
   readonly largeText: LargeText;
   readonly encounters: Encounters;
+  readonly difficulty: Difficulty;
   readonly effects: Effects;
   readonly music: number;
   readonly sound: number;
@@ -38,6 +41,7 @@ export const DEFAULT_SETTINGS: Settings = {
   textSpeed: 'normal',
   largeText: 'off',
   encounters: 'normal',
+  difficulty: 'normal',
   effects: 'full',
   music: 6,
   sound: 7,
@@ -48,6 +52,7 @@ const CHOICES = {
   textSpeed: TEXT_SPEEDS,
   largeText: LARGE_TEXT,
   encounters: ENCOUNTERS,
+  difficulty: DIFFICULTIES,
   effects: EFFECTS,
 } as const;
 
@@ -110,6 +115,7 @@ export function parseSettings(text: string | null): Settings {
     textSpeed: choice(TEXT_SPEEDS, found.textSpeed, DEFAULT_SETTINGS.textSpeed),
     largeText: choice(LARGE_TEXT, found.largeText, DEFAULT_SETTINGS.largeText),
     encounters: choice(ENCOUNTERS, found.encounters, DEFAULT_SETTINGS.encounters),
+    difficulty: choice(DIFFICULTIES, found.difficulty, DEFAULT_SETTINGS.difficulty),
     effects: choice(EFFECTS, found.effects, DEFAULT_SETTINGS.effects),
     music: volume(found.music, DEFAULT_SETTINGS.music),
     sound: volume(found.sound, DEFAULT_SETTINGS.sound),

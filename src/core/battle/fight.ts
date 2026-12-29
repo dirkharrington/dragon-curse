@@ -36,6 +36,7 @@ import {
   type Who,
   type Words,
 } from './battle';
+import type { Difficulty } from './difficulty';
 import { ATTACK, STATUS_RULES, STATUSES, type Skill, type Target } from './effects';
 
 /** The share of the gold that a defeat costs. */
@@ -144,7 +145,12 @@ const enterFoe = (content: Content, foe: Foe, who: Who): Fighter => {
 };
 
 /** Puts everyone in their places, as they were at the end of the last round. */
-export function enterArena(content: Content, state: GameState, battle: Battle | null): Arena {
+export function enterArena(
+  content: Content,
+  state: GameState,
+  battle: Battle | null,
+  difficulty?: Difficulty,
+): Arena {
   const party = state.party.map((hero, index): Fighter => {
     const outfit = outfitIn(battle, hero, index);
     return {
@@ -174,7 +180,7 @@ export function enterArena(content: Content, state: GameState, battle: Battle | 
   });
   const foes = (battle?.foes ?? []).map((foe, index) => enterFoe(content, foe, { side: 'foes', index }));
   const leastHp = battle?.formation.rounds === undefined ? 0 : 1;
-  return new Arena(new Dice(state.rng), party, foes, content.items, leastHp);
+  return new Arena(new Dice(state.rng), party, foes, content.items, leastHp, difficulty);
 }
 
 /** The heroes with the health and magic they left the arena with. */
@@ -240,10 +246,11 @@ class Round {
     private readonly content: Content,
     state: GameState,
     private readonly battle: Battle,
+    difficulty: Difficulty | undefined,
   ) {
     this.bag = state.bag;
     this.words = battle.words;
-    this.#arena = enterArena(content, state, battle);
+    this.#arena = enterArena(content, state, battle, difficulty);
   }
 
   /** Lets everyone act in turn. Without orders, only the foes do. */
@@ -675,8 +682,9 @@ const playRound = (
   state: GameState,
   battle: Battle,
   orders: readonly Order[] | null,
+  difficulty: Difficulty | undefined,
 ): Outcome => {
-  const round = new Round(content, state, battle);
+  const round = new Round(content, state, battle, difficulty);
   const arena = round.play(orders);
   const after = nextRound(
     content,
@@ -701,7 +709,12 @@ const playRound = (
  * Plays a round with one order for each hero. Orders for heroes who have fallen
  * are ignored. If any other order is impossible, nothing happens at all.
  */
-export function fight(content: Content, state: GameState, orders: readonly Order[]): Outcome {
+export function fight(
+  content: Content,
+  state: GameState,
+  orders: readonly Order[],
+  difficulty?: Difficulty,
+): Outcome {
   const { battle, party } = state;
   const isAllowed =
     battle !== null &&
@@ -711,7 +724,7 @@ export function fight(content: Content, state: GameState, orders: readonly Order
       ({ hp }, index) =>
         hp === 0 || isPossible(content, state, battle, index, orders[index] as Order),
     );
-  return isAllowed ? playRound(content, state, battle, orders) : { state, events: [] };
+  return isAllowed ? playRound(content, state, battle, orders, difficulty) : { state, events: [] };
 }
 
 /** Answers the riddle that somebody asked. Ignores answers that do not exist. */
@@ -750,7 +763,7 @@ export function answer(content: Content, state: GameState, option: number): Outc
 }
 
 /** Tries to run away. If that fails, the foes get a round to themselves. */
-export function flee(content: Content, state: GameState): Outcome {
+export function flee(content: Content, state: GameState, difficulty?: Difficulty): Outcome {
   const { battle } = state;
   if (battle?.formation.canFlee !== true || battle.riddle !== null) {
     return { state, events: [] };
@@ -773,6 +786,6 @@ export function flee(content: Content, state: GameState): Outcome {
     const party = state.party.map((hero) => ({ ...hero, hp: Math.max(1, hero.hp) }));
     return { state: { ...rolled, party, battle: null }, events: [ended('fled')] };
   }
-  const round = playRound(content, rolled, battle, null);
+  const round = playRound(content, rolled, battle, null, difficulty);
   return { state: round.state, events: [{ type: 'fleeFailed' }, ...round.events] };
 }

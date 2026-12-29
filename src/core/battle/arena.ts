@@ -20,6 +20,7 @@ import {
   type Resistance,
   type Who,
 } from './battle';
+import { HARM, type Difficulty } from './difficulty';
 import { STATUS_RULES, STATUSES, type Effect, type Element, type Status } from './effects';
 
 /** Damage lies this far above or below its middle. */
@@ -90,6 +91,7 @@ export class Arena {
     private readonly items: HeroContent['items'],
     /** The least health a blow can leave. More than 0 when nobody may fall. */
     private readonly leastHp = 0,
+    private readonly difficulty: Difficulty = 'normal',
   ) {}
 
   /** Everyone on a side who still stands. */
@@ -396,7 +398,8 @@ export class Arena {
     const { traits } = target;
     const guard = (target.isGuarding ? traits.guard : 1) * (target.cover > 0 ? COVER : 1);
     const ward = element === null ? 1 : traits.ward;
-    const strength = share(user, 'deals') * share(target, 'takes');
+    const level = user.who.side === 'foes' ? HARM[this.difficulty] : 1;
+    const strength = share(user, 'deals') * share(target, 'takes') * level;
     const amount = Math.max(1, Math.round(force * factor * spread * guard * ward * strength));
     target.isScorched ||= element === 'fire';
     this.#hurt(target, amount, {
