@@ -29,8 +29,20 @@ jobs:
       - run: npm run lint
       - run: npm run types
       - run: npm run content:check
-      - run: npm run docs:check
       - run: npm test
+
+  # Plays every whole game and fights every fight again, and compares the numbers with the docs.
+  docs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run docs:check
 
   faults:
     runs-on: ubuntu-24.04
@@ -94,7 +106,7 @@ jobs:
   # Puts the game online at https://<owner>.github.io/<repository>/.
   # docs/hosting.md says how to switch this on and off.
   publish:
-    needs: [rules, journeys]
+    needs: [rules, docs, journeys]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
