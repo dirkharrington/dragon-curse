@@ -4,7 +4,7 @@ import { FALLEN, type HeroCard } from '../presenters/party';
 import { shortened } from '../presenters/text';
 import { Gauge } from './gauge';
 import { Label } from './label';
-import type { Pointing } from './menuList';
+import { pickable, type Pointing } from './menuList';
 import { THEME } from './theme';
 
 const GAUGE_DROP = 10;
@@ -96,13 +96,6 @@ export class HeroRow extends Phaser.GameObjects.Container {
   /** Lets a mouse or a finger pick this hero. */
   listen(index: number, width: number, height: number, pointing: Pointing): this {
     const zone = new Phaser.GameObjects.Zone(this.scene, width / 2, height / 2 - 2, width, height);
-    zone.setInteractive({ useHandCursor: true });
-    zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => {
-      pointing.onPoint(index);
-    });
-    zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
-      pointing.onTap(index);
-    });
-    return this.add(zone);
+    return this.add(pickable(zone, index, pointing));
   }
 }

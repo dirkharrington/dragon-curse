@@ -4,6 +4,9 @@ const { LOADING, SLEEPING } = Phaser.Scenes;
 
 type Camera = Phaser.Cameras.Scene2D.Camera;
 
+/** Stands for a square without a tile. */
+const NONE = -1;
+
 /** What shows of a thing on the screen. Not every kind of thing has everything. */
 interface Shown {
   readonly type: string;
@@ -31,9 +34,18 @@ interface Shown {
  * picture until that is known again.
  */
 export class Changes {
-  /** Everything that made the last picture what it was, in the order in which it was looked at. */
-  readonly #seen: unknown[] = [];
-  #count = 0;
+  /**
+   * Everything that made the last picture what it was, in the order in which it was looked
+   * at. Numbers have a row of their own: anywhere else, the browser would have to make an
+   * object of every one of them, in every frame.
+   */
+  readonly #things: unknown[] = [];
+  #numbers = new Float64Array(1024);
+  /** How much of both rows is known, and how far this look has come. */
+  #knownThings = 0;
+  #knownNumbers = 0;
+  #thing = 0;
+  #number = 0;
   #isNew = false;
   /** Whether something that was known has changed, now and in the frame before. */
   #isMoving = false;
@@ -41,7 +53,8 @@ export class Changes {
 
   /** Whether a picture of these scenes would look different from the one at the last call. */
   look(scenes: readonly Phaser.Scene[]): boolean {
-    this.#count = 0;
+    this.#thing = 0;
+    this.#number = 0;
     this.#isNew = false;
     this.#wasMoving = this.#isMoving;
     this.#isMoving = false;
@@ -55,16 +68,17 @@ export class Changes {
         }
       }
     }
-    if (this.#count !== this.#seen.length) {
-      this.#seen.length = this.#count;
-      this.#isNew = true;
-    }
+    this.#isNew ||= this.#thing !== this.#knownThings || this.#number !== this.#knownNumbers;
+    this.#things.length = this.#thing;
+    this.#knownThings = this.#thing;
+    this.#knownNumbers = this.#number;
     return this.#isNew;
   }
 
   /** Makes the next picture count as a new one, whatever it shows. */
   forget(): void {
-    this.#seen.length = 0;
+    this.#knownThings = 0;
+    this.#knownNumbers = 0;
   }
 
   get #isEnough(): boolean {
@@ -73,35 +87,47 @@ export class Changes {
 
   /** Compares one thing with what was in its place last time. */
   #note(value: unknown): void {
-    if (this.#count === this.#seen.length) {
-      this.#seen.push(value);
+    if (this.#thing >= this.#knownThings || this.#things[this.#thing] !== value) {
+      this.#isMoving ||= this.#thing < this.#knownThings;
       this.#isNew = true;
-    } else if (this.#seen[this.#count] !== value) {
-      this.#seen[this.#count] = value;
-      this.#isNew = true;
-      this.#isMoving = true;
+      this.#things[this.#thing] = value;
     }
-    this.#count += 1;
+    this.#thing += 1;
+  }
+
+  /** The same for a number. */
+  #count(value: number): void {
+    if (this.#number >= this.#knownNumbers || this.#numbers[this.#number] !== value) {
+      this.#isMoving ||= this.#number < this.#knownNumbers;
+      this.#isNew = true;
+      if (this.#number === this.#numbers.length) {
+        const longer = new Float64Array(this.#number * 2);
+        longer.set(this.#numbers);
+        this.#numbers = longer;
+      }
+      this.#numbers[this.#number] = value;
+    }
+    this.#number += 1;
   }
 
   #lookThrough(camera: Camera, things: readonly Shown[]): void {
     this.#note(camera);
     this.#note(camera.visible);
-    this.#note(camera.alpha);
+    this.#count(camera.alpha);
     if (!camera.visible) {
       return;
     }
-    this.#note(camera.x);
-    this.#note(camera.y);
-    this.#note(camera.width);
-    this.#note(camera.height);
-    this.#note(camera.scrollX);
-    this.#note(camera.scrollY);
-    this.#note(camera.zoomX);
-    this.#note(camera.zoomY);
+    this.#count(camera.x);
+    this.#count(camera.y);
+    this.#count(camera.width);
+    this.#count(camera.height);
+    this.#count(camera.scrollX);
+    this.#count(camera.scrollY);
+    this.#count(camera.zoomX);
+    this.#count(camera.zoomY);
     // Phaser's types leave it out.
-    this.#note((camera as Camera & { readonly rotation: number }).rotation);
-    this.#note(camera.backgroundColor.color32);
+    this.#count((camera as Camera & { readonly rotation: number }).rotation);
+    this.#count(camera.backgroundColor.color32);
     // Once it has faded out, it stays dark until it fades in again.
     this.#note(camera.fadeEffect.isComplete && camera.fadeEffect.direction);
     this.#noteEffect(camera.fadeEffect);
@@ -130,23 +156,27 @@ export class Changes {
   }
 
   #lookAt(thing: Shown, camera: Camera): void {
-    this.#note(thing.x);
-    this.#note(thing.y);
-    this.#note(thing.scaleX);
-    this.#note(thing.scaleY);
-    this.#note(thing.rotation);
-    this.#note(thing.depth);
-    this.#note(thing.alpha);
+    this.#count(thing.x);
+    this.#count(thing.y);
+    if (thing.type === 'Zone') {
+      // Nothing of it is drawn. It only has to be where the mouse looks for it.
+      return;
+    }
+    this.#count(thing.scaleX);
+    this.#count(thing.scaleY);
+    this.#count(thing.rotation);
+    this.#count(thing.depth);
+    this.#count(thing.alpha);
     this.#note(thing.blendMode);
-    this.#note(thing.scrollFactorX);
-    this.#note(thing.scrollFactorY);
+    this.#count(thing.scrollFactorX);
+    this.#count(thing.scrollFactorY);
     this.#isNew ||= Boolean(thing.filters);
     switch (thing.type) {
       case 'Container':
         this.#lookAtAll((thing as unknown as { readonly list: readonly Shown[] }).list, camera);
         break;
       case 'Graphics':
-        (thing as unknown as Phaser.GameObjects.Graphics).commandBuffer.forEach(this.#note, this);
+        (thing as unknown as Phaser.GameObjects.Graphics).commandBuffer.forEach(this.#count, this);
         break;
       case 'Image':
         this.#lookAtImage(thing as unknown as Phaser.GameObjects.Image);
@@ -155,9 +185,8 @@ export class Changes {
         this.#lookAtText(thing as unknown as Phaser.GameObjects.BitmapText);
         break;
       case 'TilemapLayer':
+      case 'TilemapGPULayer':
         this.#lookAtGround(thing as unknown as Phaser.Tilemaps.TilemapLayer, camera);
-        break;
-      case 'Zone':
         break;
       default:
         // Nobody has said here what shows of it, so it is better to draw it than to miss something.
@@ -166,17 +195,17 @@ export class Changes {
   }
 
   #lookAtTint(thing: Phaser.GameObjects.Components.Tint): void {
-    this.#note(thing.tintMode);
-    this.#note(thing.tintTopLeft);
-    this.#note(thing.tintTopRight);
-    this.#note(thing.tintBottomLeft);
-    this.#note(thing.tintBottomRight);
+    this.#count(thing.tintMode);
+    this.#count(thing.tintTopLeft);
+    this.#count(thing.tintTopRight);
+    this.#count(thing.tintBottomLeft);
+    this.#count(thing.tintBottomRight);
   }
 
   #lookAtImage(image: Phaser.GameObjects.Image): void {
     this.#note(image.frame);
-    this.#note(image.originX);
-    this.#note(image.originY);
+    this.#count(image.originX);
+    this.#count(image.originY);
     this.#note(image.flipX);
     this.#note(image.flipY);
     this.#lookAtTint(image);
@@ -186,13 +215,13 @@ export class Changes {
   #lookAtText(text: Phaser.GameObjects.BitmapText): void {
     this.#note(text.text);
     this.#note(text.font);
-    this.#note(text.fontSize);
-    this.#note(text.letterSpacing);
-    this.#note(text.lineSpacing);
-    this.#note(text.maxWidth);
-    this.#note(text.align);
-    this.#note(text.originX);
-    this.#note(text.originY);
+    this.#count(text.fontSize);
+    this.#count(text.letterSpacing);
+    this.#count(text.lineSpacing);
+    this.#count(text.maxWidth);
+    this.#count(text.align);
+    this.#count(text.originX);
+    this.#count(text.originY);
     this.#lookAtTint(text);
   }
 
@@ -204,7 +233,7 @@ export class Changes {
       const row = data[y] as Phaser.Tilemaps.Tile[];
       const right = Math.min(row.length, Math.ceil((camera.scrollX + camera.width) / tileWidth));
       for (let x = Math.max(0, Math.floor(camera.scrollX / tileWidth)); x < right; x += 1) {
-        this.#note(row[x]?.index);
+        this.#count(row[x]?.index ?? NONE);
       }
     }
   }

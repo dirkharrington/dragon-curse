@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 
+import type { GameState } from '../../core/state/state';
 import { visibleProps } from '../../core/world/explore';
+import type { WorldMap } from '../../core/world/map';
 import {
   REST_MS,
   type BattleStart,
@@ -25,15 +27,28 @@ const PROMPT_LIFT = 10;
 interface Body {
   readonly sprite: Phaser.GameObjects.Image;
   readonly shadow: Phaser.GameObjects.Image;
+  /** What it looks like at the moment. */
+  look: Pick<Figure, 'sprite' | 'facing' | 'frame'> | null;
+  /** In which round it was last seen on the map. */
+  round: number;
 }
+
+/** What draws the ground: the graphics card, or the processor where there is none. */
+type Ground = Phaser.Tilemaps.TilemapLayer | Phaser.Tilemaps.TilemapGPULayer;
 
 /** The world: draws the map and everyone on it, and passes the controls on. */
 export class FieldScene extends Phaser.Scene {
   #model!: FieldModel;
-  #layer: Phaser.Tilemaps.TilemapLayer | null = null;
+  #ground: Ground | null = null;
+  /** The map that is drawn, and the point of the story at which its props are. */
+  #map: WorldMap | null = null;
+  #flags: GameState['flags'] | null = null;
   #animated: readonly AnimatedTile[] = [];
+  /** Which picture of the water is on the map, or null if nobody has looked yet. */
+  #moment: number | null = null;
   #props: Phaser.GameObjects.Image[] = [];
   #bodies = new Map<string, Body>();
+  #round = 0;
   #prompt!: Phaser.GameObjects.Image;
   #weather!: WeatherLayer;
 
@@ -47,7 +62,8 @@ export class FieldScene extends Phaser.Scene {
       throw new Error('The field needs a game to be started first');
     }
     this.#model = game.field;
-    this.#layer = null;
+    this.#ground = null;
+    this.#map = null;
     this.#props = [];
     this.#bodies = new Map();
     this.#prompt = this.add
@@ -169,7 +185,7 @@ export class FieldScene extends Phaser.Scene {
     }
   }
 
-  /** Goes on after another screen has lain over the map. */
+  /** Goes on after another screen has lain over the map. Most of the time, nothing has changed on it. */
   #comeBack(): void {
     this.scene.wake(SCENES.hud);
     this.services.actions.stopRepeating();
@@ -221,27 +237,37 @@ export class FieldScene extends Phaser.Scene {
     });
   }
 
+  /** Draws whatever is not on the screen yet: another map, or the same one at another point of the story. */
   #drawMap(): void {
-    const { map } = this.#model;
+    const { map, state } = this.#model;
+    if (map !== this.#map) {
+      this.#map = map;
+      this.#drawGround(map);
+      // Somebody with the same name may stand somewhere else here.
+      this.#bodies.forEach((body, id) => {
+        this.#removeBody(id, body);
+      });
+      this.#drawProps();
+    } else if (state.flags !== this.#flags) {
+      this.#drawProps();
+    }
+    this.services.playMusic(this.#model.music);
+  }
+
+  #drawGround(map: WorldMap): void {
     const { rows, animated } = planGround(map, this.services.art.sheet);
-    this.#layer?.tilemap.destroy();
+    this.#ground?.tilemap.destroy();
     const tilemap = this.make.tilemap({
       data: rows.map((row) => [...row]),
       tileWidth: TILE_SIZE,
       tileHeight: TILE_SIZE,
     });
     const tiles = tilemap.addTilesetImage('tiles') as Phaser.Tilemaps.Tileset;
-    this.#layer = tilemap.createLayer(0, tiles) as Phaser.Tilemaps.TilemapLayer;
-    this.#layer.setDepth(THEME.depth.ground);
+    const canUseCard = this.game.renderer.type === Phaser.WEBGL;
+    this.#ground = tilemap.createLayer(0, tiles, 0, 0, canUseCard);
+    this.#ground.setDepth(THEME.depth.ground);
     this.#animated = animated;
-
-    for (const { sprite, shadow } of this.#bodies.values()) {
-      sprite.destroy();
-      shadow.destroy();
-    }
-    this.#bodies.clear();
-    this.#drawProps();
-    this.services.playMusic(this.#model.music);
+    this.#moment = null;
   }
 
   #drawProps(): void {
@@ -249,6 +275,7 @@ export class FieldScene extends Phaser.Scene {
       image.destroy();
     });
     const { map, state } = this.#model;
+    this.#flags = state.flags;
     this.#props = visibleProps(map, state.flags).map((placed) => {
       const prop = this.services.content.props[placed.prop];
       const { width = 1, height = 1, flat = false } = prop ?? {};
@@ -262,26 +289,32 @@ export class FieldScene extends Phaser.Scene {
 
   #moveWater(time: number): void {
     const moment = Math.floor(time / THEME.time.water);
+    const ground = this.#ground as Ground;
+    if (moment === this.#moment || this.#animated.length === 0) {
+      return;
+    }
+    this.#moment = moment;
     for (const { x, y, tiles } of this.#animated) {
-      const tile = this.#layer?.getTileAt(x, y);
-      if (tile !== undefined && tile !== null) {
-        tile.index = tiles[moment % tiles.length] as number;
-      }
+      (ground.getTileAt(x, y) as Phaser.Tilemaps.Tile).index = tiles[moment % tiles.length] as number;
+    }
+    if (ground instanceof Phaser.Tilemaps.TilemapGPULayer) {
+      ground.generateLayerDataTexture();
     }
   }
 
   #syncBodies(time: number): void {
     const { hero, followers, actors, listener, scroll } = this.#model;
-    const present = new Set<string>();
-    for (const figure of [...actors, ...followers, hero]) {
-      present.add(figure.id);
-      this.#place(figure, followers.includes(figure) ? THEME.depth.follower : THEME.depth.person);
+    this.#round += 1;
+    for (const actor of actors) {
+      this.#place(actor, THEME.depth.person);
     }
-    for (const [id, { sprite, shadow }] of this.#bodies) {
-      if (!present.has(id)) {
-        sprite.destroy();
-        shadow.destroy();
-        this.#bodies.delete(id);
+    for (const follower of followers) {
+      this.#place(follower, THEME.depth.follower);
+    }
+    this.#place(hero, THEME.depth.person);
+    for (const [id, body] of this.#bodies) {
+      if (body.round !== this.#round) {
+        this.#removeBody(id, body);
       }
     }
 
@@ -297,24 +330,38 @@ export class FieldScene extends Phaser.Scene {
 
   #place(figure: Figure, depth: number): void {
     const body = this.#bodies.get(figure.id) ?? this.#addBody(figure.id);
+    const { sprite, facing, frame } = figure;
+    const { look } = body;
+    body.round = this.#round;
+    if (look?.sprite !== sprite || look.facing !== facing || look.frame !== frame) {
+      body.sprite.setFrame(`character/${sprite}/${facing}/${frame}`);
+      body.look = figure;
+    }
     const x = Math.round(figure.x) + TILE_SIZE / 2;
     const y = Math.round(figure.y) + TILE_SIZE;
-    body.sprite
-      .setFrame(`character/${figure.sprite}/${figure.facing}/${figure.frame}`)
-      .setPosition(x, y - FOOT_LIFT)
-      .setDepth(y + depth);
-    body.shadow
-      .setPosition(x, y - FOOT_LIFT)
-      .setDepth(y + THEME.depth.shadow)
-      .setVisible(figure.isAfloat !== true);
+    if (body.sprite.depth !== y + depth) {
+      // Phaser sorts everything on the map again after this.
+      body.sprite.setDepth(y + depth);
+      body.shadow.setDepth(y + THEME.depth.shadow);
+    }
+    body.sprite.setPosition(x, y - FOOT_LIFT);
+    body.shadow.setPosition(x, y - FOOT_LIFT).setVisible(figure.isAfloat !== true);
   }
 
   #addBody(id: string): Body {
-    const body = {
+    const body: Body = {
       shadow: this.add.image(0, 0, 'sprites', 'ui/shadow').setAlpha(THEME.alpha.shadow),
       sprite: this.add.image(0, 0, 'sprites', 'ui/shadow').setOrigin(0.5, 1),
+      look: null,
+      round: this.#round,
     };
     this.#bodies.set(id, body);
     return body;
+  }
+
+  #removeBody(id: string, { sprite, shadow }: Body): void {
+    sprite.destroy();
+    shadow.destroy();
+    this.#bodies.delete(id);
   }
 }

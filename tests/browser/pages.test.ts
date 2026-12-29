@@ -1,3 +1,4 @@
+import Phaser from 'phaser';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { newPiece } from '../../src/core/party/hero';
@@ -36,6 +37,62 @@ const openMenu = async (state: Partial<GameState> = {}): Promise<GameState> => {
 };
 
 const now = (): GameState => play.game.session.state;
+
+/** Everything on the page, however deep it lies in something else. */
+const parts = (): ReadonlySet<Phaser.GameObjects.GameObject> => {
+  const inside = (things: readonly Phaser.GameObjects.GameObject[]): readonly Phaser.GameObjects.GameObject[] =>
+    things.flatMap((thing) => [thing, ...inside(thing instanceof Phaser.GameObjects.Container ? thing.list : [])]);
+  return new Set(inside(play.phaser.scene.getScene(SCENES.page).children.list));
+};
+
+describe('the parts of a page', () => {
+  it('stay when the cursor moves, except for what is said about the line', async () => {
+    await openMenu();
+    await play.press('confirm');
+    await play.hears('Minor Potion');
+    const before = parts();
+    await play.press('down');
+    await play.hears('Potion: 1');
+    const after = parts();
+    const isNew = [...after].filter((part) => !before.has(part));
+    expect(after.size).toBeGreaterThan(40);
+    expect(isNew.length).toBeGreaterThan(0);
+    expect(isNew.length).toBeLessThan(6);
+    // Whatever is no longer needed is gone.
+    expect([...before].filter((part) => !after.has(part)).every(({ scene }) => scene === undefined)).toBe(true);
+  });
+
+  it('stay when somebody is picked, and show what has changed about them', async () => {
+    await openMenu();
+    await play.press('confirm');
+    await play.hears('Minor Potion');
+    const { size } = parts();
+    await play.press('confirm');
+    await play.hears('Rowan, 9 of');
+    const before = parts();
+    expect(before.size).toBe(size);
+    await play.press('confirm');
+    await play.hears('recovers 40 HP');
+    const texts = [...parts()].map((part) => (part instanceof Phaser.GameObjects.BitmapText ? part.text : ''));
+    expect(texts.some((text) => text.startsWith('HP 49/'))).toBe(true);
+  });
+
+  it('follow a mouse that moves on the line it has been on all along', async () => {
+    await openMenu();
+    const { canvas } = play.phaser;
+    const box = canvas.getBoundingClientRect();
+    const move = async (x: number): Promise<void> => {
+      const at = { clientX: box.left + (x * box.width) / 384, clientY: box.top + (45 * box.height) / 216, bubbles: true };
+      canvas.dispatchEvent(new MouseEvent('mousemove', at));
+      await play.frames(3);
+    };
+    await move(60);
+    await play.press('down');
+    expect(play.spoken.at(-1)).not.toContain('Use potions');
+    await move(62);
+    expect(play.spoken.at(-1)).toContain('Use potions');
+  });
+});
 
 describe('the menu', () => {
   it('uses a potion on a hero', async () => {

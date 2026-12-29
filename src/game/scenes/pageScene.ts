@@ -25,7 +25,7 @@ export interface PageClosing {
 export class PageScene extends Phaser.Scene {
   #opening!: PageOpening;
   #pages: Page[] = [];
-  #board: PageBoard | null = null;
+  #board!: PageBoard;
   #narrator = new PageNarrator();
   /** Whether the page waits for the box to copy from or to paste into. */
   #isWaiting = false;
@@ -39,7 +39,6 @@ export class PageScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.#board = null;
     this.#isWaiting = false;
     this.#narrator = new PageNarrator();
     this.#pages = [this.services.makePage(this.#opening.page)];
@@ -48,6 +47,18 @@ export class PageScene extends Phaser.Scene {
       .graphics()
       .fillStyle(THEME.window.shade, THEME.alpha.veil)
       .fillRect(0, 0, VIEW.width, VIEW.height);
+    this.#board = new PageBoard(this, this.services.art.widths, {
+      onPoint: (part, index) => {
+        if (this.#page.point(part, index)) {
+          this.services.playSound(this.#page.cursorSound);
+          this.#draw();
+        }
+      },
+      onTap: (part, index) => {
+        this.#handle(this.#page.tap(part, index));
+        this.#draw();
+      },
+    });
     this.#draw();
   }
 
@@ -76,19 +87,7 @@ export class PageScene extends Phaser.Scene {
       return;
     }
     const { view } = this.#page;
-    this.#board?.destroy();
-    this.#board = new PageBoard(this, view, this.services.art.widths, {
-      onPoint: (part, index) => {
-        if (this.#page.point(part, index)) {
-          this.services.playSound(this.#page.cursorSound);
-          this.#draw();
-        }
-      },
-      onTap: (part, index) => {
-        this.#handle(this.#page.tap(part, index));
-        this.#draw();
-      },
-    });
+    this.#board.show(view);
     const words = this.#narrator.tell(view);
     if (words !== null) {
       this.services.announce(words, this.#narrator.about);

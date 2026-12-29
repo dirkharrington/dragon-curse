@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
 import { VIEW } from '../../../src/game/presenters/view';
-import { flakesAt } from '../../../src/game/presenters/weather';
+import { moveFlakes, newFlakes, type Flake } from '../../../src/game/presenters/weather';
 
 const SPEED = { fall: 20, drift: 10 };
 const HERE = { x: 0, y: 0 };
+
+const flakesAt = (seconds: number, speed: typeof SPEED, scroll: typeof HERE): readonly Flake[] => {
+  const flakes = newFlakes();
+  moveFlakes(flakes, seconds, speed, scroll);
+  return flakes;
+};
 
 describe('what falls from the sky', () => {
   it('is always somewhere on the screen', () => {
@@ -34,6 +40,13 @@ describe('what falls from the sky', () => {
     before.forEach(({ x, y }, index) => {
       expect(after[index]).toMatchObject({ x: (x - 5 + VIEW.width) % VIEW.width, y });
     });
+  });
+
+  it('is where it would be if nobody had looked before', () => {
+    const flakes = newFlakes();
+    moveFlakes(flakes, 7, SPEED, { x: 80, y: 12 });
+    moveFlakes(flakes, 2, SPEED, HERE);
+    expect(flakes).toEqual(flakesAt(2, SPEED, HERE));
   });
 
   it('is spread over the whole screen', () => {

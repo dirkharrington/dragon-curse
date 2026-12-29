@@ -35,32 +35,95 @@ export interface BoardHandlers {
   readonly onTap: (part: PagePart | PageButton, index: number) => void;
 }
 
-/** Everything a page shows, drawn once. A page that has changed gets a new board. */
+/** The parts of a page, from back to front. The dialog is a question, or how many of something. */
+const PARTS = ['bar', 'list', 'side', 'detail', 'dialog'] as const;
+
+/** One of them: where it goes, and what it was built from. */
+interface Part {
+  readonly place: Phaser.GameObjects.Container;
+  content: string;
+}
+
+/**
+ * Everything a page shows. Only those parts are built again that have to show something
+ * else, so most of the page stays when the cursor moves.
+ */
 export class PageBoard extends Phaser.GameObjects.Container {
+  readonly #parts: Readonly<Record<(typeof PARTS)[number], Part>>;
+  #list: MenuList | null = null;
+  #heroes: readonly HeroRow[] = [];
+
   constructor(
     scene: Phaser.Scene,
-    view: PageView,
     private readonly widths: FontWidths,
     private readonly handlers: BoardHandlers,
   ) {
     super(scene, 0, 0);
     scene.add.existing(this);
-    const isPickingHero = view.side?.kind === 'party' && view.side.cursor !== null;
-    this.#addBar(view);
-    this.#addList(view, view.question === null && view.stepper === null && !isPickingHero);
-    this.#addSide(view.side);
-    this.#addDetail(view.detail);
-    if (view.question !== null) {
-      this.#addQuestion(view.question);
+    const part = (): Part => ({ place: new Phaser.GameObjects.Container(scene), content: '' });
+    this.#parts = { bar: part(), list: part(), side: part(), detail: part(), dialog: part() };
+    this.add(PARTS.map((name) => this.#parts[name].place));
+  }
+
+  /** Shows a page, or how it has changed. */
+  show(view: PageView): this {
+    const { title, tabs, tab, corner, list, empty, side, detail, question, stepper } = view;
+    this.#build('bar', [title, tabs, tab, corner], (place) => {
+      this.#addBar(place, view);
+    });
+
+    this.#build('list', [list?.items ?? empty, side === null], (place) => {
+      this.#addList(place, view);
+    });
+    const isPickingHero = side?.kind === 'party' && side.cursor !== null;
+    if (list !== null) {
+      this.#list?.follow(list).refresh(question === null && stepper === null && !isPickingHero);
     }
-    if (view.stepper !== null) {
-      this.#addStepper(view.stepper);
+
+    // The same number of heroes stays where it is, whatever happens to them.
+    this.#build('side', side?.kind === 'party' ? side.heroes.length : side, (place) => {
+      this.#addSide(place, side);
+    });
+    if (side?.kind === 'party') {
+      side.heroes.forEach((hero, index) => {
+        this.#heroes[index]?.show(hero, index === side.cursor ? 'cursor' : null);
+      });
+    }
+
+    this.#build('detail', detail, (place) => {
+      this.#addDetail(place, detail);
+    });
+
+    const { text, answers } = question ?? {};
+    this.#build('dialog', [text, answers?.items, answers?.index, stepper], (place) => {
+      if (question !== null) {
+        this.#addQuestion(place, question);
+      }
+      if (stepper !== null) {
+        this.#addStepper(place, stepper);
+      }
+    });
+    return this;
+  }
+
+  /** Builds a part, unless it shows the very same already. */
+  #build(
+    name: (typeof PARTS)[number],
+    content: unknown,
+    build: (place: Phaser.GameObjects.Container) => void,
+  ): void {
+    const part = this.#parts[name];
+    const next = JSON.stringify(content);
+    if (next !== part.content) {
+      part.content = next;
+      build(part.place.removeAll(true));
     }
   }
 
-  #window({ x, y, width, height }: Phaser.Types.Math.RectangleLike): Window {
+  #window(place: Phaser.GameObjects.Container, rect: Phaser.Types.Math.RectangleLike): Window {
+    const { x, y, width, height } = rect;
     const window = new Window(this.scene, x, y, { width, height });
-    this.add(window);
+    place.add(window);
     return window;
   }
 
@@ -81,6 +144,7 @@ export class PageBoard extends Phaser.GameObjects.Container {
 
   #pointingAt(part: PagePart): Pointing {
     return {
+      isEager: true,
       onPoint: (index) => {
         this.handlers.onPoint(part, index);
       },
@@ -90,8 +154,8 @@ export class PageBoard extends Phaser.GameObjects.Container {
     };
   }
 
-  #addBar({ title, tabs, tab, corner }: PageView): void {
-    const bar = this.#window(THEME.page.bar);
+  #addBar(place: Phaser.GameObjects.Container, { title, tabs, tab, corner }: PageView): void {
+    const bar = this.#window(place, THEME.page.bar);
     const back = new Phaser.GameObjects.Image(this.scene, padding, BAR_TEXT_Y + 1, 'sprites', 'ui/back');
     const name = new Label(this.scene, padding + THEME.space.cursor, BAR_TEXT_Y, title);
     bar.add([
@@ -120,14 +184,15 @@ export class PageBoard extends Phaser.GameObjects.Container {
     bar.add(new Label(this.scene, bar.width - padding, BAR_TEXT_Y, corner, 'quiet').setOrigin(1, 0));
   }
 
-  #addList({ list, empty, side }: PageView, isActive: boolean): void {
-    const { list: place, bar } = THEME.page;
+  #addList(place: Phaser.GameObjects.Container, { list, empty, side }: PageView): void {
+    const { list: room, bar } = THEME.page;
     // With nothing at the side, the list has all the room to itself.
-    const window = this.#window(side === null ? { ...place, width: bar.width } : place);
+    const window = this.#window(place, side === null ? { ...room, width: bar.width } : room);
+    this.#list = null;
     if (list === null) {
       window.add([...textBlock(this.scene, this.widths, empty, this.#inside(window), 'quiet')]);
     } else {
-      new MenuList(this.scene, window, list, this.#pointingAt('row')).refresh(isActive);
+      this.#list = new MenuList(this.scene, window, list, this.#pointingAt('row'));
     }
   }
 
@@ -135,18 +200,20 @@ export class PageBoard extends Phaser.GameObjects.Container {
     return { x: padding, y: padding, width: window.width - padding * 2 };
   }
 
-  #addSide(side: SideView | null): void {
+  #addSide(place: Phaser.GameObjects.Container, side: SideView | null): void {
+    this.#heroes = [];
     if (side === null) {
       return;
     }
-    const window = this.#window(THEME.page.side);
+    const window = this.#window(place, THEME.page.side);
     if (side.kind === 'party') {
       const heroHeight = heroSpacing(THEME.page, side.heroes.length);
       const layout = isCrowded(side.heroes.length) ? 'snug' : 'tall';
-      side.heroes.forEach((hero, index) => {
+      this.#heroes = side.heroes.map((_hero, index) => {
         const row = new HeroRow(this.scene, padding, padding + index * heroHeight, layout);
         row.listen(index, window.width - padding * 2, heroHeight, this.#pointingAt('hero'));
-        window.add(row.show(hero, index === side.cursor ? 'cursor' : null));
+        window.add(row);
+        return row;
       });
       return;
     }
@@ -219,17 +286,17 @@ export class PageBoard extends Phaser.GameObjects.Container {
     window.add([then, arrow.setOrigin(1, 0), now]);
   }
 
-  #addDetail(detail: string): void {
-    const window = this.#window(THEME.page.detail);
+  #addDetail(place: Phaser.GameObjects.Container, detail: string): void {
+    const window = this.#window(place, THEME.page.detail);
     window.add([...textBlock(this.scene, this.widths, detail, this.#inside(window))]);
   }
 
   /** A window in the middle of the screen, in front of the page. */
-  #dialog(width: number, height: number): Window {
+  #dialog(place: Phaser.GameObjects.Container, width: number, height: number): Window {
     const veil = new Phaser.GameObjects.Graphics(this.scene);
     veil.fillStyle(THEME.window.shade, THEME.alpha.dim).fillRect(0, 0, VIEW.width, VIEW.height);
-    this.add(veil);
-    return this.#window({
+    place.add(veil);
+    return this.#window(place, {
       x: Math.round((VIEW.width - width) / 2),
       y: Math.round((VIEW.height - height) / 2),
       width,
@@ -237,18 +304,18 @@ export class PageBoard extends Phaser.GameObjects.Container {
     });
   }
 
-  #addQuestion({ text, answers }: QuestionView): void {
+  #addQuestion(place: Phaser.GameObjects.Container, { text, answers }: QuestionView): void {
     const width = THEME.menuWidth.question;
     const top = wrap(text, this.widths, width - padding * 2).length * lineHeight + gap;
     const { height } = menuSize(answers.items, this.widths);
-    const window = this.#dialog(width, height + top);
+    const window = this.#dialog(place, width, height + top);
     window.add([...textBlock(this.scene, this.widths, text, this.#inside(window))]);
     new MenuList(this.scene, window, answers, this.#pointingAt('answer'), top);
   }
 
-  #addStepper({ label, count, most, total }: StepperView): void {
+  #addStepper(place: Phaser.GameObjects.Container, { label, count, most, total }: StepperView): void {
     const width = THEME.menuWidth.question;
-    const window = this.#dialog(width, lineHeight * 4 + gap * 2 + padding * 2 - 3);
+    const window = this.#dialog(place, width, lineHeight * 4 + gap * 2 + padding * 2 - 3);
     const middle = width / 2;
     const countY = padding + lineHeight + gap;
     const number = new Label(this.scene, middle, countY, String(count), 'accent').setOrigin(0.5, 0);

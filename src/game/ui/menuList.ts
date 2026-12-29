@@ -17,6 +17,27 @@ export interface Pointing {
   readonly onPoint: (index: number) => void;
   /** A line was clicked or tapped. */
   readonly onTap: (index: number) => void;
+  /** Whether it counts as well when the pointer moves on the line it has been on all along. */
+  readonly isEager?: boolean;
+}
+
+/** Lets a mouse or a finger pick something by its place in a row of things. */
+export function pickable(
+  zone: Phaser.GameObjects.Zone,
+  index: number,
+  { onPoint, onTap, isEager = false }: Pointing,
+): Phaser.GameObjects.Zone {
+  const point = (): void => {
+    onPoint(index);
+  };
+  zone.setInteractive({ useHandCursor: true });
+  zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, point);
+  if (isEager) {
+    zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_MOVE, point);
+  }
+  return zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+    onTap(index);
+  });
 }
 
 /** The size of the window that a menu needs. */
@@ -56,7 +77,7 @@ interface End {
  * tap on either end shows more of it.
  */
 export class MenuList extends Phaser.GameObjects.Container {
-  readonly #model: MenuModel;
+  #model: MenuModel;
   readonly #fits: number;
   readonly #cursor: Phaser.GameObjects.Image;
   readonly #ends: readonly [up: End, down: End];
@@ -79,14 +100,7 @@ export class MenuList extends Phaser.GameObjects.Container {
       const label = new Label(scene, THEME.space.cursor, 0, item.label);
       const value = new Label(scene, width, 0, item.value ?? '').setOrigin(1, 0);
       const zone = new Phaser.GameObjects.Zone(scene, width / 2, 0, width, ROW_HEIGHT);
-      zone.setInteractive({ useHandCursor: true });
-      zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => {
-        pointing.onPoint(index);
-      });
-      zone.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
-        pointing.onTap(index);
-      });
-      this.add([label, value, zone]);
+      this.add([label, value, pickable(zone, index, pointing)]);
       return { label, value, zone };
     });
     this.#cursor = new Phaser.GameObjects.Image(scene, 0, 0, 'sprites', 'ui/cursor').setOrigin(0, 0);
@@ -104,15 +118,21 @@ export class MenuList extends Phaser.GameObjects.Container {
     const arrowBottom = bottom + 2;
     // One line stays in sight, so that nobody loses their place.
     const page = this.#fits - 1;
-    const up = end(-4, -3 - EDGE / 2, () => Math.max(0, model.follow(this.#fits) - page));
+    const up = end(-4, -3 - EDGE / 2, () => Math.max(0, this.#model.follow(this.#fits) - page));
     const down = end(arrowBottom, bottom + EDGE / 2, () =>
-      Math.min(model.items.length - 1, model.follow(this.#fits) + page * 2),
+      Math.min(model.items.length - 1, this.#model.follow(this.#fits) + page * 2),
     );
     up.arrow.setFlipY(true);
     this.#ends = [up, down];
     this.add([this.#cursor, up.arrow, up.zone, down.arrow, down.zone]);
     window.add(this);
     this.refresh();
+  }
+
+  /** Goes on with another list of the very same lines, such as when a page has worked them out anew. */
+  follow(model: MenuModel): this {
+    this.#model = model;
+    return this;
   }
 
   /** Shows where the cursor is. It hides while something else has to be picked first. */
