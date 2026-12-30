@@ -102,7 +102,7 @@ export function messageOf(
     case 'joined':
       return { speaker: null, text: `${lookup(heroes, event.heroId, 'hero').name} joins you!` };
     case 'xpGained':
-      return { speaker: null, text: `You gain ${event.xp} XP.` };
+      return { speaker: null, text: `You get ${event.xp} XP.` };
     case 'levelGained': {
       const { name } = lookup(heroes, (party[event.index] as Hero).id, 'hero');
       return { speaker: null, text: levelLines(content, name, event.gain).join(' ') };

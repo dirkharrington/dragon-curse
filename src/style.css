@@ -338,6 +338,9 @@ body:not(.is-ready) #pad {
 
 .box .form {
   flex: 0 1 auto;
+  /* Leaves room for the frame around the field that somebody writes in. */
+  margin: 0 -4px;
+  padding: 0 4px;
   overflow-y: auto;
 }
 
@@ -373,9 +376,10 @@ body:not(.is-ready) #pad {
   overflow-wrap: anywhere;
 }
 
-/* Says nothing most of the time, and takes no room then. */
+/* Says nothing most of the time, and takes no room then. A screen reader only reads out what
+   changes in it if it is never taken out of the page. */
 .box p:empty {
-  display: none;
+  margin: 0;
 }
 
 .box .buttons {
@@ -402,4 +406,20 @@ body:not(.is-ready) #pad {
   display: grid;
   align-items: center;
   text-decoration: none;
+}
+
+/* A small phone has no room to spare around the words. */
+@media (max-width: 400px), (max-height: 400px) {
+  .box {
+    padding: 12px 16px;
+  }
+
+  .box h2 {
+    font-size: 1.1em;
+  }
+
+  .box button,
+  .box a {
+    padding: 0 12px;
+  }
 }

@@ -30,19 +30,19 @@ export const REPORT_SERVICE: string | null = null;
 export const REPORT_WORDS = {
   title: 'Report a problem',
   notice: 'Everybody can read reports on GitHub, so leave out anything private.',
-  account: 'You send it there yourself, with an account of your own.',
+  account: 'You send yours there yourself, with an account of your own.',
   happened: 'What happened?',
   expected: 'What should have happened?',
   along: 'This goes along:',
   send: 'Send',
-  sending: 'Sending …',
+  sending: 'Sending',
   form: 'Go on to GitHub',
   copy: 'Copy the saved game',
   close: 'Close',
-  empty: 'Say what happened first.',
-  byHand: 'The saved game does not fit into the next page by itself. Copy it here, and paste it into the last field there.',
-  copied: 'Copied. Paste it into the last field of the next page.',
-  notCopied: 'This browser did not allow it. Choose Export under Save instead, and copy the text there.',
+  empty: 'First say what happened.',
+  byHand: 'Copy the saved game with the button below, and paste it into the last field on GitHub.',
+  copied: 'Copied. Paste it into the last field on GitHub.',
+  notCopied: 'This browser did not allow it. Go on with your game, choose Export under Save, and copy the text there.',
   failed: {
     offline: 'There is no connection. Your words stay here, so you can send them later.',
     busy: 'Too many reports came in at once. Try again later, or go on to GitHub with an account of your own.',
@@ -55,8 +55,8 @@ export const REPORT_WORDS = {
 
 /** What the player is told about the saved game that can go along. */
 export const SAVE_LABELS = {
-  now: 'Add my game as it is now. It shows others exactly what I see, and says nothing about me.',
-  newest: 'Add my newest saved game. It shows others exactly what I see, and says nothing about me.',
+  now: 'Add your game as it is now. It shows others exactly what you see, and says nothing about you.',
+  newest: 'Add your newest saved game. It shows others exactly what you see, and says nothing about you.',
 } as const;
 
 /** What the game knows about a visit. */

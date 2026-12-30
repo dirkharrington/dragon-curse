@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { Player } from './player';
@@ -94,7 +96,8 @@ test('held sideways, large text leaves the buttons of the text field in sight', 
   }
 });
 
-test('a box stays open when the finger that opened it is lifted', async ({ page, context }) => {
+test('a box stays open when the finger that opened it is lifted', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium can hold a finger down in a test');
   // Here the box has its button for closing right where the one for OK was.
   await page.setViewportSize({ width: 360, height: 640 });
   await Player.store(page, 'settings', '{"textSpeed":"instant"}');
@@ -145,7 +148,7 @@ test('a report can be written with a thumb, and its buttons stay in sight', asyn
     await expect(box.getByRole('checkbox')).toBeHidden();
     // Even with the least room, there is some left to write in while the box has something to say.
     await box.getByRole('link').tap();
-    await expect(box.getByRole('status')).toHaveText('Say what happened first.');
+    await expect(box.getByRole('status')).toHaveText('First say what happened.');
     const field = await boxOf(box.getByLabel('What happened?'));
     const form = await boxOf(box.locator('.form'));
     expect(Math.min(field.y + field.height, form.y + form.height) - Math.max(field.y, form.y)).toBeGreaterThan(50);
@@ -158,6 +161,34 @@ test('a report can be written with a thumb, and its buttons stay in sight', asyn
     const [next] = await Promise.all([context.waitForEvent('page'), box.getByRole('link').tap()]);
     expect(new URL(next.url()).searchParams.get('expected')).toBe('Light.');
     await next.close();
+  }
+});
+
+test('with a saved game to copy, there is still room for a report', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate((save) => {
+    localStorage.setItem('dragon-curse/settings', JSON.stringify({ textSpeed: 'instant', largeText: 'on' }));
+    localStorage.setItem('dragon-curse/autosave', save);
+  }, readFileSync('tests/saves/chapter-2-story.json', 'utf8'));
+  for (const [width, height] of [[360, 640], [320, 568], [740, 320]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/?seed=7');
+    const spoken = page.locator('#spoken');
+    await expect(spoken).toHaveText('Continue');
+    await page.getByRole('button', { name: 'Up' }).tap();
+    await page.getByRole('button', { name: 'OK' }).tap();
+    await page.getByRole('button', { name: 'Up' }).tap();
+    await page.getByRole('button', { name: 'Up' }).tap();
+    await expect(spoken).toContainText('Report a problem');
+    await page.getByRole('button', { name: 'OK' }).tap();
+    const box = page.getByRole('dialog');
+    await box.getByRole('checkbox').tap();
+    await expect(box.getByText('paste it into the last field')).toBeInViewport();
+    for (const name of ['Copy the saved game', 'Close']) {
+      await expect(box.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+    }
+    await expect(box.getByRole('link')).toBeInViewport({ ratio: 1 });
+    expect((await boxOf(box.locator('.form'))).height).toBeGreaterThan(90);
   }
 });
 

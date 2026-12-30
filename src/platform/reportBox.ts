@@ -56,7 +56,7 @@ export class ReportBox {
   readonly #tick: HTMLInputElement;
   readonly #tickLine: HTMLElement;
   readonly #tickWords: HTMLElement;
-  readonly #thanks: HTMLElement;
+  readonly #hint: HTMLElement;
   readonly #status: HTMLElement;
   readonly #link: HTMLAnchorElement;
   readonly #copy: HTMLButtonElement;
@@ -87,9 +87,10 @@ export class ReportBox {
     this.#tick.type = 'checkbox';
     this.#tickWords = make(page, 'span');
     this.#tickLine.append(this.#tick, this.#tickWords);
+    this.#hint = make(page, 'p');
+    this.#hint.setAttribute('aria-live', 'polite');
     this.#facts = make(page, 'ul');
-    this.#form.append(this.#tickLine, make(page, 'p', words.along), this.#facts);
-    this.#thanks = make(page, 'p');
+    this.#form.append(this.#tickLine, this.#hint, make(page, 'p', words.along), this.#facts);
     this.#status = make(page, 'p');
     this.#status.setAttribute('role', 'status');
 
@@ -117,10 +118,13 @@ export class ReportBox {
     buttons.className = 'buttons';
     buttons.append(this.#copy, this.#link, this.#send, close);
 
-    this.#box.dialog.append(this.#form, this.#thanks, this.#status, buttons);
-    this.#form.addEventListener('input', () => {
+    this.#box.dialog.append(this.#form, this.#status, buttons);
+    this.#form.addEventListener('input', ({ target }) => {
       this.#status.textContent = '';
       this.#draw();
+      if (target === this.#tick) {
+        this.#hint.scrollIntoView({ block: 'nearest' });
+      }
     });
   }
 
@@ -172,26 +176,27 @@ export class ReportBox {
     }
     this.#status.textContent = this.words.empty;
     this.#happened.focus();
-    // The words above take room from the fields, and a cursor that is there already moves nothing.
-    this.#happened.scrollIntoView({ block: 'nearest' });
+    this.#makeRoom();
     return false;
+  }
+
+  /** What the box says takes room from the fields. This brings the first one back into sight. */
+  #makeRoom(): void {
+    this.#happened.scrollIntoView({ block: 'nearest' });
   }
 
   #draw(): void {
     const { words, ways } = this;
     const isSent = this.#address !== null;
-    const needsForm = ways.send === null || this.#hasFailed;
+    const needsForm = !this.#isSending && (ways.send === null || this.#hasFailed);
     const hasSave = needsForm && !isSent && this.#tick.checked;
     this.#box.title.textContent = isSent ? words.thanksTitle : words.title;
-    this.#thanks.textContent = isSent ? words.thanks : '';
     this.#form.hidden = isSent;
     this.#link.textContent = isSent ? words.see : words.form;
     this.#link.href = this.#address ?? ways.form(this.#report);
     this.#link.hidden = !needsForm && !isSent;
     this.#copy.hidden = !hasSave;
-    if (hasSave && this.#status.textContent === '') {
-      this.#status.textContent = words.byHand;
-    }
+    this.#hint.textContent = hasSave ? words.byHand : '';
     this.#send.hidden = ways.send === null || isSent;
     this.#send.textContent = this.#isSending ? words.sending : words.send;
   }
@@ -207,6 +212,7 @@ export class ReportBox {
     this.#isSending = false;
     if (sent.isSent) {
       this.#address = sent.address;
+      this.#status.textContent = this.words.thanks;
     } else {
       this.#status.textContent = this.words.failed[sent.why];
       // Without a connection, GitHub cannot be reached either.
@@ -215,6 +221,8 @@ export class ReportBox {
     this.#draw();
     if (sent.isSent) {
       this.#link.focus();
+    } else {
+      this.#makeRoom();
     }
   }
 

@@ -30,7 +30,7 @@ export const ENEMIES: readonly Enemy[] = [
       rounds: [
         {
           due: 'attack',
-          says: '"Go on, hit it. You\'re quicker than a sack, so you go first."',
+          says: '"Go on, hit it," says Brannoc. "You\'re quicker than a sack, so you go first."',
           how: 'Choose Attack. Then say who it is meant for.',
           skillId: 'creak-back',
         },
@@ -65,7 +65,7 @@ export const ENEMIES: readonly Enemy[] = [
       rounds: [
         {
           due: 'attack',
-          says: '"Same as before. Only watch its left hand."',
+          says: '"Same as before," says Brannoc. "Only watch its left hand."',
           how: 'Choose Attack, while the lid is still down.',
           skillId: 'lift-lid',
         },

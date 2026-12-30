@@ -74,6 +74,14 @@ describe('doing the same again', () => {
     });
     expect(again(state, [ATTACK_FIRST, GUARD_UP], high(0))[0]).toEqual(cast('attack', 1));
     expect(again(state, [ATTACK_FIRST, GUARD_UP], high(0, 1))[0]).toBeNull();
+    // The same for a blow at all of them at once.
+    const { skills } = content;
+    const sweep = { ...skills['sparks'], effects: skills['attack']?.effects } as never;
+    const own = makeContent({ skills: { ...skills, sparks: sweep } });
+    const swept = (changes: Partial<Battle>): Order | null | undefined =>
+      sameAgain(own, state, { ...(state.battle as Battle), ...changes }, [cast('sparks')])[0];
+    expect(swept(high(0))).toEqual(cast('sparks'));
+    expect(swept(high(0, 1))).toBeNull();
   });
 
   /** What Rowan is told if the last order was this one, at this health. */
@@ -82,6 +90,12 @@ describe('doing the same again', () => {
     const state = battleWith(over, ['Rat'], { party, bag });
     return sameAgain(over, state, { ...(state.battle as Battle), ...changes }, [order])[0] ?? null;
   };
+
+  it('looks after nobody else with what is only for oneself', () => {
+    const [well, hurt] = [{ ...rowan, hp: 999 }, { ...rowan, hp: 3 }];
+    expect(tell(cast('breather'), [hurt, wren])).toEqual(cast('breather'));
+    expect(tell(cast('breather'), [well, { ...wren, hp: 3 }])).toBeNull();
+  });
 
   it('wastes nothing', () => {
     const { items } = content;

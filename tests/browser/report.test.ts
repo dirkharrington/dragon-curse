@@ -23,6 +23,8 @@ const dialog = (): HTMLDialogElement => parent.querySelector('dialog') as HTMLDi
 const fields = (): HTMLTextAreaElement[] => Array.from(parent.querySelectorAll('textarea'));
 const tick = (): HTMLInputElement => parent.querySelector('input') as HTMLInputElement;
 const status = (): string => parent.querySelector('[role=status]')?.textContent ?? '';
+/** What stands below the tick about copying the saved game. */
+const hint = (): string => parent.querySelector('[aria-live=polite]')?.textContent ?? '';
 const link = (): HTMLAnchorElement => parent.querySelector('a') as HTMLAnchorElement;
 
 /** What can be pressed at the moment, by the words on it. */
@@ -78,9 +80,9 @@ describe('a report through the service', () => {
     await userEvent.keyboard(' ');
     expect(tick().checked).toBe(true);
     press('Send');
-    expect(offered()).toEqual(['Sending …', 'Close']);
+    expect(offered()).toEqual(['Sending', 'Close']);
     // Somebody who presses twice does not send it twice.
-    press('Sending …');
+    press('Sending');
     expect(send.mock.calls).toEqual([
       [{ happened: 'It is dark.', expected: 'Light.', facts: FACTS, save: SAVE.text }],
     ]);
@@ -89,6 +91,8 @@ describe('a report through the service', () => {
       expect(offered()).toEqual(['See it on GitHub', 'Close']);
     });
     expect(dialog().querySelector('h2')?.textContent).toBe('Thank you');
+    // Whoever cannot see the box hears it as well.
+    expect(status()).toBe(REPORT_WORDS.thanks);
     expect([link().href, link().target, link().rel]).toEqual([`${ISSUES}12`, '_blank', 'noopener']);
     expect(document.activeElement).toBe(link());
     expect(fields()[0]?.checkVisibility()).toBe(false);
@@ -159,8 +163,16 @@ describe('a report through the service', () => {
     await vi.waitFor(() => {
       expect(status()).toBe(failed[why]);
     });
+    expect(hint()).toBe(REPORT_WORDS.byHand);
     expect(offered()).toEqual(['Copy the saved game', 'Go on to GitHub', 'Send', 'Close']);
     expect(new URL(link().href).searchParams.get('happened')).toBe('It is dark.');
+    // Nobody should send it twice, on two ways, while it is on its way again.
+    press('Send');
+    expect(offered()).toEqual(['Sending', 'Close']);
+    expect([status(), hint()]).toEqual(['', '']);
+    await vi.waitFor(() => {
+      expect(offered()).toContain('Go on to GitHub');
+    });
     press('Close');
   });
 });
@@ -185,7 +197,7 @@ describe('a report without a service', () => {
     void make({ clipboard: () => ({ writeText }) }).open(FACTS, SAVE);
     expect(tick().closest('label')?.textContent).toBe(SAVE.label);
     tick().click();
-    expect(status()).toBe(REPORT_WORDS.byHand);
+    expect(hint()).toBe(REPORT_WORDS.byHand);
     expect(offered()).toEqual(['Copy the saved game', 'Go on to GitHub', 'Close']);
     press('Copy the saved game');
     await vi.waitFor(() => {
@@ -193,7 +205,7 @@ describe('a report without a service', () => {
     });
     expect(writeText).toHaveBeenCalledWith(SAVE.text);
     tick().click();
-    expect(status()).toBe('');
+    expect([status(), hint()]).toEqual(['', '']);
     expect(offered()).toEqual(['Go on to GitHub', 'Close']);
     press('Close');
   });

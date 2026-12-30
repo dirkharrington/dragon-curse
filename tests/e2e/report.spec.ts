@@ -27,7 +27,7 @@ test("a problem is told in the game, and GitHub's form has everything in it", as
   await typed(page, 'ArrowLeft', 'ArrowLeft');
   await expect(happened).toHaveValue('The goose swam away.');
   await box.getByRole('checkbox').check();
-  await expect(box.getByRole('status')).toContainText('Copy it here');
+  await expect(box.getByText('paste it into the last field')).toBeVisible();
   await expect(box.getByRole('button', { name: 'Copy the saved game' })).toBeVisible();
 
   const [form] = await Promise.all([context.waitForEvent('page'), box.getByRole('link').click()]);

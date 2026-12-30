@@ -145,7 +145,7 @@ describe('what the field shows of it', () => {
       new DialogueModel({}, 1000),
     );
     model.update(16, STILL, SETTINGS);
-    expect(model.dialogue.pageText).toBe('You gain 8 XP.');
+    expect(model.dialogue.pageText).toBe('You get 8 XP.');
     const signals = model.update(16, { ...STILL, confirm: true }, SETTINGS);
     expect(signals).toContainEqual({ type: 'sound', soundId: 'level-up' });
     expect(model.dialogue.pageText).toBe(
