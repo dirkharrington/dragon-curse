@@ -1,4 +1,4 @@
-import content from 'virtual:content';
+import loadContent from 'virtual:content';
 import { expect, vi } from 'vitest';
 
 import { writeSave } from '../../src/core/save/save';
@@ -14,6 +14,8 @@ import { Controls } from '../../src/platform/input/controls';
 import type { TouchButtons } from '../../src/platform/input/touchPad';
 import { Store } from '../../src/platform/store';
 import { PixelGuard } from './guard';
+
+const content = await loadContent();
 
 const WAIT = { timeout: 5000, interval: 16 };
 const QUIET = { textSpeed: 'instant', music: 0, sound: 0 };
@@ -96,7 +98,7 @@ export class Play {
     this.services = await new Promise<Services>((resolve, reject) => {
       this.phaser = startGame({
         parent: this.#parent,
-        content,
+        loadContent,
         assets,
         actions: this.#actions,
         controls: this.controls,

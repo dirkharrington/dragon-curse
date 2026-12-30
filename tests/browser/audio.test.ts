@@ -1,10 +1,12 @@
-import content from 'virtual:content';
+import loadContent from 'virtual:content';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { Song } from '../../src/core/music/song';
 import { Speakers } from '../../src/platform/audio/speakers';
 import { Synth } from '../../src/platform/audio/synth';
 import { loudnessOf, RATE, strikeOf } from '../helpers/loudness';
+
+const content = await loadContent();
 
 /** How much of every song is listened to, in seconds. */
 const LISTEN = 20;

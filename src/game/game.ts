@@ -20,27 +20,27 @@ import { Pictures } from './ui/pictures';
 /** What the game needs from the page it runs on. */
 export interface Host extends Outside {
   readonly parent: HTMLElement;
-  readonly content: GameContent;
+  readonly loadContent: () => Promise<GameContent>;
   /** Where the pictures are, ending in a slash. */
   readonly assets: string;
   /** Moves on in a large text that does not fit into its place, or back. */
   readonly turnText: (way: 1 | -1) => void;
   /** Tells the host that the title screen is about to open. */
   readonly onReady?: (services: Services) => void;
-  /** Tells the host that a picture did not arrive, so that there is no game. */
+  /** Tells the host that a file did not arrive, so that there is no game. */
   readonly onBroken: () => void;
 }
 
 /** Starts the game inside an element of the page. */
 export function startGame(host: Host): FrugalGame {
-  const { parent, content, actions, controls, speakers } = host;
+  const { parent, actions, controls, speakers } = host;
   const gamepads = new Gamepads(actions, controls);
   const zoom = (): number =>
     fitZoom({ width: parent.clientWidth, height: parent.clientHeight }, window.devicePixelRatio);
   let services: Services | null = null;
 
   const open = (): Pictures => new Pictures(game);
-  const boot = new BootScene(host.assets, open, (art) => {
+  const boot = new BootScene(host.assets, open, host.loadContent, (art, content) => {
     services = new Services(content, art, host);
     // Later screens lie over earlier ones.
     game.scene.add(SCENES.title, new TitleScene(services));

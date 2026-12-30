@@ -50,7 +50,12 @@ test('when nothing arrives any more, the page offers to try again', async ({ pag
   await expect(page.locator('#spoken')).toHaveText('New Game');
 });
 
-for (const file of ['assets/sprites.png', 'assets/backdrops.bin', 'assets/tiles.json', 'assets/font.xml', 'assets/index-*.js', 'assets/index-*.css']) {
+const FILES = [
+  ...['sprites.png', 'backdrops.bin', 'tiles.json', 'font.xml', 'index-*.js', 'index-*.css'],
+  ...['maps-*.json', 'story-*.json', 'music-*.json'],
+];
+
+for (const file of FILES.map((name) => `assets/${name}`)) {
   test(`without ${file} the page says what to do, and trying again helps`, async ({ page }) => {
     const address = `**/${file}`;
     await page.route(address, (route) => route.abort());

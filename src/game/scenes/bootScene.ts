@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 
+import type { GameContent } from '../../content/types';
 import type { DotSheet } from '../presenters/chart';
 import type { FontWidths } from '../presenters/text';
 import type { TileSheet } from '../presenters/tiles';
@@ -13,18 +14,24 @@ const IMAGES = ['tiles', 'sprites', 'title', 'title-free'] as const;
 const BACKDROPS = 'backdrops';
 const TEXTS = { frames: 'sprites', places: BACKDROPS, sheet: 'tiles', widths: 'font-widths', dots: 'dots' } as const;
 
-/** Loads the pictures. The other screens are made once it is done. */
+/** Loads the pictures and the story. The other screens are made once both are there. */
 export class BootScene extends Phaser.Scene {
+  #content!: Promise<GameContent>;
+
   constructor(
     private readonly folder: string,
     private readonly openPictures: () => Pictures,
-    private readonly onLoaded: (art: ArtInfo) => void,
+    private readonly loadContent: () => Promise<GameContent>,
+    private readonly onLoaded: (art: ArtInfo, content: GameContent) => void,
     private readonly onBroken: () => void,
   ) {
     super(SCENES.boot);
   }
 
   preload(): void {
+    this.#content = this.loadContent();
+    // Should it fail, that is told below, where somebody waits for it.
+    this.#content.catch(() => undefined);
     this.load.setPath(this.folder);
     for (const name of IMAGES) {
       this.load.binary(name, `${name}.png`);
@@ -37,7 +44,9 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.#unpack().then(this.onLoaded, this.onBroken);
+    Promise.all([this.#unpack(), this.#content]).then(([art, content]) => {
+      this.onLoaded(art, content);
+    }, this.onBroken);
   }
 
   /** Gets everything ready. Fails unless everything arrived, and in one piece. */

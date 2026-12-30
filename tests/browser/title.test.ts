@@ -1,4 +1,4 @@
-import content from 'virtual:content';
+import loadContent from 'virtual:content';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SAVE_LABELS, type Reporter } from '../../src/game/presenters/report';
@@ -6,6 +6,8 @@ import { fromTransfer } from '../../src/game/presenters/saves';
 import { SCENES } from '../../src/game/scenes/keys';
 import { assign, readControls, USUAL, writeControls } from '../../src/platform/input/keys';
 import { Play } from './play';
+
+const content = await loadContent();
 
 let play: Play;
 

@@ -1,4 +1,4 @@
-import content from 'virtual:content';
+import loadContent from 'virtual:content';
 
 import { version } from '../package.json';
 import { startGame } from './game/game';
@@ -58,7 +58,7 @@ const dates = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 's
 
 startGame({
   parent: element('game'),
-  content,
+  loadContent,
   assets: 'assets/',
   actions,
   controls,
@@ -101,6 +101,6 @@ startGame({
   },
   // The page itself listens for errors until the game is ready, and says what to do.
   onBroken: () => {
-    window.reportError(new Error('Some of the pictures did not arrive'));
+    window.reportError(new Error('Some of the pictures or a part of the story did not arrive'));
   },
 });
