@@ -28,6 +28,7 @@ import { LoadPage, SavePage } from './presenters/pages/slots';
 import { SpellPage } from './presenters/pages/spell';
 import { TouchPage, type Moved } from './presenters/pages/touch';
 import { TravelPage } from './presenters/pages/travel';
+import { mapPictures } from './presenters/pictures';
 import { reportFacts, SAVE_LABELS, type Reporter } from './presenters/report';
 import { AUTOSAVE, SaveSlots, toTransfer } from './presenters/saves';
 import { Session } from './presenters/session';
@@ -318,7 +319,10 @@ export class Services {
 
   #play(session: Session, events: readonly GameEvent[]): void {
     const dialogue = new DialogueModel(this.art.widths, DIALOGUE_LINE_WIDTH);
-    this.game = { session, field: new FieldModel(session, events, dialogue) };
+    const field = new FieldModel(session, events, dialogue);
+    this.game = { session, field };
+    // By the time the title has faded out, what stands around the hero is ready.
+    this.art.pictures.prepare(mapPictures(field.map));
   }
 
   #applySettings(): void {

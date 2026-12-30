@@ -51,7 +51,7 @@ test('when nothing arrives any more, the page offers to try again', async ({ pag
 });
 
 const FILES = [
-  ...['sprites.png', 'backdrops.bin', 'tiles.json', 'font.xml', 'index-*.js', 'index-*.css'],
+  ...['sprites.png', 'others.bin', 'pictures.json', 'tiles.json', 'font.xml', 'index-*.js', 'index-*.css'],
   ...['maps-*.json', 'story-*.json', 'music-*.json'],
 ];
 

@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { CHAPTERS } from '../../src/content/chapters';
@@ -19,7 +19,7 @@ import { TERRAINS } from '../../src/content/terrains';
 import type { GameContent } from '../../src/content/types';
 import { TRAVEL } from '../../src/content/travel';
 import { ZONES } from '../../src/content/zones';
-import { parseMap, type Legend } from './maps';
+import { readFolder, readMaps } from './readMaps';
 import { parseScripts } from './scripts';
 import { parseSongs } from './songs';
 
@@ -38,19 +38,6 @@ export const indexById = <T extends { readonly id: string }>(entries: readonly T
   return table;
 };
 
-const LEGEND: Legend = {
-  terrains: Object.fromEntries(TERRAINS.map(({ letter, id }) => [letter, id])),
-  props: Object.fromEntries(
-    PROPS.flatMap(({ letter, id }) => (letter === undefined ? [] : [[letter, id]])),
-  ),
-};
-
-const readFolder = (folder: string): readonly { file: string; text: string }[] =>
-  readdirSync(folder)
-    .filter((name) => name.endsWith('.yaml'))
-    .sort()
-    .map((name) => ({ file: name, text: readFileSync(join(folder, name), 'utf8') }));
-
 /** Joins tables and refuses to let one entry quietly replace another. */
 export function mergeTables<T>(tables: readonly Record<string, T>[], what: string): Record<string, T> {
   const merged: Record<string, T> = {};
@@ -67,7 +54,6 @@ export function mergeTables<T>(tables: readonly Record<string, T>[], what: strin
 
 /** Reads every content file and puts the game's content together. */
 export function buildContent(dir: string = CONTENT_DIR): GameContent {
-  const maps = readFolder(join(dir, 'maps')).map(({ file, text }) => parseMap(file, text, LEGEND));
   const scripts = readFolder(join(dir, 'scripts')).map(({ file, text }) => parseScripts(file, text));
   const read = (name: string): string => readFileSync(join(dir, 'music', name), 'utf8');
   return {
@@ -90,7 +76,7 @@ export function buildContent(dir: string = CONTENT_DIR): GameContent {
     chapters: CHAPTERS,
     endings: ENDINGS,
     credits: CREDITS,
-    maps: indexById(maps, 'maps'),
+    maps: indexById(readMaps(dir), 'maps'),
     scripts: mergeTables(scripts, 'scripts'),
     songs: parseSongs('songs.yaml', read('songs.yaml')),
     sounds: parseSongs('sounds.yaml', read('sounds.yaml')),

@@ -111,7 +111,7 @@ describe('the game on a home screen', () => {
     background_color: string;
     icons: { src: string; sizes: string; purpose?: string }[];
   };
-  const pictures = buildArt('/nowhere');
+  const pictures = buildArt('/nowhere', []);
 
   it('opens from whatever folder it is in', () => {
     expect([manifest.start_url, manifest.scope]).toEqual(['./', './']);

@@ -15,8 +15,8 @@ import { content, Player } from './player';
 test.use({ contextOptions: { reducedMotion: 'no-preference' } });
 
 const PROGRAM = new URL('../../dist/assets', import.meta.url).pathname;
-const MOST_PROGRAM_BYTES = 740_000;
-const MOST_PICTURE_BYTES = 15_000_000;
+const MOST_PROGRAM_BYTES = 450_000;
+const MOST_PICTURE_BYTES = 10_000_000;
 
 /** How long the name of a place can be seen, and a little longer. */
 const SIGN_MS = 4000;
@@ -24,9 +24,9 @@ const SIGN_MS = 4000;
 const secrets = kept(content, 'release-1-secrets');
 
 /** Goes on at a place, and waits until the sign with its name is gone. */
-const at = async (page: Page, position: GameState['position']): Promise<Player> => {
+const at = async (page: Page, position: GameState['position'], untilBattle = 99): Promise<Player> => {
   await watchCard(page);
-  const player = await Player.resume(page, { ...secrets, position });
+  const player = await Player.resume(page, { ...secrets, position, untilBattle });
   await page.waitForTimeout(SIGN_MS);
   return player;
 };
@@ -51,11 +51,18 @@ test('water moves, but not in every frame', async ({ page }) => {
 });
 
 test('pictures take little of the memory of the graphics card', async ({ page }) => {
-  await at(page, { mapId: 'hearthmere', x: 14, y: 14, facing: 'down' });
-  const bytes = await bytesInCard(page);
+  // No other part of the world has as many things of its own.
+  await at(page, { mapId: 'mill-cellar', x: 3, y: 4, facing: 'down' }, 1);
+  const walking = await bytesInCard(page);
   // Otherwise this test has overlooked them.
-  expect(bytes).toBeGreaterThan(MOST_PICTURE_BYTES / 2);
-  expect(bytes).toBeLessThan(MOST_PICTURE_BYTES);
+  expect(walking).toBeGreaterThan(MOST_PICTURE_BYTES / 2);
+  expect(walking).toBeLessThan(MOST_PICTURE_BYTES);
+
+  await page.keyboard.press('ArrowRight', { delay: 300 });
+  await expect(page.locator('#spoken')).toContainText('Attack');
+  const fighting = await bytesInCard(page);
+  expect(fighting, 'in a battle').toBeGreaterThan(walking);
+  expect(fighting, 'in a battle').toBeLessThan(MOST_PICTURE_BYTES);
 });
 
 test('the program stays small', () => {

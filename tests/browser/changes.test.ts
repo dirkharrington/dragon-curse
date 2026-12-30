@@ -15,12 +15,14 @@ class Stage extends Phaser.Scene {
   ground!: Phaser.Tilemaps.TilemapLayer;
 
   preload(): void {
-    this.load.atlas('sprites', '/assets/sprites.png', '/assets/sprites.json');
+    this.load.image('sprites', '/assets/sprites.png');
     this.load.image('tiles', '/assets/tiles.png');
     this.load.bitmapFont('font', '/assets/font.png', '/assets/font.xml');
   }
 
   create(): void {
+    this.textures.get('sprites').add('ui/shadow', 0, 0, 0, 10, 4);
+    this.textures.get('sprites').add('ui/cursor', 0, 0, 8, 6, 8);
     const tilemap = this.make.tilemap({ data: [[1, 2, 3, 4], [5, 6, 7, 8], [1, 1, 1, 1], [2, 2, 2, 9]], tileWidth: 16, tileHeight: 16 });
     this.ground = tilemap.createLayer(0, tilemap.addTilesetImage('tiles') as Phaser.Tilemaps.Tileset) as Phaser.Tilemaps.TilemapLayer;
     this.image = this.add.image(8, 8, 'sprites', 'ui/shadow');

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Canvas, dither, noise } from '../../../tools/art/canvas';
 import { fromPng, toPng } from '../../../tools/art/png';
 import { limb, sculpt } from '../../../tools/art/sculpt';
-import { atlasJson, packAtlas } from '../../../tools/art/atlas';
+import { packAtlas } from '../../../tools/art/atlas';
 
 /** Shows a picture as text: a dot where it is empty, otherwise the first letter of the colour. */
 const show = (canvas: Canvas): string[] =>
@@ -134,10 +134,10 @@ describe('packAtlas', () => {
   it('lays the tallest first and never lets pictures touch', () => {
     const { frames, canvas } = packAtlas(pictures, 8);
     expect(frames).toEqual({
-      tall: { x: 0, y: 0, w: 3, h: 5 },
-      slim: { x: 4, y: 0, w: 2, h: 5 },
-      a: { x: 0, y: 6, w: 4, h: 2 },
-      b: { x: 0, y: 9, w: 4, h: 2 },
+      tall: [0, 0, 3, 5],
+      slim: [4, 0, 2, 5],
+      a: [0, 6, 4, 2],
+      b: [0, 9, 4, 2],
     });
     expect([canvas.width, canvas.height]).toEqual([8, 11]);
     expect(canvas.get(0, 6)).toBe('fire0');
@@ -150,14 +150,5 @@ describe('packAtlas', () => {
 
   it('refuses a picture that is too wide', () => {
     expect(() => packAtlas(pictures, 3)).toThrow('does not fit on a sheet of 3');
-  });
-
-  it('describes the sheet for Phaser', () => {
-    const json = JSON.parse(atlasJson(packAtlas(pictures, 8), 'x.png')) as {
-      frames: Record<string, { frame: unknown }>;
-      meta: { image: string };
-    };
-    expect(json.frames['slim']?.frame).toEqual({ x: 4, y: 0, w: 2, h: 5 });
-    expect(json.meta.image).toBe('x.png');
   });
 });

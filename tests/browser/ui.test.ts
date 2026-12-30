@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { FoeView } from '../../src/game/presenters/battle';
 import type { HeroCard } from '../../src/game/presenters/party';
+import { foePicture } from '../../src/game/presenters/pictures';
 import { SCENES } from '../../src/game/scenes/keys';
 import { FoeFigure } from '../../src/game/ui/foeFigure';
 import { HeroRow } from '../../src/game/ui/heroRow';
@@ -109,12 +110,17 @@ describe('what is wrong with someone', () => {
     expect(tints()).toEqual(before);
   });
 
-  it('lifts an enemy off the ground, but not its shadow or its words', () => {
-    const pointing = { onPoint: () => undefined, onTap: () => undefined };
-    const rat = new FoeFigure(scene, 100, 0, 'cellar-rat', pointing);
+  /** An enemy whose picture is there, as it is in a battle. */
+  const foe = async (x: number, id: string, lowest?: number): Promise<FoeFigure> => {
+    await play.services.art.pictures.show(foePicture(id));
+    return new FoeFigure(scene, x, 0, id, { onPoint: () => undefined, onTap: () => undefined }, lowest);
+  };
+
+  it('lifts an enemy off the ground, but not its shadow or its words', async () => {
+    const rat = await foe(100, 'cellar-rat');
     const partOf = (name: string) =>
       rat.list.find(
-        (part) => part instanceof Phaser.GameObjects.Image && part.frame.name === name,
+        (part) => part instanceof Phaser.GameObjects.Image && (part.texture.key === name || part.frame.name === name),
       ) as Phaser.GameObjects.Image;
     rat.sync(FOE, true);
     const [picture, shadow, cursor] = [partOf('enemy/cellar-rat'), partOf('ui/foe-shadow'), partOf('ui/target')];
@@ -129,9 +135,8 @@ describe('what is wrong with someone', () => {
     expect([picture.y, cursor.y, shadow.displayWidth]).toEqual([before.picture, before.cursor, before.width]);
   });
 
-  it('is written below an enemy', () => {
-    const pointing = { onPoint: () => undefined, onTap: () => undefined };
-    const rat = new FoeFigure(scene, 100, 0, 'cellar-rat', pointing);
+  it('is written below an enemy', async () => {
+    const rat = await foe(100, 'cellar-rat');
     rat.sync(FOE, false);
     expect(wordsIn(rat)).toEqual([]);
     rat.sync({ ...FOE, ailments: ['Stunned'] }, false);
@@ -140,25 +145,23 @@ describe('what is wrong with someone', () => {
     expect(wordsIn(rat)).toEqual(['In the air, Scales open']);
   });
 
-  it('does not begin behind the orders, but stays with its enemy', () => {
-    const pointing = { onPoint: () => undefined, onTap: () => undefined };
-    const leftOf = (x: number, ailments: readonly string[]): number => {
-      const foe = new FoeFigure(scene, x, 0, 'cellar-rat', pointing);
-      foe.sync({ ...FOE, ailments }, false);
-      return (foe.list.find((part) => part instanceof Phaser.GameObjects.BitmapText) as Label).getBounds().left;
+  it('does not begin behind the orders, but stays with its enemy', async () => {
+    const leftOf = async (x: number, ailments: readonly string[]): Promise<number> => {
+      const rat = await foe(x, 'cellar-rat');
+      rat.sync({ ...FOE, ailments }, false);
+      return (rat.list.find((part) => part instanceof Phaser.GameObjects.BitmapText) as Label).getBounds().left;
     };
-    expect(leftOf(110, ['Poisoned'])).toBeGreaterThanOrEqual(THEME.battle.party.x);
-    expect(leftOf(60, ['Stunned', 'Exposed'])).toBeLessThan(THEME.battle.party.x);
-    expect(leftOf(200, ['Poisoned'])).toBeLessThan(200 - 15);
+    expect(await leftOf(110, ['Poisoned'])).toBeGreaterThanOrEqual(THEME.battle.party.x);
+    expect(await leftOf(60, ['Stunned', 'Exposed'])).toBeLessThan(THEME.battle.party.x);
+    expect(await leftOf(200, ['Poisoned'])).toBeLessThan(200 - 15);
   });
 
-  it('is never hidden by the window of the party, however high that reaches', () => {
-    const pointing = { onPoint: () => undefined, onTap: () => undefined };
+  it('is never hidden by the window of the party, however high that reaches', async () => {
     const top = 138;
     for (const id of ['cellar-rat', 'sphinx', 'drowned-keeper']) {
-      const foe = new FoeFigure(scene, 100, 0, id, pointing, top);
-      foe.sync({ ...FOE, picture: id, ailments: ['Exposed'] }, false);
-      const words = foe.list.find((part) => part instanceof Phaser.GameObjects.BitmapText) as Label;
+      const enemy = await foe(100, id, top);
+      enemy.sync({ ...FOE, picture: id, ailments: ['Exposed'] }, false);
+      const words = enemy.list.find((part) => part instanceof Phaser.GameObjects.BitmapText) as Label;
       expect(words.getBounds().bottom, id).toBeLessThanOrEqual(top);
     }
   });

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 
 import type { FoeView } from '../presenters/battle';
 import type { Look } from '../presenters/battleWords';
+import { foePicture } from '../presenters/pictures';
 import { VIEW } from '../presenters/view';
 import { Label } from './label';
 import type { Pointing } from './menuList';
@@ -33,6 +34,8 @@ export class FoeFigure extends Phaser.GameObjects.Container {
   readonly #shadow: Phaser.GameObjects.Image;
   /** How wide the enemy is on the ground. */
   readonly #breadth: number;
+  /** What it looks like at the moment. */
+  #look: string;
   /** How far above the floor the feet are. */
   #flight = 0;
   #top = 0;
@@ -47,7 +50,8 @@ export class FoeFigure extends Phaser.GameObjects.Container {
     lowest: number = VIEW.height,
   ) {
     super(scene, x, 0);
-    this.#picture = new Phaser.GameObjects.Image(scene, 0, 0, 'sprites', `enemy/${enemyId}`);
+    this.#look = enemyId;
+    this.#picture = new Phaser.GameObjects.Image(scene, 0, 0, foePicture(enemyId));
     this.#picture.setOrigin(0.5, 1);
     const { width, height } = this.#picture;
     this.#breadth = width;
@@ -95,7 +99,10 @@ export class FoeFigure extends Phaser.GameObjects.Container {
 
   /** Brings the picture in line with what is known about the enemy. */
   sync({ picture, isPreparing, isCovered, isHigh, ailments, isStanding }: FoeView, isPicked: boolean): void {
-    this.#picture.setFrame(`enemy/${picture}`);
+    if (picture !== this.#look) {
+      this.#look = picture;
+      this.#picture.setTexture(foePicture(picture));
+    }
     const flight = isHigh ? LAYOUT.flight : 0;
     if (flight !== this.#flight) {
       this.#rise(flight);

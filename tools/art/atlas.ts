@@ -1,12 +1,7 @@
 import { Canvas } from './canvas';
 
-/** Where one picture lies on a sheet. */
-export interface Frame {
-  readonly x: number;
-  readonly y: number;
-  readonly w: number;
-  readonly h: number;
-}
+/** Where one picture lies on a sheet: from the left, from the top, its width and its height. */
+export type Frame = readonly [x: number, y: number, width: number, height: number];
 
 /** Many pictures packed onto one sheet. */
 export interface Atlas {
@@ -36,32 +31,13 @@ export function packAtlas(pictures: Readonly<Record<string, Canvas>>, width: num
       y += rowHeight + MARGIN;
       rowHeight = 0;
     }
-    frames[name] = { x, y, w, h };
+    frames[name] = [x, y, w, h];
     x += w + MARGIN;
     rowHeight = Math.max(rowHeight, h);
   }
   const canvas = new Canvas(width, y + rowHeight);
-  for (const [name, frame] of Object.entries(frames)) {
-    canvas.draw(pictures[name] as Canvas, frame.x, frame.y);
+  for (const [name, [left, top]] of Object.entries(frames)) {
+    canvas.draw(pictures[name] as Canvas, left, top);
   }
   return { canvas, frames };
-}
-
-/** The description of a sheet in the format Phaser loads. */
-export function atlasJson(atlas: Atlas, image: string): string {
-  return JSON.stringify({
-    frames: Object.fromEntries(
-      Object.entries(atlas.frames).map(([name, { x, y, w, h }]) => [
-        name,
-        {
-          frame: { x, y, w, h },
-          rotated: false,
-          trimmed: false,
-          spriteSourceSize: { x: 0, y: 0, w, h },
-          sourceSize: { w, h },
-        },
-      ]),
-    ),
-    meta: { image, scale: '1', size: { w: atlas.canvas.width, h: atlas.canvas.height } },
-  });
 }

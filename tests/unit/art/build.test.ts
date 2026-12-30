@@ -7,7 +7,13 @@ import { describe, expect, it } from 'vitest';
 import { applyOverrides, buildArt, drawSprites } from '../../../tools/art/build';
 import { Canvas } from '../../../tools/art/canvas';
 import { fromPng, toPng } from '../../../tools/art/png';
+import { homesOf } from '../../../tools/art/sheets';
 import { buildTiles, TILE } from '../../../tools/art/tiles';
+import { CONTENT_DIR } from '../../../tools/content/build';
+import { readMaps } from '../../../tools/content/readMaps';
+
+type Place = readonly [number, number];
+type Frame = readonly [number, number, number, number];
 
 const folder = (): string => mkdtempSync(join(tmpdir(), 'dragon-curse-'));
 
@@ -48,17 +54,18 @@ describe('buildTiles', () => {
 });
 
 describe('buildArt', () => {
+  const maps = readMaps(CONTENT_DIR);
+
   // Every picture of the game is drawn twice here, which takes a slow machine a while.
   it('makes the same files every time', { timeout: 120_000 }, () => {
-    const first = buildArt('/nowhere');
+    const first = buildArt('/nowhere', maps);
     expect([...first.keys()]).toEqual([
       'tiles.png',
       'tiles.json',
       'dots.json',
       'sprites.png',
-      'sprites.json',
-      'backdrops.bin',
-      'backdrops.json',
+      'others.bin',
+      'pictures.json',
       'font.png',
       'font.xml',
       'font-widths.json',
@@ -70,15 +77,58 @@ describe('buildArt', () => {
       'icon-512.png',
       'icon-any-shape.png',
     ]);
-    expect(buildArt('/nowhere')).toEqual(first);
+    expect(buildArt('/nowhere', maps)).toEqual(first);
     const title = fromPng(first.get('title.png') as Buffer);
     expect([title.width, title.height]).toEqual([384, 216]);
-    const places = JSON.parse(first.get('backdrops.json') as string) as Record<string, [number, number]>;
-    const cellar = fromPng((first.get('backdrops.bin') as Buffer).subarray(...(places['backdrop/cellar'] as [number, number])));
-    expect(toPng(cellar)).toEqual(toPng(drawSprites()['backdrop/cellar'] as Canvas));
-    expect(first.get('sprites.json')).not.toContain('backdrop/');
-    const sprites = fromPng(first.get('sprites.png') as Buffer);
-    expect(Math.max(sprites.width, sprites.height), 'the longest side that every phone can load').toBeLessThanOrEqual(4096);
+  });
+
+  it('puts every picture where the game will look for it', { timeout: 120_000 }, () => {
+    const files = buildArt('/nowhere', maps);
+    const { places, sheets } = JSON.parse(files.get('pictures.json') as string) as {
+      places: Record<string, Place>;
+      sheets: Record<string, Record<string, Frame>>;
+    };
+    const drawn = drawSprites();
+    const found = new Map<string, Canvas>();
+    for (const [name, place] of Object.entries(places)) {
+      found.set(name, fromPng((files.get('others.bin') as Buffer).subarray(...place)));
+    }
+    found.set('sprites', fromPng(files.get('sprites.png') as Buffer));
+    for (const [sheet, frames] of Object.entries(sheets)) {
+      const canvas = found.get(sheet) as Canvas;
+      expect(Math.max(canvas.width, canvas.height), 'the longest side that every phone can load').toBeLessThanOrEqual(4096);
+      found.delete(sheet);
+      for (const [name, frame] of Object.entries(frames)) {
+        expect(found.has(name), name).toBe(false);
+        found.set(name, canvas.cut(...frame));
+      }
+    }
+    for (const [name, canvas] of found) {
+      expect(toPng(canvas).equals(toPng(drawn[name] as Canvas)), name).toBe(true);
+    }
+    const placed = new Set(maps.flatMap(({ props }) => props.map(({ prop }) => `prop/${prop}`)));
+    const left = Object.keys(drawn).filter((name) => !found.has(name));
+    expect(left.filter((name) => placed.has(name) || !name.startsWith('prop/'))).toEqual([]);
+  });
+});
+
+describe('homesOf', () => {
+  const region = (name: string, ...places: string[]) => ({ name, places, inside: [], secret: [] });
+  const map = (id: string, ...props: string[]) => ({ id, props: props.map((prop) => ({ prop, x: 0, y: 0, when: [] })) });
+
+  it('gives every part of the world its own things, and shares the others', () => {
+    const maps = [map('farm', 'goose', 'well', 'fence'), map('inn', 'goose'), map('oasis', 'palm', 'well'), map('peak', 'well')];
+    const homes = homesOf(maps, [region('Vale', 'farm', 'inn'), region('Sand', 'oasis'), region('Peak', 'peak')]);
+    expect(Object.fromEntries(homes)).toEqual({
+      goose: 'props/Vale',
+      fence: 'props/Vale',
+      palm: 'props/Sand',
+      well: 'sprites',
+    });
+  });
+
+  it('shares what stands in a place that belongs to no part of the world', () => {
+    expect(homesOf([map('nowhere', 'door')], [region('Vale', 'farm')]).get('door')).toBe('sprites');
   });
 });
 

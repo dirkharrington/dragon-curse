@@ -5,6 +5,7 @@ import { BattleModel, type BattleSignal } from '../presenters/battle';
 import type { Look } from '../presenters/battleWords';
 import type { MenuModel } from '../presenters/menu';
 import { isCrowded } from '../presenters/party';
+import { backdropOf, battlePictures, foePicture } from '../presenters/pictures';
 import { beatMs } from '../presenters/settings';
 import { wrap } from '../presenters/text';
 import { spreadOut, VIEW } from '../presenters/view';
@@ -17,9 +18,6 @@ import { MenuList, menuSize, type Pointing } from '../ui/menuList';
 import { heroSpacing, isLit, THEME } from '../ui/theme';
 import { Window } from '../ui/window';
 import { SCENES } from './keys';
-
-/** The name of the picture behind a battle. */
-export const backdropOf = (background: string): string => `backdrop/${background}`;
 
 const { battle: LAYOUT, space: SPACE, font: FONT, time: TIME, more: MORE } = THEME;
 const PADDING = SPACE.window;
@@ -54,8 +52,8 @@ export class BattleScene extends Phaser.Scene {
   #isLeaving = false;
   /** What is seen behind the fighters, or will be in a moment. */
   #background = '';
-  /** Every picture that has been there in this battle. Few have more than one. */
-  #backdrops: string[] = [];
+  /** Every picture that only this battle needs. */
+  #pictures: string[] = [];
 
   constructor(private readonly services: Services) {
     super(SCENES.battle);
@@ -85,10 +83,11 @@ export class BattleScene extends Phaser.Scene {
       }
     });
 
-    this.#backdrops = [];
-    void this.#paint(this.#model.background);
+    // They are ready by now. The field has seen to that.
+    this.#pictures = [...battlePictures(content, battle.formation)];
+    this.#paint(this.#model.background);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.#backdrops.forEach((name) => {
+      this.#pictures.forEach((name) => {
         this.services.art.pictures.drop(name);
       });
     });
@@ -130,29 +129,34 @@ export class BattleScene extends Phaser.Scene {
    * Shows what is behind the fighters, and behind everything that is there already. If the
    * light changes, the old picture fades away in front of the new one.
    */
-  async #paint(background: string): Promise<void> {
+  #paint(background: string): void {
     const name = backdropOf(background);
     const old = this.children.getByName(backdropOf(this.#background));
     this.#background = background;
-    this.#backdrops.push(name);
-    await this.services.art.pictures.show(name);
-    this.children.sendToBack(this.add.image(0, 0, name).setOrigin(0, 0).setName(name));
-    if (old !== null) {
-      this.tweens.add({
-        targets: old,
-        alpha: 0,
-        duration: TIME.fade * 2,
-        onComplete: () => {
-          old.destroy();
-        },
-      });
-    }
+    this.#pictures.push(name);
+    this.services.art.pictures.prepare([name], () => {
+      if (!this.textures.exists(name)) {
+        // The battle was over before it came.
+        return;
+      }
+      this.children.sendToBack(this.add.image(0, 0, name).setOrigin(0, 0).setName(name));
+      if (old !== null) {
+        this.tweens.add({
+          targets: old,
+          alpha: 0,
+          duration: TIME.fade * 2,
+          onComplete: () => {
+            old.destroy();
+          },
+        });
+      }
+    });
   }
 
   #addFoes(): void {
     const { foes } = this.#model;
     const widths = foes.map(
-      ({ enemyId }) => this.textures.getFrame('sprites', `enemy/${enemyId}`).realWidth,
+      ({ enemyId }) => this.textures.getFrame(foePicture(enemyId)).realWidth,
     );
     const places = spreadOut(widths, LAYOUT.room, LAYOUT.gap);
     this.#foes = foes.map(
@@ -247,7 +251,7 @@ export class BattleScene extends Phaser.Scene {
   #sync(now: number): void {
     const { foes, heroes, picking, activeHero, isWaiting, background } = this.#model;
     if (background !== this.#background) {
-      void this.#paint(background);
+      this.#paint(background);
     }
     this.#foes.forEach((figure, index) => {
       figure.sync(

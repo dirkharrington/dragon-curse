@@ -10,6 +10,7 @@ import {
   type FieldSignal,
   type Figure,
 } from '../presenters/field';
+import { battlePictures, COMMON, mapPictures, propPicture } from '../presenters/pictures';
 import { encounterRate, lettersPerSecond } from '../presenters/settings';
 import { planGround, type AnimatedTile } from '../presenters/tiles';
 import { TILE_SIZE, VIEW } from '../presenters/view';
@@ -17,7 +18,6 @@ import type { AnyPageId, Services } from '../services';
 import { PageBoard } from '../ui/pageBoard';
 import { THEME } from '../ui/theme';
 import { WeatherLayer } from '../ui/weatherLayer';
-import { backdropOf } from './battleScene';
 import { SCENES } from './keys';
 import type { PageClosing, PageOpening } from './pageScene';
 
@@ -54,6 +54,12 @@ export class FieldScene extends Phaser.Scene {
   #round = 0;
   #prompt!: Phaser.GameObjects.Image;
   #weather!: WeatherLayer;
+  /** The sheets with what only stands in this part of the world. */
+  #sheets: readonly string[] = [];
+  /** Whether a picture is still missing. Nothing moves until it is there. */
+  #isWaiting = false;
+  /** How often this screen has opened, closed or waited, so that nobody waits for an old one. */
+  #waits = 0;
 
   constructor(private readonly services: Services) {
     super(SCENES.field);
@@ -85,11 +91,12 @@ export class FieldScene extends Phaser.Scene {
     this.events.on(Phaser.Scenes.Events.RESUME, this.#comeBack, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.events.off(Phaser.Scenes.Events.RESUME, this.#comeBack, this);
+      this.#waits += 1;
     });
-    this.#drawMap();
-    this.#syncBodies(0);
-    this.#rehearse();
-    this.cameras.main.fadeIn(THEME.time.fade * 2);
+    this.#showMap(() => {
+      this.#rehearse();
+      this.cameras.main.fadeIn(THEME.time.fade * 2);
+    });
   }
 
   /**
@@ -111,6 +118,9 @@ export class FieldScene extends Phaser.Scene {
   }
 
   override update(time: number, delta: number): void {
+    if (this.#isWaiting) {
+      return;
+    }
     const { actions, settings } = this.services;
     if (!this.#model.dialogue.isOpen) {
       // Held to walk, so it must not pick an answer when a question comes up.
@@ -158,9 +168,9 @@ export class FieldScene extends Phaser.Scene {
           this.#model.comeBack(closing?.events);
           if (this.#model.map !== map) {
             // One shrine has led to another.
-            this.#drawMap();
-            this.#syncBodies(0);
-            this.cameras.main.fadeIn(THEME.time.fade * 2);
+            this.#showMap(() => {
+              this.cameras.main.fadeIn(THEME.time.fade * 2);
+            });
           }
         });
         if (signal.page === 'chapter' || signal.page === 'credits') {
@@ -196,12 +206,14 @@ export class FieldScene extends Phaser.Scene {
         break;
       case 'mapChanged': {
         const camera = this.cameras.main;
+        // By the time the screen is dark, what stands behind the door is ready.
+        this.services.art.pictures.prepare(mapPictures(this.#model.map));
         camera.fadeOut(THEME.time.fade);
         camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-          this.#drawMap();
-          this.#syncBodies(0);
-          camera.fadeIn(THEME.time.fade);
-          this.#model.arrive();
+          this.#showMap(() => {
+            camera.fadeIn(THEME.time.fade);
+            this.#model.arrive();
+          });
         });
         break;
       }
@@ -213,8 +225,7 @@ export class FieldScene extends Phaser.Scene {
     this.scene.wake(SCENES.hud);
     this.services.actions.stopRepeating();
     // A battle that was lost ends somewhere else, and one that was won may have changed something.
-    this.#drawMap();
-    this.#syncBodies(0);
+    this.#showMap();
   }
 
   #openPage(page: AnyPageId): void {
@@ -246,8 +257,10 @@ export class FieldScene extends Phaser.Scene {
       this.services.playMusic(null);
     }
     this.services.playSound('encounter');
-    // By the time the screen is dark, it is ready.
-    void this.services.art.pictures.show(backdropOf(start.formation.background));
+    // By the time the screen is dark, they are ready.
+    const { pictures } = this.services.art;
+    const needed = battlePictures(this.services.content, start.formation);
+    pictures.prepare(needed);
     if (!this.services.isGentle) {
       camera.flash(THEME.time.fade);
     }
@@ -255,11 +268,51 @@ export class FieldScene extends Phaser.Scene {
       camera.fadeOut(THEME.time.fade);
     });
     this.time.delayedCall(THEME.time.fade * 2, () => {
-      this.events.once(Phaser.Scenes.Events.RESUME, () => {
-        camera.fadeIn(THEME.time.fade * 2);
+      pictures.prepare(needed, () => {
+        this.events.once(Phaser.Scenes.Events.RESUME, () => {
+          camera.fadeIn(THEME.time.fade * 2);
+        });
+        this.#leaveFor(SCENES.battle, { start });
       });
-      this.#leaveFor(SCENES.battle, { start });
     });
+  }
+
+  /**
+   * Shows the map with everything and everybody on it. If a picture is still missing, the
+   * screen stays dark until it has come.
+   *
+   * @param then What to do as soon as the map can be seen.
+   */
+  #showMap(then: () => void = () => undefined): void {
+    const { pictures } = this.services.art;
+    const camera = this.cameras.main;
+    const needed = mapPictures(this.#model.map);
+    this.#waits += 1;
+    const wait = this.#waits;
+    this.#isWaiting = true;
+    pictures.prepare(needed, () => {
+      if (wait !== this.#waits) {
+        return;
+      }
+      this.#isWaiting = false;
+      camera.setVisible(true);
+      this.#drawMap();
+      this.#syncBodies(0);
+      this.#keepOnly(needed.map((name) => pictures.sheetOf(name)));
+      then();
+    });
+    camera.setVisible(!this.#isWaiting);
+  }
+
+  /** Lets go of the sheets of another part of the world. A house without anything special in it changes nothing. */
+  #keepOnly(needed: readonly string[]): void {
+    const sheets = [...new Set(needed)].filter((name) => name !== COMMON);
+    if (sheets.length > 0) {
+      this.#sheets.filter((name) => !sheets.includes(name)).forEach((name) => {
+        this.services.art.pictures.drop(name);
+      });
+      this.#sheets = sheets;
+    }
   }
 
   /** Draws whatever is not on the screen yet: another map, or the same one at another point of the story. */
@@ -300,13 +353,15 @@ export class FieldScene extends Phaser.Scene {
       image.destroy();
     });
     const { map, state } = this.#model;
+    const { pictures } = this.services.art;
     this.#flags = state.flags;
     this.#props = visibleProps(map, state.flags).map((placed) => {
       const prop = this.services.content.props[placed.prop];
       const { width = 1, height = 1, flat = false } = prop ?? {};
       const bottom = (placed.y + height) * TILE_SIZE;
+      const picture = propPicture(placed.prop);
       return this.add
-        .image((placed.x + width / 2) * TILE_SIZE, bottom + (flat ? 0 : 1), 'sprites', `prop/${placed.prop}`)
+        .image((placed.x + width / 2) * TILE_SIZE, bottom + (flat ? 0 : 1), pictures.sheetOf(picture), picture)
         .setOrigin(0.5, 1)
         .setDepth(flat ? THEME.depth.flat : bottom);
     });

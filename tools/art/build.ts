@@ -1,7 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { atlasJson, packAtlas } from './atlas';
+import { REGIONS } from '../../src/content/regions';
+import type { WorldMap } from '../../src/core/world/map';
+import { packAtlas } from './atlas';
 import { buildAllEnemies } from './allEnemies';
 import { buildBackdrops } from './backdrops';
 import type { Canvas } from './canvas';
@@ -12,15 +14,19 @@ import { drawIcon } from './icon';
 import { joinFiles } from './joined';
 import { fromPng, toPng } from './png';
 import { buildProps } from './props';
+import { ANY_TIME, homesOf } from './sheets';
 import { buildShip } from './ship';
 import { buildTiles } from './tiles';
 import { carve, titleScene } from './title';
 import { buildUi } from './ui';
 
-/** How wide the sheet of all pictures is. Few phones can load one that is wider or higher than 4096. */
-const SHEET = 2048;
-/** What the names of the pictures behind a battle begin with. */
-const BACKDROP = 'backdrop/';
+/** How wide the sheets are. Few phones can load one that is wider or higher than 4096. */
+const WIDE = 1024;
+const NARROW = 512;
+/** What the names of pictures begin with that are only seen in a battle. */
+const IN_BATTLE = /^(backdrop|enemy)\//;
+/** And that stand on a map. */
+const PROP = 'prop/';
 /** The title carved into the title screen. */
 export const LOGO_TEXT = 'DRAGON CURSE';
 
@@ -58,29 +64,58 @@ export function applyOverrides(
   return replaced;
 }
 
+/** Pictures by name. */
+type Pictures = Record<string, Canvas>;
+
+/**
+ * Puts pictures that are seen together on one sheet. What is only seen in a battle stays
+ * alone, and what stands in one part of the world gets a sheet with the rest of that part. So
+ * neither takes memory anywhere else.
+ */
+function sortOut(all: Readonly<Pictures>, maps: readonly WorldMap[]) {
+  const homes = homesOf(maps, REGIONS);
+  const alone: Pictures = {};
+  const common: Pictures = {};
+  const parts: Record<string, Pictures> = {};
+  for (const [name, canvas] of Object.entries(all)) {
+    if (IN_BATTLE.test(name)) {
+      alone[name] = canvas;
+      continue;
+    }
+    const home = name.startsWith(PROP) ? homes.get(name.slice(PROP.length)) : ANY_TIME;
+    if (home === ANY_TIME) {
+      common[name] = canvas;
+    } else if (home !== undefined) {
+      (parts[home] ??= {})[name] = canvas;
+    }
+    // What stands nowhere is on no sheet.
+  }
+  return { alone, common, parts };
+}
+
 /** Makes every image file of the game, by file name. */
-export function buildArt(overrides: string): ReadonlyMap<string, Buffer | string> {
+export function buildArt(overrides: string, maps: readonly WorldMap[]): ReadonlyMap<string, Buffer | string> {
   const tiles = buildTiles();
   const all = applyOverrides(drawSprites(), overrides);
-  const pictures = Object.entries(all);
-  const isBackdrop = ([name]: readonly [string, Canvas]): boolean => name.startsWith(BACKDROP);
-  // Only one of them is ever seen, and they are half of everything. So each can be unpacked alone.
-  const backdrops = joinFiles(
-    Object.fromEntries(pictures.filter(isBackdrop).map(([name, canvas]) => [name, toPng(canvas)])),
+  const { alone, common, parts } = sortOut(all, maps);
+  const sprites = packAtlas(common, WIDE);
+  const sheets = Object.entries(parts).map(([name, pictures]) => [name, packAtlas(pictures, NARROW)] as const);
+  const others = joinFiles(
+    Object.fromEntries(
+      [...sheets.map(([name, { canvas }]) => [name, canvas] as const), ...Object.entries(alone)].map(
+        ([name, canvas]) => [name, toPng(canvas)],
+      ),
+    ),
   );
-  const sprites = packAtlas(
-    Object.fromEntries(pictures.filter((picture) => !isBackdrop(picture))),
-    SHEET,
-  );
+  const frames = { [ANY_TIME]: sprites.frames, ...Object.fromEntries(sheets.map(([name, sheet]) => [name, sheet.frames])) };
   const font = buildFont(GLYPHS, 'font');
   return new Map<string, Buffer | string>([
     ['tiles.png', toPng(tiles.canvas)],
     ['tiles.json', JSON.stringify(tiles.sheet)],
     ['dots.json', JSON.stringify(buildDots(tiles.canvas, tiles.sheet, all))],
     ['sprites.png', toPng(sprites.canvas)],
-    ['sprites.json', atlasJson(sprites, 'sprites.png')],
-    ['backdrops.bin', backdrops.file],
-    ['backdrops.json', JSON.stringify(backdrops.places)],
+    ['others.bin', others.file],
+    ['pictures.json', JSON.stringify({ places: others.places, sheets: frames })],
     ['font.png', toPng(font.canvas)],
     ['font.xml', font.xml],
     ['font-widths.json', JSON.stringify(fontWidths(GLYPHS))],

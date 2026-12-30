@@ -17,6 +17,8 @@ import { PixelGuard } from './guard';
 
 const content = await loadContent();
 
+/** What Phaser draws in place of a picture that is not there. */
+const MISSING = '__MISSING';
 const WAIT = { timeout: 5000, interval: 16 };
 const QUIET = { textSpeed: 'instant', music: 0, sound: 0 };
 
@@ -44,6 +46,8 @@ export class Play {
   readonly kept: Map<string, string>;
   readonly report = vi.fn<Reporter['open']>();
   readonly transfer = { show: vi.fn<Transfer['show']>(), ask: vi.fn<Transfer['ask']>() };
+  /** Everything that should have been drawn when its picture was not there. */
+  readonly gaps: string[] = [];
   readonly #parent = document.createElement('div');
   readonly controls = new Controls();
   /** The buttons on a touch screen. Without `touch` in the visit there are none. */
@@ -138,17 +142,30 @@ export class Play {
           reject(new Error('The game is broken'));
         },
       });
+      const { textures } = this.phaser;
+      const get = textures.get.bind(textures);
+      textures.get = (key) => {
+        const texture = get(key);
+        if (typeof key === 'string' && key !== MISSING && texture.key === MISSING) {
+          this.gaps.push(`"${key}" after "${this.spoken.at(-1) ?? ''}"`);
+        }
+        return texture;
+      };
       this.guard = new PixelGuard(this.phaser, () => `after "${this.spoken.at(-1) ?? ''}"`);
     });
     await this.until(() => this.spoken.length > 0);
   }
 
-  /** Closes the page. By then, no picture may have been left out that would have looked different. */
+  /**
+   * Closes the page. By then, no picture may have been left out that would have looked
+   * different, and nothing may have been drawn whose picture was not there.
+   */
   async close(): Promise<void> {
     this.phaser.destroy(true);
     await new Promise((resolve) => setTimeout(resolve, 50));
     this.#parent.remove();
     expect(this.guard.missed).toEqual([]);
+    expect(this.gaps).toEqual([]);
   }
 
   /** The game being played. */
