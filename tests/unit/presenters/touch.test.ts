@@ -42,7 +42,7 @@ describe('the page for the buttons on the screen', () => {
     ]);
     expect(page.view.side).toBeNull();
     press(page, 'up');
-    expect(page.view.detail).toBe('Buttons are kept as soon as you change them.');
+    expect(page.view.detail).toBe('Touch buttons are kept as soon as you change them.');
     expect(press(page, 'confirm')).toContainEqual({ type: 'closed' });
   });
 
@@ -71,13 +71,15 @@ describe('the page for the buttons on the screen', () => {
       { type: 'sound', soundId: 'confirm' },
       { type: 'moving', isAllowed: true },
     ]);
-    expect(page.view.question?.text).toBe('Drag the arrows or the round buttons to where you want them.');
+    expect(page.view.question?.text).toBe(
+      'Drag the arrows or the round buttons to where you want them, then tap OK.',
+    );
     expect(page.view.question?.answers.items.map(({ label }) => label)).toEqual(['Done']);
 
     expect(sounds(page.receive('refused'))).toEqual(['bump']);
-    expect(page.view.question?.text).toMatch(/they went back/);
+    expect(page.view.question?.text).toBe('Something else is there already, so they went back. Try another place.');
     expect(sounds(page.receive('placed'))).toEqual(['confirm']);
-    expect(page.view.question?.text).toBe('There they are. You can go on moving them.');
+    expect(page.view.question?.text).toBe('There they are. Go on moving them, or tap OK.');
     expect(press(page, 'confirm')).toContainEqual({ type: 'moving', isAllowed: false });
     expect(page.view.question).toBeNull();
 
@@ -107,7 +109,7 @@ describe('the page for the buttons on the screen', () => {
   it('is told in words', () => {
     const narrator = new PageNarrator();
     expect(narrator.tell(page.view)).toBe(
-      'Touch buttons. Size: Normal. How large they are. They only grow as far as they fit. Left and right change it.',
+      'Touch buttons. Size: Normal. How large the buttons are. They only grow as far as they fit. Left and right change it.',
     );
   });
 });

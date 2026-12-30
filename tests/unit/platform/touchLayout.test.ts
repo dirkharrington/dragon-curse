@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -11,6 +13,7 @@ import {
   readPlaces,
   settle,
   USUAL_PLACES,
+  usualMeasures,
   type Box,
   type TouchPlaces,
   type TouchScreen,
@@ -21,6 +24,15 @@ const TURNED = { width: 839, height: 412 };
 const TINY = { width: 320, height: 568 };
 
 const box = (x: number, y: number, width: number, height = width): Box => ({ x, y, width, height });
+
+describe('the normal size', () => {
+  it('is the one in the style sheet', () => {
+    const style = readFileSync('src/style.css', 'utf8');
+    const sizes = [...style.matchAll(/--arrows: (\d+)px;\s+--round: (\d+)px;/g)];
+    const inCode = [PHONE, TINY, TURNED].map(usualMeasures);
+    expect(sizes.map(([, arrows, round]) => ({ arrows: Number(arrows), round: Number(round) }))).toEqual(inCode);
+  });
+});
 
 describe('how a screen is held', () => {
   it('is what a style sheet would say', () => {

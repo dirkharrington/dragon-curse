@@ -273,7 +273,7 @@ test('the buttons can be larger, on the other side and somewhere else, and stay 
   await tap(page, ...TO_THE_BUTTONS);
   await expect(spoken).toContainText('Touch buttons. Size: Normal');
   await tap(page, 'OK', 'OK');
-  await expect(spoken).toHaveText('Size: Very large. How large they are. They only grow as far as they fit. Left and right change it.');
+  await expect(spoken).toHaveText('Size: Very large. How large the buttons are. They only grow as far as they fit. Left and right change it.');
   expect((await boxOf(page.getByRole('button', { name: 'OK' }))).width).toBeGreaterThan(usual.width * 1.3);
   await checkButtons(page);
 
@@ -295,13 +295,18 @@ test('the buttons can be larger, on the other side and somewhere else, and stay 
   await drag(page, '.buttons', 20, 20);
   await expect(spoken).toContainText('they went back');
   await checkButtons(page);
-  // What is dragged does not press anything. "Done" is on the picture, a little above its middle.
+  // What is dragged does not press anything, but a tap still does.
+  await tap(page, 'OK');
+  await expect(spoken).toContainText('Move them.');
+  await tap(page, 'OK');
+  await expect(spoken).toContainText('Drag the arrows');
+  // "Done" is on the picture, a little below its middle.
   const picture = await boxOf(page.locator('#game canvas'));
   const at = (x: number, y: number): [number, number] => [
     picture.x + (picture.width * x) / VIEW.width,
     picture.y + (picture.height * y) / VIEW.height,
   ];
-  await page.touchscreen.tap(...at(145, 119));
+  await page.touchscreen.tap(...at(145, 127));
   await expect(spoken).toContainText('Move them.');
 
   // Held sideways, everything is where it always was, apart from the sides and the size.

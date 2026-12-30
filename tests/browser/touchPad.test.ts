@@ -99,6 +99,30 @@ describe('the touch buttons', () => {
     expect(actions.direction).toBeNull();
   });
 
+  it('do not press what comes to lie under a thumb because they have moved', () => {
+    touch('pointerdown', 'confirm');
+    touchPad.show({ ...NORMAL, arrows: 'right' }, USUAL_PLACES);
+    touch('pointermove', 'up');
+    expect([actions.isHeld('confirm'), actions.isHeld('up')]).toEqual([true, false]);
+    // Nor while they are being moved, or that would be over at once.
+    touchPad.move(vi.fn());
+    touch('pointermove', 'up');
+    touch('pointerup', 'up');
+    expect([actions.isHeld('confirm'), actions.isFresh('up')]).toEqual([false, false]);
+    // The next touch slides as always.
+    touchPad.move(null);
+    touch('pointerdown', 'up');
+    touch('pointermove', 'down');
+    expect(actions.direction).toBe('down');
+  });
+
+  it('still follow a thumb after a setting that has nothing to do with them', () => {
+    touch('pointerdown', 'up');
+    touchPad.show({ ...NORMAL }, USUAL_PLACES);
+    touch('pointermove', 'down');
+    expect(actions.direction).toBe('down');
+  });
+
   it('tell two thumbs apart', () => {
     touch('pointerdown', 'up', 1);
     touch('pointerdown', 'confirm', 2);
@@ -215,11 +239,28 @@ describe('the touch buttons', () => {
     expect(at('.arrows')).toEqual([16, 516, 168, 168]);
   });
 
-  it('do not move when they are only touched, or when the device takes the finger away', () => {
+  it('still press while they can be moved, for a tap', () => {
     const onDrop = vi.fn();
     touchPad.move(onDrop);
-    touch('pointerdown', 'up');
-    touch('pointerup', 'up');
+    // A finger never stays completely still.
+    drag('confirm', 4, -5);
+    expect([actions.isFresh('confirm'), actions.isHeld('confirm')]).toEqual([true, false]);
+    expect(at('.buttons')).toEqual([226, 612, 158, 72]);
+    actions.endFrame(16);
+    // Between the buttons there is nothing to press.
+    const arrows = part('.arrows');
+    send('pointerdown', arrows, 180, 680);
+    send('pointerup', arrows, 180, 680);
+    // Nor does a finger mean it that the device takes away.
+    touch('pointerdown', 'confirm');
+    touch('pointercancel', 'confirm');
+    expect([actions.direction, actions.isFresh('confirm')]).toEqual([null, false]);
+    expect(onDrop).not.toHaveBeenCalled();
+  });
+
+  it('do not move when the device takes the finger away', () => {
+    const onDrop = vi.fn();
+    touchPad.move(onDrop);
     drag('up', 0, -300, 'pointercancel');
     // Nor from between them.
     send('pointerdown', pad, 390, 690);

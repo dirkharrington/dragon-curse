@@ -135,18 +135,25 @@ export function partNames(device: Device, action: Action, controls: ControlsInfo
 /** What the devices are called. */
 export const DEVICE_NAMES: Readonly<Record<Device, string>> = { keyboard: 'Keyboard', gamepad: 'Gamepad' };
 
-const changesOf = (device: Device, controls: ControlsInfo): string => {
+const changesOf = (device: Device, controls: ControlsInfo, most: number): string => {
   const jobs = controls.chosen[device];
-  const changes = ACTIONS.filter((action) => String(jobs[action]) !== String(USUAL[device][action])).map(
-    (action) => `${JOB_NAMES[action]} is ${listed(partNames(device, action, controls), 'or')}`,
-  );
-  return `${DEVICE_NAMES[device]}: ${changes.join(', ')}.`;
+  const changed = ACTIONS.filter((action) => String(jobs[action]) !== String(USUAL[device][action]));
+  const changes = changed.map((action) => `${JOB_NAMES[action]} is ${listed(partNames(device, action, controls), 'or')}`);
+  const everything = `${DEVICE_NAMES[device]}: ${changes.join('; ')}.`;
+  return everything.length <= most
+    ? everything
+    : `${DEVICE_NAMES[device]}: You have chosen your own for ${listed(changed.map((action) => JOB_NAMES[action]))}.`;
 };
 
-/** Tells which keys and buttons are not the usual ones, for those who have forgotten it. One sentence for each device. */
-export function reminder(controls: ControlsInfo): readonly string[] {
+/**
+ * Tells which keys and buttons are not the usual ones, for those who have
+ * forgotten it. One sentence for each device.
+ *
+ * @param most How many letters a sentence may have. A longer one only names what has been changed.
+ */
+export function reminder(controls: ControlsInfo, most = Infinity): readonly string[] {
   return DEVICES.filter((device) => !isUsual(device, controls.chosen[device])).map((device) =>
-    changesOf(device, controls),
+    changesOf(device, controls, most),
   );
 }
 

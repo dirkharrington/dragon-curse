@@ -173,8 +173,10 @@ describe('the page with the keys', () => {
   });
 
   it('has room for four keys on a line', () => {
+    page.point('row', 4);
+    expect(page.view.detail).toBe('Press OK, then the new key. It takes the place of these four.');
     give('confirm', 'KeyO');
-    expect(page.view.question?.text).toBe('OK has four keys already. Use only the new one?');
+    expect(page.view.question?.text).toBe('OK has four keys already. Use only O from now on?');
     press(page, 'confirm');
     expect(controls.chosen).toBe(USUAL);
     give('confirm', 'KeyO');
@@ -266,7 +268,7 @@ describe('the page with the keys', () => {
     expect(valueOf(0)).toBe('Right bracket, Numpad minus, Numpad Enter +1');
     expect(page.view.detail).toBe(
       'Right bracket, Numpad minus, Numpad Enter and Right Shift. ' +
-        'Press OK, then the new key. Up to four can do the same.',
+        'Press OK, then the new key. It takes the place of these four.',
     );
   });
 
@@ -375,12 +377,20 @@ describe('what tells about the keys elsewhere', () => {
 
   it('names what has changed', () => {
     expect(reminder(own('keyboard', 'up', 'KeyI'))).toEqual(['Keyboard: Up is I.']);
-    expect(reminder(own('keyboard', 'down', 'KeyW'))).toEqual(['Keyboard: Up is Arrow up, Down is W.']);
-    expect(reminder(own('keyboard', 'up', 'KeyE'))).toEqual(['Keyboard: Up is E, OK is Enter, Space or Z.']);
+    expect(reminder(own('keyboard', 'down', 'KeyW'))).toEqual(['Keyboard: Up is Arrow up; Down is W.']);
+    expect(reminder(own('keyboard', 'up', 'KeyE'))).toEqual(['Keyboard: Up is E; OK is Enter, Space or Z.']);
     expect(reminder(own('gamepad', 'cancel', '6'))).toEqual(['Gamepad: Menu is Left trigger.']);
     const both = own('gamepad', 'confirm', '6');
     both.choose({ ...both.chosen, keyboard: own('keyboard', 'confirm', 'KeyO').chosen.keyboard });
     expect(reminder(both)).toEqual(['Keyboard: OK is O.', 'Gamepad: OK is Left trigger.']);
+  });
+
+  it('only names the lines if everything would be too long', () => {
+    const controls = own('keyboard', 'up', 'KeyI');
+    expect(reminder(controls, 18)).toEqual(['Keyboard: Up is I.']);
+    expect(reminder(controls, 17)).toEqual(['Keyboard: You have chosen your own for Up.']);
+    controls.choose({ ...controls.chosen, keyboard: assign(controls.chosen.keyboard, 'confirm', 'KeyO') });
+    expect(reminder(controls, 20)).toEqual(['Keyboard: You have chosen your own for Up and OK.']);
   });
 
   it('describes the game with the usual keys as the page itself does', () => {

@@ -116,8 +116,8 @@ export const THEME = {
     /** How far a number floats up, from an enemy and from a hero, who must not be mistaken for the one above. */
     rise: { foes: 14, party: 5 },
   },
-  /** The note says how much of the story has been seen. */
-  title: { logoY: 27, logoDrop: 60, menuX: 150, menuY: 170, noteX: 376, noteY: 198, keysWidth: 176 },
+  /** The note says how much of the story has been seen. The keys of both devices together stay below the logo. */
+  title: { logoY: 27, logoDrop: 60, menuX: 150, menuY: 170, noteX: 376, noteY: 198, keysWidth: 176, keysLetters: 120 },
   /** The two lines on the card between chapters. */
   chapter: { numberY: 84, nameY: 100 },
   /** The title of a screen of credits, its lines, how far apart and how wide they are, and where the party walks. */

@@ -4,7 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SAVE_LABELS, type Reporter } from '../../src/game/presenters/report';
 import { fromTransfer } from '../../src/game/presenters/saves';
 import { SCENES } from '../../src/game/scenes/keys';
-import { assign, readControls, USUAL, writeControls } from '../../src/platform/input/keys';
+import { Window } from '../../src/game/ui/window';
+import { THEME } from '../../src/game/ui/theme';
+import { ACTIONS } from '../../src/platform/input/actions';
+import { add, assign, readControls, USUAL, writeControls, type Chosen } from '../../src/platform/input/keys';
 import { Play } from './play';
 
 const content = await loadContent();
@@ -218,6 +221,19 @@ describe('own keys', () => {
     await play.hears('Keyboard: Up is C. Load');
   });
 
+  it('leave the title its place, however many there are', async () => {
+    let keyboard: Chosen['keyboard'] = USUAL.keyboard;
+    ACTIONS.forEach((action, index) => {
+      keyboard = add(assign(keyboard, action, `Digit${index}`), action, `Numpad${index}`);
+    });
+    play = await Play.open({ controls: writeControls({ ...USUAL, keyboard }, new Map()) });
+    expect(play.spoken[0]).toMatch(/^Keyboard: You have chosen your own for Up, .+ and Large text down\. New Game$/);
+    const { list } = play.phaser.scene.getScene(SCENES.title).children;
+    const tops = list.filter((part) => part instanceof Window).map((window) => window.y);
+    expect(tops).toHaveLength(2);
+    expect(Math.min(...tops)).toBeGreaterThan(THEME.title.logoY + THEME.title.logoDrop);
+  });
+
   it('are taken from something else only when asked, and the title forgets them with the usual ones', async () => {
     play = await Play.open({ controls: writeControls(OWN, new Map()) });
     await play.press('up', 'confirm', 'up', 'up', 'up', 'confirm', 'confirm');
@@ -264,7 +280,7 @@ describe('the buttons on the screen', () => {
     expect(show.mock.lastCall?.[0].size).toBe('large');
 
     await play.press('down', 'down', 'down', 'down', 'confirm');
-    await play.hears('Drag the arrows or the round buttons to where you want them. When you are finished: Done');
+    await play.hears('Drag the arrows or the round buttons to where you want them, then tap OK. When you are finished: Done');
     const onDrop = move.mock.lastCall?.[0];
     onDrop?.(null);
     await play.hears('they went back');

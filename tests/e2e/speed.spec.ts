@@ -1,4 +1,4 @@
-import { test, type Browser, type CDPSession, type Page } from '@playwright/test';
+import { expect, test, type Browser, type CDPSession, type Page } from '@playwright/test';
 
 import type { GameState } from '../../src/core/state/state';
 import { kept } from '../helpers/spire';
@@ -19,6 +19,10 @@ const MEGABYTE = 1_000_000;
 
 const HOUSE: GameState['position'] = { mapId: 'smithy', x: 5, y: 5, facing: 'down' };
 const VILLAGE: GameState['position'] = { mapId: 'hearthmere', x: 14, y: 14, facing: 'down' };
+/** A step to the right leads to another part of the world. */
+const BORDER: GameState['position'] = { mapId: 'vale', x: 58, y: 22, facing: 'right' };
+/** A step to the right, and creatures come. */
+const CELLAR: GameState['position'] = { mapId: 'mill-cellar', x: 3, y: 4, facing: 'right' };
 
 const readings = new Map<string, number[]>();
 const note = (name: string, value: number): void => {
@@ -44,12 +48,16 @@ const visit = async (browser: Browser, look: (visit: Visit) => Promise<void>): P
   await watchCard(page);
   await page.addInitScript(() => {
     const frames: number[] = [];
-    const clock = { title: 0 };
+    const clock = { title: 0, spoken: 0, pressed: 0 };
     Object.assign(window, { frames, clock });
     document.addEventListener('DOMContentLoaded', () => {
       new MutationObserver(() => {
-        clock.title ||= performance.now();
+        clock.spoken = performance.now();
+        clock.title ||= clock.spoken;
       }).observe(document.querySelector('#spoken') as Element, { childList: true });
+      document.addEventListener('keydown', () => {
+        clock.pressed = performance.now();
+      });
     });
     const ask = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (draw) =>
@@ -97,6 +105,17 @@ const pause = async (name: string, page: Page, act: () => Promise<void>): Promis
   await page.waitForTimeout(250);
   const longest = await page.evaluate(() => Math.max(...(window as unknown as { frames: number[] }).frames));
   note(`Longest frame, ${name} (ms)`, longest);
+};
+
+/** How long it takes from the step to the right until the page says something. */
+const wait = async (name: string, page: Page, says: string): Promise<void> => {
+  await page.keyboard.press('ArrowRight', { delay: 300 });
+  await expect(page.locator('#spoken')).toContainText(says);
+  const ms = await page.evaluate(() => {
+    const { spoken, pressed } = (window as unknown as { clock: Record<'spoken' | 'pressed', number> }).clock;
+    return spoken - pressed;
+  });
+  note(`From the step until ${name} (ms)`, ms);
 };
 
 /** How much memory is used and thrown away again in every frame. */
@@ -170,6 +189,19 @@ test('how fast the game is', async ({ browser }) => {
       await busy('in the village', here);
       note('Pictures in a second, in the village', await picturesAtRest(here.page));
       await garbage('walking', here, () => walkAbout(here.page));
+    });
+
+    await visit(browser, async ({ page, devtools }) => {
+      await Player.resume(page, { ...secrets, position: BORDER, untilBattle: 99 });
+      await slowDown(devtools);
+      await wait('another part of the world is there', page, 'Thornwood');
+    });
+
+    await visit(browser, async ({ page, devtools }) => {
+      await Player.resume(page, { ...secrets, position: CELLAR, untilBattle: 1 });
+      await slowDown(devtools);
+      await wait('a battle is there', page, 'Attack');
+      note('Pictures in the graphics card, in a battle (MB)', (await bytesInCard(page)) / MEGABYTE);
     });
   }
 

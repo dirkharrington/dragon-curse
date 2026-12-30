@@ -63,11 +63,12 @@ export class KeysPage extends Page {
         const value = capitalised(shortened(names, fits));
         // What does not fit on the line stands below it.
         const all = fits(names.join(', ')) ? '' : `${capitalised(listed(names))}. `;
+        const isFull = names.length === MOST_PARTS;
         return {
           id: action,
           label: LABELS[action] ?? JOB_NAMES[action],
           value,
-          detail: `${all}Press OK, then the new ${part}. Up to four can do the same.`,
+          detail: `${all}Press OK, then the new ${part}. ${isFull ? 'It takes the place of these four.' : 'Up to four can do the same.'}`,
         };
       }),
       {
@@ -152,7 +153,8 @@ export class KeysPage extends Page {
     const old = partNames(device, action, this.controls);
     const only = this.#only(action, part);
     if (old.length === MOST_PARTS) {
-      this.ask(`${name} has four ${this.#part}s already. Use only the new one?`, ONLY, LEAVE, only);
+      const own = partName(device, part, this.controls);
+      this.ask(`${name} has four ${this.#part}s already. Use only ${own} from now on?`, ONLY, LEAVE, only);
       return;
     }
     this.#use(device, add(jobs, action, part));

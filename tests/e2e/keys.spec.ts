@@ -15,7 +15,7 @@ const OWN: OwnKeys = {
   Enter: 'KeyO',
   Escape: 'KeyP',
 };
-const TELLING = 'Keyboard: Up is I, Down is K, Left is J, Right is L, OK is O, Menu is P.';
+const TELLING = 'Keyboard: Up is I; Down is K; Left is J; Right is L; OK is O; Menu is P.';
 
 const type = async (page: Page, ...keys: string[]): Promise<void> => {
   for (const key of keys) {
@@ -61,7 +61,7 @@ test('somebody chooses their own keys with the keyboard alone, and plays with th
   await type(page, 'KeyK', 'Enter', 'KeyJ', 'KeyK', 'Enter');
   await type(page, 'KeyK', 'Enter', 'KeyL', 'KeyK', 'Enter');
   await type(page, 'KeyK', 'Enter', 'KeyO');
-  await expect(spoken).toHaveText('OK has four keys already. Use only the new one? Leave it');
+  await expect(spoken).toHaveText('OK has four keys already. Use only O from now on? Leave it');
   await type(page, 'KeyK', 'Enter');
   await expect(spoken).toHaveText('OK: O. O is for OK now.');
   await type(page, 'KeyK', 'KeyO', 'KeyP', 'KeyK', 'KeyO');
@@ -194,7 +194,7 @@ test('a gamepad can have its own buttons, and either stick walks', async ({ page
   await expect(spoken).toContainText('Keys. Choose which');
 
   await page.reload();
-  await expect(spoken).toHaveText('Gamepad: OK is Left trigger, Menu is Start. New Game');
+  await expect(spoken).toHaveText('Gamepad: OK is Left trigger; Menu is Start. New Game');
   await use('axes', 3);
   await expect(spoken).toHaveText('Load');
   await press(TRIGGER);

@@ -13,7 +13,7 @@ describe('looksOf', () => {
     expect(looksOf({ id: 'rat' })).toEqual(['rat']);
     expect(looksOf({ id: 'maw', plates: { count: 2, blows: 1, blocks: 0.1, hastens: 0 } })).toEqual(['maw', 'maw-0', 'maw-1']);
     expect(looksOf(content.enemies['nameless'] as Enemy)).toEqual(
-      ['nameless', 'nameless-scholar', 'nameless-feathers', 'nameless-small', 'nameless-feathers-high'],
+      ['nameless', 'nameless-scholar', 'nameless-feathers', 'nameless-feathers-high', 'nameless-small'],
     );
     const flying = enemies.find(({ phases }) => phases?.list.some(({ high }) => high !== undefined)) as Enemy;
     expect(looksOf(flying)).toEqual([flying.id, `${flying.id}-high`]);

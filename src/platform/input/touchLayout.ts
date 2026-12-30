@@ -89,8 +89,8 @@ const EDGE = 8;
 /** How a screen is held, the way a style sheet sees it. */
 export const holdOf = ({ width, height }: Room): Hold => (height >= width ? 'upright' : 'sideways');
 
-/** The normal measures, as they are in `style.css`. */
-const usualMeasures = (screen: Room): Omit<TouchMeasures, 'isStacked'> =>
+/** The normal measures, as they are in `style.css`. A test compares the two. */
+export const usualMeasures = (screen: Room): Omit<TouchMeasures, 'isStacked'> =>
   holdOf(screen) === 'sideways' || screen.width < 360 ? { arrows: 138, round: 62 } : { arrows: 168, round: 72 };
 
 /** How high the place for large text has to be at least while the device is held upright. The same as in `style.css`. */

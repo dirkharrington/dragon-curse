@@ -87,7 +87,7 @@ export class TitleScene extends Phaser.Scene {
    * writes, and which gamepad it is.
    */
   #showKeys(): void {
-    const reminders = reminder(this.services.controls);
+    const reminders = reminder(this.services.controls, THEME.title.keysLetters);
     const text = reminders.map((sentence) => `${sentence} `).join('');
     if (text === this.#keysText) {
       return;

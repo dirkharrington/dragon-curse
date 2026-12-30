@@ -44,11 +44,16 @@ export type Fingers = Pick<MediaQueryList, 'matches' | 'addEventListener'>;
 
 const PARTS: Readonly<Record<TouchGroup, string>> = { arrows: '.arrows', round: '.buttons' };
 
+/** How far a finger goes before it drags, in pixels. Until then it is a tap that did not stay quite still. */
+const SHAKY = 8;
+
 /** A group that a finger holds, and where on it. */
 interface Drag {
   readonly pointerId: number;
   readonly group: TouchGroup;
   readonly grip: { readonly x: number; readonly y: number };
+  /** Where the finger came down, and what the button there does, if there is one. */
+  readonly from: { readonly x: number; readonly y: number; readonly action: Action | undefined };
   /** Where it is now, or null as long as nobody has moved it. */
   box: Box | null;
 }
@@ -77,6 +82,8 @@ export class TouchPad implements TouchButtons {
   readonly #groups: Readonly<Record<TouchGroup, HTMLElement>>;
   /** What every finger presses. */
   readonly #holding = new Map<number, Action>();
+  /** The fingers that go on pressing the same, whatever lies under them by now. */
+  readonly #settled = new Set<number>();
   readonly #stop = new AbortController();
   #look: TouchLook = { size: 'normal', arrows: 'left', seeThrough: 'off', sideways: 'beside' };
   #places = USUAL_PLACES;
@@ -102,6 +109,9 @@ export class TouchPad implements TouchButtons {
   }
 
   show(look: TouchLook, places: TouchPlaces): void {
+    if (places !== this.#places || String(Object.values(look)) !== String(Object.values(this.#look))) {
+      this.#settle();
+    }
     this.#look = look;
     this.#places = places;
     this.#stage.classList.toggle('is-swapped', look.arrows === 'right');
@@ -112,6 +122,7 @@ export class TouchPad implements TouchButtons {
   }
 
   move(onDrop: ((places: TouchPlaces | null) => void) | null): void {
+    this.#settle();
     this.#onDrop = onDrop;
     this.#drag = null;
     this.#stage.classList.toggle('is-moving', onDrop !== null);
@@ -139,6 +150,13 @@ export class TouchPad implements TouchButtons {
       usual: { arrows: boxOf(this.#groups.arrows), round: boxOf(this.#groups.round) },
       words: this.#isLarge ? boxOf(this.parts.words) : null,
     };
+  }
+
+  /** A finger that is down while the buttons change does not press what comes to lie under it. */
+  #settle(): void {
+    for (const pointerId of this.#holding.keys()) {
+      this.#settled.add(pointerId);
+    }
   }
 
   /** Gives the groups their size and their places on the screen as it is now. */
@@ -186,7 +204,9 @@ export class TouchPad implements TouchButtons {
       'pointermove',
       (event) => {
         if (this.#holding.has(event.pointerId)) {
-          this.#feel(event);
+          if (!this.#settled.has(event.pointerId)) {
+            this.#feel(event);
+          }
         } else if (this.#drag?.pointerId === event.pointerId) {
           this.#pull(this.#drag, event);
         }
@@ -211,8 +231,7 @@ export class TouchPad implements TouchButtons {
         // Screen readers click without touching. After a touch, the count is 1 or more.
         const action = actionOf(event.target as Element);
         if (event.detail === 0 && action !== undefined) {
-          this.actions.press('click', action);
-          this.actions.release('click', action);
+          this.#tap(action);
         }
       },
       options,
@@ -233,8 +252,15 @@ export class TouchPad implements TouchButtons {
     this.fingers.addEventListener('change', arrange, options);
   }
 
+  /** Presses a button and lets it go at once. */
+  #tap(action: Action): void {
+    this.actions.press('tap', action);
+    this.actions.release('tap', action);
+  }
+
   #letGo({ pointerId }: PointerEvent): void {
     const action = this.#holding.get(pointerId);
+    this.#settled.delete(pointerId);
     if (action !== undefined) {
       this.actions.release(`touch${pointerId}`, action);
       this.#holding.delete(pointerId);
@@ -257,11 +283,21 @@ export class TouchPad implements TouchButtons {
     const group = TOUCH_GROUPS.find((name) => this.#groups[name].contains(target as Element));
     if (group !== undefined && this.#drag === null) {
       const box = settle(this.#screen, this.#places, this.#look.arrows)[group];
-      this.#drag = { pointerId, group, grip: { x: clientX - box.x, y: clientY - box.y }, box: null };
+      this.#drag = {
+        pointerId,
+        group,
+        grip: { x: clientX - box.x, y: clientY - box.y },
+        from: { x: clientX, y: clientY, action: actionOf(target as Element) },
+        box: null,
+      };
     }
   }
 
   #pull(drag: Drag, { clientX, clientY }: PointerEvent): void {
+    const { from, box } = drag;
+    if (box === null && Math.hypot(clientX - from.x, clientY - from.y) < SHAKY) {
+      return;
+    }
     const screen = this.#screen;
     const { arrows } = this.#look;
     const { width, height } = screen.usual[drag.group];
@@ -270,16 +306,19 @@ export class TouchPad implements TouchButtons {
     this.#put({ [drag.group]: drag.box }, screen.usual);
   }
 
-  /** Lets go of a group. It stays there, or goes back to where it was. */
-  #release({ group, box }: Drag, isMeant: boolean): void {
+  /** Lets go of a group. It stays there, or goes back to where it was. If it has not moved, that was a tap. */
+  #release({ group, box, from }: Drag, isMeant: boolean): void {
     this.#drag = null;
-    const places =
-      box === null || !isMeant ? null : drop(this.#screen, this.#places, this.#look.arrows, group, box);
-    if (places === null) {
+    if (!isMeant) {
       this.#arrange();
-    }
-    if (box !== null && isMeant) {
+    } else if (box !== null) {
+      const places = drop(this.#screen, this.#places, this.#look.arrows, group, box);
+      if (places === null) {
+        this.#arrange();
+      }
       this.#onDrop?.(places);
+    } else if (from.action !== undefined) {
+      this.#tap(from.action);
     }
   }
 }
