@@ -1,0 +1,19 @@
+// How Cloudflare runs this service. docs/bug-reports.md explains every step.
+{
+  "name": "dragon-curse-reports",
+  "main": "index.ts",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // None of these is a secret. The two secrets are only on Cloudflare: GITHUB_APP_ID and GITHUB_APP_KEY.
+  "vars": {
+    "GAME": "https://dirkharrington.github.io",
+    "REPOSITORY": "dirkharrington/dragon-curse",
+    "GITHUB": "https://api.github.com"
+  },
+  // How often something may happen in 60 seconds: for each sender, and for all of them together.
+  "ratelimits": [
+    { "name": "SENDER", "namespace_id": "1401", "simple": { "limit": 5, "period": 60 } },
+    { "name": "EVERYBODY", "namespace_id": "1402", "simple": { "limit": 20, "period": 60 } }
+  ]
+}

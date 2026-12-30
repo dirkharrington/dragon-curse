@@ -142,7 +142,7 @@ test.describe('the screens look as approved', () => {
     await Player.open(page);
     await page.waitForTimeout(300);
     await picture(page, 'title-own-keys');
-    for (const key of ['KeyI', 'ShiftRight', 'KeyI', 'KeyI', 'ShiftRight']) {
+    for (const key of ['KeyI', 'ShiftRight', 'KeyI', 'KeyI', 'KeyI', 'ShiftRight']) {
       await page.keyboard.press(key, { delay: 40 });
       await page.waitForTimeout(40);
     }
@@ -151,6 +151,20 @@ test.describe('the screens look as approved', () => {
     await page.keyboard.press('ShiftRight', { delay: 40 });
     await expect(page.locator('#spoken')).toContainText('Press the new key for Up.');
     await picture(page, 'keys-waiting');
+  });
+
+  test('a report', async ({ page }) => {
+    const player = await Player.resume(page, SEASONED);
+    await player.press('Escape', 'ArrowUp', 'ArrowUp', 'Enter', 'ArrowUp', 'ArrowUp', 'Enter');
+    const facts = page.getByRole('dialog').getByRole('listitem');
+    // These two are not the same everywhere.
+    for (const [line, text] of [[facts.first(), 'Version: 1.4.0'], [facts.last(), 'Browser: Chrome 140 on Linux']] as const) {
+      await line.evaluate((element, words) => {
+        element.textContent = words;
+      }, text);
+    }
+    await page.getByRole('dialog').getByRole('checkbox').check();
+    await picture(page, 'report');
   });
 
   test('field and dialogue', async ({ page }) => {

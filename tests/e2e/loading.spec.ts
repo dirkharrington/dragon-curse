@@ -112,6 +112,7 @@ test('large text shows below the picture what is said', async ({ page }) => {
   await page.keyboard.press('ArrowUp', { delay: 40 });
   await page.keyboard.press('Enter', { delay: 40 });
   await page.keyboard.press('ArrowDown', { delay: 40 });
+  await page.keyboard.press('ArrowDown', { delay: 40 });
   await expect(spoken).toContainText('Large text: Off');
   await page.keyboard.press('ArrowRight', { delay: 40 });
   await expect(spoken).toContainText('Large text: On');

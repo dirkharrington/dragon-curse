@@ -94,6 +94,33 @@ test('held sideways, large text leaves the buttons of the text field in sight', 
   }
 });
 
+test('a report can be written with a thumb, and its buttons stay in sight', async ({ page, context }) => {
+  await context.route('https://github.com/**', (route) => route.fulfill({ body: 'A form' }));
+  await Player.store(page, 'settings', '{"textSpeed":"instant"}');
+  for (const [width, height] of [[360, 640], [740, 320]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/?seed=7');
+    const spoken = page.locator('#spoken');
+    await expect(spoken).toHaveText('New Game');
+    await page.getByRole('button', { name: 'Up' }).tap();
+    await page.getByRole('button', { name: 'OK' }).tap();
+    await page.getByRole('button', { name: 'Up' }).tap();
+    await page.getByRole('button', { name: 'Up' }).tap();
+    await expect(spoken).toContainText('Report a problem');
+    await page.getByRole('button', { name: 'OK' }).tap();
+    const box = page.getByRole('dialog');
+    await box.getByLabel('What happened?').tap();
+    await box.getByLabel('What happened?').fill('It is dark.');
+    await box.getByLabel('What should have happened?').fill('Light.');
+    for (const control of [box.getByRole('link'), box.getByRole('button', { name: 'Close' })]) {
+      await expect(control).toBeInViewport({ ratio: 1 });
+    }
+    const [form] = await Promise.all([context.waitForEvent('page'), box.getByRole('link').tap()]);
+    expect(new URL(form.url()).searchParams.get('expected')).toBe('Light.');
+    await form.close();
+  }
+});
+
 test('a tablet held sideways gives the words what the picture leaves over', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   expect(await readLargeText(page)).toBeGreaterThan(28);

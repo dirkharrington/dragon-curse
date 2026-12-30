@@ -22,6 +22,8 @@ export type PageSignal =
   | { readonly type: 'exported'; readonly text: string }
   /** Asks the player for a save as text. The answer goes to `receive`. */
   | { readonly type: 'importing' }
+  /** Asks the player about a problem with the game. */
+  | { readonly type: 'reporting' }
   /** Waits for the next key or button of a device, or stops waiting. It goes to `receive`. */
   | { readonly type: 'listening'; readonly to: Device | null };
 

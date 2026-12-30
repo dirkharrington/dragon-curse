@@ -655,6 +655,7 @@ describe('settings', () => {
       ['Music', '6'],
       ['Sounds', 'Off'],
       ['Keys', undefined],
+      ['Report a problem', undefined],
       ['Back', undefined],
     ]);
     expect(sounds(press(page, 'right'))).toEqual(['cursor']);
@@ -672,13 +673,21 @@ describe('settings', () => {
 
   it('lead to the keys, which are not changed with left and right', () => {
     const { page } = make();
-    press(page, 'up', 'up');
+    press(page, 'up', 'up', 'up');
     expect(page.view.detail).toBe('Choose which keys and buttons do what.');
     expect(press(page, 'left')).toEqual([]);
     expect(press(page, 'confirm')).toEqual([
       { type: 'sound', soundId: 'confirm' },
       { type: 'opened', page: 'keys' },
     ]);
+  });
+
+  it('lead to the box for reports', () => {
+    const { page } = make();
+    press(page, 'up', 'up');
+    expect(page.view.detail).toBe('Is something wrong with the game? Say so here.');
+    expect(press(page, 'right')).toEqual([]);
+    expect(press(page, 'confirm')).toEqual([{ type: 'sound', soundId: 'confirm' }, { type: 'reporting' }]);
   });
 });
 

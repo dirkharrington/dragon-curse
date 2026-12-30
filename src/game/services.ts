@@ -24,7 +24,8 @@ import { SkillsPage } from './presenters/pages/skills';
 import { LoadPage, SavePage } from './presenters/pages/slots';
 import { SpellPage } from './presenters/pages/spell';
 import { TravelPage } from './presenters/pages/travel';
-import { AUTOSAVE, SaveSlots } from './presenters/saves';
+import { reportFacts, SAVE_LABELS, type Reporter } from './presenters/report';
+import { AUTOSAVE, SaveSlots, toTransfer } from './presenters/saves';
 import { Session } from './presenters/session';
 import { parseSettings, type Settings } from './presenters/settings';
 import type { FontWidths } from './presenters/text';
@@ -53,6 +54,10 @@ export interface Outside {
   readonly speakers: Speakers;
   readonly store: Store;
   readonly transfer: Transfer;
+  readonly reporter: Reporter;
+  /** Which version of the game this is, and what it runs in. */
+  readonly version: string;
+  readonly browser: string;
   /** Hands a text to screen readers, and what it belongs to for whoever reads it in large letters. */
   readonly announce: (text: string, about: string) => void;
   /** Shows what is announced in large letters, or stops doing so. */
@@ -160,6 +165,18 @@ export class Services {
     if (session !== undefined && canSave(session.state)) {
       this.slots.write(AUTOSAVE, session.toSave(this.outside.now()));
     }
+  }
+
+  /** Asks the player about a problem with the game. Is done when they have sent it or changed their mind. */
+  report(): Promise<void> {
+    const { reporter, version, browser, now } = this.outside;
+    const session = this.game?.session;
+    const { difficulty } = this.#settings;
+    const position = session?.state.position ?? null;
+    const facts = reportFacts(this.content, { version, browser, difficulty, controls: this.controls, position });
+    const save = session?.toSave(now()) ?? this.slots.newest;
+    const label = session === undefined ? SAVE_LABELS.newest : SAVE_LABELS.now;
+    return reporter.open(facts, save === null ? null : { label, text: toTransfer(save) });
   }
 
   /** Makes a page of the menu. */

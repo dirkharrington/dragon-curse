@@ -1,12 +1,16 @@
 import content from 'virtual:content';
 
+import { version } from '../package.json';
 import { startGame } from './game/game';
+import { formAddress, ISSUES, REPORT_SERVICE, REPORT_WORDS } from './game/presenters/report';
 import { TRANSFER_WORDS } from './game/presenters/transfer';
 import { Speakers } from './platform/audio/speakers';
 import { ActionState } from './platform/input/actions';
 import { Controls, type KeyboardLayout } from './platform/input/controls';
 import { connectKeyboard, connectTouchPad } from './platform/input/devices';
 import { playOffline } from './platform/offline';
+import { ReportBox } from './platform/reportBox';
+import { browserName, sendReport } from './platform/reports';
 import { Spoken } from './platform/spoken';
 import { Store } from './platform/store';
 import { TransferBox } from './platform/transfer';
@@ -36,6 +40,14 @@ for (const name of ['keydown', 'pointerup'] as const) {
 // ?seed=7 makes a game that can be repeated exactly, for tests and bug reports.
 const fixedSeed = new URLSearchParams(window.location.search).get('seed');
 
+const clipboard = (): Clipboard => navigator.clipboard;
+const post = {
+  fetch: (address: RequestInfo | URL, how?: RequestInit) => fetch(address, how),
+  isOnline: () => navigator.onLine,
+};
+
+const service = REPORT_SERVICE;
+
 const spoken = new Spoken(element('spoken'), document.body);
 const dates = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -47,7 +59,14 @@ startGame({
   controls,
   speakers,
   store: new Store(() => window.localStorage, 'dragon-curse/'),
-  transfer: new TransferBox(element('stage'), TRANSFER_WORDS, () => navigator.clipboard),
+  transfer: new TransferBox(element('stage'), TRANSFER_WORDS, clipboard),
+  reporter: new ReportBox(element('stage'), REPORT_WORDS, {
+    send: service === null ? null : (report) => sendReport(post, service, ISSUES, report),
+    form: formAddress,
+    clipboard,
+  }),
+  version,
+  browser: browserName(navigator.userAgent),
   now: () => Date.now(),
   formatDate: (time) => dates.format(time),
   announce: (text, about) => {

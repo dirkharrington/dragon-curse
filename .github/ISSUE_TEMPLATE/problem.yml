@@ -1,0 +1,33 @@
+# The game opens this form with everything filled in. The names of the fields are in
+# formAddress in src/game/presenters/report.ts, and a test compares them.
+name: Report a problem
+description: Something in the game is wrong, or somebody is stuck.
+labels: [from the game]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Everybody can read this, so please leave out names and anything private.
+        The easiest way to report a problem is from inside the game: **Settings**, then **Report a problem**.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: What did you do, and what did you see? A picture of the screen helps.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened?
+  - type: textarea
+    id: about
+    attributes:
+      label: What the game adds
+      description: The version, the place in the game, the difficulty and the browser. The game fills this in by itself.
+  - type: textarea
+    id: save
+    attributes:
+      label: Saved game
+      description: In the game, choose **Copy the saved game**, or **Export** under **Save**. Then paste the text here. It says nothing about you.
+      render: text

@@ -52,7 +52,7 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      include: ['src/**/*.ts', 'tools/**/*.ts'],
+      include: ['src/**/*.ts', 'service/**/*.ts', 'tools/**/*.ts'],
       exclude: ['src/main.ts', 'src/worker.ts', '**/*.d.ts', 'tools/build-*.ts', 'tools/check-*.ts'],
       reporter: ['text', 'html', 'json-summary'],
       thresholds: isPart
@@ -62,6 +62,7 @@ export default defineConfig({
             'src/content/**': ALL,
             'src/platform/**': ALL,
             'src/game/presenters/**': ALL,
+            'service/**': ALL,
             'tools/**': ALL,
             'src/game/{scenes,ui}/**': { lines: 90, branches: 90, functions: 90, statements: 90 },
           },

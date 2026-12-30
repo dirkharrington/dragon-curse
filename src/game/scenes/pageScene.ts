@@ -27,7 +27,7 @@ export class PageScene extends Phaser.Scene {
   #pages: Page[] = [];
   #board!: PageBoard;
   #narrator = new PageNarrator();
-  /** Whether the page waits for the box to copy from or to paste into. */
+  /** Whether the page waits for a box in front of the game to be closed. */
   #isWaiting = false;
 
   constructor(private readonly services: Services) {
@@ -49,14 +49,16 @@ export class PageScene extends Phaser.Scene {
       .fillRect(0, 0, VIEW.width, VIEW.height);
     this.#board = new PageBoard(this, this.services.art.widths, {
       onPoint: (part, index) => {
-        if (this.#page.point(part, index)) {
+        if (!this.#isWaiting && this.#page.point(part, index)) {
           this.services.playSound(this.#page.cursorSound);
           this.#draw();
         }
       },
       onTap: (part, index) => {
-        this.#handle(this.#page.tap(part, index));
-        this.#draw();
+        if (!this.#isWaiting) {
+          this.#handle(this.#page.tap(part, index));
+          this.#draw();
+        }
       },
     });
     this.#draw();
@@ -123,6 +125,9 @@ export class PageScene extends Phaser.Scene {
           break;
         case 'importing':
           void this.#import();
+          break;
+        case 'reporting':
+          void this.#waitFor(this.services.report());
           break;
         case 'listening':
           this.#listen(signal.to);

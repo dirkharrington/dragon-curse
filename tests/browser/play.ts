@@ -4,6 +4,7 @@ import { expect, vi } from 'vitest';
 import { writeSave } from '../../src/core/save/save';
 import { newGame, type GameState } from '../../src/core/state/state';
 import { startGame } from '../../src/game/game';
+import type { Reporter } from '../../src/game/presenters/report';
 import type { Transfer } from '../../src/game/presenters/transfer';
 import type { Game, Services } from '../../src/game/services';
 import type { FrugalGame } from '../../src/game/ui/frugalGame';
@@ -34,6 +35,7 @@ export class Play {
   /** Whether what is spoken is to be seen in large letters. */
   isLarge = false;
   readonly kept: Map<string, string>;
+  readonly report = vi.fn<Reporter['open']>();
   readonly transfer = { show: vi.fn<Transfer['show']>(), ask: vi.fn<Transfer['ask']>() };
   readonly #parent = document.createElement('div');
   readonly controls = new Controls();
@@ -56,6 +58,7 @@ export class Play {
     }
     this.transfer.show.mockResolvedValue();
     this.transfer.ask.mockResolvedValue(null);
+    this.report.mockResolvedValue();
   }
 
   /** Opens the game and waits for the title screen, or for the game to go on. */
@@ -93,6 +96,9 @@ export class Play {
           '',
         ),
         transfer: this.transfer,
+        reporter: { open: this.report },
+        version: '1.2.3',
+        browser: 'Firefox 140 on Linux',
         now: () => 1000,
         formatDate: (time) => `day ${time}`,
         announce: (text) => this.spoken.push(text),

@@ -68,6 +68,7 @@ export class SettingsPage extends Page {
         detail: `How loud everything else is. ${HOW}`,
       },
       { id: 'keys', label: 'Keys', detail: 'Choose which keys and buttons do what.' },
+      { id: 'report', label: 'Report a problem', detail: 'Is something wrong with the game? Say so here.' },
       { id: 'back', label: 'Back', detail: 'Settings are kept as soon as you change them.' },
     ];
   }
@@ -77,16 +78,21 @@ export class SettingsPage extends Page {
   }
 
   protected pick({ id }: PageRow): readonly PageSignal[] {
-    if (id === 'keys') {
-      return [sound('confirm'), { type: 'opened', page: id }];
+    switch (id) {
+      case 'keys':
+        return [sound('confirm'), { type: 'opened', page: id }];
+      case 'report':
+        return [sound('confirm'), { type: 'reporting' }];
+      case 'back':
+        return this.back();
+      default:
+        return this.#change(cycle(this.holder.settings, id as SettingName));
     }
-    return id === 'back' ? this.back() : this.#change(cycle(this.holder.settings, id as SettingName));
   }
 
-  protected override nudge({ id }: PageRow, by: 1 | -1): readonly PageSignal[] {
-    return id === 'back' || id === 'keys'
-      ? []
-      : this.#change(adjust(this.holder.settings, id as SettingName, by));
+  protected override nudge({ value, id }: PageRow, by: 1 | -1): readonly PageSignal[] {
+    // Lines without a value lead somewhere else.
+    return value === undefined ? [] : this.#change(adjust(this.holder.settings, id as SettingName, by));
   }
 
   #change(settings: Settings): readonly PageSignal[] {

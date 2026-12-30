@@ -61,10 +61,48 @@ describe('TransferBox', () => {
     expect(document.activeElement).toBe(field());
     await userEvent.keyboard('was');
     expect(field().value).toBe('was');
+    // The same when the cursor is no longer in the field, such as after a click on the words.
+    field().blur();
+    await userEvent.keyboard('w');
     expect(heard).not.toHaveBeenCalled();
-    window.removeEventListener('keydown', heard);
     button(0).click();
     expect(await answer).toBe('was');
+    await userEvent.keyboard('w');
+    expect(heard).toHaveBeenCalledOnce();
+    window.removeEventListener('keydown', heard);
+  });
+
+  it('lets the game know when a key is let go that was pressed before it opened', async () => {
+    const letGo = vi.fn<(code: string) => void>();
+    const hear = (event: KeyboardEvent): void => {
+      letGo(event.code);
+    };
+    window.addEventListener('keyup', hear);
+    await userEvent.keyboard('{Enter>}');
+    const closed = new TransferBox(parent, TRANSFER_WORDS, () => undefined).show('my save');
+    await userEvent.keyboard('{/Enter}');
+    expect(letGo).toHaveBeenCalledWith('Enter');
+    window.removeEventListener('keyup', hear);
+    button(1).click();
+    await closed;
+  });
+
+  it('does not let clicks and taps through to what is behind it', async () => {
+    const felt = vi.fn();
+    const types = ['pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'touchcancel'];
+    for (const type of types) {
+      window.addEventListener(type, felt);
+    }
+    const closed = new TransferBox(parent, TRANSFER_WORDS, () => undefined).show('my save');
+    for (const type of types) {
+      field().dispatchEvent(new Event(type, { bubbles: true }));
+    }
+    expect(felt).not.toHaveBeenCalled();
+    for (const type of types) {
+      window.removeEventListener(type, felt);
+    }
+    button(1).click();
+    await closed;
   });
 
   it('gives nothing when it is closed', async () => {

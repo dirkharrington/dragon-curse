@@ -117,6 +117,10 @@ body {
   margin: 0 0 12px;
 }
 
+#boot a {
+  color: var(--cream);
+}
+
 #boot .name {
   color: var(--cream);
   font-size: 32px;
@@ -275,8 +279,8 @@ body:not(.is-ready) #pad {
   }
 }
 
-/* The box for copying a saved game and for pasting one. */
-.transfer {
+/* The boxes in front of the game: a saved game to copy or to paste, and a report to write. */
+.box {
   width: min(480px, calc(100vw - 32px));
   padding: 20px;
   border: 2px solid var(--cream);
@@ -286,31 +290,35 @@ body:not(.is-ready) #pad {
 }
 
 /* Where there is little room, the text gives way, so that the buttons below it can be seen. */
-.transfer[open] {
+.box[open] {
   display: flex;
   flex-direction: column;
   max-height: calc(100dvh - 16px);
 }
 
-.is-large .transfer {
+.is-large .box {
   width: min(640px, calc(100vw - 32px));
   font-size: 22px;
 }
 
-.transfer::backdrop {
+.box::backdrop {
   background: rgb(26 20 35 / 72%);
 }
 
-.transfer h2 {
+.box [hidden] {
+  display: none;
+}
+
+.box h2 {
   margin: 0;
   font-size: 1.25em;
 }
 
-.transfer p {
+.box p {
   margin: 8px 0 12px;
 }
 
-.transfer textarea {
+.box textarea {
   flex: 0 1 auto;
   width: 100%;
   min-height: 2lh;
@@ -321,14 +329,59 @@ body:not(.is-ready) #pad {
   resize: none;
 }
 
-.transfer div {
+/* What is asked for can be longer than the box. The buttons stay in sight. */
+#report {
+  width: min(640px, calc(100vw - 32px));
+}
+
+.box .form {
+  flex: 0 1 auto;
+  overflow-y: auto;
+}
+
+.box .form textarea {
+  display: block;
+  margin: 4px 0 12px;
+  font-family: inherit;
+}
+
+.box .tick {
   display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.box input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0.25em 0 0;
+  accent-color: var(--cream);
+}
+
+.box ul {
+  margin: -8px 0 0;
+  padding: 0;
+  font-size: 0.875em;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+/* Says nothing most of the time, and takes no room then. */
+.box p:empty {
+  display: none;
+}
+
+.box .buttons {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   margin-top: 12px;
   gap: 12px;
 }
 
-.transfer button,
+.box button,
+.box a,
 #boot button {
   min-height: 44px;
   padding: 0 20px;
@@ -337,4 +390,10 @@ body:not(.is-ready) #pad {
   color: var(--light);
   font: inherit;
   cursor: pointer;
+}
+
+.box a {
+  display: grid;
+  align-items: center;
+  text-decoration: none;
 }

@@ -1,3 +1,5 @@
+import { make, makeBox, type Box } from './box';
+
 /** The words of the box, so that they stay with the other words of the game. */
 export interface TransferWords {
   readonly showTitle: string;
@@ -16,12 +18,10 @@ export interface TransferWords {
  * own screens, but browsers only let people copy and paste in their own fields.
  */
 export class TransferBox {
-  readonly #dialog: HTMLDialogElement;
-  readonly #title: HTMLElement;
+  readonly #box: Box;
   readonly #help: HTMLElement;
   readonly #field: HTMLTextAreaElement;
   readonly #go: HTMLButtonElement;
-  readonly #close: HTMLButtonElement;
 
   constructor(
     parent: HTMLElement,
@@ -30,33 +30,23 @@ export class TransferBox {
     private readonly clipboard: () => Pick<Clipboard, 'writeText'> | undefined,
   ) {
     const { ownerDocument } = parent;
-    this.#dialog = ownerDocument.createElement('dialog');
-    this.#dialog.className = 'transfer';
-    this.#title = ownerDocument.createElement('h2');
-    this.#title.id = 'transfer-title';
-    this.#help = ownerDocument.createElement('p');
+    this.#box = makeBox(parent, 'transfer');
+    const { dialog, title } = this.#box;
+    this.#help = make(ownerDocument, 'p');
     this.#help.setAttribute('role', 'status');
-    this.#field = ownerDocument.createElement('textarea');
+    this.#field = make(ownerDocument, 'textarea');
     this.#field.rows = 6;
     this.#field.spellcheck = false;
-    this.#field.setAttribute('aria-labelledby', this.#title.id);
-    this.#go = ownerDocument.createElement('button');
-    this.#close = ownerDocument.createElement('button');
-    this.#close.textContent = words.close;
-    const buttons = ownerDocument.createElement('div');
-    buttons.append(this.#go, this.#close);
-    this.#dialog.setAttribute('aria-labelledby', this.#title.id);
-    this.#dialog.append(this.#title, this.#help, this.#field, buttons);
-    for (const type of ['keydown', 'keyup', 'pointerup'] as const) {
-      // What is typed here is not meant for the game.
-      this.#dialog.addEventListener(type, (event) => {
-        event.stopPropagation();
-      });
-    }
-    this.#close.addEventListener('click', () => {
-      this.#dialog.close();
+    this.#field.setAttribute('aria-labelledby', title.id);
+    this.#go = make(ownerDocument, 'button');
+    const close = make(ownerDocument, 'button', words.close);
+    close.addEventListener('click', () => {
+      dialog.close();
     });
-    parent.append(this.#dialog);
+    const buttons = make(ownerDocument, 'div');
+    buttons.className = 'buttons';
+    buttons.append(this.#go, close);
+    dialog.append(this.#help, this.#field, buttons);
   }
 
   /** Shows a text to copy, until the box is closed. */
@@ -77,7 +67,7 @@ export class TransferBox {
         },
       );
     };
-    await this.#closed();
+    await this.#box.closed();
   }
 
   /** Asks for a text. Gives null when the box is closed without one. */
@@ -89,29 +79,17 @@ export class TransferBox {
     let answer: string | null = null;
     this.#go.onclick = () => {
       answer = this.#field.value;
-      this.#dialog.close();
+      this.#box.dialog.close();
     };
-    await this.#closed();
+    await this.#box.closed();
     return answer;
   }
 
   #open(title: string, help: string, text: string, go: string): void {
-    this.#title.textContent = title;
+    this.#box.title.textContent = title;
     this.#help.textContent = help;
     this.#field.value = text;
     this.#go.textContent = go;
-    this.#dialog.showModal();
-  }
-
-  #closed(): Promise<void> {
-    return new Promise((resolve) => {
-      this.#dialog.addEventListener(
-        'close',
-        () => {
-          resolve();
-        },
-        { once: true },
-      );
-    });
+    this.#box.dialog.showModal();
   }
 }

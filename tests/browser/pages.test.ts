@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { newPiece } from '../../src/core/party/hero';
 import type { GameState } from '../../src/core/state/state';
+import { SAVE_LABELS, type Reporter } from '../../src/game/presenters/report';
+import { fromTransfer } from '../../src/game/presenters/saves';
 import { SCENES } from '../../src/game/scenes/keys';
 import { Play } from './play';
 
@@ -194,6 +196,35 @@ describe('the menu', () => {
     await play.frames(2);
     await play.press('cancel');
     await play.hears('Menu');
+  });
+
+  it('takes a report from the middle of a game, and waits until the box is closed', async () => {
+    await openMenu();
+    let close = (): void => undefined;
+    play.report.mockReturnValue(
+      new Promise((resolve) => {
+        close = resolve;
+      }),
+    );
+    await play.press('up', 'up', 'confirm', 'up', 'up', 'confirm');
+    const { name } = play.game.field.map;
+    const { mapId, x, y } = play.game.session.state.position;
+    const [facts, save] = play.report.mock.lastCall as Parameters<Reporter['open']>;
+    expect(facts[1]).toBe(`Place: ${name} (${mapId}, ${x}, ${y})`);
+    expect(save?.label).toBe(SAVE_LABELS.now);
+    expect(fromTransfer(play.services.content, save?.text ?? '')).toMatchObject({
+      isOk: true,
+      save: { state: play.game.session.state },
+    });
+    // Neither a key nor a click does anything behind the box.
+    await play.press('cancel');
+    await play.click(60, 131);
+    await play.frames(2);
+    expect(play.spoken.at(-1)).toContain('Report a problem');
+    close();
+    await play.frames(2);
+    await play.press('cancel');
+    await play.hears('Settings');
   });
 
   it('goes back to the title after asking', async () => {

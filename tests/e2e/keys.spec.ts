@@ -29,7 +29,7 @@ test('somebody chooses their own keys with the keyboard alone, and plays with th
   const spoken = page.locator('#spoken');
   const game = page.locator('#game');
   await expect(game).toHaveAttribute('aria-label', /Move with the arrow keys and confirm with Enter/);
-  await type(page, 'ArrowUp', 'Enter', 'ArrowUp', 'ArrowUp', 'Enter');
+  await type(page, 'ArrowUp', 'Enter', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Enter');
   await expect(spoken).toContainText('Up: Arrow up, W');
 
   // What cannot be chosen, and what is taken and better left alone.
@@ -106,7 +106,7 @@ test('a mouse alone brings the usual keys back', async ({ page }) => {
   await expect(spoken).toContainText('Text speed');
   await more();
   await expect(spoken).toContainText('Back');
-  await line(5);
+  await line(4);
   await expect(spoken).toContainText('Up: I');
   await more();
   await line(5);
@@ -159,7 +159,7 @@ test('a gamepad can have its own buttons, and either stick walks', async ({ page
 
   await Player.open(page);
   const spoken = page.locator('#spoken');
-  await press(UP, BOTTOM, UP, UP, BOTTOM, EAST);
+  await press(UP, BOTTOM, UP, UP, UP, BOTTOM, EAST);
   await expect(spoken).toContainText('Gamepad. OK: Bottom button.');
   await press(BOTTOM);
   await expect(spoken).toHaveText('Press the new button for OK. Or: Leave it');
@@ -201,7 +201,7 @@ test('keys are called what the keyboard writes, where the browser can tell', asy
   });
   await Player.open(page);
   const spoken = page.locator('#spoken');
-  await type(page, 'ArrowUp', 'Enter', 'ArrowUp', 'ArrowUp', 'Enter');
+  await type(page, 'ArrowUp', 'Enter', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Enter');
   await expect(spoken).toContainText('Up: Arrow up, Z');
   await type(page, 'ArrowDown', 'ArrowDown');
   await expect(spoken).toContainText('Left: Arrow left, Q');
