@@ -1,8 +1,10 @@
 import { levelAt, newPiece, powerOf, type GearPiece, type Hero, type Outfit } from '../party/hero';
+import { lookup } from '../state/lookup';
 import { isFree, leaderOf, type Content, type GameState } from '../state/state';
 import type { Position } from '../world/map';
 import { canEnter, currentMap } from '../world/explore';
-import { fitsSight, withSight } from '../world/sight';
+import { fitsSight, unseen, withSight } from '../world/sight';
+import { travelPlaces } from '../world/travel';
 
 /**
  * The version of the save format. Raise it whenever `GameState` changes in a way
@@ -29,7 +31,7 @@ export type SaveReading =
   | { readonly isOk: false; readonly why: 'damaged' | 'newer' };
 
 /** Turns what one version saved into what the next one expects. */
-export type Upgrade = (save: unknown) => unknown;
+export type Upgrade = (save: unknown, content: Content) => unknown;
 
 /** Gear as it was before it could be forged. */
 type OldPiece = Pick<GearPiece, 'itemId'> | null;
@@ -53,9 +55,12 @@ const addForge: Upgrade = (save) => {
 };
 
 /** Version 3 brought the map, and the number of the game for those who play it again with the same heroes. */
-const addSight: Upgrade = (save) => {
+const addSight: Upgrade = (save, content) => {
   const { state, ...rest } = save as Save;
-  return { ...rest, state: { ...state, journey: 1, seen: {} } };
+  // Nobody has kept what they saw, but the story tells which shrines they know.
+  const known = travelPlaces(content, state).map(({ to: { mapId } }) => mapId);
+  const seen = Object.fromEntries(known.map((id) => [id, unseen(lookup(content.maps, id, 'map'))]));
+  return { ...rest, state: { ...state, journey: 1, seen } };
 };
 
 /** The step from each old version to the one after it. */
@@ -163,7 +168,7 @@ export function readSave(
     }
     let save: unknown = JSON.parse(file['data']);
     for (let from = file['version']; from < version; from += 1) {
-      save = (upgrades[from] as Upgrade)(save);
+      save = (upgrades[from] as Upgrade)(save, content);
     }
     return { isOk: true, save: fitToContent(content, save as Save) };
   } catch {

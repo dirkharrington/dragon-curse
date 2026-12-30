@@ -749,7 +749,7 @@ describe('PageNarrator', () => {
     );
     press(menu, 'down');
     expect(narrator.tell(menu.view)).toBe('Equipment. Change weapons, armour, shields and charms.');
-    press(menu, 'down', 'down', 'down', 'down', 'down', 'confirm');
+    press(menu, 'up', 'up', 'confirm');
     expect(narrator.tell(menu.view)).toContain('Stop playing? Play on');
     expect(narrator.about).toBe('');
     press(menu, 'down');

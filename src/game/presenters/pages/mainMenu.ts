@@ -13,6 +13,7 @@ const ROWS: readonly PageRow[] = [
   { id: 'equipment', label: 'Equipment', detail: 'Change weapons, armour, shields and charms.' },
   { id: 'skills', label: 'Skills', detail: 'Look at what everyone has learned, and use it.' },
   { id: 'journal', label: 'Journal', detail: 'What you were asked to do, have beaten and have found.' },
+  { id: 'map', label: 'Map', detail: 'Where you are, and where you have been.' },
   { id: 'save', label: 'Save', detail: 'Write down how far you have come.' },
   { id: 'settings', label: 'Settings', detail: 'Speeds, large text, battles, difficulty, effects, volumes, keys, and a way to report a problem.' },
   { id: 'title', label: 'Back to title', detail: 'Stop playing for now.' },

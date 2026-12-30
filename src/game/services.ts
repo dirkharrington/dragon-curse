@@ -17,6 +17,7 @@ import { ItemsPage } from './presenters/pages/items';
 import { JournalPage } from './presenters/pages/journal';
 import { KeysPage } from './presenters/pages/keys';
 import { MainMenuPage } from './presenters/pages/mainMenu';
+import { MapPage } from './presenters/pages/map';
 import type { Page, PageId } from './presenters/pages/page';
 import { SettingsPage } from './presenters/pages/settings';
 import { ShopPage } from './presenters/pages/shop';
@@ -30,6 +31,7 @@ import { Session } from './presenters/session';
 import { parseSettings, type Settings } from './presenters/settings';
 import type { FontWidths } from './presenters/text';
 import type { TileSheet } from './presenters/tiles';
+import { planChart, type Dot, type DotSheet } from './presenters/chart';
 import type { Transfer } from './presenters/transfer';
 import type { Pointing } from './ui/menuList';
 import type { Pictures } from './ui/pictures';
@@ -44,6 +46,8 @@ export interface ArtInfo {
   readonly pictures: Pictures;
   readonly sheet: TileSheet;
   readonly widths: FontWidths;
+  /** What everything looks like on the map. */
+  readonly dots: DotSheet;
 }
 
 /** What the screens need from the world outside the game. */
@@ -201,6 +205,8 @@ export class Services {
         return new SkillsPage(this.#session);
       case 'journal':
         return new JournalPage(this.#session);
+      case 'map':
+        return new MapPage(this.#session);
       case 'save':
         return new SavePage(this.#session, this.slots, formatDate, now);
       case 'shop':
@@ -212,6 +218,11 @@ export class Services {
       case 'spell':
         return new SpellPage(this.#session);
     }
+  }
+
+  /** Draws a place as the party knows it, with one dot for each square. */
+  chart(mapId: string): readonly (readonly Dot[])[] {
+    return planChart(this.content, this.#session.state, this.art.dots, mapId);
   }
 
   /** The time for things that move without end, which stand still for calm players. */

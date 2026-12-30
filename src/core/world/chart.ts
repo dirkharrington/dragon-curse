@@ -1,4 +1,5 @@
 import { stepsAhead } from '../script/ahead';
+import type { Instruction } from '../script/instructions';
 import { meets } from '../state/conditions';
 import { lookup } from '../state/lookup';
 import type { Content, GameState } from '../state/state';
@@ -6,11 +7,12 @@ import type { Point } from './direction';
 import { isOpenGround, visibleActors } from './explore';
 import type { WorldMap } from './map';
 import { isSeen } from './sight';
-import { travelPlaces } from './travel';
 
 /** Part of the world, with everything in it. Every map belongs to exactly one. */
 export interface Region {
   readonly name: string;
+  /** What it is like there, for the map. */
+  readonly about: string;
   /** The maps that the list of places shows, in the order of the story. */
   readonly places: readonly string[];
   /** Houses, and maps that are only another side of a place in the list. It leaves them out. */
@@ -30,6 +32,8 @@ export interface Mark extends Point {
   readonly id: string;
   /** What there is, or for a way into a house, what there is behind the door. */
   readonly offers: readonly Offer[];
+  /** The shop, if there is one right here. */
+  readonly shopId?: string;
   /** Where a way leads, or null while nobody has been there. Whatever is not a way leads nowhere. */
   readonly to?: string | null;
 }
@@ -64,9 +68,8 @@ export function regionOf({ regions }: Content, mapId: string): Region | undefine
 const isSecret = (content: Content, mapId: string): boolean =>
   regionOf(content, mapId)?.secret.includes(mapId) === true;
 
-/** Whether the party has been to a place, going by its map or by its shrine. */
-const isKnown = (content: Content, state: GameState, mapId: string): boolean =>
-  Object.hasOwn(state.seen, mapId) || travelPlaces(content, state).some(({ to }) => to.mapId === mapId);
+/** Whether the party has been to a place. */
+const isKnown = ({ seen }: GameState, mapId: string): boolean => Object.hasOwn(seen, mapId);
 
 /** Everything on a map that offers something at this point of the story, whether it has been seen or not. */
 const offersOn = (content: Content, { flags }: GameState, map: WorldMap): readonly Mark[] => {
@@ -77,15 +80,18 @@ const offersOn = (content: Content, { flags }: GameState, map: WorldMap): readon
     }
     const steps = stepsAhead(lookup(content.scripts, first.script, 'script'), flags);
     const isPerson = map.actors.some(({ id }) => id === first.id);
+    const isAhead = (op: Instruction['op']): boolean => steps.some((step) => step.op === op);
+    const shop = steps.find((step) => step.op === 'shop');
     const has: Readonly<Record<Offer, boolean>> = {
-      shrine: steps.has('shrine') && !isPerson,
+      shrine: isAhead('shrine') && !isPerson,
       // Whoever wakes up at a person after a defeat has slept there.
-      inn: steps.has('shrine') && isPerson,
-      anvil: steps.has('forge'),
-      shop: steps.has('shop'),
+      inn: isAhead('shrine') && isPerson,
+      anvil: isAhead('forge'),
+      shop: shop !== undefined,
     };
     const offers = OFFERS.filter((offer) => has[offer]);
-    return offers.length === 0 ? [] : [{ id: first.id, offers, ...middleOf(squares) }];
+    const mark = { id: first.id, offers, ...middleOf(squares), ...(shop && { shopId: shop.shopId }) };
+    return offers.length === 0 ? [] : [mark];
   };
   const things = map.spots.filter(({ on, when }) => on === 'search' && meets(flags, when));
   return [
@@ -116,7 +122,7 @@ export function marksOn(content: Content, state: GameState, mapId: string): read
     const target = (squares[0] as (typeof squares)[number]).to.mapId;
     const isHouse = regionOf(content, target)?.inside.includes(target) === true;
     const behind = isHouse ? offersOn(content, state, lookup(content.maps, target, 'map')) : [];
-    const isVisited = isKnown(content, state, target);
+    const isVisited = isKnown(state, target);
     return {
       id: `way-${index}`,
       offers: isVisited ? OFFERS.filter((offer) => behind.some((mark) => mark.offers.includes(offer))) : [],
@@ -129,6 +135,6 @@ export function marksOn(content: Content, state: GameState, mapId: string): read
 }
 
 /** The places of a region that the party knows. Secret ones are not among them. */
-export function knownPlaces(content: Content, state: GameState, { places }: Region): readonly string[] {
-  return places.filter((mapId) => isKnown(content, state, mapId));
+export function knownPlaces(state: GameState, { places }: Region): readonly string[] {
+  return places.filter((mapId) => isKnown(state, mapId));
 }

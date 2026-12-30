@@ -8,6 +8,7 @@ A square on a map, counted in tiles from the top left.
 
 #### Extended by
 
+- [`Mark`](chart.md#mark)
 - [`PlacedProp`](map.md#placedprop)
 - [`Actor`](map.md#actor)
 - [`Position`](map.md#position)

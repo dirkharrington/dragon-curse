@@ -33,7 +33,7 @@ test('one gets lost in the forest, and two find the way', async ({ page }) => {
 
   // She is still there after the page has been closed, and in the menu as well.
   await player.walkTo('thornwood', ({ x, y }) => x === 9 && y === 12);
-  await player.press('Escape', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'Enter');
+  await player.press('Escape', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'Enter');
   await expect(player.spoken).toContainText('Saved.');
   expect(await player.saved('save-1')).toEqual(player.state);
   await page.reload();

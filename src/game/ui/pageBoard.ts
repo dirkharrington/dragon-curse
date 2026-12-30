@@ -10,9 +10,11 @@ import type {
   StepperView,
   Table,
 } from '../presenters/pages/page';
+import type { Dot } from '../presenters/chart';
 import { isCrowded } from '../presenters/party';
 import { wrap, type FontWidths } from '../presenters/text';
 import { VIEW } from '../presenters/view';
+import { ChartView } from './chartView';
 import { HeroRow } from './heroRow';
 import { Label } from './label';
 import { MenuList, menuSize, type Pointing } from './menuList';
@@ -33,10 +35,19 @@ const ANSWER_REACH = 32;
 export interface BoardHandlers {
   readonly onPoint: (part: PagePart, index: number) => void;
   readonly onTap: (part: PagePart | PageButton, index: number) => void;
+  /** Draws a place from far away. */
+  readonly chartOf: (mapId: string) => readonly (readonly Dot[])[];
 }
 
 /** The parts of a page, from back to front. The dialog is a question, or how many of something. */
 const PARTS = ['bar', 'list', 'side', 'detail', 'dialog'] as const;
+
+/**
+ * What the side has to be built again for. The same number of heroes stays where it is, whatever
+ * happens to them, and a map does when the cursor moves on to another mark.
+ */
+const lasting = (side: SideView | null): unknown =>
+  side?.kind === 'party' ? side.heroes.length : side?.kind === 'map' ? { ...side, selected: null } : side;
 
 /** One of them: where it goes, and what it was built from. */
 interface Part {
@@ -52,6 +63,7 @@ export class PageBoard extends Phaser.GameObjects.Container {
   readonly #parts: Readonly<Record<(typeof PARTS)[number], Part>>;
   #list: MenuList | null = null;
   #heroes: readonly HeroRow[] = [];
+  #chart: ChartView | null = null;
 
   constructor(
     scene: Phaser.Scene,
@@ -80,18 +92,21 @@ export class PageBoard extends Phaser.GameObjects.Container {
       this.#list?.follow(list).refresh(question === null && stepper === null && !isPickingHero);
     }
 
-    // The same number of heroes stays where it is, whatever happens to them.
-    this.#build('side', side?.kind === 'party' ? side.heroes.length : side, (place) => {
+    this.#build('side', lasting(side), (place) => {
       this.#addSide(place, side);
     });
+    if (side?.kind === 'map') {
+      this.#chart?.select(side.selected);
+    }
     if (side?.kind === 'party') {
       side.heroes.forEach((hero, index) => {
         this.#heroes[index]?.show(hero, index === side.cursor ? 'cursor' : null);
       });
     }
 
-    this.#build('detail', detail, (place) => {
-      this.#addDetail(place, detail);
+    const isNarrow = side?.kind === 'map';
+    this.#build('detail', [detail, isNarrow], (place) => {
+      this.#addDetail(place, detail, isNarrow);
     });
 
     const { text, answers } = question ?? {};
@@ -202,10 +217,11 @@ export class PageBoard extends Phaser.GameObjects.Container {
 
   #addSide(place: Phaser.GameObjects.Container, side: SideView | null): void {
     this.#heroes = [];
+    this.#chart = null;
     if (side === null) {
       return;
     }
-    const window = this.#window(place, THEME.page.side);
+    const window = this.#window(place, side.kind === 'map' ? THEME.page.map.side : THEME.page.side);
     if (side.kind === 'party') {
       const heroHeight = heroSpacing(THEME.page, side.heroes.length);
       const layout = isCrowded(side.heroes.length) ? 'snug' : 'tall';
@@ -222,12 +238,28 @@ export class PageBoard extends Phaser.GameObjects.Container {
       this.#addWord(window, side.places);
       return;
     }
+    if (side.kind === 'map') {
+      this.#addChart(window, side);
+      return;
+    }
     side.facts.forEach((fact, index) => {
       this.#addFact(window, fact, padding + (index + 1) * lineHeight);
     });
     if (side.table !== undefined) {
       this.#addTable(window, side.table, padding + (side.facts.length + 1) * lineHeight);
     }
+  }
+
+  /** A place from far away, in the middle of the room below its name. */
+  #addChart(window: Window, side: Extract<SideView, { kind: 'map' }>): void {
+    if (side.mapId === null) {
+      return;
+    }
+    const top = padding + lineHeight;
+    const middle = Math.round((top + window.height - padding) / 2);
+    const rows = this.handlers.chartOf(side.mapId);
+    this.#chart = new ChartView(this.scene, Math.round(window.width / 2), middle, rows, side);
+    window.add(this.#chart);
   }
 
   /** The places for the letters of a word. The letters hang as high as they sound, like notes. */
@@ -286,8 +318,9 @@ export class PageBoard extends Phaser.GameObjects.Container {
     window.add([then, arrow.setOrigin(1, 0), now]);
   }
 
-  #addDetail(place: Phaser.GameObjects.Container, detail: string): void {
-    const window = this.#window(place, THEME.page.detail);
+  #addDetail(place: Phaser.GameObjects.Container, detail: string, isNarrow: boolean): void {
+    const { detail: room, list } = THEME.page;
+    const window = this.#window(place, isNarrow ? { ...room, width: list.width } : room);
     window.add([...textBlock(this.scene, this.widths, detail, this.#inside(window))]);
   }
 

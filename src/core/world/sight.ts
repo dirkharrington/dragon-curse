@@ -46,7 +46,7 @@ const wholeBlocks = ([first, last]: Range, size: number): Range => [
 /** Adds what somebody sees of a map from a square. It is the very same text if they have seen it all before. */
 export function lookAround(map: WorldMap, sight: string | undefined, at: Point): string {
   const start = sizeOf(map);
-  const known = sight?.slice(start.length) ?? LETTERS.charAt(0).repeat(lettersFor(map));
+  const known = (sight ?? unseen(map)).slice(start.length);
   const across = blocksAcross(map);
   const [left, right] = wholeBlocks(onScreen(at.x, map.width, SIGHT.width), map.width);
   const [top, bottom] = wholeBlocks(onScreen(at.y, map.height, SIGHT.height), map.height);
@@ -64,6 +64,16 @@ export function lookAround(map: WorldMap, sight: string | undefined, at: Point):
   }
   const next = letters.join('');
   return sight !== undefined && next === known ? sight : start + next;
+}
+
+/** What somebody knows of a map who has only heard of it. */
+export function unseen(map: WorldMap): string {
+  return sizeOf(map) + LETTERS.charAt(0).repeat(lettersFor(map));
+}
+
+/** Whether nothing of a map has been seen so far. */
+export function isUnseen(map: WorldMap, sight: string): boolean {
+  return sight === unseen(map);
 }
 
 /** Whether a square of a map has been seen. */

@@ -171,7 +171,7 @@ describe('the menu', () => {
 
   it('saves into a slot and hands over a text', async () => {
     await openMenu();
-    await play.press('down', 'down', 'down', 'down', 'confirm');
+    await play.press('down', 'down', 'down', 'down', 'down', 'confirm');
     await play.hears('Slot 1: Empty');
     await play.press('confirm');
     await play.hears('Saved.');

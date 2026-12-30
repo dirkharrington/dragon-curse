@@ -24,6 +24,10 @@ One of the ways in which the story can end.
 
 Something to say as soon as the story allows it.
 
+#### Extended by
+
+- [`QuestNote`](#questnote)
+
 #### Properties
 
 | Property | Modifier | Type |
@@ -45,7 +49,7 @@ Something people ask of the hero.
 | <a id="property-from"></a> `from` | `readonly` | `string` | Who asked for it. |
 | <a id="property-id-1"></a> `id` | `readonly` | `string` | - |
 | <a id="property-name-1"></a> `name` | `readonly` | `string` | - |
-| <a id="property-notes"></a> `notes` | `readonly` | readonly [`Note`](#note)[] | What to do next. The last one that fits counts, and the quest is known from the first one on. |
+| <a id="property-notes"></a> `notes` | `readonly` | readonly [`QuestNote`](#questnote)[] | What to do next. The last one that fits counts, and the quest is known from the first one on. |
 
 ***
 
@@ -55,11 +59,30 @@ A quest as the journal shows it.
 
 #### Properties
 
-| Property | Modifier | Type |
-| ------ | ------ | ------ |
-| <a id="property-isdone"></a> `isDone` | `readonly` | `boolean` |
-| <a id="property-note"></a> `note` | `readonly` | `string` |
-| <a id="property-quest"></a> `quest` | `readonly` | [`Quest`](#quest) |
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-isdone"></a> `isDone` | `readonly` | `boolean` | - |
+| <a id="property-note"></a> `note` | `readonly` | `string` | - |
+| <a id="property-quest"></a> `quest` | `readonly` | [`Quest`](#quest) | - |
+| <a id="property-region"></a> `region` | `readonly` | `string` | Where it goes on, or where it ended. |
+
+***
+
+### QuestNote
+
+What to do next, and where.
+
+#### Extends
+
+- [`Note`](#note)
+
+#### Properties
+
+| Property | Modifier | Type | Description | Inherited from |
+| ------ | ------ | ------ | ------ | ------ |
+| <a id="property-region-1"></a> `region` | `readonly` | `string` | The part of the world in which it goes on. | - |
+| <a id="property-text-1"></a> `text` | `readonly` | `string` | - | [`Note`](#note).[`text`](#property-text) |
+| <a id="property-when-1"></a> `when` | `readonly` | readonly [`Condition`](../state/conditions.md#condition)[] | - | [`Note`](#note).[`when`](#property-when) |
 
 ***
 

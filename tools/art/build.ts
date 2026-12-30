@@ -6,6 +6,7 @@ import { buildAllEnemies } from './allEnemies';
 import { buildBackdrops } from './backdrops';
 import type { Canvas } from './canvas';
 import { buildCharacters } from './characters';
+import { buildDots } from './dots';
 import { buildFont, fontWidths, GLYPHS } from './font';
 import { drawIcon } from './icon';
 import { joinFiles } from './joined';
@@ -60,7 +61,8 @@ export function applyOverrides(
 /** Makes every image file of the game, by file name. */
 export function buildArt(overrides: string): ReadonlyMap<string, Buffer | string> {
   const tiles = buildTiles();
-  const pictures = Object.entries(applyOverrides(drawSprites(), overrides));
+  const all = applyOverrides(drawSprites(), overrides);
+  const pictures = Object.entries(all);
   const isBackdrop = ([name]: readonly [string, Canvas]): boolean => name.startsWith(BACKDROP);
   // Only one of them is ever seen, and they are half of everything. So each can be unpacked alone.
   const backdrops = joinFiles(
@@ -74,6 +76,7 @@ export function buildArt(overrides: string): ReadonlyMap<string, Buffer | string
   return new Map<string, Buffer | string>([
     ['tiles.png', toPng(tiles.canvas)],
     ['tiles.json', JSON.stringify(tiles.sheet)],
+    ['dots.json', JSON.stringify(buildDots(tiles.canvas, tiles.sheet, all))],
     ['sprites.png', toPng(sprites.canvas)],
     ['sprites.json', atlasJson(sprites, 'sprites.png')],
     ['backdrops.bin', backdrops.file],

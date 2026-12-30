@@ -6,10 +6,12 @@ import { STATUS_WORDS } from '../../src/game/presenters/party';
 import { EquipmentPage } from '../../src/game/presenters/pages/equipment';
 import { ForgePage } from '../../src/game/presenters/pages/forge';
 import { ItemsPage } from '../../src/game/presenters/pages/items';
+import { BLOCK } from '../../src/core/world/sight';
 import { JournalPage } from '../../src/game/presenters/pages/journal';
 import type { Page } from '../../src/game/presenters/pages/page';
 import { ShopPage } from '../../src/game/presenters/pages/shop';
 import { SkillsPage } from '../../src/game/presenters/pages/skills';
+import { MapPage } from '../../src/game/presenters/pages/map';
 import { TravelPage } from '../../src/game/presenters/pages/travel';
 import { Session } from '../../src/game/presenters/session';
 import { measure, wrap } from '../../src/game/presenters/text';
@@ -172,9 +174,13 @@ describe('the words of the game', () => {
         const width = measure(label, widths) + measure(value ?? '', widths) + gap;
         check(width <= listRoom, 'line', `${label} ${value ?? ''}`);
         for (const text of [detail, reason ?? '', shown.view.detail]) {
-          check(linesOf(text, page.detail.width) <= 3, 'description', text);
+          const room = shown.view.side?.kind === 'map' ? page.list.width : page.detail.width;
+          check(linesOf(text, room) <= 3, 'description', text);
         }
         const { side } = shown.view;
+        if (side?.kind === 'map') {
+          check(measure(side.title, widths) <= sideRoom, 'title', side.title);
+        }
         if (side?.kind === 'facts') {
           check(measure(side.title, widths) <= sideRoom, 'title', side.title);
           check(side.facts.length <= factRoom, 'number of facts', side.title);
@@ -218,8 +224,34 @@ describe('the words of the game', () => {
     ['with nothing to pay for the best', owner(0, 4, 'steadfast', everything)],
     ['with the best of everything', owner(99_999, 5, 'ward', everything)],
   ])('fit onto every page %s', (_how, session) => {
-    const pages = [ItemsPage, EquipmentPage, SkillsPage, JournalPage, ForgePage, TravelPage];
+    const pages = [ItemsPage, EquipmentPage, SkillsPage, JournalPage, ForgePage, TravelPage, MapPage];
     expect(pages.flatMap((Kind) => troubles(new Kind(session)))).toEqual([]);
+  });
+
+  it('fit onto the map of every place, and onto the list of places in every region', () => {
+    const seen = Object.fromEntries(
+      Object.values(content.maps).map(({ id, width, height }) => {
+        const blocks = Math.ceil(width / BLOCK) * Math.ceil(height / BLOCK);
+        return [id, `${width}x${height}:${'_'.repeat(Math.ceil(blocks / 6))}`];
+      }),
+    );
+    const { state } = owner(0, 2, null, everything);
+    const found = Object.values(content.maps).flatMap(({ id }) => {
+      const position = { mapId: id, x: 1, y: 1, facing: 'up' } as const;
+      return troubles(new MapPage(new Session(content, { ...state, seen, position })));
+    });
+    const region = new MapPage(new Session(content, { ...state, seen }));
+    content.regions.forEach((_region, row) => {
+      region.point('tab', 1);
+      region.tap('row', row);
+      region.view.list?.items.forEach(({ label, value = '', detail }) => {
+        if (measure(label, widths) + measure(value, widths) + THEME.space.gap > listRoom || linesOf(detail, page.list.width) > 3) {
+          found.push(`${label}: ${detail}`);
+        }
+      });
+      region.point('tab', 0);
+    });
+    expect([...new Set(found)]).toEqual([]);
   });
 
   it('fit into every shop, whoever goes in', () => {

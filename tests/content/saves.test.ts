@@ -6,6 +6,9 @@ import { describe, expect, it } from 'vitest';
 import { GEAR_SLOTS, newPiece, type GearPiece } from '../../src/core/party/hero';
 import { readSave, summarise, type Save } from '../../src/core/save/save';
 import type { GameState } from '../../src/core/state/state';
+import { unseen } from '../../src/core/world/sight';
+import { toTransfer } from '../../src/game/presenters/saves';
+import { LIMITS } from '../../service/reports';
 import { buildContent } from '../../tools/content/build';
 import { Robot } from '../../tools/play/robot';
 import { errandFor } from '../../tools/play/way';
@@ -52,6 +55,17 @@ describe('saves from earlier versions', () => {
     // The game goes on from there: people can still be reached. From the north nobody walks home.
     const neighbour = Object.entries(NEIGHBOURS).find(([part]) => name.startsWith(part))?.[1] ?? 'brannoc';
     expect(errandFor(content, reading.save.state, neighbour).facing).not.toBeNull();
+  });
+
+  it.each(kept)('%s still fits into a report, with everything that there is to see', (name) => {
+    const reading = readSave(content, readFileSync(join(folder, name), 'utf8'));
+    if (!reading.isOk) {
+      throw new Error(reading.why);
+    }
+    const { save } = reading;
+    // A map is as long to write down whether little of it has been seen or everything.
+    const seen = Object.fromEntries(Object.values(content.maps).map((map) => [map.id, unseen(map)]));
+    expect(toTransfer({ ...save, state: { ...save.state, seen } }).length).toBeLessThan(LIMITS.save);
   });
 
   /** Goes on from the end of a chapter, as somebody would who comes back after an update. */

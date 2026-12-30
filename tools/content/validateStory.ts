@@ -15,9 +15,9 @@ export interface Checks {
 function checkRegions(content: GameContent, { report, checkText }: Checks): void {
   const { regions, unmapped, maps, quests, travel } = content;
   const homes = new Map<string, string>();
-  for (const { name, places, inside, secret } of regions) {
+  for (const { name, about, places, inside, secret } of regions) {
     const where = `region ${name}`;
-    checkText(where, name);
+    checkText(where, name + about);
     for (const id of [...places, ...inside, ...secret]) {
       const other = homes.get(id);
       if (!Object.hasOwn(maps, id)) {

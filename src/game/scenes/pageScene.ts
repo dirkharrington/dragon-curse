@@ -60,6 +60,7 @@ export class PageScene extends Phaser.Scene {
           this.#draw();
         }
       },
+      chartOf: (mapId) => this.services.chart(mapId),
     });
     this.#draw();
   }

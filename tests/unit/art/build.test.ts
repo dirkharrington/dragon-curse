@@ -54,6 +54,7 @@ describe('buildArt', () => {
     expect([...first.keys()]).toEqual([
       'tiles.png',
       'tiles.json',
+      'dots.json',
       'sprites.png',
       'sprites.json',
       'backdrops.bin',

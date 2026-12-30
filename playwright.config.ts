@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = 4173;
 
 const DESKTOP = { width: 1152, height: 648 };
-const JOURNEYS = ['adventure', 'hearthmere', 'keys', 'loading', 'report'].map((name) => `**/${name}.spec.ts`);
+const JOURNEYS = ['adventure', 'hearthmere', 'keys', 'loading', 'map', 'report'].map((name) => `**/${name}.spec.ts`);
 
 /**
  * Firefox and the engine of Safari play a few journeys that touch everything

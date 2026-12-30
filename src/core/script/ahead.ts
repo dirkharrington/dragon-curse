@@ -5,7 +5,7 @@ import type { Instruction, Script } from './instructions';
  * What a script can come to as things are now, whatever the party answers and whether it
  * can pay or not. Flags that the script itself sets on the way do not count yet.
  */
-export function stepsAhead(script: Script, flags: Flags): ReadonlySet<Instruction['op']> {
+export function stepsAhead(script: Script, flags: Flags): readonly Instruction[] {
   const lines = new Set<number>();
   const ways = [0];
   for (let line = ways.pop(); line !== undefined; line = ways.pop()) {
@@ -32,5 +32,5 @@ export function stepsAhead(script: Script, flags: Flags): ReadonlySet<Instructio
         ways.push(line + 1);
     }
   }
-  return new Set([...lines].map((line) => (script[line] as Instruction).op));
+  return [...lines].map((line) => script[line] as Instruction);
 }

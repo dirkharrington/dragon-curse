@@ -1,12 +1,14 @@
 import type { Save } from '../../../core/save/save';
 import type { GameEvent } from '../../../core/state/events';
+import type { Offer } from '../../../core/world/chart';
+import type { Point } from '../../../core/world/direction';
 import type { Action } from '../../../platform/input/actions';
 import type { Device } from '../../../platform/input/keys';
 import { MenuModel, wrapAround, type MenuItem } from '../menu';
 import { cardWords, type HeroCard } from '../party';
 
 /** The pages that can be opened from another one. */
-export type PageId = 'items' | 'equipment' | 'skills' | 'journal' | 'save' | 'load' | 'settings' | 'keys';
+export type PageId = 'items' | 'equipment' | 'skills' | 'journal' | 'map' | 'save' | 'load' | 'settings' | 'keys';
 
 /** Something the screen or the speakers have to do. */
 export type PageSignal =
@@ -71,7 +73,23 @@ export type SideView =
       readonly title: string;
       /** One place for each letter, from left to right. */
       readonly places: readonly (PlacedLetter | null)[];
+    }
+  | {
+      readonly kind: 'map';
+      readonly title: string;
+      /** The place in the picture, or null if nobody can draw one of it. */
+      readonly mapId: string | null;
+      readonly marks: readonly PlacedMark[];
+      /** Where the party is, unless it is somewhere else. */
+      readonly you: Point | null;
+      /** The mark that the cursor is on. */
+      readonly selected: number | null;
     };
+
+/** A small picture on a map. */
+export interface PlacedMark extends Point {
+  readonly picture: Offer | 'way';
+}
 
 /** A letter of a word that is being put together. */
 export interface PlacedLetter {
@@ -518,6 +536,10 @@ const sideOf = ({ side, list, question, stepper }: PageView): string | null => {
   if (side.kind === 'word') {
     const letters = side.places.flatMap((place) => (place === null ? [] : [place.letter]));
     return [title, ...letters, `${side.places.length - letters.length} to go`].join(', ');
+  }
+  if (side.kind === 'map') {
+    // The list says what is marked on it.
+    return title === list?.selected.label ? '' : `Map of ${title}`;
   }
   const facts = allFacts(side);
   if (facts.some(({ next }) => next !== undefined)) {

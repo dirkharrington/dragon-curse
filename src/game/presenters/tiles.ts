@@ -43,27 +43,37 @@ const JOINED: Readonly<Record<string, readonly string[]>> = {
   sand: ['sand', 'sea', 'quay', 'cliff', 'cobble', 'path', 'tower-wall'],
 };
 
+/** Tells of the squares around whether a terrain goes on there. */
+const joinsWith = (map: WorldMap, terrain: string) => {
+  const family = JOINED[terrain] ?? [terrain];
+  return (point: Point): boolean => {
+    // Beyond the edge, the map goes on as it is.
+    const other = terrainAt(map, point);
+    return other === null || family.includes(other);
+  };
+};
+
+/** Whether a wall ends below a square, so that its front can be seen there. */
+export function showsFront(map: WorldMap, at: Point): boolean {
+  return !joinsWith(map, terrainAt(map, at) as string)({ x: at.x, y: at.y + 1 });
+}
+
 const tileNumber = (map: WorldMap, sheet: TileSheet, at: Point): number => {
   const terrain = terrainAt(map, at) as string;
   const run = sheet[terrain];
   if (run === undefined) {
     throw new Error(`The tile sheet has no "${terrain}"`);
   }
-  const family = JOINED[terrain] ?? [terrain];
-  const belongs = (point: Point): boolean => {
-    // Beyond the edge, the map goes on as it is.
-    const other = terrainAt(map, point);
-    return other === null || family.includes(other);
-  };
+  const belongs = joinsWith(map, terrain);
   switch (run.kind) {
     case 'plain':
       return run.first + variantAt(at, run.count);
     case 'blob':
       return run.first + blobIndex(neighbourMask(at, belongs));
     case 'wall':
-      return belongs({ x: at.x, y: at.y + 1 })
-        ? run.first + 1 + blobIndex(neighbourMask(at, belongs))
-        : run.first;
+      return showsFront(map, at)
+        ? run.first
+        : run.first + 1 + blobIndex(neighbourMask(at, belongs));
   }
 };
 

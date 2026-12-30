@@ -9,6 +9,7 @@ import { makeContent, makeState, map } from '../../helpers/world';
 
 const REGION: Region = {
   name: 'Here',
+  about: 'A town.',
   places: ['town', 'moor', 'meadow'],
   inside: ['smithy', 'hut'],
   secret: ['cellar', 'vault'],
@@ -174,6 +175,11 @@ describe('what is marked on a map', () => {
     expect(marks(state)).toContainEqual(['to null', 39, 5]);
   });
 
+  it('has the name of the shop, if there is one right there', () => {
+    const [stone, smith, door] = marksOn(content, visitor({}, ['smithy']), 'town');
+    expect([stone, smith, door].map((mark) => mark?.shopId)).toEqual([undefined, 'stall', undefined]);
+  });
+
   it('puts squares together that touch each other, in whatever order they come', () => {
     expect(marks(visitor()).filter(([, , y]) => y === 5)).toHaveLength(2);
   });
@@ -188,20 +194,15 @@ describe('regions', () => {
   });
 
   it('list where the party has been, but neither houses nor secrets', () => {
-    expect(knownPlaces(content, visitor({}, ['smithy', 'cellar', 'meadow']), REGION)).toEqual(['town', 'meadow']);
-  });
-
-  it('list places whose shrine is known, for games from before there was a map', () => {
-    const to = { mapId: 'moor', x: 1, y: 1, facing: 'up' } as const;
-    const old = { ...content, travel: [{ id: 'moor', name: 'Moor', region: 'Here', about: '', to, when: [{ flag: 'saw-moor', isSet: true }] }] };
-    expect(knownPlaces(old, visitor(), REGION)).toEqual(['town']);
-    expect(knownPlaces(old, visitor({ flags: { 'saw-moor': true } }), REGION)).toEqual(['town', 'moor']);
+    expect(knownPlaces(visitor({}, ['smithy', 'cellar', 'meadow']), REGION)).toEqual(['town', 'meadow']);
   });
 });
 
 describe('what a script can come to', () => {
+  const opsAhead = (...[script, flags]: Parameters<typeof stepsAhead>) =>
+    stepsAhead(script, flags).map(({ op }) => op);
   const { scripts } = content;
-  const ahead = (id: string, flags = {}) => [...stepsAhead(scripts[id] as (typeof scripts)[string], flags)].sort();
+  const ahead = (id: string, flags = {}) => [...new Set(opsAhead(scripts[id] as (typeof scripts)[string], flags))].sort();
 
   it('goes by the story, and tries every answer', () => {
     expect(ahead('smith')).toEqual(['ask', 'forge', 'jump', 'shop']);
@@ -215,16 +216,16 @@ describe('what a script can come to', () => {
       { label: 'No', target: 2 },
     ];
     const script = [{ op: 'ask', speaker: null, text: '', options }, { op: 'forge' }] as const;
-    expect([...stepsAhead(script, {})]).toEqual(['ask']);
-    expect([...stepsAhead(script, { rich: true })]).toEqual(['ask', 'forge']);
+    expect(opsAhead(script, {})).toEqual(['ask']);
+    expect(opsAhead(script, { rich: true })).toEqual(['ask', 'forge']);
   });
 
   it('comes to an end when a script goes round in circles', () => {
-    expect([...stepsAhead([{ op: 'rest' }, { op: 'jump', target: 0 }], {})]).toEqual(['rest', 'jump']);
+    expect(opsAhead([{ op: 'rest' }, { op: 'jump', target: 0 }], {})).toEqual(['rest', 'jump']);
   });
 
   it('counts with those who have nothing to give', () => {
     const script = [{ op: 'take', itemId: 'relic', count: 1, target: 3 }, { op: 'forge' }, { op: 'jump', target: 4 }, { op: 'rest' }] as const;
-    expect([...stepsAhead(script, {})].sort()).toEqual(['forge', 'jump', 'rest', 'take']);
+    expect([...opsAhead(script, {})].sort()).toEqual(['forge', 'jump', 'rest', 'take']);
   });
 });

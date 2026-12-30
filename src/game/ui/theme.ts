@@ -55,6 +55,16 @@ export const THEME = {
     list: { x: 8, y: 35, width: 182, height: 116 },
     side: { x: 194, y: 35, width: 182, height: 116 },
     detail: { x: 8, y: 155, width: 368, height: 53 },
+    /**
+     * With a map at the side, its window reaches down to the lower edge, and the detail is as
+     * wide as the list. `room` is the most that the picture may take, and `zoom` how large a dot is.
+     */
+    map: {
+      side: { x: 194, y: 35, width: 182, height: 173 },
+      room: { width: 164, height: 140 },
+      zoom: { least: 2, most: 6 },
+      unseen: tint('ink'),
+    },
     /** Between the title and the tabs, and from tab to tab. */
     tabGap: 12,
     /** From one hero to the next, with two lines for each, and the same when there are four. */

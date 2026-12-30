@@ -7,6 +7,8 @@ import { Label } from './label';
 import { THEME } from './theme';
 
 const ROW_HEIGHT = THEME.font.lineHeight + 2;
+/** Lines that would only just not fit move this close to each other, so that nobody has to look for the last one. */
+const SNUG_ROW_HEIGHT = ROW_HEIGHT - 1;
 const VALUE_GAP = 16;
 /** How much of the window's edge can be tapped to see more of a list. */
 const EDGE = 12;
@@ -80,6 +82,7 @@ interface End {
 export class MenuList extends Phaser.GameObjects.Container {
   #model: MenuModel;
   readonly #fits: number;
+  readonly #rowHeight: number;
   readonly #cursor: Phaser.GameObjects.Image;
   /** Up and down, or nothing if every line fits. */
   readonly #ends: readonly End[];
@@ -96,12 +99,15 @@ export class MenuList extends Phaser.GameObjects.Container {
     super(scene, THEME.space.window, THEME.space.window + top);
     this.#model = model;
     const width = window.width - THEME.space.window * 2;
-    this.#fits = Math.floor((window.height - top - THEME.space.window * 2 + 6) / ROW_HEIGHT);
+    const room = window.height - top - THEME.space.window * 2 + 6;
+    const isSnug = model.items.length === Math.floor(room / ROW_HEIGHT) + 1 && model.items.length * SNUG_ROW_HEIGHT <= room;
+    this.#rowHeight = isSnug ? SNUG_ROW_HEIGHT : ROW_HEIGHT;
+    this.#fits = Math.floor(room / this.#rowHeight);
 
     this.#rows = model.items.map((item, index) => {
       const label = new Label(scene, THEME.space.cursor, 0, item.label);
       const value = item.value === undefined ? null : new Label(scene, width, 0, item.value).setOrigin(1, 0);
-      const zone = new Phaser.GameObjects.Zone(scene, width / 2, 0, width, ROW_HEIGHT);
+      const zone = new Phaser.GameObjects.Zone(scene, width / 2, 0, width, this.#rowHeight);
       this.add([label, ...(value === null ? [] : [value]), pickable(zone, index, pointing)]);
       return { label, value, zone };
     });
@@ -123,7 +129,7 @@ export class MenuList extends Phaser.GameObjects.Container {
       });
       return { arrow: arrow.setOrigin(1, 0.5), zone };
     };
-    const bottom = this.#fits * ROW_HEIGHT - 3;
+    const bottom = this.#fits * this.#rowHeight - 3;
     // Clear of the value at the end of the last line.
     const arrowBottom = bottom + 2;
     // One line stays in sight, so that nobody loses their place.
@@ -147,9 +153,9 @@ export class MenuList extends Phaser.GameObjects.Container {
   refresh(isActive = true): this {
     const { items, index: at } = this.#model;
     const first = this.#model.follow(this.#fits);
-    this.#cursor.setPosition(0, (at - first) * ROW_HEIGHT - 1).setVisible(isActive);
+    this.#cursor.setPosition(0, (at - first) * this.#rowHeight - 1).setVisible(isActive);
     this.#rows.forEach(({ label, value, zone }, index) => {
-      const y = (index - first) * ROW_HEIGHT;
+      const y = (index - first) * this.#rowHeight;
       const isShown = index >= first && index < first + this.#fits;
       const isBlocked = items[index]?.reason !== undefined;
       const isSelected = index === at && !isBlocked;

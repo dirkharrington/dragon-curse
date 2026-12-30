@@ -76,7 +76,7 @@ A save that was read, or the reason why it could not be.
 ### Upgrade
 
 ```ts
-type Upgrade = (save) => unknown;
+type Upgrade = (save, content) => unknown;
 ```
 
 Turns what one version saved into what the next one expects.
@@ -86,6 +86,7 @@ Turns what one version saved into what the next one expects.
 | Parameter | Type |
 | ------ | ------ |
 | `save` | `unknown` |
+| `content` | [`Content`](../state/state.md#content) |
 
 #### Returns
 
@@ -96,7 +97,7 @@ Turns what one version saved into what the next one expects.
 ### SAVE\_VERSION
 
 ```ts
-const SAVE_VERSION: 2 = 2;
+const SAVE_VERSION: 3 = 3;
 ```
 
 The version of the save format. Raise it whenever `GameState` changes in a way

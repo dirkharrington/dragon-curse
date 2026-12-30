@@ -115,6 +115,12 @@ describe('an old save', () => {
     expect(reading.isOk && reading.save.state).toMatchObject({ journey: 1, seen: { field: '6x4:_' } });
   });
 
+  it('from before the map knows the shrines that the story has led to', () => {
+    const { journey: _journey, seen: _seen, ...state } = makeState(content, { flags: { found: true } });
+    const reading = readSave(content, written({ ...saveWith(), state }, 2));
+    expect(reading.isOk && reading.save.state.seen).toEqual({ field: '6x4:_', shed: '3x3:A' });
+  });
+
   it('forgets what was seen of places that are gone, or that have another size now', () => {
     const seen = { gone: '5x4:_', shed: '9x9:AAAAA', field: '6x4:A' };
     expect(reread(saveWith({ seen })).seen).toEqual({ field: '6x4:_' });

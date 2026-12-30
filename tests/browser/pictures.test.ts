@@ -82,6 +82,22 @@ describe('pictures', () => {
     await play.until(() => backdrops().length === 0);
   });
 
+  it('of a map come back too, and are gone when the page is closed', async () => {
+    play = await Play.open({ state: { position: { mapId: 'hearthmere', x: 20, y: 16, facing: 'down' } } });
+    await play.press('cancel', 'up', 'up', 'up', 'up', 'confirm');
+    await play.hears('Map of Hearthmere');
+    await play.frames(5);
+    const before = await seen();
+    await loseMemory();
+    await vi.waitFor(async () => {
+      expect(await seen()).toEqual(before);
+    }, { timeout: 5000, interval: 50 });
+    expect(play.phaser.textures.exists('chart')).toBe(true);
+    await play.press('cancel');
+    await play.hears('Menu');
+    expect(play.phaser.textures.exists('chart')).toBe(false);
+  });
+
   it('are missed if only a part of a file has arrived, or if nobody has drawn them', async () => {
     play = await Play.open();
     const { pictures } = play.services.art;

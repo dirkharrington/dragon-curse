@@ -4,8 +4,10 @@ import { newPiece } from '../../src/core/party/hero';
 import type { GameState } from '../../src/core/state/state';
 import { THEME } from '../../src/game/ui/theme';
 import { USUAL, writeControls } from '../../src/platform/input/keys';
+import type { WorldMap } from '../../src/core/world/map';
+import { unseen } from '../../src/core/world/sight';
 import { flags, ready } from './party';
-import { Player } from './player';
+import { content, Player } from './player';
 
 /** The name of a place is shown for this long. */
 const BANNER_MS = 2800;
@@ -120,6 +122,17 @@ const SMITH: Partial<GameState> = {
   beaten: { 'cellar-rat': 14, 'flour-moth': 9, candlewisp: 3, gnawbrand: 1 },
 };
 
+/** What they have seen on the way: the village and its cellars, half of the fields, and part of the town. */
+const SEEN: GameState['seen'] = Object.fromEntries(
+  [['hearthmere', 1], ['mill-cellar', 1], ['old-barrow', 1], ['vale', 0.6], ['royal-forge', 1], ['aldercrest', 0.7]].map(
+    ([id, part]) => {
+      const map = content.maps[id as string] as WorldMap;
+      const [size, letters] = unseen(map).split(':') as [string, string];
+      return [map.id, `${size}:${letters.replace(/./g, (_letter, at: number) => (at < letters.length * Number(part) ? '_' : 'A'))}`];
+    },
+  ),
+);
+
 test.describe('the screens look as approved', () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.setFixedTime('2026-01-05T09:30:00Z');
@@ -181,7 +194,7 @@ test.describe('the screens look as approved', () => {
     await player.press('Escape', 'Escape', 'ArrowDown', 'Enter');
     await expect(player.spoken).toContainText('Hammer Blow');
     await picture(page, 'skills');
-    await player.press('Escape', 'ArrowDown', 'ArrowDown', 'Enter', 'Enter');
+    await player.press('Escape', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'Enter');
     await expect(player.spoken).toContainText('Saved.');
     await picture(page, 'save');
     await player.press('Enter');
@@ -240,6 +253,25 @@ test.describe('the screens look as approved', () => {
     await player.press('ArrowRight', 'ArrowDown', 'ArrowDown');
     await expect(player.spoken).toContainText('Unknown');
     await picture(page, 'journal-secrets');
+  });
+
+  test('the map', async ({ page }) => {
+    const player = await Player.resume(page, {
+      ...SMITH,
+      position: { mapId: 'aldercrest', x: 24, y: 20, facing: 'down' },
+      flags: { ...SMITH.flags, 'king-cursed': true, 'sent-east': true },
+      seen: SEEN,
+    });
+    await player.press('Escape', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter');
+    await expect(player.spoken).toContainText('Map of Aldercrest');
+    await player.press('ArrowDown');
+    await picture(page, 'map');
+    await player.press('ArrowRight');
+    await expect(player.spoken).toContainText('Everywhere. Aldermere Vale');
+    await picture(page, 'map-regions');
+    await player.press('Enter', 'ArrowUp');
+    await expect(player.spoken).toContainText('Aldermere Vale');
+    await picture(page, 'map-places');
   });
 
   test('the card between chapters', async ({ page }) => {

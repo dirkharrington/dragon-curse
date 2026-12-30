@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 
+import type { DotSheet } from '../presenters/chart';
 import type { FontWidths } from '../presenters/text';
 import type { TileSheet } from '../presenters/tiles';
 import type { ArtInfo } from '../services';
@@ -10,7 +11,7 @@ import { SCENES } from './keys';
 const IMAGES = ['tiles', 'sprites', 'title', 'title-free'] as const;
 /** The other pictures, all in one file. */
 const BACKDROPS = 'backdrops';
-const TEXTS = { frames: 'sprites', places: BACKDROPS, sheet: 'tiles', widths: 'font-widths' } as const;
+const TEXTS = { frames: 'sprites', places: BACKDROPS, sheet: 'tiles', widths: 'font-widths', dots: 'dots' } as const;
 
 /** Loads the pictures. The other screens are made once it is done. */
 export class BootScene extends Phaser.Scene {
@@ -60,6 +61,7 @@ export class BootScene extends Phaser.Scene {
       pictures,
       sheet: json.get('sheet') as TileSheet,
       widths: json.get('widths') as FontWidths,
+      dots: json.get('dots') as DotSheet,
     };
   }
 }

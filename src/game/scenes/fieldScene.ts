@@ -100,7 +100,11 @@ export class FieldScene extends Phaser.Scene {
     if (!this.#hasRehearsed) {
       this.#hasRehearsed = true;
       const nothing = (): void => undefined;
-      new PageBoard(this, this.services.art.widths, { onPoint: nothing, onTap: nothing })
+      new PageBoard(this, this.services.art.widths, {
+        onPoint: nothing,
+        onTap: nothing,
+        chartOf: () => [],
+      })
         .show(this.services.makePage('menu').view)
         .destroy();
     }

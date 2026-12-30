@@ -74,6 +74,7 @@ const quest = (flag: string, text: string): GameContent['quests'][number] => ({
 
 const region = (places: readonly string[], secret: readonly string[] = []): GameContent['regions'][number] => ({
   name: 'Here',
+  about: 'A field.',
   places,
   inside: [],
   secret,

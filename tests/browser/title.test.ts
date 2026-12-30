@@ -253,7 +253,7 @@ describe('loading', () => {
 
   it('goes on from a text that was pasted', async () => {
     play = await Play.open({ state: { gold: 5 } });
-    await play.press('cancel', 'down', 'down', 'down', 'down', 'confirm', 'up', 'confirm');
+    await play.press('cancel', 'down', 'down', 'down', 'down', 'down', 'confirm', 'up', 'confirm');
     const text = play.transfer.show.mock.lastCall?.[0] as string;
     await play.press('cancel', 'cancel');
     await play.close();

@@ -20,6 +20,12 @@ export { TILE };
 
 const COLUMNS = 32;
 
+/** Where a tile lies on the sheet. */
+export const tilePlace = (tile: number): { readonly x: number; readonly y: number } => ({
+  x: (tile % COLUMNS) * TILE,
+  y: Math.floor(tile / COLUMNS) * TILE,
+});
+
 const meadow = (variant: number): Canvas => {
   const canvas = new Canvas(TILE, TILE).rect(0, 0, TILE, TILE, 'leaf2');
   for (let index = 0; index < 11; index += 1) {
@@ -200,7 +206,8 @@ export function buildTiles(terrains: readonly Terrain[] = TERRAINS): { canvas: C
   }
   const canvas = new Canvas(COLUMNS * TILE, Math.ceil(all.length / COLUMNS) * TILE);
   all.forEach((tile, index) => {
-    canvas.draw(tile, (index % COLUMNS) * TILE, Math.floor(index / COLUMNS) * TILE);
+    const { x, y } = tilePlace(index);
+    canvas.draw(tile, x, y);
   });
   return { canvas, sheet: runs };
 }
