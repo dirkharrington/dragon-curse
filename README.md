@@ -45,7 +45,7 @@ With a mouse, click what you want. The arrow in the upper left corner goes back.
 
 Every key can be changed under Settings, and so can the two buttons of the gamepad. [How to choose your own](docs/player-guide.md#your-own-keys).
 
-The [player guide](docs/player-guide.md) explains battles, gear and saving, without spoilers. If something is wrong, [here is how to report it](docs/reporting-mistakes.md). [The changelog](CHANGELOG.md) says what is new.
+The [player guide](docs/player-guide.md) explains battles, gear and saving, without spoilers. If something is wrong, choose **Report a problem** under Settings, or see [how to report a mistake](docs/reporting-mistakes.md). [The changelog](CHANGELOG.md) says what is new, and [the roadmap](docs/roadmap.md) what comes next.
 
 ## Work on it
 
@@ -70,6 +70,7 @@ The [player guide](docs/player-guide.md) explains battles, gear and saving, with
 | Running and writing tests | [Testing](docs/testing.md) |
 | How the game stays light, and how to measure it | [Performance](docs/performance.md) |
 | Putting the game online, and how it works offline | [Hosting](docs/hosting.md) |
+| How a report becomes an issue, and how to set that up | [Reports from the game](docs/bug-reports.md) |
 | What a save looks like, and how old ones stay readable | [Save format](docs/save-format.md) |
 | What the functions in `src/core` do | [The rules](docs/reference/api/README.md) |
 | The story to its end, the walkthrough and all secrets (spoilers) | [Story bible](docs/story-bible.md), [secrets and walkthrough](docs/secrets-and-walkthrough.md) |

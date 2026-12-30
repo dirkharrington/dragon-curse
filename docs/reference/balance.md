@@ -228,29 +228,29 @@ brackets. The minutes are those of somebody who never hesitates.
 
 | Route | Chapter | Level | Minutes | Battles | Defeats | Only blows | Gold earned | Spent | Left |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| The story and nothing else | 1 | 12 | 54 (50 to 68) | 80 | 1 (0 to 2) | 87% | 2528 | 1632 | 841 |
-| The story and nothing else | 2 | 18 | 33 (27 to 50) | 25 | 0 (0 to 1) | 63% | 3176 | 3121 | 878 |
-| The story and nothing else | 3 | 23 | 37 (27 to 70) | 27 | 0 (0 to 1) | 67% | 4432 | 3716 | 1831 |
-| The story and nothing else | 4 | 33 | 96 (65 to 107) | 48 | 0 (0 to 2) | 56% | 19077 | 18516 | 2092 |
-| The story and nothing else | 5 | 38 | 57 (41 to 96) | 23 | 0 (0 to 2) | 53% | 18250 | 15870 | 4561 |
-| The story and nothing else | 6 | 44 | 77 (59 to 98) | 33 | 0 (0 to 1) | 43% | 17470 | 16400 | 5634 |
-| The story and nothing else | 7 | 52 | 108 (66 to 146) | 43 | 1 (0 to 3) | 48% | 36430 | 34894 | 5443 |
-| Every secret and every chest | 1 | 13 | 65 (59 to 76) | 85 | 0 (0 to 1) | 86% | 3112 | 2390 | 787 |
-| Every secret and every chest | 2 | 18 | 35 (33 to 38) | 29 | 0 | 67% | 3472 | 2765 | 1350 |
-| Every secret and every chest | 3 | 26 | 59 (55 to 60) | 46 | 0 | 70% | 8352 | 7514 | 2376 |
-| Every secret and every chest | 4 | 37 | 132 (128 to 139) | 74 | 0 | 72% | 24860 | 25584 | 1671 |
-| Every secret and every chest | 5 | 42 | 53 (50 to 56) | 23 | 0 | 65% | 17745 | 12870 | 6506 |
-| Every secret and every chest | 6 | 48 | 77 (75 to 82) | 46 | 0 | 65% | 25005 | 16900 | 15041 |
-| Every secret and every chest | 7 | 60 | 158 (142 to 167) | 55 | 1 (0 to 3) | 45% | 54240 | 48570 | 15029 |
+| The story and nothing else | 1 | 12 | 61 (50 to 77) | 84 | 1 (0 to 3) | 84% | 2757 | 2092 | 806 |
+| The story and nothing else | 2 | 18 | 36 (22 to 51) | 26 | 0 (0 to 1) | 64% | 3172 | 3308 | 969 |
+| The story and nothing else | 3 | 23 | 36 (27 to 70) | 26 | 0 (0 to 1) | 79% | 4054 | 3334 | 2223 |
+| The story and nothing else | 4 | 33 | 99 (70 to 114) | 48 | 0 (0 to 2) | 56% | 19145 | 19072 | 2070 |
+| The story and nothing else | 5 | 38 | 69 (41 to 93) | 27 | 1 (0 to 1) | 44% | 18305 | 15920 | 4490 |
+| The story and nothing else | 6 | 44 | 69 (58 to 123) | 32 | 0 (0 to 2) | 49% | 17070 | 15700 | 5565 |
+| The story and nothing else | 7 | 52 | 99 (72 to 155) | 39 | 1 (0 to 3) | 45% | 33785 | 30520 | 6246 |
+| Every secret and every chest | 1 | 12 | 64 (61 to 73) | 83 | 0 (0 to 1) | 83% | 3027 | 2184 | 806 |
+| Every secret and every chest | 2 | 18 | 35 (32 to 38) | 30 | 0 | 72% | 3492 | 2785 | 1386 |
+| Every secret and every chest | 3 | 26 | 59 (55 to 61) | 45 | 0 | 71% | 8264 | 7484 | 2209 |
+| Every secret and every chest | 4 | 37 | 132 (127 to 137) | 74 | 0 | 72% | 25025 | 25072 | 2012 |
+| Every secret and every chest | 5 | 42 | 52 (50 to 56) | 23 | 0 | 72% | 17620 | 12870 | 7004 |
+| Every secret and every chest | 6 | 48 | 77 (73 to 82) | 46 | 0 | 63% | 25375 | 16900 | 15381 |
+| Every secret and every chest | 7 | 60 | 152 (138 to 182) | 52 | 1 (0 to 2) | 44% | 53180 | 45360 | 17855 |
 
 On Easy and on Hard it plays 4 games each on every route. Here they are next to the games on
 Normal, from beginning to end:
 
 | Route | Difficulty | Games | Hours | Battles | Defeats | Level at the end |
 | --- | --- | --- | --- | --- | --- | --- |
-| The story and nothing else | Easy | 4 | 7.4 | 269 | 2 (1 to 2) | 52 |
-| The story and nothing else | Normal | 12 | 7.9 | 289 | 4 (1 to 8) | 52 |
-| The story and nothing else | Hard | 4 | 8.6 | 316 | 8 (6 to 9) | 53 |
-| Every secret and every chest | Easy | 4 | 9.2 | 348 | 0 | 60 |
-| Every secret and every chest | Normal | 12 | 9.7 | 362 | 2 (0 to 4) | 60 |
-| Every secret and every chest | Hard | 4 | 9.5 | 368 | 2 (1 to 3) | 60 |
+| The story and nothing else | Easy | 4 | 7.2 | 259 | 1 (1 to 2) | 51 |
+| The story and nothing else | Normal | 12 | 7.9 | 290 | 4 (2 to 7) | 52 |
+| The story and nothing else | Hard | 4 | 8.6 | 331 | 10 (8 to 11) | 53 |
+| Every secret and every chest | Easy | 4 | 9.3 | 350 | 0 | 60 |
+| Every secret and every chest | Normal | 12 | 9.5 | 356 | 1 (0 to 3) | 60 |
+| Every secret and every chest | Hard | 4 | 10.0 | 376 | 4 (0 to 5) | 60 |

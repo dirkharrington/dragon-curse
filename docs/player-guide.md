@@ -10,11 +10,13 @@ The game also works with a screen reader, which reads out the same words.
 
 ## The first hour
 
-1. Talk to Brannoc, the smith. He has a job for you, and some gold.
+1. Talk to Brannoc, the smith. He has a job for you, and some gold. First he wants to see whether you can look after yourself. Say "Show me", and he explains how to fight. You cannot lose.
 2. Spend the gold on potions at Joss's market stall by the well. Talk to him across the counter.
 3. Listen to people. Whoever you should see next is usually named in the last thing somebody said.
 4. Go down into the cellars, fight a little, and come back up to rest. Nobody finishes them in one go.
 5. Buy better gear at the smithy before you go looking for whatever made the tunnel.
+
+Never fought in a game like this before? The dummy in the smithy stays there, and you can practise as often as you like. It costs nothing, and brings nothing but practice.
 
 Lost the thread? **Journal** in the menu says what you were asked to do, and where to go next.
 
@@ -24,6 +26,7 @@ Wild creatures turn up in cellars, caves and open country. You are safe on a roa
 
 | Order | What it does |
 |---|---|
+| Same again | Everybody does what they did in the last round. Whoever cannot, because MP or a potion is missing, is asked as usual |
 | Attack | A blow with your weapon. One in 32 is a critical hit, which goes straight through armour |
 | All attack | Everyone strikes the first enemy still standing. Good for easy fights |
 | Skills | Stronger, but costs MP. New ones come with new levels |
@@ -55,7 +58,9 @@ Wild creatures turn up in cellars, caves and open country. You are safe on a roa
 
 **When somebody is frozen, warm them up.** Frost takes three turns, and it is always announced a round before. Whoever defends in that round cannot be frozen. A Hot Stone, a Salve, some skills and any fire end it at once.
 
-Some creatures cannot stand fire, frost or storm, and some hardly notice them. The game says so when you try.
+Some creatures cannot stand fire, frost or storm, and some hardly notice them. The game says so when you try. Once you have beaten a creature, the Journal knows it, and you see it while you aim.
+
+**In a hurry?** Hold OK, and the battle goes by quicker. How quick it is otherwise is up to **Battle speed** under Settings.
 
 | Status | What it does |
 |---|---|
@@ -173,13 +178,15 @@ You can also keep it like an app:
 
 | Setting | What it changes |
 |---|---|
-| Text speed | How quickly people speak and battles go by |
+| Text speed | How quickly people speak |
+| Battle speed | How quickly battles go by. Holding OK makes them quicker still |
 | Battles | Fewer or more wild creatures |
 | Difficulty | How hard enemies hit. [More about it](#easier-or-harder) |
 | Effects | Gentle keeps the screen from shaking and flashing, and snow and ash from falling |
 | Large text | What is said also stands in large letters below the picture. [More about it](#larger-letters) |
 | Music, Sounds | How loud they are, from off to 10 |
 | Keys | Which keys and buttons do what. [More about it](#your-own-keys) |
+| Report a problem | Tells the makers what is wrong. [More about it](reporting-mistakes.md) |
 
 The game reads out what it shows to screen readers. If your device asks for less motion, water, arrows, snow and ash stand still, and nothing shakes or flashes.
 

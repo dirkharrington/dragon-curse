@@ -6,7 +6,7 @@
 
 | # | Where | What to do |
 |---|---|---|
-| 1 | Hearthmere, smithy | Talk to Brannoc twice. He gives you the King's Blade and 60 gold |
+| 1 | Hearthmere, smithy | Talk to Brannoc twice. He teaches you how to fight, or takes your word for it, which brings the same. Then he gives you the King's Blade and 60 gold |
 | 2 | Hearthmere, market | Buy Minor Potions from Joss |
 | 3 | The mill, over the bridge | Talk to Tilda. She opens the hatch to the cellar |
 | 4 | Mill Cellars | Fight up to level 3. The tunnel at the far end leads down |

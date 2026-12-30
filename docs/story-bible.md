@@ -213,6 +213,26 @@ The name has seven letters, and so there are seven fragments: A, U, R, E, L, I, 
 
 **Two endings.** Without all seven letters, or without a word from Rowan, Vezarin falls, the king wakes, but a little stone stays in him, and the dragon dies without knowing who it was. With all of them Rowan calls Aurelis by name, and the dragon burns the curse out of the king. After the credits it has not happened yet, so that the other ending can be seen as well.
 
+## Open points
+
+What the story has left open on purpose, for a later one to take up. Whoever changes one of these places must keep the promise in it.
+
+| Open | Where it stands |
+|---|---|
+| Vezarin has the names of hundreds of people, as coats. He never gave one back | `spire.yaml`, the cloakroom: "Alma Reed", "Big Tom, the ferry", "The one with the laugh" |
+| A box with the label SECOND THOUGHTS is full to the brim, and has never been opened | `spire.yaml`, the cloakroom |
+| Tamsin was one of six pupils. The other five went home in spring | `frostgate.yaml`, the school |
+| In each of his books there is a bookmark two pages before the end | `spire.yaml` and `summit.yaml` |
+| The wall that Ironmaw has dug free is far older than the mine, and written on from top to bottom | `mines.yaml`, behind the engine |
+| Una was not the first smith, only the first who stayed. The others went on | `forge.yaml`, the First Forge |
+| "A dragon in flight sings its name, so that the others know who is coming." Nobody has asked which others | `castle.yaml`, the library |
+| The dragons did not come to the last war by themselves. Somebody had called them | `desert.yaml`, the glass |
+| The cat is still not sure where it stops | `spire.yaml` |
+| The steel for the King's Blade came with a letter that Brannoc did not understand | `hearthmere.yaml` |
+| Captain Morrow had boots made for all twenty-four guards, and wrote to each of them. He has not come himself | `after.yaml` |
+| After the Right Tune, the king's left hand is still stone | `summit.yaml` and `after.yaml` |
+| Sigge has never sold an umbrella | `pass.yaml` |
+
 ## Voice
 
 - Short lines that sound like somebody talking. Two boxes in a row are plenty for one thought.

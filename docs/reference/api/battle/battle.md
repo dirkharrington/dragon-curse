@@ -15,6 +15,7 @@ A battle between two rounds, waiting for orders.
 | <a id="property-escapes"></a> `escapes` | `readonly` | `number` | - |
 | <a id="property-foes"></a> `foes` | `readonly` | readonly [`Foe`](#foe)[] | - |
 | <a id="property-formation"></a> `formation` | `readonly` | [`Formation`](#formation) | - |
+| <a id="property-kept"></a> `kept?` | `readonly` | [`Kept`](#kept) | Set during a lesson. |
 | <a id="property-riddle"></a> `riddle` | `readonly` | [`OpenRiddle`](#openriddle) \| `null` | While somebody waits for an answer, nobody takes orders. |
 | <a id="property-round"></a> `round` | `readonly` | `number` | The round that comes next, from 1. |
 | <a id="property-used"></a> `used` | `readonly` | readonly [`Used`](#used)[] | What the gear of each hero has done, in the order of the party. |
@@ -42,6 +43,7 @@ One kind of enemy.
 | <a id="property-immune"></a> `immune` | `readonly` | readonly ( \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"frozen"` \| `"weakened"` \| `"exposed"` \| `"bared"` \| `"shielded"` \| `"roused"`)[] | - |
 | <a id="property-isboss"></a> `isBoss` | `readonly` | `boolean` | - |
 | <a id="property-islisted"></a> `isListed` | `readonly` | `boolean` | Whether the journal has a line for it. |
+| <a id="property-lesson"></a> `lesson?` | `readonly` | [`Lesson`](#lesson) | If set, a battle against it is a lesson. |
 | <a id="property-mirrors"></a> `mirrors?` | `readonly` | `true` | Whether it waits for everybody else, and then does what the last hero in the row did, however quick that one is. |
 | <a id="property-moves"></a> `moves` | `readonly` | readonly [`Move`](#move)[] | - |
 | <a id="property-name"></a> `name` | `readonly` | `string` | - |
@@ -116,6 +118,50 @@ Somebody who takes no blows, but does something every few rounds.
 
 ***
 
+### Kept
+
+What is put aside during a lesson.
+
+#### Properties
+
+| Property | Modifier | Type |
+| ------ | ------ | ------ |
+| <a id="property-bag"></a> `bag` | `readonly` | [`Bag`](../items/bag.md#bag) |
+| <a id="property-party"></a> `party` | `readonly` | readonly [`Hero`](../party/hero.md#hero)[] |
+
+***
+
+### Lesson
+
+What can be learned from an enemy. Whoever leads the party takes the lesson alone, and nobody
+can fall in it. Afterwards everything is as it was before.
+
+#### Properties
+
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-bag-1"></a> `bag` | `readonly` | [`Bag`](../items/bag.md#bag) | What is in the bag meanwhile. |
+| <a id="property-begins"></a> `begins` | `readonly` | `string` | What is told when it begins. |
+| <a id="property-level"></a> `level` | `readonly` | `number` | The level it is taken on, whatever the real one is. |
+| <a id="property-rounds-1"></a> `rounds` | `readonly` | readonly [`LessonRound`](#lessonround)[] | - |
+
+***
+
+### LessonRound
+
+One round of a lesson.
+
+#### Properties
+
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-due"></a> `due` | `readonly` | `"attack"` \| `"items"` \| `"guard"` \| `"skills"` \| `"flee"` | The only order that can be given in it. |
+| <a id="property-how"></a> `how` | `readonly` | `string` | What to do, in plain words. |
+| <a id="property-says"></a> `says` | `readonly` | `string` | What the teacher says before it. |
+| <a id="property-skillid"></a> `skillId` | `readonly` | `string` | What the enemy does in it, unless it has prepared something else. |
+
+***
+
 ### Loan
 
 A temper that somebody has taken off the gear of a hero until the battle is over.
@@ -140,7 +186,7 @@ Something an enemy may do in its turn.
 | ------ | ------ | ------ | ------ |
 | <a id="property-below"></a> `below?` | `readonly` | `number` | If set, it only happens while no more than this share of health is left. |
 | <a id="property-every-1"></a> `every?` | `readonly` | `number` | If set, it always happens in every round that this number divides. |
-| <a id="property-skillid"></a> `skillId` | `readonly` | `string` | - |
+| <a id="property-skillid-1"></a> `skillId` | `readonly` | `string` | - |
 | <a id="property-weight"></a> `weight` | `readonly` | `number` | How likely it is compared with the others. |
 
 ***
@@ -167,7 +213,7 @@ A way of fighting that lasts for some rounds, until the next one begins.
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
 | <a id="property-background-1"></a> `background` | `readonly` | `string` | What is seen behind the fighters meanwhile. |
-| <a id="property-begins"></a> `begins` | `readonly` | `string` | What is said when it begins. |
+| <a id="property-begins-1"></a> `begins` | `readonly` | `string` | What is said when it begins. |
 | <a id="property-high"></a> `high?` | `readonly` | `number` | If set, the enemy is in the air meanwhile. Only arrows, lightning and spells get there, and so many of them bring it down before its time. |
 | <a id="property-magic"></a> `magic` | `readonly` | `number` | The share of a spell that gets through. |
 | <a id="property-moves-1"></a> `moves` | `readonly` | readonly [`Move`](#move)[] | - |
@@ -186,7 +232,7 @@ Ways of fighting that take turns, each for so many rounds. Their moves replace t
 | Property | Modifier | Type |
 | ------ | ------ | ------ |
 | <a id="property-list"></a> `list` | `readonly` | readonly [`Phase`](#phase)[] |
-| <a id="property-rounds-1"></a> `rounds` | `readonly` | `number` |
+| <a id="property-rounds-2"></a> `rounds` | `readonly` | `number` |
 
 ***
 
@@ -289,7 +335,7 @@ What comes of an answer: what is said, and what the asker has from it.
 | Property | Modifier | Type |
 | ------ | ------ | ------ |
 | <a id="property-gives"></a> `gives` | `readonly` | readonly ( \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"frozen"` \| `"weakened"` \| `"exposed"` \| `"bared"` \| `"shielded"` \| `"roused"`)[] |
-| <a id="property-says"></a> `says` | `readonly` | `string` |
+| <a id="property-says-1"></a> `says` | `readonly` | `string` |
 
 ***
 

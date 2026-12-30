@@ -2,6 +2,16 @@
 
 Milestones are listed newest first.
 
+## Version 1.4: learn it, then speed it up
+
+- **The first fight is a lesson.** In the smithy stands a dummy made of sacks and pot lids. Brannoc works it with a rope and explains how to fight, one order at a time. Nobody can lose it. Whoever says "I know how to fight" goes straight on and gets the same for it. The dummy stays there for practice, in old saved games as well.
+- **Same again**, a new order at the top. Everybody does what they did in the last round.
+- **Battle speed**, a new setting. Until now it followed the text speed, and it begins with whatever you had. While you hold OK, a battle goes by quicker still.
+- While you aim, you see what the Journal already knows about a creature's weaknesses.
+- **Report a problem**, a new line under Settings. The game fills in what is needed, and a saved game can go along. [How it works](docs/reporting-mistakes.md).
+- A click in the box for copying a saved game no longer presses what is behind it.
+- [What comes next](docs/roadmap.md) is written down.
+
 ## Version 1.3: faster and lighter
 
 Nothing looks different, and no rule has changed. [How it works, with all numbers](docs/performance.md).

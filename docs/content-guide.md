@@ -90,6 +90,7 @@ shed-chest:
 | `wait` | Pauses for a number of milliseconds |
 | `face` | Turns someone: `[id, direction]` |
 | `gold` | Gives gold |
+| `learn` | Gives everybody experience, as after a battle |
 | `pay`, `then`, `else` | Takes gold, and runs `then`. Runs `else` if there is too little |
 | `rest: everyone` | Gives back all health and magic |
 | `shrine: here` | The party wakes up here after a defeat |
@@ -222,6 +223,7 @@ These belong to the enemy itself, and suit a boss:
 | `scales` | The share of all harm that they let through. A blow with gear that `pierces` opens them for everyone, until the end of the next round |
 | `mirrors` | It does what the last hero in the row did: strikes, uses the same kind of skill, heals itself or defends. Every other move only comes with `every` |
 | `thief` | Takes one order away from everybody, `every` so many rounds, for as many as it `lasts`: attack, skills, items or guard. Each of the `words` says what is heard a round before (`nears`) and when it `goes`. `returns` is said when it comes back |
+| `lesson` | Makes the battle a lesson: on which `level` it is taken, what is in the `bag`, and the `rounds`. Each has the one order that is `due` (attack, skills, items, guard or flee), what the teacher `says`, `how` to do it in plain words, and the move of the enemy. Nobody can fall, and afterwards everything is as it was. A lesson that teaches how to flee ends with that. `dummy` shows how |
 | `yields` | What stands there after the fight, for somebody who gives up and does not die |
 
 The journal lists every creature. An enemy that nobody can beat yet needs `isListed: false`, or the list could never be completed.

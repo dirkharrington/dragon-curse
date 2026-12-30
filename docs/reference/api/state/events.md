@@ -385,6 +385,10 @@ type GameEvent =
   type: "goldPaid";
 }
   | {
+  type: "xpGained";
+  xp: number;
+}
+  | {
   type: "rested";
 }
   | {
@@ -633,6 +637,19 @@ Something that happened, for the screen to show and the speakers to play.
   type: "goldPaid";
 }
 ```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  type: "xpGained";
+  xp: number;
+}
+```
+
+Everyone has learned something without a battle.
 
 ***
 

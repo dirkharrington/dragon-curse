@@ -38,6 +38,27 @@ Answers the riddle that somebody asked. Ignores answers that do not exist.
 
 ***
 
+### dueIn()
+
+```ts
+function dueIn(content, battle): LessonRound | undefined;
+```
+
+What the next round is about, if the battle is a lesson.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `content` | `Pick`\<[`Content`](../state/state.md#content), `"enemies"`\> |
+| `battle` | [`Battle`](battle.md#battle) |
+
+#### Returns
+
+[`LessonRound`](battle.md#lessonround) \| `undefined`
+
+***
+
 ### enterArena()
 
 ```ts
@@ -193,6 +214,27 @@ readonly [`Hero`](../party/hero.md#hero)[]
 
 ***
 
+### lessonFor()
+
+```ts
+function lessonFor(__namedParameters, battle): Lesson | undefined;
+```
+
+What can be learned in a battle, if it is a lesson.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `__namedParameters` | `Pick`\<[`Content`](../state/state.md#content), `"enemies"`\> |
+| `battle` | `Pick`\<[`Battle`](battle.md#battle), `"foes"`\> \| `null` |
+
+#### Returns
+
+[`Lesson`](battle.md#lesson) \| `undefined`
+
+***
+
 ### outfitIn()
 
 ```ts
@@ -245,7 +287,7 @@ Whether somebody with these conditions loses the next turn.
 function startBattle(
    content, 
    state, 
-   formation
+   plan
 ): Outcome;
 ```
 
@@ -257,7 +299,7 @@ Begins a battle. It then waits for orders.
 | ------ | ------ |
 | `content` | [`Content`](../state/state.md#content) |
 | `state` | [`GameState`](../state/state.md#gamestate) |
-| `formation` | [`Formation`](battle.md#formation) |
+| `plan` | [`Formation`](battle.md#formation) |
 
 #### Returns
 

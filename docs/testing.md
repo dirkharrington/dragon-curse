@@ -139,6 +139,10 @@ After every push, `live.spec.ts` does the same with [the game that is online](ho
 
 Tests of rules use the tiny map in `tests/helpers/world.ts`, not the real village. Changing the story therefore never breaks them.
 
+## Reports
+
+No test may reach the real GitHub, or everybody would see what it wrote there. `tests/unit/service` gives the service a pretend one, with a key that is made for each run. `report.spec.ts` catches everything that is meant for github.com, and makes sure that the game sends nothing by itself.
+
 ## Mistakes to avoid
 
 Do not run `npm run build` while the browser tests are running. It writes the pictures anew that the tests are reading, and every one of them fails.

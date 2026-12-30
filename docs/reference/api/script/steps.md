@@ -20,7 +20,8 @@ One answer as it is written, with everything that comes of it.
 
 ```ts
 type PlainLine = Extract<Instruction, {
-  op:   | "join"
+  op:   | "learn"
+     | "join"
      | "forge"
      | "travel"
      | "spell"

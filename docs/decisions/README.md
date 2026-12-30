@@ -110,6 +110,18 @@ Each entry says what was decided, why, and what it costs.
 **Why:** The program is a tenth smaller, starts sooner and takes less memory.
 **Cost:** The finished package is what most people use, so a new version of Phaser may need a second look. `smallPhaser.test.ts` fails if Phaser asks about a part that has no answer yet. To go back, remove the plugin from `vite.config.ts`.
 
+## The first fight teaches, and can be skipped
+
+**Decided:** How to fight is explained in a battle that is part of the story, one order at a time. Whoever knows it already says so, and gets the same experience and the same potion.
+**Why:** People remember what they have done, not what they have read. Nobody should have to choose between learning something and getting something.
+**Cost:** The rules need a kind of battle in which only one order works, and the robot has to know it. Changing the orders in battle means changing the lesson.
+
+## Reports go through a small service
+
+**Decided:** The game sends a report to a service on Cloudflare, which writes the issue. Without the service, or if it fails, the game opens GitHub's form with everything filled in.
+**Why:** Writing an issue needs a key, and whatever is in a web page can be read by everybody. This way players need no account, and the key can only write issues in this one repository.
+**Cost:** One more thing to look after, on an account of its own. [How it is set up](../bug-reports.md).
+
 ## TypeScript 6, not 7
 
 **Decided:** TypeScript stays at 6.0.

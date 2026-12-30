@@ -6,6 +6,8 @@ Everything that fights back. **Bosses are listed too**, so this page spoils who 
 
 | Name | About | HP | Attack | Defence | Agility | Elements | Moves | XP | Gold | Id |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| The Dummy | Two sacks, a broomstick and most of a kitchen. | 10 | 34 | 4 | 1 |  | Creak Back, Swing Round, Wobble | 0 | 0 | `dummy` |
+| The Dummy | Two sacks, a broomstick and most of a kitchen. | 10 | 34 | 4 | 1 |  | Lift the Lid, Wobble | 0 | 0 | `dummy-lid` |
 | Cellar Rat | Well fed on stolen flour, and rude about it. | 9 | 11 | 4 | 8 |  | Attack | 4 | 4 | `cellar-rat` |
 | Flour Moth | Its wings are dusted with something that is not only flour. | 9 | 10 | 2 | 14 | weak to fire | Attack, Flour Cloud | 5 | 4 | `flour-moth` |
 | Barrel Beetle | Its shell has hoops. Nobody has worked out which came first. | 13 | 15 | 14 | 4 | resists frost, weak to storm | Attack | 8 | 8 | `barrel-beetle` |

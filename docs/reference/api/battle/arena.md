@@ -17,21 +17,19 @@ new Arena(
    party, 
    foes, 
    items, 
-   leastHp?, 
    difficulty?
 ): Arena;
 ```
 
 ###### Parameters
 
-| Parameter | Type | Default value | Description |
-| ------ | ------ | ------ | ------ |
-| `dice` | [`Dice`](../rng/rng.md#dice) | `undefined` | - |
-| `party` | readonly [`Fighter`](#fighter)[] | `undefined` | - |
-| `foes` | readonly [`Fighter`](#fighter)[] | `undefined` | - |
-| `items` | `Readonly`\<`Record`\<`string`, [`Item`](../items/bag.md#item)\>\> | `undefined` | - |
-| `leastHp?` | `number` | `0` | The least health a blow can leave. More than 0 when nobody may fall. |
-| `difficulty?` | `"easy"` \| `"normal"` \| `"hard"` | `'normal'` | - |
+| Parameter | Type | Default value |
+| ------ | ------ | ------ |
+| `dice` | [`Dice`](../rng/rng.md#dice) | `undefined` |
+| `party` | readonly [`Fighter`](#fighter)[] | `undefined` |
+| `foes` | readonly [`Fighter`](#fighter)[] | `undefined` |
+| `items` | `Readonly`\<`Record`\<`string`, [`Item`](../items/bag.md#item)\>\> | `undefined` |
+| `difficulty?` | `"easy"` \| `"normal"` \| `"hard"` | `'normal'` |
 
 ###### Returns
 
@@ -180,6 +178,7 @@ Someone who takes part, with everything about them that a round can change.
 | <a id="property-isguarding"></a> `isGuarding` | `public` | `boolean` | - |
 | <a id="property-isinfront"></a> `isInFront` | `public` | `boolean` | Whether this one stands in front of the others in this round. |
 | <a id="property-isscorched"></a> `isScorched` | `public` | `boolean` | Whether fire has touched this one in this round. |
+| <a id="property-leasthp"></a> `leastHp` | `readonly` | `0` \| `1` | The least health that harm can leave. More than 0 when this one may not fall. |
 | <a id="property-left"></a> `left` | `public` | `number` | - |
 | <a id="property-lift"></a> `lift` | `public` | `number` | - |
 | <a id="property-loan"></a> `loan` | `public` | [`Loan`](battle.md#loan) \| `null` | What this one has borrowed. |

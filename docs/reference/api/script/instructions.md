@@ -86,6 +86,10 @@ type Instruction =
   op: "gold";
 }
   | {
+  op: "learn";
+  xp: number;
+}
+  | {
   count: number;
   itemId: string;
   op: "take";
@@ -304,6 +308,19 @@ and can be saved at any point.
   op: "gold";
 }
 ```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  op: "learn";
+  xp: number;
+}
+```
+
+Gives everyone experience, as after a battle.
 
 ***
 

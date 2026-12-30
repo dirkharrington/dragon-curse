@@ -64,6 +64,26 @@ The most gold the party can carry.
 
 ## Functions
 
+### everybody()
+
+```ts
+function everybody(__namedParameters): readonly Hero[];
+```
+
+The whole party, also while only one of them takes a lesson.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `__namedParameters` | [`GameState`](#gamestate) |
+
+#### Returns
+
+readonly [`Hero`](../party/hero.md#hero)[]
+
+***
+
 ### isFree()
 
 ```ts

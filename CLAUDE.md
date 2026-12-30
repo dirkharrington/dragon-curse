@@ -15,7 +15,7 @@ A browser RPG in TypeScript and Phaser 4. Read [the architecture](docs/architect
 - **Fights are measured.** After changing enemies, skills, gear or prices, run `npm run balance` and `npm run playthrough`.
 - **Frames are counted.** The game [draws only what changes](docs/performance.md). Make no objects in `update`, and call `redraw()` after filling a texture. `tests/e2e/budget.spec.ts` holds the limits.
 - **`fc.assert` returns a promise.** Always await it, or the test checks nothing.
-- **Every push to `main` goes online.** The job `publish` puts the tested build on [GitHub Pages](docs/hosting.md). A new file in `public` is kept for offline play by itself. Never load anything from another site.
+- **Every push to `main` goes online.** The job `publish` puts the tested build on [GitHub Pages](docs/hosting.md). A new file in `public` is kept for offline play by itself. Never load anything from another site. The only thing ever sent to one is [a report](docs/bug-reports.md), when somebody presses the button for it.
 
 ## Before you push
 

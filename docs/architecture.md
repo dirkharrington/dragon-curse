@@ -19,10 +19,11 @@ The rules of the game know nothing about the screen. A command goes in, and a ne
 |---|---|---|
 | `src/core` | Rules: walking, scripts, battles, items, shops, the forge, saves, randomness | Nothing else |
 | `src/content` | Maps, dialogue, enemies, skills, items, music | Types from `core` |
-| `src/platform` | Storage, input, sound, spoken words and offline play | `core` |
+| `src/platform` | Storage, input, sound, spoken words, offline play, and boxes in front of the game | `core` |
 | `src/game/presenters` | What a screen shows, as plain classes | `core`, `content` |
 | `src/game/scenes`, `src/game/ui` | Drawing with Phaser | All of the above |
 | `tools` | Builds pictures, content and docs before the game runs | Anything. Never shipped |
+| `service` | Turns reports into issues on GitHub. It runs on Cloudflare, and [is not part of the game](bug-reports.md) | Nothing else |
 
 `src/main.ts` puts these together for the page. `src/worker.ts` is the only other program: it keeps the game on the device, so that it [opens without a connection](hosting.md#playing-offline).
 
@@ -55,6 +56,8 @@ A battle waits for one order from each hero. The `fight` command then plays a wh
 
 A battle that belongs to a scene has a number of `rounds`. It ends after them, and nobody can fall. It leaves no trace in the state but what the script does next.
 
+A lesson is such a battle as well. The enemy brings its `lesson` along, one round for each order that is due, and `isOrderFit` refuses every other one. Whoever leads the party goes in alone, on the level of the lesson and with its bag. The real party and the real bag wait in `battle.kept` and come back at the end, whichever way it ends. So a lesson can be saved in the middle, and costs nothing. `everybody` gives the whole party, also during a lesson.
+
 An enemy that prepares its biggest attack stores it in the state (`prepared`). This is how the warning a turn ahead can be shown, saved and tested.
 
 An enemy can also change with time. `movesOf` and `phaseIn` in `battle/battle.ts` say what it does in a round and in which light. The phase follows from the number of the round, so a save has nothing new to remember.
@@ -82,6 +85,12 @@ The journal keeps nothing of its own. What it shows follows from the story flags
 The chapter card and the credits are scenes of their own, `ChapterScene` and `CreditsScene`. The field sleeps while one of them is on, and its script goes on afterwards.
 
 `PageBoard` draws them all. It keeps the parts that show the same as before.
+
+## Boxes in front of the game
+
+Two things need more than the game can draw: text to copy, and a report with fields to write in. They are ordinary parts of the page, made by `makeBox` in `src/platform/box.ts`. As long as a box is open, it keeps every key and click to itself. The game only hears when a key is let go, or it would think that the one that opened the box is still held down.
+
+`ReportBox` knows two ways: it sends a report to [the service](bug-reports.md), or opens GitHub's form with everything filled in. `reportFacts` in `presenters/report.ts` says what goes along. This is the only thing the game ever sends anywhere, and only when somebody presses the button.
 
 ## Endings
 
