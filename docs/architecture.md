@@ -56,7 +56,7 @@ A battle waits for one order from each hero. The `fight` command then plays a wh
 
 A battle that belongs to a scene has a number of `rounds`. It ends after them, and nobody can fall. It leaves no trace in the state but what the script does next.
 
-A lesson is such a battle as well. The enemy brings its `lesson` along, one round for each order that is due, and `isOrderFit` refuses every other one. Whoever leads the party goes in alone, on the level of the lesson and with its bag. The real party and the real bag wait in `battle.kept` and come back at the end, whichever way it ends. So a lesson can be saved in the middle, and costs nothing. `everybody` gives the whole party, also during a lesson.
+A lesson is such a battle as well. The enemy brings its `lesson` along, one round for each order that is due, and `isPossible` refuses every other one. Whoever leads the party goes in alone, on the level of the lesson and with its bag. The real party and the real bag wait in `battle.kept` and come back at the end, whichever way it ends. So a lesson can be saved in the middle, and costs nothing. `everybody` gives the whole party, also during a lesson.
 
 An enemy that prepares its biggest attack stores it in the state (`prepared`). This is how the warning a turn ahead can be shown, saved and tested.
 

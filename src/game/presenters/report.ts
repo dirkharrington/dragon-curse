@@ -49,7 +49,7 @@ export const REPORT_WORDS = {
     trouble: 'It could not be sent. Try again, or go on to GitHub with an account of your own.',
   },
   thanksTitle: 'Thank you',
-  thanks: 'Your report has arrived. You can follow there what becomes of it.',
+  thanks: 'Your report has arrived. On GitHub you can see what becomes of it.',
   see: 'See it on GitHub',
 } as const;
 

@@ -305,8 +305,9 @@ body:not(.is-ready) #pad {
   background: rgb(26 20 35 / 72%);
 }
 
+/* Whatever else is said about a part, such as how it is laid out: hidden is hidden. */
 .box [hidden] {
-  display: none;
+  display: none !important;
 }
 
 .box h2 {
@@ -325,7 +326,8 @@ body:not(.is-ready) #pad {
   border: 2px solid var(--cream);
   background: var(--ink);
   color: var(--light);
-  font: 0.875em/1.4 ui-monospace, monospace;
+  /* An iPhone makes the whole page larger as soon as somebody writes in letters below 16px. */
+  font: 1em/1.5 ui-monospace, monospace;
   resize: none;
 }
 
@@ -342,6 +344,7 @@ body:not(.is-ready) #pad {
 .box .form textarea {
   display: block;
   margin: 4px 0 12px;
+  padding: 2px 8px;
   font-family: inherit;
 }
 
@@ -360,8 +363,11 @@ body:not(.is-ready) #pad {
 }
 
 .box ul {
+  display: flex;
+  flex-wrap: wrap;
   margin: -8px 0 0;
   padding: 0;
+  column-gap: 20px;
   font-size: 0.875em;
   list-style: none;
   overflow-wrap: anywhere;

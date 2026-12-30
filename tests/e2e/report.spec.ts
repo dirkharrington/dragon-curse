@@ -61,6 +61,8 @@ test('sends nothing anywhere unless somebody asks for it', async ({ page, baseUR
   await Player.open(page);
   await typed(page, 'ArrowUp', 'Enter', 'ArrowUp', 'ArrowUp', 'Enter');
   await page.getByRole('dialog').getByLabel('What happened?').fill('It is dark.');
+  // There is no saved game yet, so nobody is asked about it.
+  await expect(page.getByRole('dialog').getByRole('checkbox')).toBeHidden();
   await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
   expect(asked.length).toBeGreaterThan(5);
   expect(asked.filter((address) => !address.startsWith(baseURL as string) && !/^(data|blob):/.test(address))).toEqual([]);

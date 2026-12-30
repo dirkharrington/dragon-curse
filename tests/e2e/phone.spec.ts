@@ -109,6 +109,9 @@ test('a report can be written with a thumb, and its buttons stay in sight', asyn
     await expect(spoken).toContainText('Report a problem');
     await page.getByRole('button', { name: 'OK' }).tap();
     const box = page.getByRole('dialog');
+    // An iPhone makes the whole page larger as soon as somebody writes in smaller letters.
+    await expect(box.getByLabel('What happened?')).toHaveCSS('font-size', '16px');
+    await expect(box.getByRole('checkbox')).toBeHidden();
     await box.getByLabel('What happened?').tap();
     await box.getByLabel('What happened?').fill('It is dark.');
     await box.getByLabel('What should have happened?').fill('Light.');
