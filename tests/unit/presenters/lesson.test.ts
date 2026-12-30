@@ -38,7 +38,7 @@ const world = makeContent({
 });
 const IDLE: BattleInput = { cursor: null, confirm: false, cancel: false, isHurrying: false };
 const OK: BattleInput = { ...IDLE, confirm: true };
-const STILL = { direction: null, pressed: null, confirm: false, cancel: false } as const;
+const STILL = { direction: null, pressed: null, confirm: false, cancel: false, map: false } as const;
 const SETTINGS = { lettersPerSecond: Infinity, encounterRate: 1 };
 
 const start = () => {

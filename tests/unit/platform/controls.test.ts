@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ActionState } from '../../../src/platform/input/actions';
+import { ACTIONS, ActionState } from '../../../src/platform/input/actions';
 import { Controls } from '../../../src/platform/input/controls';
 import { Gamepads, type PadLike } from '../../../src/platform/input/gamepads';
 import { assign, USUAL } from '../../../src/platform/input/keys';
@@ -106,7 +106,7 @@ describe('Gamepads', () => {
   const frame = (...list: readonly (PadLike | null)[]): readonly string[] => {
     actions.endFrame(16);
     pads.poll(list);
-    return (['up', 'down', 'left', 'right', 'confirm', 'cancel'] as const).filter((action) =>
+    return ACTIONS.filter((action) =>
       actions.isFresh(action),
     );
   };
@@ -138,6 +138,14 @@ describe('Gamepads', () => {
   ])('walk with button %i of the directional pad', (button, action) => {
     frame(pad([button]));
     expect(actions.direction).toBe(action);
+  });
+
+  it('walk with other buttons, if somebody has chosen them', () => {
+    controls.choose({ ...USUAL, gamepad: assign(USUAL.gamepad, 'left', '6') });
+    frame(pad([14]));
+    expect(actions.direction).toBeNull();
+    frame(pad([6]));
+    expect(actions.direction).toBe('left');
   });
 
   it.each([
@@ -183,8 +191,8 @@ describe('Gamepads', () => {
   });
 
   it('do what was chosen', () => {
-    controls.choose({ ...USUAL, gamepad: assign(USUAL.gamepad, 'confirm', '4') });
-    expect(frame(pad([0, 4]))).toEqual(['confirm']);
+    controls.choose({ ...USUAL, gamepad: assign(USUAL.gamepad, 'confirm', '6') });
+    expect(frame(pad([0, 6]))).toEqual(['confirm']);
     expect(frame(pad([]))).toEqual([]);
     expect(frame(pad([0]))).toEqual([]);
   });
@@ -203,10 +211,10 @@ describe('Gamepads', () => {
     controls.listen('gamepad', (button) => {
       controls.choose({ ...USUAL, gamepad: assign(USUAL.gamepad, 'confirm', button) });
     });
-    expect(frame(pad([4]))).toEqual([]);
-    expect(frame(pad([4]))).toEqual([]);
+    expect(frame(pad([6]))).toEqual([]);
+    expect(frame(pad([6]))).toEqual([]);
     frame(pad([]));
-    expect(frame(pad([4]))).toEqual(['confirm']);
+    expect(frame(pad([6]))).toEqual(['confirm']);
   });
 
   it('end what a button began, even if it does something else by then', () => {

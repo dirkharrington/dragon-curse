@@ -77,6 +77,9 @@ startGame({
     // The picture has more or less room now, and looks for its size when the window changes.
     window.dispatchEvent(new Event('resize'));
   },
+  turnText: (way) => {
+    spoken.turn(way);
+  },
   describe: (text) => {
     element('game').setAttribute('aria-label', text);
   },

@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 
 import { ACTIONS, type Action } from '../../src/platform/input/actions';
 import {
+  add,
   assign,
+  CHOOSABLE_BUTTONS,
   CHOOSABLE_KEYS,
   jobOf,
   readControls,
@@ -14,22 +16,26 @@ import {
 
 const LINES = {
   keyboard: { actions: ACTIONS, parts: CHOOSABLE_KEYS },
-  gamepad: { actions: ['confirm', 'cancel'] as const, parts: ['0', '1', '2', '3', '4', '9'] },
+  gamepad: { actions: ACTIONS, parts: CHOOSABLE_BUTTONS },
 } as const;
 
 /** Any row of changes a player could make to the usual keys. */
 const changed = (device: 'keyboard' | 'gamepad'): fc.Arbitrary<Jobs> =>
   fc
-    .array(fc.tuple(fc.constantFrom<Action>(...LINES[device].actions), fc.constantFrom(...LINES[device].parts)))
-    .map((changes) =>
-      changes.reduce<Jobs>((jobs, [action, part]) => assign(jobs, action, part), USUAL[device]),
-    );
+    .array(
+      fc.tuple(
+        fc.constantFrom<Action>(...LINES[device].actions),
+        fc.constantFrom(...LINES[device].parts),
+        fc.constantFrom(assign, add),
+      ),
+    )
+    .map((changes) => changes.reduce<Jobs>((jobs, [action, part, give]) => give(jobs, action, part), USUAL[device]));
 
 describe.each(['keyboard', 'gamepad'] as const)('own keys on a %s', (device) => {
   it('always leave a key for everything, and never two jobs for a key', async () => {
     await fc.assert(
       fc.property(changed(device), (jobs) => {
-        const parts = LINES[device].actions.map((action) => jobs[action] ?? []);
+        const parts = LINES[device].actions.map((action) => jobs[action]);
         expect(parts.every(({ length }) => length > 0)).toBe(true);
         expect(new Set(parts.flat()).size).toBe(parts.flat().length);
       }),
@@ -45,7 +51,8 @@ describe.each(['keyboard', 'gamepad'] as const)('own keys on a %s', (device) => 
         fc.constantFrom(...parts),
         (jobs, action, part) => {
           expect(jobOf(assign(jobs, action, part), part)).toBe(action);
-          },
+          expect(jobOf(add(jobs, action, part), part)).toBe(action);
+        },
       ),
     );
   });
@@ -68,7 +75,7 @@ describe('controls that are kept', () => {
     await fc.assert(
       fc.property(text, (written) => {
         const { chosen } = readControls(written);
-        const parts = ACTIONS.map((action) => chosen.keyboard[action] ?? []);
+        const parts = ACTIONS.map((action) => chosen.keyboard[action]);
         expect(parts.every(({ length }) => length > 0)).toBe(true);
         expect(new Set(parts.flat()).size).toBe(parts.flat().length);
       }),

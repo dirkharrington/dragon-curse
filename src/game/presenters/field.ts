@@ -28,7 +28,22 @@ export interface FieldInput {
   readonly confirm: boolean;
   /** The button for going back, which opens the menu while walking. */
   readonly cancel: boolean;
+  /** The button for the map, which opens it while walking. */
+  readonly map: boolean;
 }
+
+/** What a button is pressed for while walking. */
+type Wish = 'talk' | 'menu' | 'map';
+
+const wishOf = ({ confirm, cancel, map }: FieldInput): Wish | null => {
+  if (cancel) {
+    return 'menu';
+  }
+  if (map) {
+    return 'map';
+  }
+  return confirm ? 'talk' : null;
+};
 
 /** What the settings decide about the walk. */
 export interface Pace {
@@ -47,8 +62,8 @@ export type FieldSignal =
   | { readonly type: 'mapChanged' }
   /** Props may have appeared or gone, such as an opened chest. */
   | { readonly type: 'propsChanged' }
-  /** The player wants to see the menu. */
-  | { readonly type: 'menuOpened' }
+  /** The player wants to see the menu, or one page of it. */
+  | { readonly type: 'menuOpened'; readonly page: 'menu' | 'map' }
   /** A battle begins. Nothing moves until `comeBack`. */
   | { readonly type: 'battleOpened'; readonly start: BattleStart }
   /** Another page opens. Nothing moves until `comeBack`. */
@@ -215,7 +230,7 @@ export class FieldModel {
   #goal: Point = AT_HERO;
   #bumped: Direction | null = null;
   /** A button pressed during a step, which counts when the step is over. */
-  #wish: 'talk' | 'menu' | null = null;
+  #wish: Wish | null = null;
 
   constructor(
     private readonly session: Session,
@@ -399,8 +414,8 @@ export class FieldModel {
       return signals;
     }
 
-    if (this.#step !== null && (input.confirm || input.cancel)) {
-      this.#wish = input.cancel ? 'menu' : 'talk';
+    if (this.#step !== null) {
+      this.#wish = wishOf(input) ?? this.#wish;
     }
     const isPausing = this.#waiting > 0;
     this.#walk(ms);
@@ -475,11 +490,12 @@ export class FieldModel {
   }
 
   #act(input: FieldInput, encounterRate: number, signals: FieldSignal[]): void {
-    if (input.cancel || this.#wish === 'menu') {
-      signals.push({ type: 'menuOpened' });
+    const wish = wishOf(input) ?? this.#wish;
+    if (wish === 'menu' || wish === 'map') {
+      signals.push({ type: 'menuOpened', page: wish });
       return;
     }
-    if (input.confirm || this.#wish === 'talk') {
+    if (wish === 'talk') {
       this.#do({ type: 'interact' });
     } else if (input.direction !== null) {
       this.#do({ type: 'move', direction: input.direction, encounterRate });

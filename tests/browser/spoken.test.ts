@@ -20,8 +20,6 @@ beforeEach(() => {
   spoken = new Spoken(element, page);
 });
 afterEach(() => {
-  // It goes on listening to the keyboard, and must not answer for the next one.
-  spoken.enlarge(false);
   page.remove();
 });
 
@@ -76,23 +74,14 @@ describe('Spoken', () => {
     expect(element.childElementCount).toBe(0);
   });
 
-  it('turns the pages of what is too long even so', () => {
-    const press = (code: string, held: KeyboardEventInit = {}): boolean =>
-      document.dispatchEvent(new KeyboardEvent('keydown', { code, cancelable: true, ...held }));
+  it('moves on in what is too long even so, and back', () => {
     spoken.say(LONG.repeat(3));
-    expect(press('PageDown')).toBe(true);
-    spoken.enlarge(true);
-    // The browser turns to another tab with these, for example.
-    for (const held of [{ ctrlKey: true }, { altKey: true }, { metaKey: true }]) {
-      expect(press('PageDown', held)).toBe(true);
-    }
+    spoken.turn(1);
     expect(element.scrollTop).toBe(0);
-    expect(press('PageDown')).toBe(false);
-    const { scrollTop } = element;
-    expect(scrollTop).toBeGreaterThan(60);
-    expect(press('KeyX')).toBe(true);
-    expect(element.scrollTop).toBe(scrollTop);
-    press('PageUp');
+    spoken.enlarge(true);
+    spoken.turn(1);
+    expect(element.scrollTop).toBeGreaterThan(60);
+    spoken.turn(-1);
     expect(element.scrollTop).toBe(0);
   });
 

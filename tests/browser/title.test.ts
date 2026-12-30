@@ -77,6 +77,14 @@ describe('the title screen', () => {
     expect(play.isLarge).toBe(true);
   });
 
+  it('moves large text on every screen', async () => {
+    play = await Play.open();
+    await play.press('textDown', 'textUp', 'up', 'confirm');
+    await play.hears('Text speed');
+    await play.press('textDown');
+    expect(play.turned).toEqual([1, -1, 1]);
+  });
+
   it('says so when a picture does not arrive', async () => {
     play = await Play.open();
     await play.close();
@@ -167,6 +175,8 @@ describe('own keys', () => {
     await play.press('confirm');
     await play.hears('Press the new key for Up. Or: Leave it');
     play.controls.hear('keyboard', 'KeyI');
+    await play.hears('I is for Up now. Keep Arrow up and W as well? Keep them');
+    await play.press('down', 'confirm');
     await play.hears('Up: I. I is for Up now.');
     expect(play.controls.jobOf('keyboard', 'KeyI')).toBe('up');
     expect(play.description).toContain('Move up with I');
@@ -230,8 +240,8 @@ describe('own keys', () => {
     await play.hears('Press the new key');
     play.controls.hear('keyboard', 'KeyI');
     await play.hears('I is for Up now.');
-    await play.press('cancel', 'cancel');
-    await play.hears('Keyboard: Up is I. Settings');
+    await play.press('cancel', 'cancel', 'cancel');
+    await play.hears('Keyboard: Up is Arrow up, W or I. Settings');
   });
 });
 

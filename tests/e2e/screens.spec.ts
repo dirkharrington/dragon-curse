@@ -150,7 +150,7 @@ test.describe('the screens look as approved', () => {
 
   test('own keys', async ({ page }) => {
     const keyboard = { ...USUAL.keyboard, up: ['KeyI'], confirm: ['ShiftRight'] };
-    const gamepad = { confirm: ['4'], cancel: ['9'] };
+    const gamepad = { ...USUAL.gamepad, confirm: ['2'], cancel: ['9'] };
     await Player.store(page, 'controls', writeControls({ keyboard, gamepad }, new Map()));
     await Player.open(page);
     await page.waitForTimeout(300);

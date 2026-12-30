@@ -23,6 +23,8 @@ export interface Host extends Outside {
   readonly content: GameContent;
   /** Where the pictures are, ending in a slash. */
   readonly assets: string;
+  /** Moves on in a large text that does not fit into its place, or back. */
+  readonly turnText: (way: 1 | -1) => void;
   /** Tells the host that the title screen is about to open. */
   readonly onReady?: (services: Services) => void;
   /** Tells the host that a picture did not arrive, so that there is no game. */
@@ -83,6 +85,12 @@ export function startGame(host: Host): FrugalGame {
       isResized = false;
     }
     gamepads.poll(navigator.getGamepads());
+    // Large text can be moved on every screen, so no screen has to know about it.
+    if (actions.isFresh('textDown')) {
+      host.turnText(1);
+    } else if (actions.isFresh('textUp')) {
+      host.turnText(-1);
+    }
     services?.pass(delta);
     speakers.update();
   });

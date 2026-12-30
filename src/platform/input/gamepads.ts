@@ -12,8 +12,6 @@ export interface PadLike {
 const STANDARD = 'standard';
 const PAD_SLOTS = 4;
 const UNPLUGGED: PadLike = { buttons: [], axes: [], mapping: STANDARD };
-/** The directional pad. */
-const WALKING: Readonly<Record<number, DirectionAction>> = { 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
 const DEAD_ZONE = 0.5;
 
 /** Where a stick points, if anywhere. */
@@ -84,8 +82,6 @@ export class Gamepads {
   /** What a button does that has just been pressed. It does nothing if somebody waited for it. */
   #begin(button: number): Action | null {
     const part = String(button);
-    return this.controls.hear('gamepad', part)
-      ? null
-      : (WALKING[button] ?? this.controls.jobOf('gamepad', part) ?? null);
+    return this.controls.hear('gamepad', part) ? null : (this.controls.jobOf('gamepad', part) ?? null);
   }
 }

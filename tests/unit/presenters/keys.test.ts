@@ -1,13 +1,16 @@
 import { readFileSync } from 'node:fs';
 
+import * as fc from 'fast-check';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { buttonName, describeGame, keyName, reminder } from '../../../src/game/presenters/keyNames';
 import { KeysPage } from '../../../src/game/presenters/pages/keys';
 import { PageNarrator, type PageSignal } from '../../../src/game/presenters/pages/page';
-import type { Action } from '../../../src/platform/input/actions';
+import { measure, type FontWidths } from '../../../src/game/presenters/text';
+import { THEME } from '../../../src/game/ui/theme';
+import { ACTIONS, type Action, type MenuAction } from '../../../src/platform/input/actions';
 import { Controls } from '../../../src/platform/input/controls';
-import { assign, canChoose, CHOOSABLE_KEYS, USUAL, type Device } from '../../../src/platform/input/keys';
+import { add, assign, canChoose, CHOOSABLE_KEYS, LETTER_KEYS, USUAL, type Device } from '../../../src/platform/input/keys';
 import { GLYPHS } from '../../../tools/art/font';
 import { press, rows, sounds } from '../../helpers/pages';
 
@@ -88,10 +91,9 @@ describe('the page with the keys', () => {
     });
   });
 
-  const LINES: readonly Action[] = ['up', 'down', 'left', 'right', 'confirm', 'cancel'];
   /** Picks a line, and presses a key for it. */
   const give = (action: Action, code: string): readonly PageSignal[] => {
-    page.point('row', LINES.indexOf(action));
+    page.point('row', ACTIONS.indexOf(action));
     press(page, 'confirm');
     return page.receive(code);
   };
@@ -106,10 +108,13 @@ describe('the page with the keys', () => {
       ['Right', 'Arrow right, D'],
       ['OK', 'Enter, Space, Z, E'],
       ['Menu, back', 'Escape, Backspace, X'],
+      ['Map', 'M'],
+      ['Large text up', 'Page Up'],
+      ['Large text down', 'Page Down'],
       ['Usual keys', undefined],
       ['Back', undefined],
     ]);
-    expect(page.view.detail).toBe('Press OK, then the new key. It takes the place of the old ones.');
+    expect(page.view.detail).toBe('Press OK, then the new key. Up to four can do the same.');
     controls.learn('KeyW', 'z');
     expect(valueOf(0)).toBe('Arrow up, Z');
   });
@@ -117,17 +122,22 @@ describe('the page with the keys', () => {
   it('has the buttons of a gamepad on a page of their own', () => {
     press(page, 'right');
     expect(rows(page.view)).toEqual([
+      ['Up', 'D-pad up'],
+      ['Down', 'D-pad down'],
+      ['Left', 'D-pad left'],
+      ['Right', 'D-pad right'],
       ['OK', 'Bottom button'],
       ['Menu, back', 'Right button, Start'],
+      ['Map', 'Select'],
+      ['Large text up', 'Left shoulder'],
+      ['Large text down', 'Right shoulder'],
       ['Usual buttons', undefined],
       ['Back', undefined],
     ]);
-    expect(page.view.detail).toBe('Press OK, then the new button. It takes the place of the old one.');
-    press(page, 'down');
-    expect(page.view.detail).toBe('Press OK, then the new button. It takes the place of the old ones.');
+    expect(page.view.detail).toBe('Press OK, then the new button. Up to four can do the same.');
     controls.hasUnknownPad = true;
-    expect(valueOf(1)).toBe('Button 2, Button 10');
-    press(page, 'down', 'down');
+    expect(valueOf(5)).toBe('Button 2, Button 10');
+    page.point('row', 10);
     expect(page.view.detail).toBe('Buttons are kept as soon as you change them.');
   });
 
@@ -140,14 +150,39 @@ describe('the page with the keys', () => {
     expect(page.view.question?.answers.items.map(({ label }) => label)).toEqual(['Leave it']);
     expect(sounds(page.receive('KeyI'))).toEqual(['confirm']);
     expect(controls.jobOf('keyboard', 'KeyI')).toBe('up');
+    expect(page.view.question?.text).toBe('I is for Up now. Keep Arrow up and W as well?');
+    expect(page.view.question?.answers.items.map(({ label }) => label)).toEqual(['Keep them', 'Only the new one']);
+    press(page, 'confirm');
     expect(page.view.question).toBeNull();
-    expect(valueOf(0)).toBe('I');
+    expect(valueOf(0)).toBe('Arrow up, W, I');
     expect(page.view.detail).toBe('I is for Up now.');
     press(page, 'down');
     expect(page.view.detail).toContain('Press OK');
   });
 
-  it.each<Action>(['confirm', 'cancel'])('leaves everything as it is for who presses %s elsewhere', (action) => {
+  it('uses only the new key if somebody wants that', () => {
+    give('up', 'KeyI');
+    press(page, 'down', 'confirm');
+    expect(valueOf(0)).toBe('I');
+    expect(page.view.detail).toBe('I is for Up now.');
+    give('up', 'KeyO');
+    expect(page.view.question?.text).toBe('O is for Up now. Keep I as well?');
+    expect(page.view.question?.answers.items.map(({ label }) => label)).toEqual(['Keep it', 'Only the new one']);
+    press(page, 'cancel');
+    expect(valueOf(0)).toBe('I, O');
+  });
+
+  it('has room for four keys on a line', () => {
+    give('confirm', 'KeyO');
+    expect(page.view.question?.text).toBe('OK has four keys already. Use only the new one?');
+    press(page, 'confirm');
+    expect(controls.chosen).toBe(USUAL);
+    give('confirm', 'KeyO');
+    press(page, 'down', 'confirm');
+    expect(valueOf(4)).toBe('O');
+  });
+
+  it.each<MenuAction>(['confirm', 'cancel'])('leaves everything as it is for who presses %s elsewhere', (action) => {
     press(page, 'confirm');
     // There is only one answer, so that nothing moves.
     expect(press(page, 'down')).toEqual([]);
@@ -181,12 +216,16 @@ describe('the page with the keys', () => {
 
     give('down', 'KeyW');
     press(page, 'down', 'confirm');
-    expect(controls.chosen.keyboard).toEqual(assign(USUAL.keyboard, 'down', 'KeyW'));
+    expect(page.view.question?.text).toBe('W is for Down now. Keep Arrow down and S as well?');
+    press(page, 'confirm');
+    expect(controls.chosen.keyboard).toEqual(add(USUAL.keyboard, 'down', 'KeyW'));
+    expect([valueOf(0), valueOf(1)]).toEqual(['Arrow up', 'Arrow down, S, W']);
     expect(page.view.detail).toBe('W is for Down now.');
   });
 
   it('says that two lines swap when one of them would have no key left', () => {
     give('up', 'KeyI');
+    press(page, 'down', 'confirm');
     give('cancel', 'KeyI');
     expect(page.view.question?.text).toBe('I is the only key for Up. Swap the keys for Up and Menu?');
     expect(page.view.question?.answers.items.map(({ label }) => label)).toEqual(['Leave it', 'Swap']);
@@ -196,7 +235,7 @@ describe('the page with the keys', () => {
     expect(page.view.detail).toBe('I is for Menu now. Up has Escape, Backspace and X.');
   });
 
-  it.each<[Action, string, string]>([
+  it.each<[MenuAction, string, string]>([
     ['confirm', 'Enter', 'Enter is for OK already. Use nothing else for it?'],
     ['cancel', 'Escape', 'Escape is for Menu already. Use nothing else for it?'],
   ])('loses nothing when somebody presses the key of %s to leave', (action, code, text) => {
@@ -219,9 +258,40 @@ describe('the page with the keys', () => {
     expect(valueOf(4)).toBe('Space');
   });
 
+  it('names all keys below a line that has no room for them', () => {
+    controls.choose({
+      ...USUAL,
+      keyboard: { ...USUAL.keyboard, up: ['BracketRight', 'NumpadSubtract', 'NumpadEnter', 'ShiftRight'] },
+    });
+    expect(valueOf(0)).toBe('Right bracket, Numpad minus, Numpad Enter +1');
+    expect(page.view.detail).toBe(
+      'Right bracket, Numpad minus, Numpad Enter and Right Shift. ' +
+        'Press OK, then the new key. Up to four can do the same.',
+    );
+  });
+
+  it('never writes more than fits beside the name of a line', async () => {
+    const widths = JSON.parse(readFileSync('public/assets/font-widths.json', 'utf8')) as FontWidths;
+    const room = THEME.page.detail.width - THEME.space.window * 2 - THEME.space.cursor;
+    await fc.assert(
+      fc.property(fc.uniqueArray(fc.constantFrom(...CHOOSABLE_KEYS), { minLength: 1, maxLength: 4 }), fc.boolean(), (codes, isNamed) => {
+        const own = new Controls();
+        LETTER_KEYS.filter(() => !isNamed).forEach((code) => {
+          own.learn(code, 'Dead');
+        });
+        const chosen = { ...USUAL, keyboard: { ...USUAL.keyboard, textDown: codes } };
+        own.choose(chosen);
+        const line = new KeysPage(own, () => undefined).view.list?.items[ACTIONS.indexOf('textDown')];
+        expect(measure(line?.label ?? '', widths) + 16 + measure(line?.value ?? '', widths)).toBeLessThanOrEqual(room);
+      }),
+    );
+  });
+
   it('says where a key is when it has no name', () => {
     controls.learn('Semicolon', 'ö');
     give('right', 'Semicolon');
+    expect(page.view.question?.text).toBe('The key right of L is for Right now. Keep Arrow right and D as well?');
+    press(page, 'down', 'confirm');
     expect(valueOf(3)).toBe('The key right of L');
     expect(page.view.detail).toBe('The key right of L is for Right now.');
     give('left', 'Semicolon');
@@ -233,28 +303,33 @@ describe('the page with the keys', () => {
 
   it('works for the buttons of a gamepad in the same way', () => {
     press(page, 'right');
+    page.point('row', 4);
     expect(press(page, 'confirm')).toContainEqual({ type: 'listening', to: 'gamepad' });
     expect(page.view.question?.text).toBe('Press the new button for OK.');
-    page.receive('12');
+    page.receive('16');
     expect(page.view.question?.text).toBe('This button cannot be chosen. Press another one for OK.');
     page.receive('9');
     expect(page.view.question?.text).toBe('Start is for Menu. Use it for OK instead?');
     press(page, 'down', 'confirm');
-    expect(rows(page.view).slice(0, 2)).toEqual([
-      ['OK', 'Start'],
+    expect(page.view.question?.text).toBe('Start is for OK now. Keep Bottom button as well?');
+    press(page, 'confirm');
+    expect(rows(page.view).slice(4, 6)).toEqual([
+      ['OK', 'Bottom button, Start'],
       ['Menu, back', 'Right button'],
     ]);
     expect(controls.chosen.keyboard).toBe(USUAL.keyboard);
   });
 
   it('brings the usual keys back, for one device at a time', () => {
-    page.point('row', 6);
+    page.point('row', 9);
     expect(page.view.detail).toBe('These are the usual keys.');
     expect(sounds(press(page, 'confirm'))).toEqual(['bump']);
 
     give('up', 'KeyI');
-    controls.choose({ ...controls.chosen, gamepad: { confirm: ['4'], cancel: ['1'] } });
-    page.point('row', 6);
+    press(page, 'down', 'confirm');
+    const gamepad = add(USUAL.gamepad, 'confirm', '6');
+    controls.choose({ ...controls.chosen, gamepad });
+    page.point('row', 9);
     expect(page.view.detail).toBe('Bring back the keys that the game began with.');
     press(page, 'confirm');
     expect(page.view.question?.text).toBe('Bring back the usual keys?');
@@ -262,13 +337,13 @@ describe('the page with the keys', () => {
     expect(valueOf(0)).toBe('I');
     press(page, 'confirm', 'down', 'confirm');
     expect(valueOf(0)).toBe('Arrow up, W');
-    expect(controls.chosen.gamepad).toEqual({ confirm: ['4'], cancel: ['1'] });
-    press(page, 'right', 'down', 'down', 'confirm', 'down', 'confirm');
+    expect(controls.chosen.gamepad).toBe(gamepad);
+    press(page, 'right', 'up', 'up', 'confirm', 'down', 'confirm');
     expect(controls.chosen).toEqual(USUAL);
   });
 
   it('leads back', () => {
-    page.point('row', 7);
+    page.point('row', 10);
     expect(page.view.detail).toBe('Keys are kept as soon as you change them.');
     expect(press(page, 'confirm')).toContainEqual({ type: 'closed' });
   });
@@ -276,12 +351,14 @@ describe('the page with the keys', () => {
   it('can be followed by listening', () => {
     const narrator = new PageNarrator();
     expect(narrator.tell(page.view)).toBe(
-      'Keys. Keyboard. Up: Arrow up, W. Press OK, then the new key. It takes the place of the old ones.',
+      'Keys. Keyboard. Up: Arrow up, W. Press OK, then the new key. Up to four can do the same.',
     );
     press(page, 'confirm');
     expect(narrator.tell(page.view)).toBe('Press the new key for Up. Or: Leave it');
     page.receive('KeyI');
-    expect(narrator.tell(page.view)).toBe('Up: I. I is for Up now.');
+    expect(narrator.tell(page.view)).toBe('I is for Up now. Keep Arrow up and W as well? Keep them');
+    press(page, 'confirm');
+    expect(narrator.tell(page.view)).toBe('Up: Arrow up, W, I. I is for Up now.');
   });
 });
 
@@ -300,10 +377,10 @@ describe('what tells about the keys elsewhere', () => {
     expect(reminder(own('keyboard', 'up', 'KeyI'))).toEqual(['Keyboard: Up is I.']);
     expect(reminder(own('keyboard', 'down', 'KeyW'))).toEqual(['Keyboard: Up is Arrow up, Down is W.']);
     expect(reminder(own('keyboard', 'up', 'KeyE'))).toEqual(['Keyboard: Up is E, OK is Enter, Space or Z.']);
-    expect(reminder(own('gamepad', 'cancel', '4'))).toEqual(['Gamepad: Menu is Left shoulder.']);
-    const both = own('gamepad', 'confirm', '4');
+    expect(reminder(own('gamepad', 'cancel', '6'))).toEqual(['Gamepad: Menu is Left trigger.']);
+    const both = own('gamepad', 'confirm', '6');
     both.choose({ ...both.chosen, keyboard: own('keyboard', 'confirm', 'KeyO').chosen.keyboard });
-    expect(reminder(both)).toEqual(['Keyboard: OK is O.', 'Gamepad: OK is Left shoulder.']);
+    expect(reminder(both)).toEqual(['Keyboard: OK is O.', 'Gamepad: OK is Left trigger.']);
   });
 
   it('describes the game with the usual keys as the page itself does', () => {
@@ -313,10 +390,10 @@ describe('what tells about the keys elsewhere', () => {
   it('describes the game with other keys', () => {
     expect(describeGame(own('keyboard', 'up', 'KeyI'))).toBe(
       'Dragon Curse. Move up with I, down with Arrow down, left with Arrow left and right with Arrow right, ' +
-        'and confirm with Enter. Escape opens the menu and goes back.',
+        'and confirm with Enter. Escape opens the menu and goes back. M opens the map.',
     );
     expect(describeGame(own('keyboard', 'cancel', 'KeyO'))).toBe(
-      'Dragon Curse. Move with the arrow keys and confirm with Enter. O opens the menu and goes back.',
+      'Dragon Curse. Move with the arrow keys and confirm with Enter. O opens the menu and goes back. M opens the map.',
     );
     const nameless = own('keyboard', 'cancel', 'Semicolon');
     nameless.learn('Semicolon', 'ö');

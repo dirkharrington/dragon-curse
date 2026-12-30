@@ -1,8 +1,8 @@
 import type { Page, PageSignal, PageView } from '../../src/game/presenters/pages/page';
-import type { Action } from '../../src/platform/input/actions';
+import type { MenuAction } from '../../src/platform/input/actions';
 
 /** Presses one button after the other and returns what the last one did. */
-export const press = (page: Page, ...actions: Action[]): readonly PageSignal[] =>
+export const press = (page: Page, ...actions: MenuAction[]): readonly PageSignal[] =>
   actions.map((action) => page.press(action)).at(-1) ?? [];
 
 /** The sounds that somebody makes. */

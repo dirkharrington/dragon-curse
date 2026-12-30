@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
 
 import type { GameEvent } from '../../core/state/events';
-import { ACTIONS } from '../../platform/input/actions';
+import { MENU_ACTIONS } from '../../platform/input/actions';
 import type { Device } from '../../platform/input/keys';
-import { PageNarrator, type Page, type PageSignal } from '../presenters/pages/page';
+import { PageNarrator, sound, type Page, type PageSignal } from '../presenters/pages/page';
 import { VIEW } from '../presenters/view';
 import type { AnyPageId, Services } from '../services';
 import { PageBoard } from '../ui/pageBoard';
@@ -70,8 +70,13 @@ export class PageScene extends Phaser.Scene {
     if (this.#isWaiting) {
       return;
     }
+    if (this.#opening.page === 'map' && actions.isFresh('map')) {
+      // The key that has opened the map closes it again, wherever on it the cursor is.
+      this.#handle([sound('cancel'), { type: 'closed' }]);
+      return;
+    }
     const { cursor } = actions;
-    for (const action of ACTIONS) {
+    for (const action of MENU_ACTIONS) {
       if (action === cursor || ((action === 'confirm' || action === 'cancel') && actions.isFresh(action))) {
         this.#handle(this.#page.press(action));
         this.#draw();

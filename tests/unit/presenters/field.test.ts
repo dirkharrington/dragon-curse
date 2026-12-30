@@ -18,9 +18,10 @@ import { Session } from '../../../src/game/presenters/session';
 import { parseScripts } from '../../../tools/content/scripts';
 import { FIELD, makeContent, makeState, map } from '../../helpers/world';
 
-const IDLE: FieldInput = { direction: null, pressed: null, confirm: false, cancel: false };
+const IDLE: FieldInput = { direction: null, pressed: null, confirm: false, cancel: false, map: false };
 const OK: FieldInput = { ...IDLE, confirm: true };
 const BACK: FieldInput = { ...IDLE, cancel: true };
+const MAP: FieldInput = { ...IDLE, map: true };
 const go = (direction: NonNullable<FieldInput['direction']>): FieldInput => ({
   ...IDLE,
   direction,
@@ -144,11 +145,12 @@ ground: |2
 });
 
 describe('buttons', () => {
-  const opensMenu = (signals: readonly FieldSignal[]): boolean =>
-    signals.some(({ type }) => type === 'menuOpened');
+  const opensMenu = (signals: readonly FieldSignal[], page = 'menu'): boolean =>
+    signals.some((signal) => signal.type === 'menuOpened' && signal.page === page);
 
   it('open the menu when the hero stands still', () => {
-    expect(run16(at(2, 1, 'down'), BACK)).toEqual([{ type: 'menuOpened' }]);
+    expect(run16(at(2, 1, 'down'), BACK)).toEqual([{ type: 'menuOpened', page: 'menu' }]);
+    expect(run16(at(2, 1, 'down'), MAP)).toEqual([{ type: 'menuOpened', page: 'map' }]);
   });
 
   it('pressed during a step open the menu after it, even while a direction is held', () => {
@@ -156,6 +158,9 @@ describe('buttons', () => {
     run(16, go('down'));
     expect(opensMenu(run(16, { ...go('down'), cancel: true }))).toBe(false);
     expect(opensMenu(run(STEP_MS, go('down')))).toBe(true);
+    run(16, go('up'));
+    expect(opensMenu(run(16, { ...go('up'), map: true }), 'map')).toBe(false);
+    expect(opensMenu(run(STEP_MS, go('up')), 'map')).toBe(true);
     expect(model.isFree).toBe(true);
     expect(opensMenu(run(16, go('down')))).toBe(false);
     expect(model.isFree).toBe(false);

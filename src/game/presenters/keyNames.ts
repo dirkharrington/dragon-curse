@@ -18,6 +18,9 @@ export const JOB_NAMES: Readonly<Record<Action, string>> = {
   right: 'Right',
   confirm: 'OK',
   cancel: 'Menu',
+  map: 'Map',
+  textUp: 'Large text up',
+  textDown: 'Large text down',
 };
 
 /** Keys that are called the same on every keyboard. */
@@ -26,6 +29,8 @@ const KEY_NAMES: Readonly<Record<string, string>> = {
   ArrowDown: 'Arrow down',
   ArrowLeft: 'Arrow left',
   ArrowRight: 'Arrow right',
+  PageUp: 'Page Up',
+  PageDown: 'Page Down',
   ShiftLeft: 'Left Shift',
   ShiftRight: 'Right Shift',
   NumpadAdd: 'Numpad plus',
@@ -105,6 +110,10 @@ const BUTTON_NAMES: readonly string[] = [
   'Start',
   'Left stick click',
   'Right stick click',
+  'D-pad up',
+  'D-pad down',
+  'D-pad left',
+  'D-pad right',
 ];
 
 /** What a button of a gamepad is called: where it is, or its number when nobody can tell. */
@@ -120,7 +129,7 @@ export function partName(device: Device, part: string, { letters, hasUnknownPad 
 
 /** What every key or button for something is called. */
 export function partNames(device: Device, action: Action, controls: ControlsInfo): readonly string[] {
-  return (controls.chosen[device][action] as readonly string[]).map((part) => partName(device, part, controls));
+  return controls.chosen[device][action].map((part) => partName(device, part, controls));
 }
 
 /** What the devices are called. */
@@ -151,5 +160,5 @@ export function describeGame(controls: ControlsInfo): string {
   const move =
     directions.map(first).join() === ARROWS ? 'Move with the arrow keys' : `Move ${listed(ways)},`;
   const menu = capitalised(first('cancel'));
-  return `Dragon Curse. ${move} and confirm with ${first('confirm')}. ${menu} opens the menu and goes back.`;
+  return `Dragon Curse. ${move} and confirm with ${first('confirm')}. ${menu} opens the menu and goes back. ${capitalised(first('map'))} opens the map.`;
 }

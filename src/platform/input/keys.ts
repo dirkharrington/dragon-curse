@@ -10,7 +10,7 @@ export type Device = (typeof DEVICES)[number];
  * Which keys or buttons do what. A key goes by its place on the keyboard rather
  * than its letter (`KeyboardEvent.code`), and a button by its number.
  */
-export type Jobs = Readonly<Partial<Record<Action, readonly string[]>>>;
+export type Jobs = Readonly<Record<Action, readonly string[]>>;
 
 /** What every device does. */
 export type Chosen = Readonly<Record<Device, Jobs>>;
@@ -27,9 +27,22 @@ export const USUAL: Chosen = {
     right: ['ArrowRight', 'KeyD'],
     confirm: ['Enter', 'Space', 'KeyZ', 'KeyE'],
     cancel: ['Escape', 'Backspace', 'KeyX'],
+    map: ['KeyM'],
+    textUp: ['PageUp'],
+    textDown: ['PageDown'],
   },
-  // Walking stays with the stick and the directional pad.
-  gamepad: { confirm: ['0'], cancel: ['1', '9'] },
+  // The sticks always walk as well.
+  gamepad: {
+    up: ['12'],
+    down: ['13'],
+    left: ['14'],
+    right: ['15'],
+    confirm: ['0'],
+    cancel: ['1', '9'],
+    map: ['8'],
+    textUp: ['4'],
+    textDown: ['5'],
+  },
 };
 
 const each = (before: string, ends: string): readonly string[] =>
@@ -42,34 +55,42 @@ export const LETTER_KEYS: readonly string[] = [
   ...['Quote', 'Comma', 'Period', 'Slash', 'IntlBackslash'],
 ];
 
-/**
- * The keys that can be chosen. The others belong to the browser, the system or
- * screen readers, or they move large text.
- */
+/** The keys that can be chosen. The others belong to the browser, the system or screen readers. */
 export const CHOOSABLE_KEYS: readonly string[] = [
   ...LETTER_KEYS,
   ...each('Digit', '0123456789'),
   ...each('Numpad', '0123456789'),
   ...['Add', 'Subtract', 'Multiply', 'Divide', 'Decimal', 'Enter'].map((name) => `Numpad${name}`),
   ...['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'],
-  ...['Enter', 'Space', 'Escape', 'Backspace', 'Delete', 'Home', 'End', 'ShiftLeft', 'ShiftRight'],
+  ...['Enter', 'Space', 'Escape', 'Backspace', 'Delete', 'Home', 'End', 'PageUp', 'PageDown'],
+  ...['ShiftLeft', 'ShiftRight'],
 ];
 
-/** The directional pad, which always walks, and the button that opens the menu of the system. */
-const TAKEN_BUTTONS = [12, 13, 14, 15, 16];
+/** The button that opens the menu of the system. */
+const SYSTEM_BUTTON = 16;
 const MOST_BUTTONS = 32;
+
+/** The buttons that can be chosen, by their number. */
+export const CHOOSABLE_BUTTONS: readonly string[] = Array.from({ length: MOST_BUTTONS }, (_button, index) => index)
+  .filter((button) => button !== SYSTEM_BUTTON)
+  .map(String);
+
+const CHOOSABLE: Readonly<Record<Device, readonly string[]>> = {
+  keyboard: CHOOSABLE_KEYS,
+  gamepad: CHOOSABLE_BUTTONS,
+};
+
+/** How many keys or buttons can do the same thing. More do not fit on a line. */
+export const MOST_PARTS = 4;
 
 /** Whether a key or a button can be given something to do. */
 export function canChoose(device: Device, part: string): boolean {
-  if (device === 'keyboard') {
-    return CHOOSABLE_KEYS.includes(part);
-  }
-  return /^\d+$/.test(part) && Number(part) < MOST_BUTTONS && !TAKEN_BUTTONS.includes(Number(part));
+  return CHOOSABLE[device].includes(part);
 }
 
 /** What a key or a button does, if anything. */
 export function jobOf(jobs: Jobs, part: string): Action | undefined {
-  return ACTIONS.find((action) => jobs[action]?.includes(part) === true);
+  return ACTIONS.find((action) => jobs[action].includes(part));
 }
 
 /**
@@ -82,8 +103,22 @@ export function assign(jobs: Jobs, action: Action, part: string): Jobs {
   if (before === undefined || before === action) {
     return changed;
   }
-  const left = (jobs[before] as readonly string[]).filter((other) => other !== part);
+  const left = jobs[before].filter((other) => other !== part);
   return { ...changed, [before]: left.length === 0 ? jobs[action] : left };
+}
+
+/**
+ * Gives a key something to do, besides the keys that do it already. If nothing
+ * would be left for what it did before, the two swap all the same.
+ */
+export function add(jobs: Jobs, action: Action, part: string): Jobs {
+  const before = jobOf(jobs, part);
+  if (before === action) {
+    return jobs;
+  }
+  const changed = assign(jobs, action, part);
+  const isSwapped = before !== undefined && jobs[before].length === 1;
+  return isSwapped ? changed : { ...changed, [action]: [...jobs[action], part] };
 }
 
 /** Whether nobody has chosen anything else for a device. */
@@ -96,20 +131,29 @@ type Unknown = Readonly<Record<string, unknown>>;
 const asObject = (value: unknown): Unknown =>
   typeof value === 'object' && value !== null ? (value as Unknown) : {};
 
-/** The jobs in something that was stored, or the usual ones if a key is missing, unknown or there twice. */
+/**
+ * The jobs in something that was stored, or the usual ones if a key is unknown or there twice.
+ * What is not there at all came with a later version. It gets what is still free.
+ */
 const readJobs = (device: Device, value: unknown): Jobs => {
   const usual = USUAL[device];
   const stored = asObject(value);
-  const lines = ACTIONS.filter((action) => usual[action] !== undefined).map((action) => {
-    const parts: readonly unknown[] = Array.isArray(stored[action]) ? stored[action] : [];
-    return [action, parts.filter((part) => typeof part === 'string'), parts.length] as const;
+  const taken = new Set<unknown>(ACTIONS.flatMap((action) => stored[action] ?? []));
+  const lines = ACTIONS.map((action): readonly [Action, unknown] => {
+    if (stored[action] !== undefined) {
+      return [action, stored[action]];
+    }
+    const own = usual[action].filter((part) => !taken.has(part));
+    const parts = own.length > 0 ? own : CHOOSABLE[device].filter((part) => !taken.has(part)).slice(0, 1);
+    parts.forEach((part) => taken.add(part));
+    return [action, parts];
   });
   const all = lines.flatMap(([, parts]) => parts);
   const isSound =
-    lines.every(([, parts, count]) => count > 0 && parts.length === count) &&
-    all.every((part) => canChoose(device, part)) &&
+    lines.every(([, parts]) => Array.isArray(parts) && parts.length > 0) &&
+    all.every((part) => typeof part === 'string' && canChoose(device, part)) &&
     new Set(all).size === all.length;
-  return isSound ? Object.fromEntries(lines.map(([action, parts]): [Action, string[]] => [action, parts])) : usual;
+  return isSound ? (Object.fromEntries(lines) as Jobs) : usual;
 };
 
 /** What a player has chosen, with the letters of their keyboard. */

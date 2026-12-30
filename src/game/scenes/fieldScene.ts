@@ -123,6 +123,7 @@ export class FieldScene extends Phaser.Scene {
         pressed: actions.cursor,
         confirm: actions.isFresh('confirm'),
         cancel: actions.isFresh('cancel'),
+        map: actions.isFresh('map'),
       },
       {
         lettersPerSecond: lettersPerSecond(settings.textSpeed),
@@ -149,7 +150,7 @@ export class FieldScene extends Phaser.Scene {
         break;
       case 'menuOpened':
         this.services.playSound('confirm');
-        this.#openPage('menu');
+        this.#openPage(signal.page);
         break;
       case 'pageOpened':
         this.events.once(Phaser.Scenes.Events.RESUME, (_: unknown, closing?: PageClosing) => {

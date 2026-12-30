@@ -1,9 +1,8 @@
 /** The smallest letters that still count as large, in pixels. */
 const SMALLEST = 20;
 const STEP = 2;
-/** How much of what can be seen the keys for a page move on by. */
+/** How much of what can be seen `turn` moves on by. */
 const PAGE = 0.8;
-const PAGE_KEYS: Readonly<Record<string, 1 | -1>> = { PageDown: 1, PageUp: -1 };
 
 /**
  * What the game says in words. Screen readers read it out. Whoever wants large
@@ -26,14 +25,6 @@ export class Spoken {
     new ResizeObserver(() => {
       this.#fit();
     }).observe(element);
-    element.ownerDocument.addEventListener('keydown', (event) => {
-      const way = PAGE_KEYS[event.code];
-      const isPlain = !event.ctrlKey && !event.altKey && !event.metaKey;
-      if (way !== undefined && isPlain && this.#isLarge) {
-        event.preventDefault();
-        element.scrollBy({ top: way * PAGE * element.clientHeight });
-      }
-    });
   }
 
   get #isLarge(): boolean {
@@ -62,6 +53,13 @@ export class Spoken {
   enlarge(isLarge: boolean): void {
     this.#page.classList.toggle('is-large', isLarge);
     this.#fit();
+  }
+
+  /** Moves on in a large text that does not fit into its place, or back. */
+  turn(way: 1 | -1): void {
+    if (this.#isLarge) {
+      this.#element.scrollBy({ top: way * PAGE * this.#element.clientHeight });
+    }
   }
 
   /** Makes the letters of a long text smaller, step by step, until all of it can be seen. */

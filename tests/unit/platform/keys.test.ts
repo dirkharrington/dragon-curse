@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  add,
   assign,
   canChoose,
   CHOOSABLE_KEYS,
@@ -9,6 +10,7 @@ import {
   readControls,
   USUAL,
   writeControls,
+  type Chosen,
 } from '../../../src/platform/input/keys';
 
 const { keyboard, gamepad } = USUAL;
@@ -31,14 +33,14 @@ describe('the usual keys', () => {
 });
 
 describe('what can be chosen', () => {
-  it.each(['F5', 'Tab', 'ControlLeft', 'AltRight', 'MetaLeft', 'CapsLock', 'Insert', 'PageDown', '', 'constructor'])(
+  it.each(['F5', 'Tab', 'ControlLeft', 'AltRight', 'MetaLeft', 'CapsLock', 'Insert', 'PrintScreen', '', 'constructor'])(
     'leaves out the key "%s"',
     (code) => {
       expect(canChoose('keyboard', code)).toBe(false);
     },
   );
 
-  it.each(['12', '13', '14', '15', '16', '32', '-1', '1.5', 'KeyA', ''])(
+  it.each(['16', '32', '01', '-1', '1.5', 'KeyA', ''])(
     'leaves out the button "%s"',
     (button) => {
       expect(canChoose('gamepad', button)).toBe(false);
@@ -65,7 +67,7 @@ describe('giving a key something to do', () => {
   it('swaps when nothing would be left', () => {
     const keys = assign(keyboard, 'up', 'KeyI');
     expect(assign(keys, 'down', 'KeyI')).toEqual({ ...keyboard, down: ['KeyI'], up: ['ArrowDown', 'KeyS'] });
-    expect(assign(gamepad, 'cancel', '0')).toEqual({ confirm: ['1', '9'], cancel: ['0'] });
+    expect(assign(gamepad, 'cancel', '0')).toEqual({ ...gamepad, confirm: ['1', '9'], cancel: ['0'] });
   });
 
   it('lets go of the other keys when it is one of them', () => {
@@ -73,8 +75,51 @@ describe('giving a key something to do', () => {
   });
 });
 
+describe('adding a key', () => {
+  it('leaves the others where they are', () => {
+    expect(add(keyboard, 'up', 'KeyI')).toEqual({ ...keyboard, up: ['ArrowUp', 'KeyW', 'KeyI'] });
+  });
+
+  it('takes it away from what it did before', () => {
+    expect(add(keyboard, 'down', 'KeyW')).toEqual({ ...keyboard, up: ['ArrowUp'], down: ['ArrowDown', 'KeyS', 'KeyW'] });
+  });
+
+  it('changes nothing if it does that already', () => {
+    expect(add(keyboard, 'up', 'KeyW')).toBe(keyboard);
+  });
+
+  it('swaps when nothing would be left', () => {
+    expect(add(keyboard, 'up', 'KeyM')).toEqual({ ...keyboard, up: ['KeyM'], map: ['ArrowUp', 'KeyW'] });
+  });
+});
+
+describe('controls from before there was a key for the map', () => {
+  const { map: _map, textUp: _up, textDown: _down, ...old } = keyboard;
+  const read = (stored: object): Chosen => readControls(JSON.stringify(stored)).chosen;
+
+  it('stay as they are, and get the usual keys for what is new', () => {
+    expect(read({ keyboard: { ...old, up: ['KeyI'] }, gamepad: { confirm: ['2'], cancel: ['1'] } })).toEqual({
+      keyboard: { ...keyboard, up: ['KeyI'] },
+      gamepad: { ...gamepad, confirm: ['2'], cancel: ['1'] },
+    });
+  });
+
+  it('keep a key that would be the usual one for the map. It gets one that is free', () => {
+    const chosen = read({ keyboard: { ...old, left: ['KeyM'] }, gamepad: { confirm: ['8'], cancel: ['4', '5'] } });
+    expect(chosen.keyboard).toEqual({ ...keyboard, left: ['KeyM'], map: ['KeyA'] });
+    expect(chosen.gamepad).toEqual({
+      ...gamepad,
+      confirm: ['8'],
+      cancel: ['4', '5'],
+      map: ['0'],
+      textUp: ['1'],
+      textDown: ['2'],
+    });
+  });
+});
+
 describe('controls that are kept', () => {
-  const own = { keyboard: assign(keyboard, 'up', 'KeyI'), gamepad: assign(gamepad, 'confirm', '4') };
+  const own = { keyboard: assign(keyboard, 'up', 'KeyI'), gamepad: assign(gamepad, 'confirm', '6') };
 
   it('are the same after they have been read', () => {
     const letters = new Map([['KeyW', 'Z']]);
@@ -92,6 +137,7 @@ describe('controls that are kept', () => {
     ['no keys', '{"keyboard":null,"gamepad":3,"letters":4}'],
     ['a line without a key', JSON.stringify({ keyboard: { ...keyboard, up: [] } })],
     ['a line missing', JSON.stringify({ keyboard: { ...keyboard, up: undefined } })],
+    ['every key gone', JSON.stringify({ keyboard: { up: CHOOSABLE_KEYS } })],
     ['a key with two jobs', JSON.stringify({ keyboard: { ...keyboard, up: ['KeyI'], down: ['KeyI'] } })],
     ['a key that cannot be chosen', JSON.stringify({ keyboard: { ...keyboard, up: ['Tab'] } })],
     ['something that is no key', JSON.stringify({ keyboard: { ...keyboard, up: [7] } })],

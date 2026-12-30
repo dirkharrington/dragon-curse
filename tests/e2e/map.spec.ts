@@ -80,7 +80,7 @@ test('the map can be read with a gamepad', async ({ page }) => {
     Object.assign(navigator, { getGamepads: () => [pad] });
   });
   const { spoken } = await Player.resume(page, VILLAGE);
-  const [BOTTOM, RIGHT, START, DOWN, EAST] = [0, 1, 9, 13, 15] as const;
+  const [BOTTOM, RIGHT, SELECT, START, DOWN, EAST] = [0, 1, 8, 9, 13, 15] as const;
   for (const button of [START, DOWN, DOWN, DOWN, DOWN, BOTTOM]) {
     await use(page, button);
   }
@@ -94,6 +94,12 @@ test('the map can be read with a gamepad', async ({ page }) => {
   await use(page, RIGHT);
   await use(page, RIGHT);
   await expect(spoken).toContainText('Menu');
+  // There is also a button for the map alone, which closes it as well.
+  await use(page, RIGHT);
+  await use(page, SELECT);
+  await expect(spoken).toContainText('Map of Hearthmere');
+  await use(page, SELECT);
+  await expect(spoken).toHaveText('');
 });
 
 /** Holds a button of the gamepad for a moment. */

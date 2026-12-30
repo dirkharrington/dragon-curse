@@ -2,7 +2,7 @@ import type { Save } from '../../../core/save/save';
 import type { GameEvent } from '../../../core/state/events';
 import type { Offer } from '../../../core/world/chart';
 import type { Point } from '../../../core/world/direction';
-import type { Action } from '../../../platform/input/actions';
+import type { MenuAction } from '../../../platform/input/actions';
 import type { Device } from '../../../platform/input/keys';
 import { MenuModel, wrapAround, type MenuItem } from '../menu';
 import { cardWords, type HeroCard } from '../party';
@@ -246,7 +246,7 @@ export abstract class Page {
   }
 
   /** Reacts to a button. */
-  press(action: Action): readonly PageSignal[] {
+  press(action: MenuAction): readonly PageSignal[] {
     if (this.#question !== null) {
       return this.#answer(this.#question, action);
     }
@@ -391,7 +391,7 @@ export abstract class Page {
     return this.#list;
   }
 
-  #useList(action: Action): readonly PageSignal[] {
+  #useList(action: MenuAction): readonly PageSignal[] {
     const menu = this.#menu;
     switch (action) {
       case 'cancel':
@@ -432,7 +432,7 @@ export abstract class Page {
     return true;
   }
 
-  #answer(question: Question, action: Action): readonly PageSignal[] {
+  #answer(question: Question, action: MenuAction): readonly PageSignal[] {
     if (action === 'confirm' || action === 'cancel') {
       this.#question = null;
       const answer = action === 'confirm' ? question.answers.selected.id : 'no';
@@ -442,7 +442,7 @@ export abstract class Page {
     return question.answers.move(by) ? [sound('cursor')] : [];
   }
 
-  #step(stepper: Stepper, action: Action): readonly PageSignal[] {
+  #step(stepper: Stepper, action: MenuAction): readonly PageSignal[] {
     if (action === 'cancel') {
       this.#stepper = null;
       return [sound('cancel')];
@@ -461,7 +461,7 @@ export abstract class Page {
     return [sound('cursor')];
   }
 
-  #pickHero(picker: Picker, action: Action): readonly PageSignal[] {
+  #pickHero(picker: Picker, action: MenuAction): readonly PageSignal[] {
     if (action === 'cancel') {
       this.#picker = null;
       return [sound('cancel')];

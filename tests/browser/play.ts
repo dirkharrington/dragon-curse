@@ -32,6 +32,8 @@ export interface Visit {
 /** One visit to the page, with everything a player can do and hear. */
 export class Play {
   readonly spoken: string[] = [];
+  /** How large text was moved: 1 to go on and -1 to go back. */
+  readonly turned: number[] = [];
   /** Whether what is spoken is to be seen in large letters. */
   isLarge = false;
   readonly kept: Map<string, string>;
@@ -104,6 +106,9 @@ export class Play {
         announce: (text) => this.spoken.push(text),
         showLargeText: (isShown) => {
           this.isLarge = isShown;
+        },
+        turnText: (way) => {
+          this.turned.push(way);
         },
         describe: (text) => {
           this.description = text;

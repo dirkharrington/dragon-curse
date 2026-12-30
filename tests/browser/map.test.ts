@@ -45,6 +45,24 @@ const openMap = async (state: Partial<GameState>): Promise<ChartView> => {
 const VILLAGE: Partial<GameState> = { position: { mapId: 'hearthmere', x: 28, y: 14, facing: 'down' } };
 
 describe('the map', () => {
+  it('has a key of its own, which opens it and closes it from anywhere on it', async () => {
+    play = await Play.open({ state: VILLAGE });
+    await play.press('map');
+    await play.hears('Map. Aldermere Vale. Here.');
+    await play.press('right');
+    await play.hears('Everywhere. Aldermere Vale');
+    await play.press('confirm');
+    await play.hears('Hearthmere: Here. ');
+    await play.press('map');
+    await play.until(() => play.isActive('field') && !play.isActive('page'));
+    // The menu does not know the key. Nothing opens above it.
+    await play.press('cancel');
+    await play.hears('Menu');
+    await play.press('map');
+    expect(play.isActive('page')).toBe(true);
+    expect(play.spoken.at(-1)).toContain('Menu');
+  });
+
   it('shows the place with a frame that follows the cursor', async () => {
     const chart = await openMap(VILLAGE);
     await play.hears('Map. Aldermere Vale. Here.');

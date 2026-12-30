@@ -1,5 +1,11 @@
-/** Everything the player can do, whatever device they use. */
-export const ACTIONS = ['up', 'down', 'left', 'right', 'confirm', 'cancel'] as const;
+/** What menus and pages listen to. */
+export const MENU_ACTIONS = ['up', 'down', 'left', 'right', 'confirm', 'cancel'] as const;
+
+/** One of them. */
+export type MenuAction = (typeof MENU_ACTIONS)[number];
+
+/** Everything the player can do, whatever device they use. The last two move large text. */
+export const ACTIONS = [...MENU_ACTIONS, 'map', 'textUp', 'textDown'] as const;
 
 /** One thing the player can do. */
 export type Action = (typeof ACTIONS)[number];
@@ -7,8 +13,9 @@ export type Action = (typeof ACTIONS)[number];
 /** One of the four actions that point somewhere. */
 export type DirectionAction = Extract<Action, 'up' | 'down' | 'left' | 'right'>;
 
-const isDirection = (action: Action): action is DirectionAction =>
-  action !== 'confirm' && action !== 'cancel';
+const DIRECTIONS: readonly Action[] = ['up', 'down', 'left', 'right'];
+
+const isDirection = (action: Action): action is DirectionAction => DIRECTIONS.includes(action);
 
 const FIRST_REPEAT_MS = 340;
 const NEXT_REPEAT_MS = 110;
