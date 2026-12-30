@@ -49,7 +49,6 @@ export interface AddedSave {
  */
 export class ReportBox {
   readonly #box: Box;
-  readonly #notice: HTMLElement;
   readonly #form: HTMLElement;
   readonly #happened: HTMLTextAreaElement;
   readonly #expected: HTMLTextAreaElement;
@@ -57,6 +56,7 @@ export class ReportBox {
   readonly #tick: HTMLInputElement;
   readonly #tickLine: HTMLElement;
   readonly #tickWords: HTMLElement;
+  readonly #thanks: HTMLElement;
   readonly #status: HTMLElement;
   readonly #link: HTMLAnchorElement;
   readonly #copy: HTMLButtonElement;
@@ -75,9 +75,10 @@ export class ReportBox {
   ) {
     const page = parent.ownerDocument;
     this.#box = makeBox(parent, 'report');
-    this.#notice = make(page, 'p');
     this.#form = make(page, 'div');
     this.#form.className = 'form';
+    // It moves along with the fields, because a small phone has no room for both.
+    this.#form.append(make(page, 'p', ways.send === null ? `${words.notice} ${words.account}` : words.notice));
     this.#happened = this.#question(words.happened, 3);
     this.#expected = this.#question(words.expected, 2);
     this.#tickLine = make(page, 'label');
@@ -88,6 +89,7 @@ export class ReportBox {
     this.#tickLine.append(this.#tick, this.#tickWords);
     this.#facts = make(page, 'ul');
     this.#form.append(this.#tickLine, make(page, 'p', words.along), this.#facts);
+    this.#thanks = make(page, 'p');
     this.#status = make(page, 'p');
     this.#status.setAttribute('role', 'status');
 
@@ -115,7 +117,7 @@ export class ReportBox {
     buttons.className = 'buttons';
     buttons.append(this.#copy, this.#link, this.#send, close);
 
-    this.#box.dialog.append(this.#notice, this.#form, this.#status, buttons);
+    this.#box.dialog.append(this.#form, this.#thanks, this.#status, buttons);
     this.#form.addEventListener('input', () => {
       this.#status.textContent = '';
       this.#draw();
@@ -170,6 +172,8 @@ export class ReportBox {
     }
     this.#status.textContent = this.words.empty;
     this.#happened.focus();
+    // The words above take room from the fields, and a cursor that is there already moves nothing.
+    this.#happened.scrollIntoView({ block: 'nearest' });
     return false;
   }
 
@@ -179,9 +183,7 @@ export class ReportBox {
     const needsForm = ways.send === null || this.#hasFailed;
     const hasSave = needsForm && !isSent && this.#tick.checked;
     this.#box.title.textContent = isSent ? words.thanksTitle : words.title;
-    this.#notice.textContent = isSent
-      ? words.thanks
-      : `${words.notice}${ways.send === null ? ` ${words.account}` : ''}`;
+    this.#thanks.textContent = isSent ? words.thanks : '';
     this.#form.hidden = isSent;
     this.#link.textContent = isSent ? words.see : words.form;
     this.#link.href = this.#address ?? ways.form(this.#report);

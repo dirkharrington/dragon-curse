@@ -88,7 +88,7 @@ The chapter card and the credits are scenes of their own, `ChapterScene` and `Cr
 
 ## Boxes in front of the game
 
-Two things need more than the game can draw: text to copy, and a report with fields to write in. They are ordinary parts of the page, made by `makeBox` in `src/platform/box.ts`. As long as a box is open, it keeps every key and click to itself. The game only hears when a key is let go, or it would think that the one that opened the box is still held down.
+Two things need more than the game can draw: text to copy, and a report with fields to write in. They are ordinary parts of the page, made by `makeBox` in `src/platform/box.ts`. As long as a box is open, it keeps every key and click to itself. The game only hears when a key is let go, or it would think that the one that opened the box is still held down. The other way round, a tap that began before the box was there does nothing in it, or the finger that opened the box could close it.
 
 `ReportBox` knows two ways: it sends a report to [the service](bug-reports.md), or opens GitHub's form with everything filled in. `reportFacts` in `presenters/report.ts` says what goes along. This is the only thing the game ever sends anywhere, and only when somebody presses the button.
 

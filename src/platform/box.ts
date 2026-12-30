@@ -39,6 +39,25 @@ export function makeBox(parent: HTMLElement, name: string): Box {
     },
     { capture: true },
   );
+  // The game reacts as soon as a finger goes down, so the box can open below it. When that finger
+  // is lifted, it would press whatever the box has put there. Keys and screen readers count 0 clicks.
+  let isTouched = false;
+  dialog.addEventListener('pointerdown', () => {
+    isTouched = true;
+  });
+  dialog.addEventListener('close', () => {
+    isTouched = false;
+  });
+  dialog.addEventListener(
+    'click',
+    (event) => {
+      if (event.detail > 0 && !isTouched) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    },
+    { capture: true },
+  );
   // Phaser listens to the whole page, and would press what is behind the box.
   for (const type of ['pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'touchcancel'] as const) {
     dialog.addEventListener(type, (event) => {

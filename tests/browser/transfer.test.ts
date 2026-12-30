@@ -105,6 +105,19 @@ describe('TransferBox', () => {
     await closed;
   });
 
+  it('is not closed by the finger that opened it', async () => {
+    const answer = new TransferBox(parent, TRANSFER_WORDS, () => undefined).show('my save');
+    const isOpen = (): boolean => (parent.querySelector('dialog') as HTMLDialogElement).open;
+    // The finger went down on the button for OK, and comes up where the box has put its own.
+    const lift = (): boolean => button(1).dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    lift();
+    expect(isOpen()).toBe(true);
+    button(1).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    lift();
+    expect(isOpen()).toBe(false);
+    await answer;
+  });
+
   it('gives nothing when it is closed', async () => {
     const transfer = new TransferBox(parent, TRANSFER_WORDS, () => undefined);
     const answer = transfer.ask();

@@ -9,7 +9,7 @@ Milestones are listed newest first.
 - **Battle speed**, a new setting. Until now it followed the text speed, and it begins with whatever you had. While you hold OK, a battle goes by quicker still.
 - While you aim, you see what the Journal already knows about a creature's weaknesses.
 - **Report a problem**, a new line under Settings. The game fills in what is needed, and a saved game can go along. [How it works](docs/reporting-mistakes.md).
-- A click in the box for copying a saved game no longer presses what is behind it.
+- On some phones, the box for copying a saved game closed again as soon as the finger that had opened it was lifted. It stays open now, and a click in it no longer presses what is behind it.
 - [What comes next](docs/roadmap.md) is written down.
 
 ## Version 1.3: faster and lighter

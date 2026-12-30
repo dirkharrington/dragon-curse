@@ -94,11 +94,42 @@ test('held sideways, large text leaves the buttons of the text field in sight', 
   }
 });
 
+test('a box stays open when the finger that opened it is lifted', async ({ page, context }) => {
+  // Here the box has its button for closing right where the one for OK was.
+  await page.setViewportSize({ width: 360, height: 640 });
+  await Player.store(page, 'settings', '{"textSpeed":"instant"}');
+  await page.goto('/?seed=7');
+  await expect(page.locator('#spoken')).toHaveText('New Game');
+  const finger = await context.newCDPSession(page);
+  const press = async (name: string): Promise<void> => {
+    const { x, y, width, height } = await boxOf(page.getByRole('button', { name, exact: true }));
+    const touchPoints = [{ x: x + width / 2, y: y + height / 2 }];
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
+    // A real finger stays for a moment.
+    await page.waitForTimeout(110);
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(110);
+  };
+  for (const name of ['Up', 'OK', 'Up', 'Up', 'OK']) {
+    await press(name);
+  }
+  const box = page.getByRole('dialog');
+  await expect(box).toBeVisible();
+  await press('Close');
+  await expect(box).toBeHidden();
+  // The game hears the next touch as usual.
+  await press('Down');
+  await expect(page.locator('#spoken')).toContainText('Back');
+});
+
 test('a report can be written with a thumb, and its buttons stay in sight', async ({ page, context }) => {
   await context.route('https://github.com/**', (route) => route.fulfill({ body: 'A form' }));
-  await Player.store(page, 'settings', '{"textSpeed":"instant"}');
-  for (const [width, height] of [[360, 640], [740, 320]] as const) {
+  await page.goto('/');
+  for (const [width, height, largeText] of [[360, 640, 'off'], [740, 320, 'off'], [740, 320, 'on']] as const) {
     await page.setViewportSize({ width, height });
+    await page.evaluate((settings) => {
+      localStorage.setItem('dragon-curse/settings', settings);
+    }, JSON.stringify({ textSpeed: 'instant', largeText }));
     await page.goto('/?seed=7');
     const spoken = page.locator('#spoken');
     await expect(spoken).toHaveText('New Game');
@@ -110,17 +141,23 @@ test('a report can be written with a thumb, and its buttons stay in sight', asyn
     await page.getByRole('button', { name: 'OK' }).tap();
     const box = page.getByRole('dialog');
     // An iPhone makes the whole page larger as soon as somebody writes in smaller letters.
-    await expect(box.getByLabel('What happened?')).toHaveCSS('font-size', '16px');
+    await expect(box.getByLabel('What happened?')).toHaveCSS('font-size', largeText === 'on' ? '22px' : '16px');
     await expect(box.getByRole('checkbox')).toBeHidden();
+    // Even with the least room, there is some left to write in while the box has something to say.
+    await box.getByRole('link').tap();
+    await expect(box.getByRole('status')).toHaveText('Say what happened first.');
+    const field = await boxOf(box.getByLabel('What happened?'));
+    const form = await boxOf(box.locator('.form'));
+    expect(Math.min(field.y + field.height, form.y + form.height) - Math.max(field.y, form.y)).toBeGreaterThan(50);
     await box.getByLabel('What happened?').tap();
     await box.getByLabel('What happened?').fill('It is dark.');
     await box.getByLabel('What should have happened?').fill('Light.');
     for (const control of [box.getByRole('link'), box.getByRole('button', { name: 'Close' })]) {
       await expect(control).toBeInViewport({ ratio: 1 });
     }
-    const [form] = await Promise.all([context.waitForEvent('page'), box.getByRole('link').tap()]);
-    expect(new URL(form.url()).searchParams.get('expected')).toBe('Light.');
-    await form.close();
+    const [next] = await Promise.all([context.waitForEvent('page'), box.getByRole('link').tap()]);
+    expect(new URL(next.url()).searchParams.get('expected')).toBe('Light.');
+    await next.close();
   }
 });
 
