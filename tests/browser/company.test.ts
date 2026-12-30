@@ -115,8 +115,9 @@ describe('a party of four', () => {
     await play.press('confirm');
     await play.until(() => play.isActive(SCENES.battle));
     while (now().battle?.riddle === null) {
-      await play.until(() => (play.spoken.at(-1) ?? '').endsWith('Attack'));
-      await play.press('down', 'confirm');
+      await play.until(() => /(Attack|Same again\. .*)$/.test(play.spoken.at(-1) ?? ''));
+      // All attack at first, and the same again from then on.
+      await play.press(...((play.spoken.at(-1) ?? '').endsWith('Attack') ? (['down'] as const) : []), 'confirm');
       const { round } = now().battle as NonNullable<GameState['battle']>;
       expect(round).toBeLessThan(5);
     }

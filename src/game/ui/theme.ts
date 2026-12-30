@@ -96,8 +96,9 @@ export const THEME = {
       numberAt: 22,
       aside: 40,
     },
-    /** How many lines of skills and items fit above the party. */
+    /** How many lines of skills and items fit above the party, and how many orders beside it. */
     lines: 5,
+    orders: 7,
     /** How far an enemy leaps when it attacks, shakes when it is hit, and hovers above the ground. */
     leap: 7,
     shake: 4,

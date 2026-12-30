@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util';
+
 import { expect, type Page } from '@playwright/test';
 
 import type { Battle, Conditions, Enemy, Foe, Order, Riddle } from '../../src/core/battle/battle';
@@ -23,6 +25,7 @@ import { creditsOf, creditsWords } from '../../src/game/presenters/credits';
 import { LINES_PER_PAGE, type Message } from '../../src/game/presenters/dialogue';
 import { messageOf, REST_MS, SLIDE_MS, STEP_MS } from '../../src/game/presenters/field';
 import { pieceName } from '../../src/game/presenters/gear';
+import { sameAgain, type Orders } from '../../src/game/presenters/orders';
 import { SpellPage } from '../../src/game/presenters/pages/spell';
 import { Session } from '../../src/game/presenters/session';
 import { paginate, wrap } from '../../src/game/presenters/text';
@@ -91,6 +94,8 @@ export class Player {
   /** How many battles there have been. */
   battles = 0;
   #state: GameState;
+  /** What everybody did the last time they could do anything in this battle. */
+  #last: Orders = [];
 
   private constructor(
     readonly page: Page,
@@ -432,6 +437,7 @@ export class Player {
     const begins = lesson === undefined ? '' : `|${[lesson.begins, lesson.rounds[0]?.says ?? ''].map(escape).join('|')}`;
     await expect(this.spoken).toHaveText(new RegExp(`((appears?|blocks the way)!|\\. Attack${begins})$`));
     let after: readonly GameEvent[] = [];
+    this.#last = [];
     while (this.#state.battle !== null) {
       const due = dueIn(content, this.#state.battle);
       if (due !== undefined) {
@@ -450,14 +456,21 @@ export class Player {
       }
       const orders = await this.plan(this.#state);
       const awake = orders.flatMap((_order, index) => (this.#isAwake(index) ? [index] : []));
-      if (awake.length > 1 && this.#isPlain(orders)) {
+      const same = due === undefined ? sameAgain(content, this.#state, this.#state.battle, this.#last) : [];
+      const above = same.some((order) => order !== null) ? 1 : 0;
+      if (awake.length > 0 && awake.every((index) => isDeepStrictEqual(same[index], orders[index]))) {
         await this.#isAsked(awake[0] as number);
-        await this.press('ArrowDown', 'Enter');
+        await this.press('Enter');
+      } else if (awake.length > 1 && this.#isPlain(orders)) {
+        await this.#isAsked(awake[0] as number);
+        await this.press(...Array<string>(above + 1).fill('ArrowDown'), 'Enter');
       } else {
         for (const index of awake) {
-          await this.#give(index, orders, awake.length > 1 && index === awake[0] ? 1 : 0);
+          const isFirst = index === awake[0];
+          await this.#give(index, orders, isFirst ? above : 0, isFirst && awake.length > 1 ? 1 : 0);
         }
       }
+      this.#last = orders.map((order, index) => (awake.includes(index) ? order : (this.#last[index] ?? null)));
       const against = this.#state.battle.foes.map(({ enemyId }) => lookup(content.enemies, enemyId, 'enemy'));
       const before = (await this.heard()).length;
       const events = this.do({ type: 'fight', orders, difficulty: this.difficulty });
@@ -537,21 +550,24 @@ export class Player {
     // Against an enemy in the air it says at once who cannot strike it, and also that somebody has the word for it.
     // In a lesson it says what to do, before the line or after it.
     const but = `(\\. ${name} cannot reach that high\\.|\\. The word for that is gone, .*|\\. Not now\\. .*)?`;
-    const asked = new RegExp(`${name}, .*\\. Attack${but}$`);
+    // From the second round on, the first line is to do the same again.
+    const asked = new RegExp(`${name}, .*\\. (Attack${but}|Same again\\. .*)$`);
     await expect(this.spoken).toHaveText(asked, { timeout: 20_000 });
   }
 
   /**
    * Gives a hero an order.
    *
-   * @param extra How many lines more the menu has after the first: one, if it offers "All attack".
+   * @param above How many lines there are above "Attack": one, if it offers "Same again".
+   * @param below How many lines more there are right below it: one, if it offers "All attack".
    */
-  async #give(index: number, orders: readonly Order[], extra: number): Promise<void> {
+  async #give(index: number, orders: readonly Order[], above: number, below: number): Promise<void> {
     const order = orders[index] as Order;
     await this.#isAsked(index);
     const down = (count: number): Promise<void> => this.press(...Array<string>(count).fill('ArrowDown'));
     const hero = this.#state.party[index] as Hero;
     const { party } = this.#state;
+    const extra = above + below;
     const pickHero = async (target: number): Promise<void> => {
       await down((target - index + party.length) % party.length);
       await this.press('Enter');
@@ -582,6 +598,8 @@ export class Player {
       await down(1 + extra);
       await this.press('Enter');
       await down(skillsOf(content, hero).indexOf(order.skillId));
+    } else {
+      await down(above);
     }
     await this.press('Enter');
     if (lookup(content.skills, order.skillId, 'skill').target === 'one-foe') {

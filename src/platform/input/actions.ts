@@ -38,6 +38,11 @@ export class ActionState {
     return this.#fresh.has(action);
   }
 
+  /** Whether an action is held down right now. */
+  isHeld(action: Action): boolean {
+    return (this.#holders.get(action)?.size ?? 0) > 0;
+  }
+
   /** The direction for moving a cursor: once at first, then again while held. */
   get cursor(): DirectionAction | null {
     const direction = this.direction;

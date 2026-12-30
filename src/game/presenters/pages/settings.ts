@@ -21,14 +21,20 @@ export class SettingsPage extends Page {
   }
 
   protected rows(): readonly PageRow[] {
-    const { textSpeed, largeText, encounters, difficulty, effects, music, sound: sounds } =
+    const { textSpeed, battleSpeed, largeText, encounters, difficulty, effects, music, sound: sounds } =
       this.holder.settings;
     return [
       {
         id: 'textSpeed',
         label: 'Text speed',
         value: capitalised(textSpeed),
-        detail: `How quickly people speak and battles go by. ${HOW}`,
+        detail: `How quickly people speak. ${HOW}`,
+      },
+      {
+        id: 'battleSpeed',
+        label: 'Battle speed',
+        value: capitalised(battleSpeed),
+        detail: `How quickly battles go by. They are quicker still while you hold down OK. ${HOW}`,
       },
       {
         id: 'largeText',

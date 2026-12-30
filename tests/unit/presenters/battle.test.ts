@@ -18,7 +18,7 @@ import { newPiece, type Hero } from '../../../src/core/party/hero';
 import { hero } from '../../helpers/battle';
 import { makeContent, makeState } from '../../helpers/world';
 
-const IDLE: BattleInput = { cursor: null, confirm: false, cancel: false };
+const IDLE: BattleInput = { cursor: null, confirm: false, cancel: false, isHurrying: false };
 const OK: BattleInput = { ...IDLE, confirm: true };
 const BACK: BattleInput = { ...IDLE, cancel: true };
 const BEAT = 100;
@@ -47,8 +47,8 @@ const start = ({ foes = ['Rat'], canFlee = true, content = makeContent(), ...cha
     inputs.flatMap((input) =>
       run(16, input === 'ok' ? OK : input === 'back' ? BACK : { ...IDLE, cursor: input }),
     );
-  /** Lets the story go on until there is something to do. */
-  const listen = (): string[] => {
+  /** Lets the story go on until there is something to do, and leaves the cursor where it is then. */
+  const wait = (): string[] => {
     const told: string[] = [];
     for (let turn = 0; turn < 200 && model.menu === null && !model.isWaiting; turn += 1) {
       const isOver = run(BEAT / 2).some(({ type }) => type === 'over');
@@ -62,7 +62,20 @@ const start = ({ foes = ['Rat'], canFlee = true, content = makeContent(), ...cha
     }
     return told;
   };
-  return { model, session, signals, run, go, listen };
+  /** The same, but for somebody who thinks anew about every round, and begins at the line below "Same again". */
+  const listen = (): string[] => {
+    const told = wait();
+    if (model.menu?.selected.id === 'same-again') {
+      model.point('row', 1);
+    }
+    return told;
+  };
+  /** Goes to a line of the menu and chooses it. */
+  const pick = (label: string): readonly BattleSignal[] => {
+    model.point('row', labels(model).indexOf(label));
+    return go('ok');
+  };
+  return { model, session, signals, run, go, wait, listen, pick };
 };
 
 const sounds = (signals: readonly BattleSignal[]): string[] =>
@@ -123,8 +136,8 @@ describe('the menu', () => {
   });
 
   it('says how the hero is once, and then only where the cursor is', () => {
-    const { model, listen, go } = start();
-    listen();
+    const { model, wait, go } = start();
+    wait();
     expect(model.words).toBe('Rowan, 40 of 40 HP, 10 of 10 MP. Attack');
     expect(model.about).toBe('');
     go('down');
@@ -138,8 +151,8 @@ describe('the menu', () => {
     model.point('row', 3);
     expect(model.words).toBe('Defend');
     go('ok');
-    listen();
-    expect(model.words).toMatch(/^Rowan, .* HP, .* MP\. Attack$/);
+    wait();
+    expect(model.words).toMatch(/^Rowan, .* HP, .* MP\. Same again\. Rowan: Defend\.$/);
   });
 
   it('calls the fallen by that name, as the screen does', () => {
@@ -486,12 +499,12 @@ describe('the story of a round', () => {
   });
 
   it('keeps what a status costs up to date', () => {
-    const { model, listen, go } = start({
+    const { model, wait, go } = start({
       content: calm({ moves: [{ skillId: 'venom', weight: 1 }] }),
     });
-    listen();
+    wait();
     go('down', 'down', 'down', 'ok');
-    const told = listen().join('\n');
+    const told = wait().join('\n');
     expect(told).toContain('Rowan is poisoned!');
     expect(told).toMatch(/The poison costs Rowan \d+ HP\./);
     expect(model.heroes[0]?.ailments).toEqual(['Poisoned']);
@@ -592,21 +605,17 @@ describe('the story of a round', () => {
       skills: { ...content.skills, smash: { ...shelter, id: 'smash', target: 'all-allies' } },
     } as GameContent;
     const party = [hero(world, 'rowan', 3, { hp: 20 }), hero(world, 'wren')];
-    const { model, listen, go } = start({ content: world, party, bag: { 'minor-potion': 1 } });
-    const pick = (id: string) => {
-      model.menu?.select(model.menu.items.findIndex((item) => item.id === id));
-      go('ok');
-    };
-    listen();
+    const { model, wait, go, pick } = start({ content: world, party, bag: { 'minor-potion': 1 } });
+    wait();
     expect(model.heroes[0]?.isShielded).toBe(false);
-    pick('skills');
+    pick('Skills');
     go('ok');
-    pick('guard');
-    listen();
+    pick('Defend');
+    wait();
     expect(model.heroes[0]).toMatchObject({ ailments: [], isShielded: true });
     expect(model.words).toContain('Shielded');
     // The cursor stands where the little shield was, so the message says it.
-    pick('items');
+    pick('Items');
     go('ok');
     expect(model.lines).toEqual(['For Rowan?', 'Shielded.']);
   });
@@ -657,7 +666,7 @@ describe('an enemy that can fly', () => {
     const wait = (): string[] => {
       const told: string[] = [];
       for (const _hero of party) {
-        game.go('up', 'up', 'ok');
+        game.pick('Defend');
         told.push(...game.listen());
       }
       return told;
@@ -733,28 +742,171 @@ describe('an enemy that can fly', () => {
   });
 
   it('is on the ground again when it is beaten up there', () => {
-    const { model, session, go, listen, wait } = flying();
+    const { model, session, go, listen, wait, pick } = flying();
     wait();
     wait();
     Object.assign(session.state.battle?.foes[0] as object, { hp: 1 });
     go('down', 'down', 'ok', 'down', 'ok', 'ok');
     listen();
-    go('up', 'up', 'ok');
+    pick('Defend');
     listen();
     expect(model.foes[0]).toMatchObject({ picture: 'Bird', isHigh: false, isStanding: false, ailments: [] });
   });
 
   it('comes down early when it is hit often enough, and the light changes with it', () => {
-    const { model, go, listen, wait } = flying();
+    const { model, go, listen, wait, pick } = flying();
     wait();
     wait();
     // A bolt counts twice, which is all it takes.
     go('down', 'down', 'ok', 'down', 'ok', 'ok');
     listen();
-    go('up', 'up', 'ok');
+    pick('Defend');
     expect(listen().join()).toContain('Bird is brought down');
     expect(model.foes[0]).toMatchObject({ picture: 'Bird', isHigh: false, isPreparing: false });
     expect(model.background).toBe('cellar');
+  });
+});
+
+describe('the line "Same again"', () => {
+  const content = calm();
+  const both = (changes: Setup = {}) => {
+    const party = [hero(content, 'rowan', 3), hero(content, 'wren', 3)];
+    return start({ content, foes: ['Rat', 'Rat'], party, ...changes });
+  };
+  const HIT = { type: 'skill', skillId: 'attack', target: 0 };
+  const GUARD = { type: 'guard' };
+
+  it('comes with the second round, on top, and says what it means', () => {
+    const { model, session, go, wait, pick } = both();
+    wait();
+    expect(labels(model)[0]).toBe('Attack');
+    pick('Attack');
+    go('ok');
+    expect(labels(model)[0]).toBe('Attack');
+    pick('Defend');
+    wait();
+    expect(labels(model)).toEqual(['Same again', 'Attack', 'All attack', 'Skills', 'Items', 'Defend', 'Flee']);
+    expect(model.lines).toEqual(['Rowan: Attack. Wren: Defend.']);
+    expect(model.words).toMatch(/^Wren, .* MP\. Rowan, .* MP\. Same again\. Rowan: Attack\. Wren: Defend\.$/);
+    go('down', 'up');
+    // Whoever hears it knows what it is about.
+    expect(model.words).toBe('Same again. Rowan: Attack. Wren: Defend.');
+    expect(model.about).toBe('');
+    const orders = vi.spyOn(session, 'do');
+    expect(sounds(go('ok'))).toContain('confirm');
+    expect(orders).toHaveBeenCalledExactlyOnceWith({ type: 'fight', orders: [HIT, GUARD], difficulty: 'normal' });
+    // It can be done again and again.
+    wait();
+    go('ok');
+    expect(orders).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks whoever cannot do it again, and only them', () => {
+    const { model, session, go, wait, pick } = both({ bag: { 'minor-potion': 1 } });
+    wait();
+    pick('Items');
+    go('ok', 'ok');
+    pick('Defend');
+    wait();
+    expect(model.lines).toEqual(['Wren: Defend. Rowan will be asked.']);
+    go('ok');
+    expect(model.activeHero).toBe(0);
+    expect(model.words).toMatch(/^Rowan, .* MP\. Attack$/);
+    // Everybody else knows what to do already.
+    expect(labels(model)).toEqual(['Attack', 'Skills', 'Items', 'Defend', 'Flee']);
+    // Whoever thinks better of it begins anew.
+    expect(model.canGoBack).toBe(true);
+    expect(sounds(go('back'))).toEqual(['cancel']);
+    expect(labels(model)[0]).toBe('Same again');
+    expect(model.canGoBack).toBe(false);
+    go('ok');
+    const orders = vi.spyOn(session, 'do');
+    go('ok', 'ok');
+    expect(orders).toHaveBeenCalledExactlyOnceWith({ type: 'fight', orders: [HIT, GUARD], difficulty: 'normal' });
+  });
+
+  it('names skills and things by their names', () => {
+    const { model, go, wait, pick } = both({
+      bag: { 'minor-potion': 2 },
+      party: [hero(content, 'rowan', 3), hero(content, 'wren', 3, { hp: 1 })],
+    });
+    wait();
+    pick('Skills');
+    go('ok', 'ok');
+    pick('Items');
+    go('ok', 'ok');
+    wait();
+    expect(model.lines).toEqual(['Rowan: smash. Wren: Minor Potion.']);
+  });
+
+  it('remembers what somebody did before falling asleep', () => {
+    const { model, session, go, wait, pick } = both();
+    wait();
+    pick('Attack');
+    go('ok');
+    pick('Defend');
+    const { battle } = session.state;
+    Object.assign(battle?.conditions[1] as object, { sleep: 1 });
+    wait();
+    expect(model.lines).toEqual(['Rowan: Attack.']);
+    go('ok');
+    Object.assign(session.state.battle as object, { conditions: [{}, {}] });
+    wait();
+    expect(model.lines).toEqual(['Rowan: Attack. Wren: Defend.']);
+  });
+
+  it('is not there when there is nothing to do again', () => {
+    const { model, go, wait, pick } = both({ party: [hero(content, 'rowan', 3)], bag: { 'minor-potion': 1 } });
+    wait();
+    pick('Items');
+    go('ok', 'ok');
+    wait();
+    expect(labels(model)).not.toContain('Same again');
+  });
+});
+
+describe('taking aim', () => {
+  const aim = (beaten: Readonly<Record<string, number>>) => {
+    const { model, go, wait } = start({ foes: ['Moth', 'Rat'], beaten });
+    wait();
+    go('ok');
+    return model;
+  };
+
+  it('says what the journal knows about a creature', () => {
+    const model = aim({ Moth: 3, Rat: 1 });
+    expect(model.lines).toEqual(['Aim at Moth?', 'Weak to fire, resists frost.']);
+    expect(model.words).toBe('Moth, weak to fire, resists frost');
+    model.point('foe', 1);
+    expect(model.lines).toEqual(['Aim at Rat?']);
+  });
+
+  it('gives nothing away about somebody new', () => {
+    const model = aim({ Rat: 1 });
+    expect(model.lines).toEqual(['Aim at Moth?']);
+    expect(model.words).toBe('Moth');
+  });
+});
+
+describe('holding the button down', () => {
+  it('lets a battle go by quicker, but reads nothing in passing', () => {
+    const count = (isHurrying: boolean): number => {
+      const { model, run } = start();
+      let frames = 0;
+      for (; model.menu === null; frames += 1) {
+        run(10, { ...IDLE, isHurrying });
+      }
+      return frames;
+    };
+    expect(count(true)).toBeLessThan(count(false) / 2);
+    const content = calm({ hp: 1, defence: 0 });
+    const { model, run, wait, go } = start({ content, party: [hero(content, 'rowan', 9)] });
+    wait();
+    go('ok', 'ok');
+    wait();
+    expect(model.isWaiting).toBe(true);
+    run(60_000, { ...IDLE, isHurrying: true });
+    expect(model.isWaiting).toBe(true);
   });
 });
 

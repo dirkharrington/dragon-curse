@@ -1,18 +1,13 @@
 import { SECRETS_PLANNED } from '../../../content/secrets';
 import type { Enemy } from '../../../core/battle/battle';
-import { ELEMENTS, type Element } from '../../../core/battle/effects';
 import { countFound, knownQuests, lastNote } from '../../../core/journal/journal';
 import { lookup } from '../../../core/state/lookup';
+import { elementsOf } from '../creatures';
 import { seenEndings } from '../endings';
 import { STAT_WORDS } from '../party';
 import type { Session } from '../session';
+import { capitalised } from '../text';
 import { Page, sound, UNKNOWN, type Fact, type PageRow, type PageSignal, type SideView } from './page';
-
-const ELEMENT_WORDS: Readonly<Record<Element, string>> = {
-  fire: 'Fire',
-  frost: 'Frost',
-  storm: 'Storm',
-};
 
 /** A line of the journal, with what stands at the side about it. */
 interface Entry {
@@ -122,19 +117,16 @@ export class JournalPage extends Page {
     return this.session.state.beaten[id] ?? 0;
   }
 
-  #factsOf({ hp, attack, defence, agility, elements, drop }: Enemy): readonly Fact[] {
-    const those = (isOne: (share: number) => boolean): string =>
-      ELEMENTS.filter((element) => isOne(elements[element] ?? 1))
-        .map((element) => ELEMENT_WORDS[element])
-        .join(', ');
-    const [weak, strong] = [those((share) => share > 1), those((share) => share < 1)];
+  #factsOf(enemy: Enemy): readonly Fact[] {
+    const { hp, attack, defence, agility, drop } = enemy;
+    const { weak, strong } = elementsOf(enemy);
     return [
       { label: 'HP', value: String(hp) },
       { label: STAT_WORDS.attack, value: String(attack) },
       { label: STAT_WORDS.defence, value: String(defence) },
       { label: STAT_WORDS.agility, value: String(agility) },
-      ...(weak === '' ? [] : [{ label: 'Weak to', value: weak }]),
-      ...(strong === '' ? [] : [{ label: 'Resists', value: strong }]),
+      ...(weak.length === 0 ? [] : [{ label: 'Weak to', value: weak.map(capitalised).join(', ') }]),
+      ...(strong.length === 0 ? [] : [{ label: 'Resists', value: strong.map(capitalised).join(', ') }]),
       ...(drop === null
         ? []
         : [{ label: 'Drops', value: lookup(this.session.content.items, drop.itemId, 'item').name }]),

@@ -39,12 +39,13 @@ const meet = async (state: Partial<GameState> = {}, visit: Visit = {}): Promise<
   await play.hears('appear');
 };
 
+/** Whether the player is asked for an order. From the second round on, the first line is to do the same again. */
+const isAsked = (): boolean => /(Attack|Same again\. .*)$/.test(play.spoken.at(-1) ?? '');
+
 /** Lets the story go on until it is the player's turn, or the battle is over. */
 const toOrders = async (): Promise<void> => {
   const { session } = play.game;
-  await play.until(
-    () => session.state.battle === null || (play.spoken.at(-1) ?? '').endsWith('Attack'),
-  );
+  await play.until(() => session.state.battle === null || isAsked());
 };
 
 const battle = (): GameState['battle'] => play.game.session.state.battle;
@@ -98,7 +99,7 @@ describe('a battle', () => {
   it('can be fought with a mouse', async () => {
     await meet();
     // A tap anywhere reads on.
-    while (!(play.spoken.at(-1) ?? '').endsWith('Attack')) {
+    while (!isAsked()) {
       await play.click(200, 60);
     }
     const round = battle()?.round ?? 0;

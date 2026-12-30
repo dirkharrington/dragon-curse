@@ -7,6 +7,12 @@ export const TEXT_SPEEDS = ['slow', 'normal', 'fast', 'instant'] as const;
 /** One of the text speeds. */
 export type TextSpeed = (typeof TEXT_SPEEDS)[number];
 
+/** How quickly battles go by. */
+export const BATTLE_SPEEDS = ['slow', 'normal', 'fast', 'very fast'] as const;
+
+/** One of the battle speeds. */
+export type BattleSpeed = (typeof BATTLE_SPEEDS)[number];
+
 /** Whether everything that is said also appears in large letters. */
 export const LARGE_TEXT = ['off', 'on'] as const;
 
@@ -28,6 +34,7 @@ export type Effects = (typeof EFFECTS)[number];
 /** What the player can adjust. Volumes go from 0 to 10. */
 export interface Settings {
   readonly textSpeed: TextSpeed;
+  readonly battleSpeed: BattleSpeed;
   readonly largeText: LargeText;
   readonly encounters: Encounters;
   readonly difficulty: Difficulty;
@@ -39,6 +46,7 @@ export interface Settings {
 /** The settings before anyone has changed them. */
 export const DEFAULT_SETTINGS: Settings = {
   textSpeed: 'normal',
+  battleSpeed: 'normal',
   largeText: 'off',
   encounters: 'normal',
   difficulty: 'normal',
@@ -50,6 +58,7 @@ export const DEFAULT_SETTINGS: Settings = {
 /** The settings with a few words to choose from, in order. */
 const CHOICES = {
   textSpeed: TEXT_SPEEDS,
+  battleSpeed: BATTLE_SPEEDS,
   largeText: LARGE_TEXT,
   encounters: ENCOUNTERS,
   difficulty: DIFFICULTIES,
@@ -70,15 +79,15 @@ export function lettersPerSecond(speed: TextSpeed): number {
   return LETTERS_PER_SECOND[speed];
 }
 
-const BEAT_MS: Readonly<Record<TextSpeed, number>> = {
+const BEAT_MS: Readonly<Record<BattleSpeed, number>> = {
   slow: 1300,
   normal: 850,
   fast: 550,
-  instant: 260,
+  'very fast': 260,
 };
 
-/** How long an ordinary moment of a battle lasts at a text speed. */
-export function beatMs(speed: TextSpeed): number {
+/** How long an ordinary moment of a battle lasts at a battle speed. */
+export function beatMs(speed: BattleSpeed): number {
   return BEAT_MS[speed];
 }
 
@@ -111,8 +120,12 @@ export function parseSettings(text: string | null): Settings {
   const found = (typeof stored === 'object' && stored !== null ? stored : {}) as Partial<
     Record<keyof Settings, unknown>
   >;
+  const textSpeed = choice(TEXT_SPEEDS, found.textSpeed, DEFAULT_SETTINGS.textSpeed);
+  // Before version 1.4, battles went by as quickly as people spoke.
+  const asBefore = BATTLE_SPEEDS[TEXT_SPEEDS.indexOf(textSpeed)] as BattleSpeed;
   return {
-    textSpeed: choice(TEXT_SPEEDS, found.textSpeed, DEFAULT_SETTINGS.textSpeed),
+    textSpeed,
+    battleSpeed: choice(BATTLE_SPEEDS, found.battleSpeed, asBefore),
     largeText: choice(LARGE_TEXT, found.largeText, DEFAULT_SETTINGS.largeText),
     encounters: choice(ENCOUNTERS, found.encounters, DEFAULT_SETTINGS.encounters),
     difficulty: choice(DIFFICULTIES, found.difficulty, DEFAULT_SETTINGS.difficulty),

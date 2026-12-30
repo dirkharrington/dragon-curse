@@ -51,7 +51,7 @@ describe('the title screen', () => {
 
   it('has every setting in sight, and the way back below them', async () => {
     play = await Play.open();
-    await play.press('up', 'confirm', 'down', 'down', 'down');
+    await play.press('up', 'confirm', 'down', 'down', 'down', 'down');
     await play.hears('Difficulty: Normal. How hard enemies hit.');
     await play.press('left');
     await play.hears('Difficulty: Easy');
@@ -65,7 +65,7 @@ describe('the title screen', () => {
   it('shows large text as soon as somebody wants it, and at the next visit', async () => {
     play = await Play.open();
     expect(play.isLarge).toBe(false);
-    await play.press('up', 'confirm', 'down');
+    await play.press('up', 'confirm', 'down', 'down');
     await play.hears('Large text: Off');
     await play.press('right');
     await play.hears('Large text: On');

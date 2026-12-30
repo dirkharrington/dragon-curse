@@ -58,6 +58,18 @@ describe('ActionState', () => {
     state.release('pad', 'confirm');
   });
 
+  it('knows what is held down', () => {
+    const state = new ActionState();
+    expect(state.isHeld('confirm')).toBe(false);
+    state.press('key', 'confirm');
+    state.press('finger', 'confirm');
+    state.endFrame(16);
+    state.release('key', 'confirm');
+    expect(state.isHeld('confirm')).toBe(true);
+    state.release('finger', 'confirm');
+    expect(state.isHeld('confirm')).toBe(false);
+  });
+
   it('is fresh for one frame only', () => {
     const state = new ActionState();
     state.press('key', 'confirm');

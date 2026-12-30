@@ -377,7 +377,7 @@ test('a battle that changes with the light', async ({ page }) => {
     player.plan = async (state) => {
       const round = state.battle?.round ?? 0;
       if (round === 1 || round === 5) {
-        await expect(player.spoken).toHaveText(/Rowan, .*\. Attack$/, { timeout: 20_000 });
+        await expect(player.spoken).toHaveText(/Rowan, .*\. (Attack|Same again\. .*)$/, { timeout: 20_000 });
         // The numbers of the last blows float away.
         await page.waitForTimeout(THEME.time.float);
         await picture(page, round === 1 ? 'battle-light' : 'battle-dark');

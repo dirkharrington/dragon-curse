@@ -80,7 +80,7 @@ test('Hard is kept for the next visit, and then every blow is as hard as it shou
   await Player.store(page, 'settings', '{"textSpeed":"instant"}');
   await Player.open(page);
   const spoken = page.locator('#spoken');
-  for (const key of ['ArrowUp', 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown']) {
+  for (const key of ['ArrowUp', 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown']) {
     await page.keyboard.press(key, { delay: 40 });
   }
   await expect(spoken).toContainText('Difficulty: Normal');

@@ -1,6 +1,5 @@
 import type {
   Battle,
-  Conditions,
   Foe,
   Enemy,
   LessonRound,
@@ -12,9 +11,8 @@ import type {
   Who,
 } from '../../core/battle/battle';
 import type { Difficulty } from '../../core/battle/difficulty';
-import { dueIn, outfitIn, sleeps } from '../../core/battle/fight';
+import { dueIn } from '../../core/battle/fight';
 import { ATTACK, type Skill, type Status, type Target } from '../../core/battle/effects';
-import { getsUp, traitsOf } from '../../core/forge/tempers';
 import { countOf, type Potion } from '../../core/items/bag';
 import { worksIn } from '../../core/items/use';
 import { skillsOf, type Hero } from '../../core/party/hero';
@@ -22,8 +20,10 @@ import type { GameEvent } from '../../core/state/events';
 import { lookup } from '../../core/state/lookup';
 import type { Direction } from '../../core/world/direction';
 import { amid, beatOf, ORDER_LABELS, type Look } from './battleWords';
+import { knownOf } from './creatures';
 import { temperName } from './gear';
 import { MenuModel, wrapAround, type MenuItem } from './menu';
+import { canReach, isAwake, sameAgain, type Orders } from './orders';
 import { cardOf, cardWords, STATUS_WORDS, type HeroCard } from './party';
 import type { Session } from './session';
 import { capitalised, listed } from './text';
@@ -33,6 +33,8 @@ export interface BattleInput {
   readonly cursor: Direction | null;
   readonly confirm: boolean;
   readonly cancel: boolean;
+  /** Whether the button is held down, so that everything goes by quicker. */
+  readonly isHurrying: boolean;
 }
 
 /** Something the screen or the speakers have to do. */
@@ -70,6 +72,12 @@ type MenuKind = 'root' | 'skills' | 'items' | 'answers';
 
 /** The line of the menu with which the whole party strikes at once. */
 const ALL_ATTACK = 'all-attack';
+
+/** The line with which everybody does the same as in the last round. */
+const SAME_AGAIN = 'same-again';
+
+/** How much quicker a battle goes by while the button is held down. */
+const HURRY = 3;
 
 /** What stands next to an enemy that has left the ground. */
 const IN_THE_AIR = 'In the air';
@@ -179,6 +187,10 @@ export class BattleModel {
   #isEnding = false;
   #isOver = false;
   #orders: (Order | null)[] = [];
+  /** What everybody did the last time they could do anything. */
+  #last: Orders = [];
+  /** Whether most orders of this round are those of the last one, and only a few are asked. */
+  #isRepeating = false;
   #hero = 0;
   #menus: OpenMenu[] = [];
   #picking: OpenPicking | null = null;
@@ -217,9 +229,11 @@ export class BattleModel {
         return [`For ${name}?`, ...sentence(inSentence(this.#heroes[index] as Told))];
       }
       const foe = this.#foes[index] as Told;
+      const known = this.#knownOf(index);
       const facts = [
         ...sentence([...inSentence(foe), ...stance(foe)]),
         ...(foe.holds === null ? [] : [`${foe.holds}.`]),
+        ...(known.length === 0 ? [] : [`${capitalised(known.join(', '))}.`]),
       ];
       return [`Aim at ${amid(foe.name)}?`, ...(facts.length === 0 ? [] : [facts.join(' ')])];
     }
@@ -244,7 +258,11 @@ export class BattleModel {
 
   /** Whether there is a choice that can be taken back. */
   get canGoBack(): boolean {
-    return this.#picking !== null || this.#menus.length > 1 || (this.activeHero !== null && this.#before >= 0);
+    return (
+      this.#picking !== null ||
+      this.#menus.length > 1 ||
+      (this.activeHero !== null && (this.#isRepeating || this.#before >= 0))
+    );
   }
 
   /** Who the cursor for targets is on. */
@@ -309,7 +327,7 @@ export class BattleModel {
       return this.#isIntroduced ? line : `${detail} ${line}`;
     }
     // The question that stands above the other lines of the first menu goes without saying.
-    if (menu.kind !== 'root' || id === ALL_ATTACK) {
+    if (menu.kind !== 'root' || id === ALL_ATTACK || (id === SAME_AGAIN && this.#isIntroduced)) {
       return `${line}. ${reason ?? detail}`;
     }
     // In a lesson nobody knows yet what there is to do, so it is said, unless the line does.
@@ -317,7 +335,8 @@ export class BattleModel {
     // Whose turn it is comes last, right before what they can do.
     const others = this.#isRoundNew ? this.#cards.filter((_card, index) => index !== this.#hero) : [];
     const cards = this.#isIntroduced ? [] : [...others, this.#cards[this.#hero] as HeroCard];
-    return [...cards.map((card) => cardWords(card)), ...task, line, ...(reason === undefined ? [] : [reason])].join('. ');
+    const more = id === SAME_AGAIN ? [detail] : reason === undefined ? [] : [reason];
+    return [...cards.map((card) => cardWords(card)), ...task, line, ...more].join('. ');
   }
 
   /** What the new words belong to, for whoever reads them: a riddle, or the hero who is waiting for an order. */
@@ -334,7 +353,8 @@ export class BattleModel {
     if (this.#picking !== null) {
       return card.name;
     }
-    return menu.kind === 'root' && (id === ALL_ATTACK || !this.#isIntroduced) ? '' : cardWords(card);
+    const isForAll = id === ALL_ATTACK || id === SAME_AGAIN;
+    return menu.kind === 'root' && (isForAll || !this.#isIntroduced) ? '' : cardWords(card);
   }
 
   /** Puts the cursor on an enemy, a hero or a line of the menu. Tells whether it moved. */
@@ -372,7 +392,7 @@ export class BattleModel {
       if (isPressed) {
         this.#left = 0;
       } else if (this.#left !== 'press') {
-        this.#left -= ms;
+        this.#left -= ms * (input.isHurrying ? HURRY : 1);
       }
     }
     if (this.#menus.length === 0) {
@@ -422,7 +442,12 @@ export class BattleModel {
       return cardWords(this.#cards[index] as HeroCard);
     }
     const foe = this.#foes[index] as Told;
-    return [foe.name, ...words(foe), ...stance(foe)].join(', ');
+    return [foe.name, ...words(foe), ...stance(foe), ...this.#knownOf(index)].join(', ');
+  }
+
+  /** What the journal knows about an enemy. */
+  #knownOf(index: number): readonly string[] {
+    return knownOf(this.session.state, this.#enemyOf({ side: 'foes', index }) as Enemy);
   }
 
   // Telling
@@ -604,8 +629,13 @@ export class BattleModel {
 
   /** Whether a hero can do anything this round. */
   #isAwake(index: number): boolean {
-    const hero = this.session.state.party[index] as Hero;
-    return hero.hp > 0 && !sleeps(this.#battle.conditions[index] as Conditions);
+    return isAwake(this.session.state, this.#battle, index);
+  }
+
+  /** What everybody would do who does the same again. Nobody has an order if there is nothing to repeat. */
+  get #same(): Orders {
+    const { content, state } = this.session;
+    return this.#due === undefined ? sameAgain(content, state, this.#battle, this.#last) : [];
   }
 
   /** Lets the player answer what somebody has asked. The question stands above the answers. */
@@ -620,15 +650,19 @@ export class BattleModel {
   #askForOrders(): void {
     this.#orders = this.session.state.party.map(() => null);
     this.#isRoundNew = true;
+    this.#isRepeating = false;
     this.#next(0);
   }
 
-  /** Asks the next hero who can act, or plays the round when everyone has an order. */
+  /** Asks the next hero who can act and has no order yet, or plays the round when everyone has one. */
   #next(from: number): void {
     const { party } = this.session.state;
-    const next = party.findIndex((_hero, index) => index >= from && this.#isAwake(index));
+    const next = party.findIndex(
+      (_hero, index) => index >= from && this.#orders[index] === null && this.#isAwake(index),
+    );
     this.#menus = [];
     if (next < 0) {
+      this.#last = this.#orders.map((order, index) => order ?? this.#last[index] ?? null);
       this.#queue.push(
         ...this.session.do({
           type: 'fight',
@@ -661,13 +695,18 @@ export class BattleModel {
     const detail = due?.how ?? `What will ${name} do?`;
     const { canFlee } = this.#battle.formation;
     const awake = this.session.state.party.filter((_hero, index) => this.#isAwake(index));
-    const canAllAttack = this.#before < 0 && awake.length > 1;
+    const isFirst = this.#before < 0 && !this.#isRepeating;
+    const canAllAttack = isFirst && awake.length > 1;
+    const same = isFirst ? this.#same : [];
     const blow = lookup(this.session.content.skills, ATTACK, 'skill');
     const isFirstHigh = this.#firstFoe.lift > 0;
     const canAnyReach = this.#battle.conditions.some(
       (_conditions, index) => this.#isAwake(index) && this.#canReach(index, blow, [this.#firstFoe]),
     );
     return [
+      ...(same.some((order) => order !== null)
+        ? [{ id: SAME_AGAIN, label: 'Same again', detail: this.#sameWords(same) }]
+        : []),
       {
         id: ATTACK,
         label: ORDER_LABELS.attack,
@@ -719,6 +758,28 @@ export class BattleModel {
     ];
   }
 
+  /** Says who will do what, and who has to be asked. */
+  #sameWords(orders: Orders): string {
+    const { content } = this.session;
+    const names = this.#cards.map(({ name }) => name);
+    const deeds = orders.flatMap((order, index) => {
+      if (order === null) {
+        return [];
+      }
+      const deed =
+        order.type === 'guard'
+          ? ORDER_LABELS.guard
+          : order.type === 'item'
+            ? lookup(content.items, order.itemId, 'item').name
+            : order.skillId === ATTACK
+              ? ORDER_LABELS.attack
+              : lookup(content.skills, order.skillId, 'skill').name;
+      return [`${names[index] as string}: ${deed}.`];
+    });
+    const asked = names.filter((_name, index) => orders[index] === null && this.#isAwake(index));
+    return [...deeds, ...(asked.length === 0 ? [] : [`${listed(asked)} will be asked.`])].join(' ');
+  }
+
   #skillItems(): readonly BattleItem[] {
     const { content, state } = this.session;
     const hero = state.party[this.#hero] as Hero;
@@ -747,14 +808,9 @@ export class BattleModel {
   }
 
   /** Whether a skill of a hero gets to any of the enemies, or is not meant for them. */
-  #canReach(index: number, { target, effects }: Skill, foes = this.#battle.foes): boolean {
+  #canReach(index: number, skill: Skill, foes = this.#battle.foes): boolean {
     const { content, state } = this.session;
-    const isForFoes = target === 'one-foe' || target === 'all-foes';
-    return (
-      !isForFoes ||
-      foes.some(({ hp, lift }) => hp > 0 && lift === 0) ||
-      getsUp(effects, traitsOf(content.items, outfitIn(this.#battle, state.party[index] as Hero, index)))
-    );
+    return canReach(content, state, this.#battle, index, skill, foes);
   }
 
   /** How many of an item are left after what the others have been told to use. */
@@ -813,6 +869,11 @@ export class BattleModel {
     } else if (id === 'flee') {
       this.#menus = [];
       this.#queue.push(...this.session.do({ type: 'flee', difficulty: this.difficulty }));
+    } else if (id === SAME_AGAIN) {
+      this.#orders = [...this.#same];
+      this.#isRepeating = true;
+      this.#isRoundNew = false;
+      this.#next(0);
     } else if (id === ALL_ATTACK) {
       const target = this.#foes.findIndex(({ isStanding }) => isStanding);
       const blow = lookup(content.skills, ATTACK, 'skill');
@@ -873,13 +934,17 @@ export class BattleModel {
     return this.#orders.findLastIndex((order, index) => index < this.#hero && order !== null);
   }
 
-  /** One step back: to the menu before, or to the hero before. Tells whether there was one. */
+  /** One step back: to the menu before, or to the hero before, or to the beginning. Tells whether there was one. */
   #goBack(kind: MenuKind): boolean {
     if (kind === 'answers') {
       return false;
     }
     if (kind !== 'root') {
       this.#menus.pop();
+      return true;
+    }
+    if (this.#isRepeating) {
+      this.#askForOrders();
       return true;
     }
     const before = this.#before;

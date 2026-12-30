@@ -57,7 +57,7 @@ const world = makeContent({
   },
 });
 
-const IDLE: BattleInput = { cursor: null, confirm: false, cancel: false };
+const IDLE: BattleInput = { cursor: null, confirm: false, cancel: false, isHurrying: false };
 
 const start = (formation: Partial<Formation>, changes: Partial<GameState> = {}) => {
   const outcome = startBattle(world, makeState(world, changes), {

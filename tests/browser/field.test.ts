@@ -27,6 +27,8 @@ describe('the field', () => {
     // Point at the second answer and click it.
     await play.click(330, 141);
     await play.hears('You hammered half of it');
+    await play.readTo('Has anybody ever shown you how to fight?');
+    await play.press('down', 'confirm');
     await play.readOn();
     expect(field.state).toMatchObject({ bag: { 'kings-blade': 1 }, gold: 60 });
   });

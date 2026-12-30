@@ -109,6 +109,7 @@ describe('settings', () => {
   it('come back as they were stored', () => {
     const own = {
       textSpeed: 'fast',
+      battleSpeed: 'slow',
       largeText: 'on',
       difficulty: 'hard',
       encounters: 'fewer',
@@ -126,6 +127,15 @@ describe('settings', () => {
     },
   );
 
+  it('let battles go by as before for whoever has never chosen how quickly', () => {
+    const speeds = ['slow', 'normal', 'fast', 'instant'].map(
+      (textSpeed) => parseSettings(JSON.stringify({ textSpeed })).battleSpeed,
+    );
+    expect(speeds).toEqual(['slow', 'normal', 'fast', 'very fast']);
+    expect(parseSettings('{"textSpeed":"slow","battleSpeed":"very fast"}').battleSpeed).toBe('very fast');
+    expect(parseSettings('{"textSpeed":"fast","battleSpeed":"warp"}').battleSpeed).toBe('fast');
+  });
+
   it('move a step at a time and stop at the ends', () => {
     expect(adjust(DEFAULT_SETTINGS, 'textSpeed', 1).textSpeed).toBe('fast');
     expect(adjust({ ...DEFAULT_SETTINGS, textSpeed: 'slow' }, 'textSpeed', -1).textSpeed).toBe('slow');
@@ -140,7 +150,7 @@ describe('settings', () => {
   });
 
   it('decide how long a battle takes and how often there is one', () => {
-    const beats = (['slow', 'normal', 'fast', 'instant'] as const).map(beatMs);
+    const beats = (['slow', 'normal', 'fast', 'very fast'] as const).map(beatMs);
     expect(beats).toEqual([...beats].sort((a, b) => b - a));
     const rates = (['fewer', 'normal', 'more'] as const).map(encounterRate);
     expect(rates).toEqual([0.5, 1, 1.5]);

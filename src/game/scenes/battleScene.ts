@@ -114,8 +114,9 @@ export class BattleScene extends Phaser.Scene {
         cursor: actions.cursor,
         confirm: actions.isFresh('confirm'),
         cancel: actions.isFresh('cancel'),
+        isHurrying: actions.isHeld('confirm'),
       },
-      beatMs(settings.textSpeed),
+      beatMs(settings.battleSpeed),
     );
     this.#sync(this.services.clock(time));
     signals.forEach((signal) => {
@@ -311,7 +312,7 @@ export class BattleScene extends Phaser.Scene {
 
   #openMenu(model: MenuModel, isFirst: boolean): OpenMenu {
     const { widths } = this.services.art;
-    const size = menuSize(model.items, widths, THEME.menuWidth.battle, LAYOUT.lines);
+    const size = menuSize(model.items, widths, THEME.menuWidth.battle, isFirst ? LAYOUT.orders : LAYOUT.lines);
     const window = isFirst
       ? new Window(this, SPACE.screen, LAYOUT.bottom - size.height, size)
       : new Window(this, LAYOUT.party.x, this.#party.y - SPACE.gap - size.height, size);
