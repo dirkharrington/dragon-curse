@@ -41,10 +41,11 @@ Then open the address it prints.
 | Walk, move the cursor | Arrow keys or WASD | Either stick or directional pad | Arrow buttons |
 | Talk, search, confirm | Enter, Space, Z or E | Bottom button | OK, or tap the picture |
 | Menu, back | Escape, Backspace or X | Right button or Start | Menu |
+| Open and close the map | M | Select | In the menu |
 
 With a mouse, click what you want. The arrow in the upper left corner goes back.
 
-Every key can be changed under Settings, and so can the two buttons of the gamepad. [How to choose your own](docs/player-guide.md#your-own-keys).
+Every key and every button can be changed under Settings: [on a keyboard or a gamepad](docs/player-guide.md#your-own-keys), and [on a touch screen](docs/player-guide.md#your-own-touch-buttons).
 
 The [player guide](docs/player-guide.md) explains battles, gear and saving, without spoilers. If something is wrong, choose **Report a problem** under Settings, or see [how to report a mistake](docs/reporting-mistakes.md). [The changelog](CHANGELOG.md) says what is new, and [the roadmap](docs/roadmap.md) what comes next.
 

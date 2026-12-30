@@ -99,6 +99,10 @@ The game [does not draw a picture](performance.md#draw-only-what-changes) that w
 
 `guard.test.ts` goes through snow, water, menus and a battle, and then hides a change from the game on purpose, to show that the guard sees it.
 
+## Pictures that are not there
+
+Most pictures are [only unpacked while they are needed](performance.md#pictures-stay-packed). Every browser test fails if something is drawn before its picture has come. `pictures.test.ts` also visits every map, looks at every enemy in all its shapes, and lets a picture arrive late on purpose.
+
 ## Firefox and Safari
 
 GitHub also plays the first adventure, the journeys with own keys and with the map, the loading page, the reports and the tests for phones in Firefox and in WebKit, which is the engine of Safari. The job `browsers` in `.github/workflows/check.yml` does it. Pictures are only compared in Chromium, because every browser draws letters differently. One test looks everywhere whether they are the right way up. If anything fails, the version does not go online.

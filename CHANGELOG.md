@@ -2,6 +2,15 @@
 
 Milestones are listed newest first.
 
+## Version 1.6: under your thumbs
+
+- **Touch buttons**, a new page under Settings on devices with a touch screen. The buttons can be larger or smaller, swap sides, let the picture shine through, lie over the picture while the device is held sideways, and be dragged to wherever your thumbs are. Whoever changes nothing sees no difference. [How it works](docs/player-guide.md#your-own-touch-buttons).
+- **More than one key of your own.** After you have chosen a new key, the game asks whether the old ones should go on working. Up to four keys can do the same.
+- **A key for the map:** M, or Select on a gamepad. The same key closes it again.
+- **Every button of a gamepad** can be changed now, those for walking as well. The shoulder buttons move large text, which was not possible with a gamepad before.
+- Keys that were chosen in an older version stay as they are.
+- **More room for what comes next.** The story lies in files of its own, and the program is half as large. Of the things that stand about, only those of the part of the world you are in take up memory, and creatures only during their battle. [How it works](docs/performance.md).
+
 ## Version 1.5: where am I?
 
 - **Map**, a new line in the menu. It shows the place you are in as a small picture that fills in as you walk, with shrines, inns, anvils, shops and the ways out. A list beside it says the same in words, and in which direction everything lies. [How it works](docs/player-guide.md#the-map).

@@ -70,15 +70,17 @@ Which order somebody has taken away, and for how long, is in `words` of the batt
 
 ## Controls
 
-`ActionState` knows six actions, such as `up` and `confirm`, and scenes ask for nothing else. Which key or button means which action is in `Controls`, for every device a list of jobs. `src/platform/input/keys.ts` holds the usual ones and the rules for changing them. A key goes by its place on the keyboard (`KeyboardEvent.code`), and `keyNames.ts` finds out what to call it.
+`ActionState` knows nine actions, such as `up`, `confirm` and `map`, and scenes ask for nothing else. Which key or button means which action is in `Controls`, for every device a list of jobs. `src/platform/input/keys.ts` holds the usual ones and the rules for changing them. A key goes by its place on the keyboard (`KeyboardEvent.code`), and `keyNames.ts` finds out what to call it.
 
 The keyboard and `Gamepads` remember what each key that is held has begun, and end exactly that when it is let go. So a key may get another job while it is down.
+
+The buttons on a touch screen are ordinary parts of the page. `TouchPad` turns fingers into actions, and `touchLayout.ts` works out how large the buttons are and where, from what was chosen and from the size of the screen. It touches nothing itself, so tests can try thousands of screens. A place is kept as a part of the free room, counted from the side the arrows are on. So it fits another screen, and swaps sides with the rest.
 
 While somebody waits for a key, `Controls` hands them the next one instead of using it. The page with the keys asks for one with the signal `listening`, and gets it through `receive`.
 
 ## Pages
 
-The menu, items, equipment, skills, the journal, the map, shops, the forge, saves, settings, the keys and the page where something is spelled are one scene, `PageScene`. Each has a presenter based on `Page`, which says what the lines are and what choosing one does. A new page needs no drawing code.
+The menu, items, equipment, skills, the journal, the map, shops, the forge, saves, settings, the keys, the touch buttons and the page where something is spelled are one scene, `PageScene`. Each has a presenter based on `Page`, which says what the lines are and what choosing one does. A new page needs no drawing code.
 
 The journal keeps nothing of its own. What it shows follows from the story flags and from the count of beaten creatures.
 
@@ -108,7 +110,7 @@ Every roll comes from a seed in the state. Battles, loot and encounters have sep
 
 ## Content
 
-The files in `src/content` are read, checked and joined by `tools/content` when the game is built. The browser gets finished data and never sees YAML or the checking code. `findProblems` then looks for mistakes no single file can show: doors that lead nowhere, people who cannot be reached, flags nothing sets.
+The files in `src/content` are read, checked and joined by `tools/content` when the game is built. The browser gets finished data and never sees YAML or the checking code. In the finished game the data is in three files, for the maps, the story and the music. The page asks for them together with the program, and `BootScene` waits for them and for the pictures. While you develop, `virtual:content` hands the data over directly. `findProblems` then looks for mistakes no single file can show: doors that lead nowhere, people who cannot be reached, flags nothing sets.
 
 ## Sound
 

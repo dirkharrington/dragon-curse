@@ -22,7 +22,7 @@ Because there are so few of them, `tools/art/png.ts` writes every file as a list
 
 ## How pictures are made
 
-`npm run assets` draws everything into `public/assets`. It runs by itself before `dev`, `build` and `test`, and does nothing if neither the drawing code nor a picture has changed since the last time.
+`npm run assets` draws everything into `public/assets`. It runs by itself before `dev`, `build` and `test`, and does nothing if neither the drawing code, nor a picture, nor a map has changed since the last time.
 
 | Tool in `tools/art` | Use it for |
 |---|---|
@@ -39,7 +39,17 @@ Because there are so few of them, `tools/art/png.ts` writes every file as a list
 
 The font is drawn in `tools/art/glyphs.txt`, where `#` is ink. A letter the font lacks fails the content check.
 
-All small pictures go onto one sheet, `sprites.png`. What is seen behind a battle is large, and only one is ever needed, so those are in `backdrops.bin`, one file behind the other, and `backdrops.json` says where each begins. The game [unpacks one at a time](performance.md#pictures-stay-packed).
+Where a picture goes depends on when it is seen:
+
+| Picture | Where it goes |
+|---|---|
+| People, windows and marks, and things that stand in several parts of the world | On one sheet, `sprites.png` |
+| Things that only stand in one part of the world | On the sheet of that part |
+| Enemies, and what is seen behind a battle | Alone |
+
+All but the first are in `others.bin`, one file behind the other. `pictures.json` says where each begins, and what lies where on the sheets. The game [unpacks them when they are needed](performance.md#pictures-stay-packed).
+
+`tools/art/sheets.ts` finds out from the maps where a thing stands, so nobody has to say it. If you put a thing on a map while `npm run dev` is running, run `npm run assets` as well: it may have to go on another sheet.
 
 ## Replacing a picture
 

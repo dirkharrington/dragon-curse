@@ -66,7 +66,13 @@ Each entry says what was decided, why, and what it costs.
 
 **Decided:** Every action keeps at least one key, and every key does one thing. Whoever chooses the last key of something else is asked, and then the two swap.
 **Why:** Every key can be changed, even Enter. Without this rule, two careless choices could lock somebody out of the page that would repair it.
-**Cost:** A chosen key stands alone. Who wants two keys for one thing has to keep the usual ones.
+**Cost:** The game has to ask now and then. Up to four keys can do the same, so after every new one it also asks what becomes of the old ones.
+
+## The touch buttons move in two groups
+
+**Decided:** The arrows move together, and so do the two round buttons. A group that is dropped on the other goes back to where it was.
+**Why:** A thumb slides across the arrows without looking. With gaps between them, that would no longer work. And a button that is hidden behind another cannot be repaired with a finger.
+**Cost:** Nobody can put the OK button alone somewhere.
 
 ## An upgrade never fails
 
@@ -97,6 +103,12 @@ Each entry says what was decided, why, and what it costs.
 **Decided:** The game on the device is one complete version, checked file by file. It answers first, even with a connection, and a new version shows at the next visit.
 **Why:** Pictures and the lists that describe them must fit together. While a site is being updated, a browser can get old and new files at once. It also makes the game open at once on a slow connection.
 **Cost:** After an update, the first visit still shows the old version. Every update downloads all files again, about 1.4 MB.
+
+## The maps say which pictures belong together
+
+**Decided:** Things that only stand in one part of the world share a sheet, and the build finds out which those are from the maps and the list of regions. A door waits for that sheet if it is not ready when the screen is dark.
+**Why:** One sheet for everything took 10.6 MB of memory and would have grown with every chapter. Now a new chapter costs nothing while you are somewhere else. A list kept by hand would be wrong after the next map.
+**Cost:** Drawing the pictures needs the maps now, and every screen that shows a thing has to ask for its picture first. A browser test fails if one forgets to.
 
 ## A picture is only drawn if it has changed
 

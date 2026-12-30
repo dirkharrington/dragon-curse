@@ -4,7 +4,7 @@ How to play Dragon Curse, without spoiling the story. The controls are in the [R
 
 ## Larger letters
 
-If the letters are too small for you, switch on **Large text** under Settings. Everything that is said, and whatever the cursor is on, then also stands in large letters below the picture. On a phone, hold it upright: there is most room for them. If a text is longer than its place, move it with a finger, or with the keys Page Up and Page Down.
+If the letters are too small for you, switch on **Large text** under Settings. Everything that is said, and whatever the cursor is on, then also stands in large letters below the picture. On a phone, hold it upright: there is most room for them. If a text is longer than its place, move it with a finger, with the keys Page Up and Page Down, or with the shoulder buttons of a gamepad.
 
 The game also works with a screen reader, which reads out the same words.
 
@@ -210,6 +210,7 @@ You can also keep it like an app:
 | Large text | What is said also stands in large letters below the picture. [More about it](#larger-letters) |
 | Music, Sounds | How loud they are, from off to 10 |
 | Keys | Which keys and buttons do what. [More about it](#your-own-keys) |
+| Touch buttons | How large the buttons on the screen are, and where. Only on devices with a touch screen. [More about it](#your-own-touch-buttons) |
 | Report a problem | Tells the makers what is wrong. [More about it](reporting-mistakes.md) |
 
 The game reads out what it shows to screen readers. If your device asks for less motion, water, arrows, snow and ash stand still, and nothing shakes or flashes.
@@ -230,7 +231,7 @@ The setting belongs to the device, like all the others, and not to a saved game.
 
 ### Your own keys
 
-Open **Settings**, then **Keys**. Go to what you want to change, press OK, and then press the new key. It takes the place of the ones that were there, and works at once.
+Open **Settings**, then **Keys**. Go to what you want to change, press OK, and then press the new key. It works at once. The game asks whether the old keys should go on working as well. Up to four keys can do the same. OK has four from the beginning, so a new one takes their place.
 
 | One hand | Walk | OK | Menu, back |
 |---|---|---|---|
@@ -240,10 +241,30 @@ Open **Settings**, then **Keys**. Go to what you want to change, press OK, and t
 
 - **A key can only do one thing.** If you choose one that is taken, the game asks first. If it was the only one for something else, the two swap, so that nothing is ever left without a key.
 - **You would rather leave it?** Press any key that already does something, and answer "Leave it".
-- **A few keys cannot be chosen**, because the browser, your system or a screen reader needs them: Ctrl, Alt, Tab, Caps Lock, Insert, and F1 to F12. Page Up and Page Down move the large text.
-- **On a gamepad**, OK and Menu can be changed, on the second tab. The directional pad and both sticks always walk.
+- **The map has a key of its own**, M, or Select on a gamepad. It opens the map while you walk, and closes it again.
+- **A few keys cannot be chosen**, because the browser, your system or a screen reader needs them: Ctrl, Alt, Tab, Caps Lock, Insert, and F1 to F12.
+- **On a gamepad**, every button can be changed, on the second tab. Both sticks always walk.
 - **Back to the start?** "Usual keys" brings all keys back, and "Usual buttons" on the second tab those of the gamepad.
 
-Forgotten what you chose? The title screen says so, beside the menu. If your keys do not work at all, for example because another keyboard does not have them, a mouse, a finger or a gamepad still do: choose Settings, Keys and "Usual keys".
+Forgotten what you chose? The title screen says so, beside the menu. If that is too much for it, it only names what you have changed, and the page Keys shows the rest. If your keys do not work at all, for example because another keyboard does not have them, a mouse, a finger or a gamepad still do: choose Settings, Keys and "Usual keys".
+
+**You have chosen keys before version 1.6?** They stay as they are. If one of them is M, or a button that the game now uses for something new, the new thing gets another key that is free. The page Keys shows which.
 
 The keys are called what your keyboard writes on them. Firefox and Safari do not tell the game before you press a key, and until then it shows the letters of an American keyboard. If the game has no such letter, it says where the key is, such as "the key right of L".
+
+### Your own touch buttons
+
+Open **Settings**, then **Touch buttons**. Every change shows at once, and the device remembers it.
+
+| Line | What it changes |
+|---|---|
+| Size | Small, normal, large or very large. They only grow as far as they fit on your screen |
+| Sides | Whether the arrows are on the left or on the right |
+| See-through | How much you can see of what is behind the buttons |
+| Held sideways | Whether they are beside the picture or over it. Over it, the picture can use the whole screen |
+| Move them | Drag the arrows or the two round buttons to where you want them, then tap OK |
+| Usual buttons | Everything is as it was in the beginning |
+
+- **They cannot get lost.** No button leaves the screen, and none covers another. If you drop the arrows on the round buttons, they go back. If a new size leaves too little room for both, both stand in their usual places until it fits again.
+- **Upright and sideways** have places of their own. To change both, turn the device and move them again.
+- **With large text**, the buttons keep away from the words.

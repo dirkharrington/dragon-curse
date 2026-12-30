@@ -2,6 +2,21 @@
 
 How the game stays light: on the processor, on memory, and on the way to the player.
 
+## What version 1.6 has changed
+
+| | 1.5 | 1.6 |
+|---|---|---|
+| Pictures on the graphics card, walking | 14.5 MB | **8.1 MB** |
+| Pictures on the graphics card, in a battle | 14.8 MB | **8.4 MB** |
+| The program and its data in memory | 14.4 MB | **10.9 MB** |
+| The program, packed for the way to the player | 725 KB | **398 KB** |
+| Until the title screen, on a slow phone | 1440 ms | 1320 ms |
+| The same with a slow connection | 4080 ms | 3840 ms |
+| From a step until another part of the world is there | 449 ms | 467 ms |
+| From a step until a battle is there | 1027 ms | 1016 ms |
+
+Everything that a first visit downloads is still 1.4 MB. It is only divided in another way. The times are those of a slow phone, [as explained below](#what-version-13-has-changed). The last two lines are the same within what one measurement differs from the next, although there is something to unpack behind that door now: the screen needs 180 ms to go dark, and that is enough. All other times are as they were.
+
 ## What version 1.3 has changed
 
 | On a slow phone | 1.2 | 1.3 |
@@ -60,13 +75,23 @@ The first menu takes longest, because the browser has never run that part of the
 
 ### Pictures stay packed
 
-`Pictures` in `src/game/ui/pictures.ts` keeps all files as they came, and unpacks one when it goes to the graphics card. That happens outside the main thread, so nothing waits for it. What is seen behind a battle comes shortly before the battle and goes after it, because only one of the 32 is ever seen.
+`Pictures` in `src/game/ui/pictures.ts` keeps all files as they came, and unpacks one when it goes to the graphics card. That happens outside the main thread, so nothing waits for it.
+
+| Pictures | In the memory of the graphics card |
+|---|---|
+| People, windows, and things that stand in several parts of the world | Always, 3.0 MB |
+| Things that only stand in one part of the world | While the party is there, 0.5 to 1.2 MB |
+| Enemies, and what is seen behind a battle | During the battle, 0.3 MB or more |
+
+`src/game/presenters/pictures.ts` says what a map or a battle needs, with every shape an enemy can take in it. `prepare` is called when the screen begins to go dark, and once more when it is dark. If something is still missing then, the screen stays dark until it has come. If a picture is broken, the game goes on without it.
+
+[Which sheet a thing is on](art-and-audio.md) follows from the maps.
 
 Phones take the graphics memory away from pages that nobody looks at. Then the files are unpacked once more.
 
 ### A small program
 
-`tools/vite/smallPhaser.ts` builds Phaser from its sources, without physics and sound. The story is handed over as data (`JSON.parse`), which browsers read faster than a program.
+`tools/vite/smallPhaser.ts` builds Phaser from its sources, without physics and sound. The maps, the story and the music are three files of their own. The page asks for them together with the program, so that nobody waits for one after the other, and browsers read data faster than a program. Their names have a checksum in them, so a new program never gets an old story.
 
 ## The budget
 
@@ -76,8 +101,8 @@ Phones take the graphics memory away from pages that nobody looks at. Then the f
 |---|---|
 | Pictures drawn on the title screen, in a house or with the menu open, while nothing moves | None |
 | Pictures drawn in a second beside water | 5 of 60 |
-| Pictures in the memory of the graphics card | 15 MB |
-| The program, packed for the way to the player | 740 KB |
+| Pictures in the memory of the graphics card, walking and in a battle | 10 MB |
+| The program, packed for the way to the player | 450 KB |
 
 Two more limits are elsewhere: `pages.test.ts` counts what is built when a cursor moves, and `loading.spec.ts` [adds up the first visit](testing.md#how-large-the-game-is).
 
@@ -93,6 +118,6 @@ npm run build
 SPEED=5 npx playwright test --trace off --workers 1 --project=desktop tests/e2e/speed.spec.ts
 ```
 
-This measures the times and the memory five times and shows the middle values, with the lowest and the highest. It takes about three minutes. Do nothing else on the computer meanwhile. `ADDRESS=http://localhost:4198` measures another build that is served there, such as an older version. Always compare two builds on the same computer and on the same day.
+This measures the times and the memory five times and shows the middle values, with the lowest and the highest. It takes about four minutes. Do nothing else on the computer meanwhile. `ADDRESS=http://localhost:4198` measures another build that is served there, such as an older version. Always compare two builds on the same computer and on the same day, and in turns. Single frames differ so much that a difference of a few milliseconds means nothing.
 
 Whether hours of play slow the game down is [another test](testing.md#hours-of-play). After twelve minutes of travelling with 31 battles, version 1.3 held as much memory as at the start, and a frame took 1.0 ms of work, compared with 5.2 ms in 1.2.
