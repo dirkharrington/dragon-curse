@@ -10,6 +10,7 @@ import { HEROES, STARTING_PARTY } from '../../src/content/heroes';
 import { ITEMS } from '../../src/content/items';
 import { PROPS } from '../../src/content/props';
 import { QUESTS } from '../../src/content/quests';
+import { REGIONS, UNMAPPED } from '../../src/content/regions';
 import { SECRETS } from '../../src/content/secrets';
 import { SHOPS } from '../../src/content/shops';
 import { SKILLS } from '../../src/content/skills';
@@ -82,6 +83,8 @@ export function buildContent(dir: string = CONTENT_DIR): GameContent {
     shops: indexById(SHOPS, 'shops'),
     forge: FORGE,
     travel: Object.values(indexById(TRAVEL, 'places to travel to')),
+    regions: REGIONS,
+    unmapped: UNMAPPED,
     quests: Object.values(indexById(QUESTS, 'quests')),
     secrets: Object.values(indexById(SECRETS, 'secrets')),
     chapters: CHAPTERS,

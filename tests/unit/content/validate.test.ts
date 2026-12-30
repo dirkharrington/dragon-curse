@@ -68,8 +68,15 @@ const quest = (flag: string, text: string): GameContent['quests'][number] => ({
   id: 'tea',
   name: 'Tea',
   from: 'Pip',
-  notes: [{ when: [{ flag, isSet: true }], text }],
+  notes: [{ when: [{ flag, isSet: true }], text, region: 'Here' }],
   done: [{ flag, isSet: true }],
+});
+
+const region = (places: readonly string[], secret: readonly string[] = []): GameContent['regions'][number] => ({
+  name: 'Here',
+  places,
+  inside: [],
+  secret,
 });
 
 const secret = (found: string): GameContent['secrets'][number] => ({
@@ -266,7 +273,7 @@ exits:
 
   it('notices maps and scripts that are never used', () => {
     const lonely = map(FIELD.replace('id: field', 'id: lonely').replace(/people:[^]*/, ''));
-    expect(problems({ maps: { ...base.maps, lonely } })).toEqual([
+    expect(problems({ maps: { ...base.maps, lonely }, regions: [region(['field', 'shed', 'lonely'])] })).toEqual([
       'map lonely: cannot be reached from anywhere',
     ]);
     expect(problems({ scripts: base.scripts })).toContain('script again: is never run');
@@ -474,6 +481,25 @@ exits:
     ['credits nobody can read', { credits: [{ title: 'By', lines: [{ label: 'Pip' }, { label: 'a', value: '%' }] }] }, 'credits: uses letters'],
     ['a quest that never begins', { quests: [quest('moon', 'Go.')] }, 'quest tea: asks for the flag "moon"'],
     ['a quest nobody can read', { quests: [quest('found', 'Go%')] }, 'quest tea: uses letters'],
+    [
+      'a quest that goes on nowhere',
+      { quests: [{ ...quest('found', 'Go.'), notes: [{ when: [], text: 'Go.', region: 'Moon' }] }] },
+      'quest tea: goes on in "Moon", which is no region',
+    ],
+    ['a map in no region', { regions: [region(['field'])] }, 'map shed: is in no region'],
+    [
+      'a map in two regions',
+      { regions: [region(['field', 'shed']), { ...region([], ['shed']), name: 'There' }] },
+      'region There: has the map "shed", which is in Here as well',
+    ],
+    ['a region with a lost map', { regions: [region(['field', 'shed'], ['moon'])] }, 'region Here: has a map "moon", which does not exist'],
+    ['a region nobody can read', { regions: [{ ...region(['field', 'shed']), name: 'Here%' }] }, 'region Here%: uses letters'],
+    ['a lost place without a map', { unmapped: { moon: 'Too far%' } }, 'unmapped moon: uses letters the font does not have: %\nunmapped moon: is a map that does not exist'],
+    [
+      'a shrine that is somewhere else',
+      { ...holy, travel: [{ ...here, region: 'There' }] },
+      'travel field: is in Here, and not in There',
+    ],
     ['a secret nobody can find', { secrets: [secret('moon')] }, 'secret nook: asks for the flag "moon"'],
     ['a secret without a clue', { secrets: [{ ...secret('found'), clues: [] }] }, 'secret nook: has no clue'],
     [

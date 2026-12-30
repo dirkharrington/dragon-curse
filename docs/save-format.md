@@ -5,7 +5,7 @@ A save is the whole [state of the game](architecture.md#state) as text. `src/cor
 ```json
 {
   "game": "dragon-curse",
-  "version": 2,
+  "version": 3,
   "checksum": "5f0c2a9be1d47733",
   "data": "{\"state\":{…},\"seconds\":1440,\"savedAt\":1798243200000}"
 }
@@ -30,7 +30,7 @@ In the browser's `localStorage`, under `dragon-curse/save-1` to `save-3` and `dr
 1. A wrong `game`, a wrong checksum or broken text: the save is **damaged**. The game says so and never crashes.
 2. A higher `version` than the game knows: the save is **newer**. The game says that too, and leaves it alone.
 3. A lower `version`: every step in `UPGRADES` runs in turn, until the save is up to date.
-4. The save is fitted to the content of today. Items, gear and heroes that no longer exist are dropped, and health is never above its maximum. If the party would stand inside a wall, it starts at its last shrine.
+4. The save is fitted to the content of today. Items, gear and heroes that no longer exist are dropped, and health is never above its maximum. If the party would stand inside a wall, it starts at its last shrine. What was seen of a map that is gone, or that has another size now, is forgotten, so that map fills in again.
 
 A game can only be saved when nothing is going on: not in a battle, and not in the middle of a conversation.
 
@@ -46,6 +46,13 @@ Adding an item, a map or a story flag needs nothing. Raise the version only if `
 |---|---|---|
 | 1 | 0.2.0 | |
 | 2 | 0.3.0 | Every piece of gear gets `level: 0` and `temper: null`, and the count of beaten creatures starts empty |
+| 3 | 1.5.0 | It is the first game, `journey: 1`, and nothing has been seen yet, `seen: {}`. Whoever opens it sees what is around them at once |
+
+## What has been seen
+
+`seen` holds a text for every map the party has been to, such as `50x30:AAB4_…`: the size of the map, and then what has been on the screen. Two by two squares make a block, row by row, and every letter stands for six blocks, the first one in its lowest bit. The letters are `A` to `Z`, `a` to `z`, `0` to `9`, `-` and `_`, for 0 to 63.
+
+Square by square, it would make the save of a finished game twice as long, and then it would not fit into [a report](bug-reports.md) any more. `src/core/world/sight.ts` reads and writes it.
 
 ## Kept saves
 

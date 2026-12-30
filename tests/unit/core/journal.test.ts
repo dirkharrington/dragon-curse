@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { countFound, knownQuests, lastNote, type Quest } from '../../../src/core/journal/journal';
+import type { Flags } from '../../../src/core/state/conditions';
 
 const isSet = (flag: string) => ({ flag, isSet: true });
 
@@ -9,8 +10,8 @@ const quest = (id: string): Quest => ({
   name: id,
   from: 'Tilda',
   notes: [
-    { when: [isSet(`${id}-asked`)], text: 'Go.' },
-    { when: [isSet(`${id}-halfway`)], text: 'Go on.' },
+    { when: [isSet(`${id}-asked`)], text: 'Go.', region: 'Here' },
+    { when: [isSet(`${id}-halfway`)], text: 'Go on.', region: 'There' },
   ],
   done: [isSet(`${id}-done`)],
 });
@@ -21,6 +22,12 @@ describe('the journal', () => {
     expect(knownQuests({ 'hinges-asked': true }, [quest('hinges')])).toMatchObject([
       { isDone: false, note: 'Go.' },
     ]);
+  });
+
+  it('says where a quest goes on', () => {
+    const regionWith = (flags: Flags) => knownQuests(flags, [quest('hinges')])[0]?.region;
+    expect(regionWith({ 'hinges-asked': true })).toBe('Here');
+    expect(regionWith({ 'hinges-asked': true, 'hinges-halfway': true })).toBe('There');
   });
 
   it('says the last thing that is true', () => {

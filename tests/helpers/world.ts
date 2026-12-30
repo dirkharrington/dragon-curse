@@ -415,6 +415,8 @@ export function makeContent(changes: Partial<GameContent> = {}): GameContent {
         when: [{ flag: 'found', isSet: true }],
       },
     ],
+    regions: [{ name: 'Here', places: ['field'], inside: ['shed'], secret: [] }],
+    unmapped: {},
     maps: { field: map(FIELD), shed: map(SHED) },
     scripts: parseScripts('test.yaml', SCRIPTS),
     songs: { calm: SILENCE },

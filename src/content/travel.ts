@@ -1,14 +1,6 @@
 import type { Condition } from '../core/state/conditions';
 import type { TravelPlace } from '../core/world/travel';
-
-const VALE = 'Aldermere Vale';
-const WOOD = 'Thornwood';
-const COAST = 'The Grey Coast';
-const SOUTH = 'Dunmarrow';
-const DESERT = 'The Long Sand';
-const NORTH = 'The North';
-const PEAK = 'Ashen Peak';
-const SPIRE = 'The Spire';
+import { COAST, DESERT, NORTH, PEAK, SOUTH, SPIRE, VALE, WOOD } from './regions';
 
 /** A shrine that everybody has passed by the time the first journey begins. */
 const passed = (

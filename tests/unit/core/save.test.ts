@@ -108,6 +108,19 @@ describe('an old save', () => {
     });
   });
 
+  it('from before the map is of a first game, and has only seen what is there to see now', () => {
+    const { journey: _journey, seen: _seen, ...state } = makeState(content, { gold: 7 });
+    const reading = readSave(content, written({ ...saveWith(), state }, 2));
+    expect(reading).toEqual({ isOk: true, save: saveWith({ gold: 7 }) });
+    expect(reading.isOk && reading.save.state).toMatchObject({ journey: 1, seen: { field: '6x4:_' } });
+  });
+
+  it('forgets what was seen of places that are gone, or that have another size now', () => {
+    const seen = { gone: '5x4:_', shed: '9x9:AAAAA', field: '6x4:A' };
+    expect(reread(saveWith({ seen })).seen).toEqual({ field: '6x4:_' });
+    expect(reread(saveWith({ seen: { shed: '3x3:B' } })).seen).toEqual({ shed: '3x3:B', field: '6x4:_' });
+  });
+
   it('forgets items, gear and heroes that no longer exist', () => {
     const party = [
       hero(content, 'rowan', 1, {

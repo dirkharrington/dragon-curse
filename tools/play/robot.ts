@@ -96,6 +96,8 @@ export class Robot {
     private patience = PATIENCE,
     /** How hard the enemies hit. */
     private readonly difficulty: Difficulty = 'normal',
+    /** Told how things stand whenever it has come to another place. */
+    private readonly onArrival: (state: GameState) => void = () => undefined,
   ) {
     const { state, events } =
       typeof start === 'number' ? beginGame(content, start) : { state: start, events: [] };
@@ -194,7 +196,11 @@ export class Robot {
     if (this.#state.battle === null && state.script !== null && events.some(({ type }) => type === 'bagFull')) {
       this.leftBehind.add(state.script.scriptId);
     }
+    const hasLeft = state.position.mapId !== this.#state.position.mapId;
     this.#state = state;
+    if (hasLeft) {
+      this.onArrival(state);
+    }
     if (change > 0) {
       this.diary.earned += change;
     } else if (!events.some(({ type }) => type === 'battleLost')) {

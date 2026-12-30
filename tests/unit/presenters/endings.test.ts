@@ -29,7 +29,7 @@ const content = makeContent({
     id,
     name: id,
     from: 'Pip',
-    notes: [{ when: [], text: 'Go.' }],
+    notes: [{ when: [], text: 'Go.', region: 'Here' }],
     done: [isSet(id)],
   })),
 });

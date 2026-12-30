@@ -1,4 +1,5 @@
 import type { Difficulty } from '../../src/core/battle/difficulty';
+import type { GameState } from '../../src/core/state/state';
 import type { GameContent } from '../../src/content/types';
 import { Robot, type ChapterNote } from './robot';
 import { follow, ROUTES } from './routes';
@@ -27,12 +28,13 @@ export function play(
   routeId: string,
   seed: number,
   difficulty: Difficulty = 'normal',
+  onArrival?: (state: GameState) => void,
 ): Robot {
   const route = ROUTES.find(({ id }) => id === routeId);
   if (route === undefined) {
     throw new Error(`There is no route "${routeId}"`);
   }
-  const robot = new Robot(content, seed, undefined, difficulty);
+  const robot = new Robot(content, seed, undefined, difficulty, onArrival);
   follow(robot, route);
   return robot;
 }

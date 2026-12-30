@@ -6,6 +6,12 @@ export interface Note {
   readonly text: string;
 }
 
+/** What to do next, and where. */
+export interface QuestNote extends Note {
+  /** The part of the world in which it goes on. */
+  readonly region: string;
+}
+
 /** Something people ask of the hero. */
 export interface Quest {
   readonly id: string;
@@ -13,7 +19,7 @@ export interface Quest {
   /** Who asked for it. */
   readonly from: string;
   /** What to do next. The last one that fits counts, and the quest is known from the first one on. */
-  readonly notes: readonly Note[];
+  readonly notes: readonly QuestNote[];
   /** What ends it. */
   readonly done: readonly Condition[];
 }
@@ -47,9 +53,12 @@ export interface Ending {
   readonly picture?: string;
 }
 
+const lastThatFits = <T extends Note>(flags: Flags, notes: readonly T[]): T | undefined =>
+  notes.findLast(({ when }) => meets(flags, when));
+
 /** The last note that fits, or null if there is none yet. */
 export function lastNote(flags: Flags, notes: readonly Note[]): string | null {
-  return notes.findLast(({ when }) => meets(flags, when))?.text ?? null;
+  return lastThatFits(flags, notes)?.text ?? null;
 }
 
 /** A quest as the journal shows it. */
@@ -57,13 +66,17 @@ export interface QuestEntry {
   readonly quest: Quest;
   readonly isDone: boolean;
   readonly note: string;
+  /** Where it goes on, or where it ended. */
+  readonly region: string;
 }
 
 /** The quests the party has heard of: first the open ones, then those that are done. */
 export function knownQuests(flags: Flags, quests: readonly Quest[]): readonly QuestEntry[] {
   const entries = quests.flatMap((quest): QuestEntry[] => {
-    const note = lastNote(flags, quest.notes);
-    return note === null ? [] : [{ quest, isDone: meets(flags, quest.done), note }];
+    const note = lastThatFits(flags, quest.notes);
+    return note === undefined
+      ? []
+      : [{ quest, isDone: meets(flags, quest.done), note: note.text, region: note.region }];
   });
   return [...entries.filter(({ isDone }) => !isDone), ...entries.filter(({ isDone }) => isDone)];
 }

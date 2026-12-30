@@ -11,8 +11,52 @@ export interface Checks {
   readonly isEverOpen: (map: WorldMap, point: Point) => boolean;
 }
 
+/** Checks that every map belongs to one part of the world, and that quests and shrines agree with that. */
+function checkRegions(content: GameContent, { report, checkText }: Checks): void {
+  const { regions, unmapped, maps, quests, travel } = content;
+  const homes = new Map<string, string>();
+  for (const { name, places, inside, secret } of regions) {
+    const where = `region ${name}`;
+    checkText(where, name);
+    for (const id of [...places, ...inside, ...secret]) {
+      const other = homes.get(id);
+      if (!Object.hasOwn(maps, id)) {
+        report(where, `has a map "${id}", which does not exist`);
+      } else if (other !== undefined) {
+        report(where, `has the map "${id}", which is in ${other} as well`);
+      }
+      homes.set(id, name);
+    }
+  }
+  for (const id of Object.keys(maps)) {
+    if (!homes.has(id)) {
+      report(`map ${id}`, 'is in no region');
+    }
+  }
+  for (const [id, why] of Object.entries(unmapped)) {
+    checkText(`unmapped ${id}`, why);
+    if (!Object.hasOwn(maps, id)) {
+      report(`unmapped ${id}`, 'is a map that does not exist');
+    }
+  }
+  for (const { id, notes } of quests) {
+    for (const { region } of notes) {
+      if (!regions.some(({ name }) => name === region)) {
+        report(`quest ${id}`, `goes on in "${region}", which is no region`);
+      }
+    }
+  }
+  for (const { id, region, to } of travel) {
+    const home = homes.get(to.mapId);
+    if (home !== undefined && home !== region) {
+      report(`travel ${id}`, `is in ${home}, and not in ${region}`);
+    }
+  }
+}
+
 /** Checks what the journal and the forge say, and the people who walk in scenes. */
 export function checkStory(content: GameContent, checks: Checks): void {
+  checkRegions(content, checks);
   const { report, checkText, checkConditions, isEverOpen } = checks;
   const { quests, secrets, chapters, endings, credits, forge, maps, scripts, songs } = content;
 

@@ -25,7 +25,7 @@ const content = makeContent({
     id,
     name: `The ${id}`,
     from: 'Pip',
-    notes: [{ when: [isSet(`${id}-asked`)], text: `Find the ${id}.` }],
+    notes: [{ when: [isSet(`${id}-asked`)], text: `Find the ${id}.`, region: 'Here' }],
     done: [isSet(`${id}-done`)],
   })),
   secrets: [

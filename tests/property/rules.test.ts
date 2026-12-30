@@ -7,8 +7,9 @@ import type { Command } from '../../src/core/state/events';
 import { createRng, Dice } from '../../src/core/rng/rng';
 import { DIRECTIONS } from '../../src/core/world/direction';
 import { isOpenGround } from '../../src/core/world/explore';
+import { BLOCK, isSeen, lookAround, SIGHT } from '../../src/core/world/sight';
 import { wrap } from '../../src/game/presenters/text';
-import { cameraScroll, VIEW } from '../../src/game/presenters/view';
+import { cameraScroll, TILE_SIZE, VIEW } from '../../src/game/presenters/view';
 import { parseSettings } from '../../src/game/presenters/settings';
 import { buildContent } from '../../tools/content/build';
 
@@ -71,6 +72,60 @@ describe('whatever the player does', () => {
         expect(perform(content, stored, next)).toEqual(perform(content, state, next));
       }),
       RUNS,
+    );
+  }, 60_000);
+});
+
+describe('what the party has seen', () => {
+  const [field] = Object.values(content.maps);
+
+  /** The numbers from 0 on. */
+  const upTo = (count: number): readonly number[] => Array.from({ length: count }, (_, index) => index);
+
+  /** Which blocks along one side of a map are on the screen, all of them, or as much as the map has of them. */
+  const wholeBlocks = (scroll: number, view: number, size: number): readonly number[] =>
+    upTo(Math.ceil(size / BLOCK)).filter(
+      (block) =>
+        block * BLOCK * TILE_SIZE >= scroll &&
+        Math.min((block + 1) * BLOCK, size) * TILE_SIZE <= scroll + view,
+    );
+
+  it('fits the screen of the game', () => {
+    expect(SIGHT).toEqual({ width: VIEW.width / TILE_SIZE, height: VIEW.height / TILE_SIZE });
+  });
+
+  it('is what the camera has shown, block by block, and nothing is forgotten', async () => {
+    const size = { width: fc.integer({ min: 1, max: 70 }), height: fc.integer({ min: 1, max: 60 }) };
+    const walk = fc.array(fc.tuple(fc.nat(), fc.nat()), { minLength: 1, maxLength: 6 });
+    await fc.assert(
+      fc.property(fc.record(size), walk, ({ width, height }, points) => {
+        const map = { ...(field as NonNullable<typeof field>), width, height };
+        const shown = new Set<string>();
+        let sight: string | undefined;
+        for (const [across, down] of points) {
+          const at = { x: across % width, y: down % height };
+          sight = lookAround(map, sight, at);
+          // The camera follows the middle of whoever leads.
+          const scroll = cameraScroll(
+            { x: (at.x + 1 / 2) * TILE_SIZE, y: (at.y + 1 / 2) * TILE_SIZE },
+            { width: width * TILE_SIZE, height: height * TILE_SIZE },
+          );
+          for (const y of wholeBlocks(scroll.y, VIEW.height, height)) {
+            for (const x of wholeBlocks(scroll.x, VIEW.width, width)) {
+              shown.add(`${x} ${y}`);
+            }
+          }
+        }
+        for (const y of upTo(height)) {
+          for (const x of upTo(width)) {
+            const block = `${Math.floor(x / BLOCK)} ${Math.floor(y / BLOCK)}`;
+            if (isSeen(map, sight, { x, y }) !== shown.has(block)) {
+              throw new Error(`Square ${x},${y} should ${shown.has(block) ? '' : 'not '}count as seen`);
+            }
+          }
+        }
+      }),
+      { numRuns: 500 },
     );
   }, 60_000);
 });

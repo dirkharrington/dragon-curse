@@ -6,17 +6,23 @@ import { newHero, type GearPiece, type Hero, type HeroPlan } from '../party/hero
 import { createRng, type RngState } from '../rng/rng';
 import type { Script, ScriptRun } from '../script/instructions';
 import type { Shop } from '../shop/shop';
+import type { Region } from '../world/chart';
 import type { Position, Prop, Terrain, WorldMap } from '../world/map';
+import { withSight, type Seen } from '../world/sight';
 import type { TravelPlace } from '../world/travel';
 import type { Flags } from './conditions';
 
 /** Everything that changes while playing. Plain data, so that it can be saved. */
 export interface GameState {
+  /** Which game this is: 1 for the first one, and one more for every one that carries on with its heroes. */
+  readonly journey: number;
   readonly chapter: number;
   readonly rng: RngState;
   readonly position: Position;
   /** Where the party wakes up after a defeat. */
   readonly shrine: Position;
+  /** What the party has seen of every place it has been to. */
+  readonly seen: Seen;
   readonly flags: Flags;
   /** Up to four heroes. The first one leads. */
   readonly party: readonly Hero[];
@@ -55,6 +61,10 @@ export interface Content {
   readonly forge: ForgeBook;
   /** The shrines that lead to each other, in the order of the story. */
   readonly travel: readonly TravelPlace[];
+  /** All parts of the world, in the order of the story. */
+  readonly regions: readonly Region[];
+  /** What to say about places that nobody can draw a map of, by the ID of the map. */
+  readonly unmapped: Readonly<Record<string, string>>;
   readonly maps: Readonly<Record<string, WorldMap>>;
   readonly scripts: Readonly<Record<string, Script>>;
 }
@@ -80,10 +90,12 @@ export function isFree({ battle, script }: GameState): boolean {
 /** The state at the start of a new game. */
 export function newGame(content: Content, seed: number): GameState {
   return {
+    journey: 1,
     chapter: 1,
     rng: createRng(seed),
     position: content.start,
     shrine: content.start,
+    seen: withSight(content, {}, content.start.mapId, content.start),
     flags: {},
     party: content.startingParty.map((id) => newHero(content, id)),
     bag: {},

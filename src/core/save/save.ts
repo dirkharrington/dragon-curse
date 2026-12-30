@@ -2,13 +2,14 @@ import { levelAt, newPiece, powerOf, type GearPiece, type Hero, type Outfit } fr
 import { isFree, leaderOf, type Content, type GameState } from '../state/state';
 import type { Position } from '../world/map';
 import { canEnter, currentMap } from '../world/explore';
+import { fitsSight, withSight } from '../world/sight';
 
 /**
  * The version of the save format. Raise it whenever `GameState` changes in a way
  * that an old save does not fit, and add the step that upgrades old saves to
  * `UPGRADES`. See docs/save-format.md.
  */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 const GAME = 'dragon-curse';
 
@@ -51,8 +52,14 @@ const addForge: Upgrade = (save) => {
   };
 };
 
+/** Version 3 brought the map, and the number of the game for those who play it again with the same heroes. */
+const addSight: Upgrade = (save) => {
+  const { state, ...rest } = save as Save;
+  return { ...rest, state: { ...state, journey: 1, seen: {} } };
+};
+
 /** The step from each old version to the one after it. */
-export const UPGRADES: Readonly<Record<number, Upgrade>> = { 1: addForge };
+export const UPGRADES: Readonly<Record<number, Upgrade>> = { 1: addForge, 2: addSight };
 
 /** A short number that changes when the text does. */
 export function checksum(text: string): string {
@@ -111,13 +118,22 @@ const fitToContent = (content: Content, save: Save): Save => {
   if (party.length === 0) {
     throw new Error('Nobody is left in the party');
   }
+  const position = canStand(state.position) ? state.position : shrine;
+  const seen = Object.fromEntries(
+    Object.entries(state.seen).filter(([id, sight]) => {
+      const map = Object.hasOwn(content.maps, id) ? content.maps[id] : undefined;
+      return map !== undefined && fitsSight(map, sight);
+    }),
+  );
   return {
     ...save,
     state: {
       ...state,
       party,
       shrine,
-      position: canStand(state.position) ? state.position : shrine,
+      position,
+      // Nobody opens their eyes without seeing where they are.
+      seen: withSight(content, seen, position.mapId, position),
       bag: Object.fromEntries(Object.entries(state.bag).filter(([id]) => isKnown(id))),
       armoury: state.armoury.filter(({ itemId }) => isKnown(itemId)),
     },
