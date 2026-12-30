@@ -1,7 +1,7 @@
 import { knownQuests, type QuestEntry } from '../../../core/journal/journal';
 import { lookup } from '../../../core/state/lookup';
 import type { Point } from '../../../core/world/direction';
-import { knownPlaces, marksOn, OFFERS, regionOf, type Mark, type Offer, type Region } from '../../../core/world/chart';
+import { knownPlaces, marksOn, OFFERS, placeOf, regionOf, type Mark, type Offer, type Region } from '../../../core/world/chart';
 import { isUnseen } from '../../../core/world/sight';
 import type { Session } from '../session';
 import { capitalised } from '../text';
@@ -16,7 +16,10 @@ const OFFER_WORDS: Readonly<Record<Offer, readonly [name: string, one: string]>>
 };
 
 /** What a place is called that nobody has been to yet. */
-const NEW_PLACE = 'Not been there yet';
+const NEW_PLACE = 'Not on the map yet';
+
+/** The second tab. */
+const EVERYWHERE = 1;
 
 /** Closer than this, there is no need to say in which direction something lies. */
 const BESIDE = 1.5;
@@ -54,15 +57,16 @@ export class MapPage extends Page {
   }
 
   protected override tabs(): readonly string[] {
-    return ['Here', 'Everywhere'];
+    // Inside a region, left and right must not leave it.
+    return this.#region === null ? ['Here', 'Everywhere'] : [this.#region.name];
   }
 
   protected override corner(): string {
-    return (this.#isHere ? this.#homeRegion : this.#region)?.name ?? '';
+    return (this.#isHere ? this.#homeRegion?.name : undefined) ?? '';
   }
 
   protected override empty(): string {
-    return this.session.content.unmapped[this.#mapId] ?? 'There is nothing to mark here yet.';
+    return this.session.content.unmapped[this.#mapId] ?? 'As far as you can see, there is nothing to mark here.';
   }
 
   protected rows(): readonly PageRow[] {
@@ -96,6 +100,7 @@ export class MapPage extends Page {
       return [sound('bump')];
     }
     this.#region = this.session.content.regions.find(({ name }) => name === id) as Region;
+    this.tab = 0;
     this.startOver();
     return [sound('confirm')];
   }
@@ -106,21 +111,19 @@ export class MapPage extends Page {
     }
     const { name } = this.#region;
     this.#region = null;
+    this.tab = EVERYWHERE;
     this.startOver(this.#regions().findIndex(({ id }) => id === name));
     return [sound('cancel')];
   }
 
   /** Every list of places begins where the party is. */
   protected override startOver(line?: number): void {
-    if (this.#isHere) {
-      this.#region = null;
-    }
-    const here = this.#region === null ? this.#homeRegion?.name : this.#mapId;
-    super.startOver(line ?? Math.max(0, this.#isHere ? 0 : this.rows().findIndex(({ id }) => id === here)));
+    const here = this.#region === null ? this.#homeRegion?.name : this.#homePlace;
+    super.startOver(line ?? Math.max(0, this.rows().findIndex(({ id }) => id === here)));
   }
 
   get #isHere(): boolean {
-    return this.tab === 0;
+    return this.#region === null && this.tab !== EVERYWHERE;
   }
 
   get #mapId(): string {
@@ -129,6 +132,11 @@ export class MapPage extends Page {
 
   get #homeRegion(): Region | undefined {
     return regionOf(this.session.content, this.#mapId);
+  }
+
+  /** The place in the list that the party is in, even if it is inside a house there. */
+  get #homePlace(): string | undefined {
+    return placeOf(this.session.content, this.#mapId);
   }
 
   get #marks(): readonly Mark[] {
@@ -144,7 +152,7 @@ export class MapPage extends Page {
   }
 
   #rowOf(mark: Mark): PageRow {
-    const { id, offers, to, shopId } = mark;
+    const { id, offers, to, shopId, isDoor } = mark;
     const [first] = offers;
     // One thing alone stands at the end of the line already.
     const what = offers.length > 1 ? `${sentenceOf(offers)} ` : '';
@@ -158,7 +166,7 @@ export class MapPage extends Page {
     return {
       id,
       label: to === null ? NEW_PLACE : this.#nameOf(to),
-      value: first === undefined ? 'Way' : OFFER_WORDS[first][0],
+      value: first === undefined ? (isDoor === true ? 'Door' : 'Way') : OFFER_WORDS[first][0],
       detail,
     };
   }
@@ -179,13 +187,13 @@ export class MapPage extends Page {
       if (isNew && quests === 0 && !isHome) {
         return [];
       }
-      const reason = isHome ? 'You have only seen it through a window so far.' : 'You have not been there yet.';
       return {
         id: name,
         label: name,
         ...(quests === 0 ? {} : { value: `${quests} ${quests === 1 ? 'quest' : 'quests'}` }),
         detail: about,
-        ...(isNew ? { reason } : {}),
+        // The reason stands alone: what it is like somewhere is for those who have been there.
+        ...(isNew ? { reason: 'The map does not know any place there yet.' } : {}),
       };
     });
   }
@@ -198,11 +206,11 @@ export class MapPage extends Page {
       const isNew = isUnseen(lookup(content.maps, id, 'map'), state.seen[id] as string);
       const about = isNew
         ? 'You know its shrine. The map fills in when you go there.'
-        : offers || 'No shrine, no bed and no shop, as far as you know.';
+        : offers || 'No shrine, no bed, no anvil and no shop, as far as you know.';
       return {
         id,
         label: this.#nameOf(id),
-        ...(id === this.#mapId ? { value: 'Here' } : {}),
+        ...(id === this.#homePlace ? { value: 'Here' } : {}),
         detail: content.unmapped[id] ?? about,
       };
     });

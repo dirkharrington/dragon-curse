@@ -15,6 +15,7 @@ Something that is marked on the map. Its place is the middle of its squares.
 | Property | Modifier | Type | Description | Inherited from |
 | ------ | ------ | ------ | ------ | ------ |
 | <a id="property-id"></a> `id` | `readonly` | `string` | - | - |
+| <a id="property-isdoor"></a> `isDoor?` | `readonly` | `boolean` | Whether a way is the door of a house. | - |
 | <a id="property-offers"></a> `offers` | `readonly` | readonly (`"shrine"` \| `"shop"` \| `"inn"` \| `"anvil"`)[] | What there is, or for a way into a house, what there is behind the door. | - |
 | <a id="property-shopid"></a> `shopId?` | `readonly` | `string` | The shop, if there is one right here. | - |
 | <a id="property-to"></a> `to?` | `readonly` | `string` \| `null` | Where a way leads, or null while nobody has been there. Whatever is not a way leads nowhere. | - |
@@ -62,16 +63,16 @@ What the party can get somewhere, from what it needs most to what it needs least
 ### knownPlaces()
 
 ```ts
-function knownPlaces(state, __namedParameters): readonly string[];
+function knownPlaces(__namedParameters, __namedParameters): readonly string[];
 ```
 
-The places of a region that the party knows. Secret ones are not among them.
+The places of a region that the party has been to. Secret ones are not among them.
 
 #### Parameters
 
 | Parameter | Type |
 | ------ | ------ |
-| `state` | [`GameState`](../state/state.md#gamestate) |
+| `__namedParameters` | [`GameState`](../state/state.md#gamestate) |
 | `__namedParameters` | [`Region`](#region) |
 
 #### Returns
@@ -104,6 +105,27 @@ what has been seen is there, and never a way to a secret.
 #### Returns
 
 readonly [`Mark`](#mark)[]
+
+***
+
+### placeOf()
+
+```ts
+function placeOf(content, mapId): string | undefined;
+```
+
+The place in the list of a region that a map is a part of: itself, its other side, or the town around a house.
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `content` | [`Content`](../state/state.md#content) |
+| `mapId` | `string` |
+
+#### Returns
+
+`string` \| `undefined`
 
 ***
 

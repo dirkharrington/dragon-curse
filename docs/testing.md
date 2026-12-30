@@ -101,7 +101,7 @@ The game [does not draw a picture](performance.md#draw-only-what-changes) that w
 
 ## Firefox and Safari
 
-GitHub also plays the first adventure, the journeys with own keys, the loading page, the reports and the tests for phones in Firefox and in WebKit, which is the engine of Safari. The job `browsers` in `.github/workflows/check.yml` does it. Pictures are only compared in Chromium, because every browser draws letters differently. One test looks everywhere whether they are the right way up. If anything fails, the version does not go online.
+GitHub also plays the first adventure, the journeys with own keys and with the map, the loading page, the reports and the tests for phones in Firefox and in WebKit, which is the engine of Safari. The job `browsers` in `.github/workflows/check.yml` does it. Pictures are only compared in Chromium, because every browser draws letters differently. One test looks everywhere whether they are the right way up. If anything fails, the version does not go online.
 
 To do the same on your own computer, install both browsers once:
 

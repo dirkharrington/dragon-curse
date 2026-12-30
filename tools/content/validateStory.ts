@@ -1,5 +1,6 @@
 import type { GameContent } from '../../src/content/types';
 import type { Condition } from '../../src/core/state/conditions';
+import { placeOf } from '../../src/core/world/chart';
 import { stepFrom, type Direction, type Point } from '../../src/core/world/direction';
 import type { WorldMap } from '../../src/core/world/map';
 
@@ -31,6 +32,11 @@ function checkRegions(content: GameContent, { report, checkText }: Checks): void
   for (const id of Object.keys(maps)) {
     if (!homes.has(id)) {
       report(`map ${id}`, 'is in no region');
+    }
+  }
+  for (const { inside } of regions) {
+    for (const id of inside.filter((inner) => Object.hasOwn(maps, inner) && placeOf(content, inner) === undefined)) {
+      report(`map ${id}`, 'is a house, but has no exit to a place in the list of its region');
     }
   }
   for (const [id, why] of Object.entries(unmapped)) {

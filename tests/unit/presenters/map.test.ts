@@ -65,7 +65,13 @@ opening: [Hello.]
   ),
   maps: {
     town: map(TOWN),
-    hut: map(room('hut', 'Hut', 'people:\n  - { id: smith, sprite: brannoc, at: [0, 0], script: smith }\n')),
+    hut: map(
+      room(
+        'hut',
+        'Hut',
+        'people:\n  - { id: smith, sprite: brannoc, at: [0, 0], script: smith }\nexits:\n  - { at: [2, 2], to: [town, 1, 2, down] }\n',
+      ),
+    ),
     moor: map(room('moor', 'Moor')),
     fog: map(room('fog', 'Fog')),
     isle: map(room('isle', 'Isle')),
@@ -87,8 +93,8 @@ describe('the map of this place', () => {
       ['Shrine', undefined, 'Right beside you.'],
       ['Inn', undefined, 'North-east of you.'],
       ['Stall', 'Anvil', 'An anvil and a shop. North-west of you.'],
-      ['Not been there yet', 'Way', 'West of you.'],
-      ['Not been there yet', 'Way', 'East of you.'],
+      ['Not on the map yet', 'Door', 'West of you.'],
+      ['Not on the map yet', 'Way', 'East of you.'],
     ]);
   });
 
@@ -127,7 +133,15 @@ describe('the map of this place', () => {
     const narrator = new PageNarrator();
     expect(narrator.tell(page.view)).toBe('Map. Vale. Here. Shrine. Right beside you. Map of Town');
     press(page, 'down', 'down', 'down');
-    expect(narrator.tell(page.view)).toBe('Not been there yet: Way. West of you.');
+    expect(narrator.tell(page.view)).toBe('Not on the map yet: Door. West of you.');
+  });
+
+  it('has no name of its own where the region is called the same', () => {
+    const same = { ...content, regions: [region('Moor', ['moor'])] };
+    const page = new MapPage(new Session(same, makeState(same, { seen: { moor: SEEN }, ...at('moor') })));
+    expect(new PageNarrator().tell(page.view)).toBe(
+      'Map. Moor. Here. As far as you can see, there is nothing to mark here.',
+    );
   });
 
   it('is a single line where nobody can draw one', () => {
@@ -140,7 +154,7 @@ describe('the map of this place', () => {
     expect(page.view).toMatchObject({
       list: null,
       side: { kind: 'map', marks: [], selected: null },
-      empty: 'There is nothing to mark here yet.',
+      empty: 'As far as you can see, there is nothing to mark here.',
     });
     expect(new PageNarrator().tell(page.view)).toContain('Map of Moor');
   });
@@ -163,7 +177,7 @@ describe('the map of everywhere', () => {
     expect(facts(page.view)).toEqual(['Quest The goose']);
     // Somebody has told of the sea, but nobody has been there.
     press(page, 'down');
-    expect(page.view.detail).toBe('You have not been there yet.');
+    expect(page.view.detail).toBe('The map does not know any place there yet.');
     expect(facts(page.view)).toEqual(['Quest The kettle', 'Quest The spoon']);
     expect(sounds(press(page, 'confirm'))).toEqual(['bump']);
   });
@@ -180,13 +194,13 @@ describe('the map of everywhere', () => {
   it('has the region of somebody who has never been outside', () => {
     const page = everywhere({ hut: SEEN }, at('hut'));
     expect(rows(page.view)).toEqual([['Vale', undefined]]);
-    expect(page.view.detail).toBe('You have only seen it through a window so far.');
+    expect(page.view.detail).toBe('The map does not know any place there yet.');
   });
 
   it('opens a region, and shows every place in it that the party knows', () => {
     const page = everywhere({ town: TOWN_SEEN, fog: SEEN, hut: SEEN });
     expect(sounds(press(page, 'confirm'))).toEqual(['confirm']);
-    expect(page.view.corner).toBe('Vale');
+    expect(page.view).toMatchObject({ tabs: ['Vale'], tab: 0, corner: '' });
     expect(rows(page.view)).toEqual([
       ['Town', 'Here'],
       ['Fog', undefined],
@@ -200,15 +214,31 @@ describe('the map of everywhere', () => {
     expect(page.view.side).toEqual({ kind: 'map', title: 'Fog', mapId: null, marks: [], you: null, selected: null });
   });
 
+  it('says in which town a house is', () => {
+    const page = everywhere({ town: TOWN_SEEN, hut: SEEN, fog: SEEN }, at('hut'));
+    press(page, 'confirm');
+    expect(rows(page.view)).toEqual([
+      ['Town', 'Here'],
+      ['Fog', undefined],
+    ]);
+    // Nobody stands in the street.
+    expect(page.view.side).toMatchObject({ mapId: 'town', you: null });
+  });
+
   it('goes back to the region that was open, and from there out', () => {
     const page = everywhere({ town: TOWN_SEEN, moor: SEEN });
     press(page, 'down', 'confirm');
     expect(rows(page.view)).toEqual([['Moor', undefined]]);
-    expect(page.view.detail).toBe('No shrine, no bed and no shop, as far as you know.');
+    expect(page.view.detail).toBe('No shrine, no bed, no anvil and no shop, as far as you know.');
     expect(press(page, 'cancel')).toEqual([{ type: 'sound', soundId: 'cancel' }]);
     expect(page.view.list?.selected.label).toBe('Heath');
+    // Left and right do not leave the region, and nothing starts over.
     press(page, 'confirm', 'left', 'right');
-    expect(page.view.list?.selected.label).toBe('Vale');
+    expect(page.view.list?.selected.label).toBe('Moor');
+    press(page, 'cancel');
+    expect(page.view).toMatchObject({ tabs: ['Here', 'Everywhere'], tab: 1 });
+    press(page, 'left');
+    expect(page.view).toMatchObject({ tab: 0, side: { kind: 'map' }, list: { index: 0 } });
     expect(press(page, 'cancel')).toContainEqual({ type: 'closed' });
   });
 

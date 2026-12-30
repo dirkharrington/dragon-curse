@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { stepsAhead } from '../../../src/core/script/ahead';
 import type { GameState } from '../../../src/core/state/state';
-import { knownPlaces, marksOn, regionOf, type Region } from '../../../src/core/world/chart';
+import { knownPlaces, marksOn, placeOf, regionOf, type Region } from '../../../src/core/world/chart';
 import { lookAround } from '../../../src/core/world/sight';
 import { parseScripts } from '../../../tools/content/scripts';
 import { makeContent, makeState, map } from '../../helpers/world';
@@ -11,7 +11,7 @@ const REGION: Region = {
   name: 'Here',
   about: 'A town.',
   places: ['town', 'moor', 'meadow'],
-  inside: ['smithy', 'hut'],
+  inside: ['smithy', 'hut', 'after'],
   secret: ['cellar', 'vault'],
 };
 
@@ -60,6 +60,13 @@ spots:
   - { id: stone-1, at: [11, 3], on: search, script: stone }
   - { id: bed, at: [13, 3], on: touch, script: stone }
   - { id: later, at: [14, 3], on: search, script: stone, when: market }
+  - { id: road-0, at: [3, 5], on: touch, script: road }
+  - { id: road-1, at: [4, 5], on: touch, script: road }
+  - { id: maze, at: [6, 5], on: touch, script: maze }
+  - { id: crack, at: [7, 5], on: search, script: crack }
+  - { id: duel, at: [8, 5], on: touch, script: duel }
+  - { id: end, at: [9, 5], on: touch, script: end }
+  - { id: ferry, at: [11, 5], on: search, script: ferry, when: market }
 `;
 
 const content = makeContent({
@@ -83,6 +90,15 @@ host:
 chat: [Hello.]
 pedlar: [{ shop: stall }]
 stone: [{ rest: everyone }, { shrine: here }, { travel: open }]
+road:
+  - if: open
+    then: [{ warp: [moor, 1, 1, up] }]
+    else: [Not yet.]
+maze: [{ warp: [town, 1, 1, up] }]
+crack: [{ warp: [cellar, 1, 1, up] }]
+duel: [{ battle: [Boss], background: cellar }, { warp: [moor, 1, 1, up] }]
+end: [{ credits: roll }, { warp: [moor, 1, 1, up] }]
+ferry: [{ warp: [meadow, 1, 1, up] }]
 opening: [Hello.]
 `,
   ),
@@ -93,7 +109,8 @@ opening: [Hello.]
     smithy: map(
       room('smithy', 'people:\n  - { id: smith, sprite: brannoc, at: [0, 0], script: smith }\n  - { id: host, sprite: brannoc, at: [1, 0], script: host }\n'),
     ),
-    hut: map(room('hut')),
+    hut: map(room('hut', 'exits:\n  - { at: [0, 0], to: [town, 1, 1, up] }\n')),
+    after: map(room('after').replace('name: after', 'name: moor')),
     cellar: map(
       room('cellar', 'exits:\n  - { at: [0, 0], to: [vault, 1, 1, up] }\n  - { at: [2, 2], to: [town, 1, 1, up] }\n'),
     ),
@@ -158,6 +175,25 @@ describe('what is marked on a map', () => {
     expect(words).not.toContain('meadow');
   });
 
+  it('is a way as well where a script leads somewhere else, as soon as it does', () => {
+    const ways = (flags: GameState['flags']) => marks(visitor({ flags })).filter(([name]) => String(name).startsWith('to'));
+    expect(ways({})).not.toContainEqual(['to null', 3.5, 5]);
+    expect(ways({ open: true })).toContainEqual(['to null', 3.5, 5]);
+    expect(ways({ market: true })).toContainEqual(['to null', 11, 5]);
+    // Neither a path that leads back to itself, nor a secret, nor a scene of the story.
+    const squares = ways({ open: true, market: true }).flatMap(([, x, y]) => (y === 5 ? [x] : []));
+    expect(squares).toEqual([16, 20, 3.5, 11]);
+  });
+
+  it('has a name if the same place has been seen on another day', () => {
+    expect(marks(visitor({}, ['after']))).toContainEqual(['to moor', 16, 5]);
+  });
+
+  it('tells the door of a house from other ways', () => {
+    const ways = marksOn(content, visitor(), 'town').filter(({ to }) => to !== undefined);
+    expect(ways.map(({ isDoor }) => isDoor)).toEqual([true, true, false, false]);
+  });
+
   it('is everything as usual for those who are in a secret place', () => {
     const cellar = { mapId: 'cellar', x: 1, y: 1, facing: 'up' } as const;
     const state = visitor({ position: cellar }, ['cellar']);
@@ -191,6 +227,15 @@ describe('regions', () => {
     expect(regionOf(content, 'vault')).toBe(REGION);
     expect(regionOf(content, 'town')).toBe(REGION);
     expect(regionOf(content, 'moon')).toBeUndefined();
+  });
+
+  it('say which place a map is a part of', () => {
+    expect(placeOf(content, 'town')).toBe('town');
+    // A house is in its town, and the same place on another day is the same place.
+    expect(placeOf(content, 'hut')).toBe('town');
+    expect(placeOf(content, 'after')).toBe('moor');
+    expect(placeOf(content, 'smithy')).toBeUndefined();
+    expect(placeOf({ ...content, regions: [] }, 'town')).toBeUndefined();
   });
 
   it('list where the party has been, but neither houses nor secrets', () => {

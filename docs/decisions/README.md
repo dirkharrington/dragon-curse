@@ -122,6 +122,18 @@ Each entry says what was decided, why, and what it costs.
 **Why:** Writing an issue needs a key, and whatever is in a web page can be read by everybody. This way players need no account, and the key can only write issues in this one repository.
 **Cost:** One more thing to look after, on an account of its own. [How it is set up](../bug-reports.md).
 
+## The map shows looks, not ways
+
+**Decided:** The map is a small picture of what has been on the screen. It does not say which squares can be walked on, never marks a way to a secret, and does not count what is missing.
+**Why:** Fifty secrets live from somebody noticing that a wall looks newer than its neighbour. A map that knows the way would find them all.
+**Cost:** Somebody may look for a way where there is none. Every new place has to be put into a region, or on the list of secret places, and the build stops until that is done.
+
+## What was seen is kept in blocks
+
+**Decided:** Two by two squares are seen together or not at all.
+**Why:** Square by square, a finished game would be twice as long, too long for a report with a saved game. In blocks it grows by a third.
+**Cost:** At the edge of the screen, up to one row of squares stays dark a step longer than it has to.
+
 ## TypeScript 6, not 7
 
 **Decided:** TypeScript stays at 6.0.

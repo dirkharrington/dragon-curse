@@ -78,9 +78,11 @@ While somebody waits for a key, `Controls` hands them the next one instead of us
 
 ## Pages
 
-The menu, items, equipment, skills, the journal, shops, the forge, saves, settings, the keys and the page where something is spelled are one scene, `PageScene`. Each has a presenter based on `Page`, which says what the lines are and what choosing one does. A new page needs no drawing code.
+The menu, items, equipment, skills, the journal, the map, shops, the forge, saves, settings, the keys and the page where something is spelled are one scene, `PageScene`. Each has a presenter based on `Page`, which says what the lines are and what choosing one does. A new page needs no drawing code.
 
 The journal keeps nothing of its own. What it shows follows from the story flags and from the count of beaten creatures.
+
+The map keeps only what has been [on the screen](save-format.md#what-has-been-seen). `perform` adds to it whenever the party has moved. What is marked follows from the exits, the people and the things on a map, and from what their scripts can come to (`src/core/world/chart.ts`), so nobody enters marks by hand. The picture has one dot for each square. `tools/art/dots.ts` takes the colours from the tiles and the props when the pictures are built, `planChart` puts them together, and `ChartView` draws them. It throws its picture away when the page closes.
 
 The chapter card and the credits are scenes of their own, `ChapterScene` and `CreditsScene`. The field sleeps while one of them is on, and its script goes on afterwards.
 

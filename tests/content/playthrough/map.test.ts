@@ -21,7 +21,13 @@ const QUESTS_THAT_FIT = 7;
 
 /** Every square on a map that leads to a secret place, and the middle of each two of them. */
 const secretWays = (mapId: string): readonly Point[] => {
-  const ways = (maps[mapId]?.exits ?? []).filter(({ to }) => secret.has(to.mapId));
+  const { exits, spots } = maps[mapId] as WorldMap;
+  const ways = [
+    ...exits.filter(({ to }) => secret.has(to.mapId)),
+    ...spots.filter(({ script }) =>
+      (content.scripts[script] as Script).some((step) => step.op === 'warp' && secret.has(step.to.mapId)),
+    ),
+  ];
   return ways.flatMap((a) => ways.map((b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })));
 };
 

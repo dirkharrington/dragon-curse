@@ -162,18 +162,36 @@ Both are lists for the journal, in `src/content/quests.ts` and `src/content/secr
   name: 'Hinges for Tilda',
   from: 'Tilda',
   notes: [
-    from('hinges-asked', 'The door of the mill squeaks. Two pieces of iron scrap and an anvil would help.'),
-    from('hinges-made', 'The hinges are ready. Take them to Tilda.'),
-    from('hinges-hung', 'The door of the mill is as quiet as the cellar.'),
+    ...at(
+      VALE,
+      from('hinges-asked', 'The door of the mill squeaks. Two pieces of iron scrap and an anvil would help.'),
+      from('hinges-made', 'The hinges are ready. Take them to Tilda.'),
+      from('hinges-hung', 'The door of the mill is as quiet as the cellar.'),
+    ),
   ],
   done: flags('hinges-hung'),
 }
 ```
 
 - `done` is the condition for the last line of all. A quest needs one, or it could never be crossed out.
+- `at` says in which region the notes send somebody, for the [map](#regions-for-the-map). If a quest leads on to somewhere else, give it another `at`.
 - A quest appears with its first note. The last note that holds is shown, so write them in the order of the story.
 - A secret has a `place`, which is always shown, a flag that says it was `found`, and `clues` that work like notes. Begin with a `rumour`, which needs no flag.
 - Every text has to fit into three lines. A test checks this for every page.
+
+## Regions, for the map
+
+`src/content/regions.ts` says to which part of the world every map belongs. The build stops if one is missing. A region has three lists:
+
+| List | What belongs there |
+|---|---|
+| `places` | What the page **Map** lists, in the order of the story |
+| `inside` | Houses. They are doors on the map of their town, with a mark for whatever is behind. Another side of a place in the list goes here as well, and has the same name |
+| `secret` | Places that one only gets to by finding a secret. The map names neither them nor the way there |
+
+Shrines, inns, anvils and shops are marked by themselves, because their scripts say what they do. So are ways that run through a script with a `warp`, unless it holds a `battle` or `credits`. `UNMAPPED` lists the places that have no map, each with a line that says why.
+
+`tests/content/playthrough/map.test.ts` plays both routes and looks at the map after every step from one place to another. It fails if a secret is given away, or if a place never shows up.
 
 ## An enemy, step by step
 

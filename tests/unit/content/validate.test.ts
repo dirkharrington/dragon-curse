@@ -493,6 +493,16 @@ exits:
       { regions: [region(['field', 'shed']), { ...region([], ['shed']), name: 'There' }] },
       'region There: has the map "shed", which is in Here as well',
     ],
+    [
+      'a town that is not there, around a house',
+      { regions: [{ ...region(['field', 'moon']), inside: ['shed'] }] },
+      'region Here: has a map "moon", which does not exist',
+    ],
+    [
+      'a house that is in no town',
+      { regions: [{ ...region([]), inside: ['field', 'shed'] }] },
+      'map field: is a house, but has no exit to a place in the list of its region',
+    ],
     ['a region with a lost map', { regions: [region(['field', 'shed'], ['moon'])] }, 'region Here: has a map "moon", which does not exist'],
     ['a region nobody can read', { regions: [{ ...region(['field', 'shed']), name: 'Here%' }] }, 'region Here%: uses letters'],
     ['a lost place without a map', { unmapped: { moon: 'Too far%' } }, 'unmapped moon: uses letters the font does not have: %\nunmapped moon: is a map that does not exist'],

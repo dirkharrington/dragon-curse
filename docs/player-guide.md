@@ -18,7 +18,7 @@ The game also works with a screen reader, which reads out the same words.
 
 Never fought in a game like this before? The dummy in the smithy stays there, and you can practise as often as you like. It costs nothing, and brings nothing but practice.
 
-Lost the thread? **Journal** in the menu says what you were asked to do, and where to go next.
+Lost the thread? **Journal** in the menu says what you were asked to do, and where to go next. Lost the way? [**Map**](#the-map) shows where you are.
 
 ## Battles
 
@@ -104,6 +104,30 @@ Some doors have neither a handle nor a lock, but bells. Strike them in the right
 At the end of your journey there are gaps, drawings of doors, and other things that do not know what they are any more. Next to each of them stands a card. If you have found the right word, say it, and the thing is that again. A word can only be in one place, so take it back when you are across.
 
 You cannot lock yourself in. Whatever you have left lying about waits in a drawer at the entrance of every floor, and comes after you when you take the stairs.
+
+## The map
+
+**Map** in the menu has two tabs.
+
+**Here** shows the place you are in from far away. What you have not seen yet is dark, and fills in as you walk. The list beside it says what is marked, and in which direction it lies. The line you are on has a frame in the picture.
+
+| Mark | What it means |
+|---|---|
+| Light blue diamond | A shrine |
+| Yellow moon | An inn |
+| Anvil | A forge |
+| Green coin | A shop |
+| Archway | A door, or a way to somewhere else |
+| Red pin | You |
+
+A door gets its name once you have been through it, and says "Not on the map yet" until then. If there is an inn, an anvil or a shop behind it, it is marked as one from then on.
+
+**Everywhere** lists the parts of the world you have been to, and how many quests wait there. Choose one to see the places in it that you know, each with its map. Houses are on the map of their town.
+
+- **The map shows what things look like, not where you can walk.** If something in it looks odd, it may be worth a visit.
+- **It never tells about secrets.** That is what the clues are for.
+- A few places have no map. It says why.
+- In a game that you began before version 1.5, the maps are empty at first. Places whose shrine you know are in the list already.
 
 ## From shrine to shrine
 

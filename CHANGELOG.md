@@ -2,6 +2,15 @@
 
 Milestones are listed newest first.
 
+## Version 1.5: where am I?
+
+- **Map**, a new line in the menu. It shows the place you are in as a small picture that fills in as you walk, with shrines, inns, anvils, shops and the ways out. A list beside it says the same in words, and in which direction everything lies. [How it works](docs/player-guide.md#the-map).
+- A door gets its name once you have been through it. Until then it says "Not on the map yet".
+- **Everywhere**, the second tab, lists the parts of the world you have been to, with the quests that wait there and a map of every place.
+- The map never shows a way to a secret, and never says that one is missing.
+- Every older saved game still opens. Its maps are empty at first, and fill in as you walk.
+- All lines of the menu, and all keys on the page Keys, are in sight at once.
+
 ## Version 1.4: learn it, then speed it up
 
 - **The first fight is a lesson.** In the smithy stands a dummy made of sacks and pot lids. Brannoc works it with a rope and explains how to fight, one order at a time. Nobody can lose it. Whoever says "I know how to fight" goes straight on and gets the same for it. The dummy stays there for practice, in old saved games as well.

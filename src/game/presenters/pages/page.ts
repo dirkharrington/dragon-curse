@@ -522,7 +522,7 @@ const factsOf = ({ side, list }: PageView): string => {
  * What stands at the side no matter where the cursor is, in words. It is null
  * while something else is in front of it, or while it shows what would change.
  */
-const sideOf = ({ side, list, question, stepper }: PageView): string | null => {
+const sideOf = ({ side, corner, list, question, stepper }: PageView): string | null => {
   if (question !== null || stepper !== null) {
     return null;
   }
@@ -538,8 +538,8 @@ const sideOf = ({ side, list, question, stepper }: PageView): string | null => {
     return [title, ...letters, `${side.places.length - letters.length} to go`].join(', ');
   }
   if (side.kind === 'map') {
-    // The list says what is marked on it.
-    return title === list?.selected.label ? '' : `Map of ${title}`;
+    // The list says what is marked on it. Some places have the same name as the region around them.
+    return title === list?.selected.label || title === corner ? '' : `Map of ${title}`;
   }
   const facts = allFacts(side);
   if (facts.some(({ next }) => next !== undefined)) {

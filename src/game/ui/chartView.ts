@@ -31,9 +31,7 @@ export class ChartView extends Phaser.GameObjects.Container {
     const picture = new Phaser.GameObjects.Image(scene, 0, 0, TEXTURE).setScale(this.#zoom);
     const marks = this.view.marks.map((mark) => this.#place(`ui/map-${mark.picture}`, mark));
     this.#frame = this.#place('ui/map-frame', { x: 0, y: 0 }).setVisible(false);
-    // The tip of it is where they stand.
-    const you = view.you === null ? [] : [this.#place('ui/map-you', view.you).setOrigin(0.5, 1)];
-    this.add([picture, ...marks, ...you, this.#frame]);
+    this.add([picture, ...marks, ...(view.you === null ? [] : [this.#pin(view.you)]), this.#frame]);
   }
 
   /** Puts the frame around a mark, or takes it away. */
@@ -51,6 +49,21 @@ export class ChartView extends Phaser.GameObjects.Container {
     const { textures } = this.scene;
     super.destroy(fromScene);
     textures.remove(TEXTURE);
+  }
+
+  /**
+   * Shows where the party stands, with its tip. It hangs down if it would hide a mark above, such as a door,
+   * and none below.
+   */
+  #pin(you: Point): Phaser.GameObjects.Image {
+    const pin = this.#place('ui/map-you', you);
+    const isInTheWay = (side: 1 | -1): boolean =>
+      this.view.marks.some(({ x, y }) => {
+        const away = (y - you.y) * side * this.#zoom;
+        return Math.abs(x - you.x) * this.#zoom < pin.width && away > 0 && away < pin.height * 1.5;
+      });
+    const hangs = isInTheWay(-1) && !isInTheWay(1);
+    return pin.setOrigin(0.5, hangs ? 0 : 1).setFlipY(hangs);
   }
 
   #paint(rows: readonly (readonly Dot[])[], width: number, height: number): void {

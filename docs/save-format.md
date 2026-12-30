@@ -39,18 +39,20 @@ A game can only be saved when nothing is going on: not in a battle, and not in t
 Adding an item, a map or a story flag needs nothing. Raise the version only if `GameState` itself changes shape:
 
 1. Raise `SAVE_VERSION`.
-2. Add the step from the old version to `UPGRADES`, under the old number.
+2. Add the step from the old version to `UPGRADES`, under the old number. A step gets the save, and the content of today.
 3. Run the tests. Those in `tests/content/saves.test.ts` open every save in `tests/saves`.
 
 | Version | Since | What the step does |
 |---|---|---|
 | 1 | 0.2.0 | |
 | 2 | 0.3.0 | Every piece of gear gets `level: 0` and `temper: null`, and the count of beaten creatures starts empty |
-| 3 | 1.5.0 | It is the first game, `journey: 1`, and nothing has been seen yet, `seen: {}`. Whoever opens it sees what is around them at once |
+| 3 | 1.5.0 | It is the first game, `journey: 1`. In `seen` stand the places whose shrine the party knows, with nothing seen of them yet. Whoever opens the save sees what is around them at once |
 
 ## What has been seen
 
 `seen` holds a text for every map the party has been to, such as `50x30:AAB4_…`: the size of the map, and then what has been on the screen. Two by two squares make a block, row by row, and every letter stands for six blocks, the first one in its lowest bit. The letters are `A` to `Z`, `a` to `z`, `0` to `9`, `-` and `_`, for 0 to 63.
+
+A place is known as soon as it has a text in `seen`, even if every letter of it is `A`.
 
 Square by square, it would make the save of a finished game twice as long, and then it would not fit into [a report](bug-reports.md) any more. `src/core/world/sight.ts` reads and writes it.
 

@@ -28,7 +28,7 @@ test('the map learns the name of a house as soon as somebody has been inside', a
   };
   const before = (await lines()).join(' | ');
   expect(before).toContain('Shrine');
-  expect(before).toContain('Not been there yet: Way. ');
+  expect(before).toContain('Not on the map yet: Door. ');
   expect(before).not.toContain('Smithy');
   await player.press('Escape', 'Escape');
 

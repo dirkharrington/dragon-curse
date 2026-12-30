@@ -34,7 +34,7 @@ const openMap = async (state: Partial<GameState>): Promise<ChartView> => {
   await play.press('down', 'down', 'down', 'down');
   await play.hears('Map. Where you are, and where you have been.');
   await play.press('confirm');
-  await play.hears('Map of ');
+  await play.hears('. Here. ');
   const [chart] = charts();
   if (chart === undefined) {
     throw new Error('There is no map on the page');
@@ -66,6 +66,20 @@ describe('the map', () => {
     // The picture stays, and only the frame moves on.
     expect(charts()).toEqual([chart]);
     expect([frame.x, frame.y]).toEqual([marks[1]?.x, marks[1]?.y]);
+  });
+
+  it('does not hide the door that somebody has just come out of', async () => {
+    const chart = await openMap({ position: { mapId: 'hearthmere', x: 26, y: 9, facing: 'down' } });
+    const [pin] = named(chart, 'you') as [Phaser.GameObjects.Image];
+    expect([pin.flipY, pin.originY]).toEqual([true, 0]);
+    await play.close();
+    // With nothing above it, it stands on its tip.
+    const [other] = named(await openMap(VILLAGE), 'you') as [Phaser.GameObjects.Image];
+    expect([other.flipY, other.originY]).toEqual([false, 1]);
+    await play.close();
+    // Between two marks it can only hide one of them, whichever way it points.
+    const between = await openMap({ position: { mapId: 'saltwick', x: 20, y: 12, facing: 'down' } });
+    expect((named(between, 'you')[0] as Phaser.GameObjects.Image).flipY).toBe(false);
   });
 
   it('leaves dark what nobody has seen', async () => {
