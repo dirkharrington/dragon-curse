@@ -67,6 +67,11 @@ export function leaderOf({ party }: GameState): Hero {
   return party[0] as Hero;
 }
 
+/** The whole party, also while only one of them takes a lesson. */
+export function everybody({ battle, party }: GameState): readonly Hero[] {
+  return battle?.kept?.party ?? party;
+}
+
 /** Whether nothing is going on, so that the party may walk, use things or save. */
 export function isFree({ battle, script }: GameState): boolean {
   return battle === null && script === null;

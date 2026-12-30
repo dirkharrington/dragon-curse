@@ -1,5 +1,6 @@
 import type { TemperId } from '../forge/tempers';
-import type { GearSlot, LevelGain } from '../party/hero';
+import type { Bag } from '../items/bag';
+import type { GearSlot, Hero, LevelGain } from '../party/hero';
 import { ATTACK, type Element, type Status } from './effects';
 
 /** What a fighter suffers from, with the rounds that are left. */
@@ -104,6 +105,32 @@ export interface Thief {
   readonly returns: string;
 }
 
+/** One round of a lesson. */
+export interface LessonRound {
+  /** The only order that can be given in it. */
+  readonly due: OrderWord | 'flee';
+  /** What the teacher says before it. */
+  readonly says: string;
+  /** What to do, in plain words. */
+  readonly how: string;
+  /** What the enemy does in it, unless it has prepared something else. */
+  readonly skillId: string;
+}
+
+/**
+ * What can be learned from an enemy. Whoever leads the party takes the lesson alone, and nobody
+ * can fall in it. Afterwards everything is as it was before.
+ */
+export interface Lesson {
+  /** What is told when it begins. */
+  readonly begins: string;
+  /** The level it is taken on, whatever the real one is. */
+  readonly level: number;
+  /** What is in the bag meanwhile. */
+  readonly bag: Bag;
+  readonly rounds: readonly LessonRound[];
+}
+
 /** One kind of enemy. */
 export interface Enemy {
   readonly id: string;
@@ -131,6 +158,8 @@ export interface Enemy {
   /** Whether it waits for everybody else, and then does what the last hero in the row did, however quick that one is. */
   readonly mirrors?: true;
   readonly thief?: Thief;
+  /** If set, a battle against it is a lesson. */
+  readonly lesson?: Lesson;
   /** What is told of somebody who gives in where others fall. */
   readonly yields?: string;
   readonly isBoss: boolean;
@@ -156,8 +185,12 @@ export function stanceIn(phases: Phases | undefined, phase: number): Stance {
 }
 
 /** Everything an enemy may ever do. */
-export function movesOf({ moves, phases }: Enemy): readonly Move[] {
-  return [...moves, ...(phases?.list ?? []).flatMap((phase) => phase.moves)];
+export function movesOf({ moves, phases, lesson }: Enemy): readonly Move[] {
+  return [
+    ...moves,
+    ...(phases?.list ?? []).flatMap((phase) => phase.moves),
+    ...(lesson?.rounds ?? []).map(({ skillId }) => ({ skillId, weight: 1 })),
+  ];
 }
 
 /** Somebody who takes no blows, but does something every few rounds. */
@@ -248,6 +281,12 @@ export interface OpenRiddle {
   readonly index: number;
 }
 
+/** What is put aside during a lesson. */
+export interface Kept {
+  readonly party: readonly Hero[];
+  readonly bag: Bag;
+}
+
 /** A battle between two rounds, waiting for orders. */
 export interface Battle {
   readonly formation: Formation;
@@ -264,6 +303,8 @@ export interface Battle {
   /** The riddles that were asked since the last time all of them had been. */
   readonly asked: readonly number[];
   readonly words: Words;
+  /** Set during a lesson. */
+  readonly kept?: Kept;
 }
 
 /** What a hero is told to do in a round. */

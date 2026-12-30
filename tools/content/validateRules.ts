@@ -140,8 +140,21 @@ export function findRuleProblems(
       checkBackground(where, background);
       checkText(where, nears + begins);
     });
-    const { plates, riddles, thief, yields = '' } = enemy;
+    const { plates, riddles, thief, lesson, yields = '' } = enemy;
     checkText(where, yields);
+    if (lesson !== undefined) {
+      checkText(where, lesson.begins + lesson.rounds.map(({ says, how }) => says + how).join(''));
+      Object.keys(lesson.bag).forEach((itemId) => {
+        use(where, 'items', itemId);
+      });
+      if (lesson.rounds.some(({ due }, index) => due === 'flee' && index + 1 < lesson.rounds.length)) {
+        report(where, 'teaches how to flee before the lesson is over');
+      }
+      const drinks = lesson.rounds.filter(({ due }) => due === 'items').length;
+      if (drinks > Object.values(lesson.bag).reduce((sum, count) => sum + count, 0)) {
+        report(where, 'teaches how to use a thing, and has none in the bag');
+      }
+    }
     if (thief !== undefined) {
       const said = Object.values(thief.words).map(({ nears, goes }) => nears + goes);
       checkText(where, thief.returns + said.join(''));

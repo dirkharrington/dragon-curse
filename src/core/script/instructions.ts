@@ -39,6 +39,8 @@ export type Instruction =
   | { readonly op: 'wait'; readonly ms: number }
   | { readonly op: 'face'; readonly actorId: string; readonly direction: Direction }
   | { readonly op: 'gold'; readonly amount: number }
+  /** Gives everyone experience, as after a battle. */
+  | { readonly op: 'learn'; readonly xp: number }
   /** Takes items from the bag, or goes to the target when there are not enough. */
   | {
       readonly op: 'take';

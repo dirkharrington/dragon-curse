@@ -2,7 +2,7 @@ import { startBattle } from '../battle/fight';
 import { reforge } from '../forge/forge';
 import { takeFromBag } from '../items/bag';
 import { gainItem } from '../items/gain';
-import { joining, rested } from '../party/hero';
+import { gainXp, joining, rested } from '../party/hero';
 import { meets, withFlag } from '../state/conditions';
 import type { GameEvent, Outcome } from '../state/events';
 import { lookup } from '../state/lookup';
@@ -70,6 +70,17 @@ export function runFrom(content: Content, start: GameState, scriptId: string, fr
         state = { ...state, gold: Math.min(MOST_GOLD, state.gold + step.amount) };
         events.push({ type: 'goldGained', amount: step.amount });
         return pause();
+      case 'learn': {
+        const grown = state.party.map((hero) => gainXp(content, hero, step.xp));
+        state = { ...state, party: grown.map(({ hero }) => hero) };
+        events.push(
+          { type: 'xpGained', xp: step.xp },
+          ...grown.flatMap(({ gains }, index) =>
+            gains.map((gain): GameEvent => ({ type: 'levelGained', index, gain })),
+          ),
+        );
+        return pause();
+      }
       case 'shop':
         events.push({ type: 'shopOpened', shopId: step.shopId });
         return pause();

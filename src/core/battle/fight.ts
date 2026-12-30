@@ -3,9 +3,11 @@ import { gainItem } from '../items/gain';
 import { countOf, takeFromBag, type Bag, type Potion } from '../items/bag';
 import {
   gainXp,
+  newHero,
   powerOf,
   rested,
   skillsOf,
+  xpForLevel,
   type GearPiece,
   type Hero,
   type Outfit,
@@ -14,7 +16,7 @@ import {
 import { Dice } from '../rng/rng';
 import { lookup } from '../state/lookup';
 import type { GameEvent, Outcome } from '../state/events';
-import { MOST_GOLD, type Content, type GameState } from '../state/state';
+import { leaderOf, MOST_GOLD, type Content, type GameState } from '../state/state';
 import { Arena, changePhase, phaseOf, type Fighter } from './arena';
 import {
   ALL_WORDS,
@@ -28,6 +30,8 @@ import {
   type Enemy,
   type Foe,
   type Formation,
+  type Lesson,
+  type LessonRound,
   type OpenRiddle,
   type Order,
   type Riddle,
@@ -71,21 +75,40 @@ const freshFoe = (content: Content, enemyId: string, name: string): Foe => {
   };
 };
 
+/** What can be learned in a battle, if it is a lesson. */
+export function lessonFor(
+  { enemies }: Pick<Content, 'enemies'>,
+  battle: Pick<Battle, 'foes'> | null,
+): Lesson | undefined {
+  return enemies[battle?.foes[0]?.enemyId ?? '']?.lesson;
+}
+
+/** Whoever leads the party, alone and with a bag from somebody else, as a lesson wants it. */
+const attend = (content: Content, state: GameState, { level, bag }: Lesson): GameState => {
+  const pupil = { ...newHero(content, leaderOf(state).id), xp: xpForLevel(level) };
+  return { ...state, party: [rested(content, pupil)], bag };
+};
+
 /** Begins a battle. It then waits for orders. */
-export function startBattle(content: Content, state: GameState, formation: Formation): Outcome {
-  const names = foeNames(content, formation.foes);
+export function startBattle(content: Content, state: GameState, plan: Formation): Outcome {
+  const names = foeNames(content, plan.foes);
+  const foes = plan.foes.map((enemyId, index) => freshFoe(content, enemyId, names[index] as string));
+  const lesson = lessonFor(content, { foes });
+  const ready = lesson === undefined ? state : attend(content, state, lesson);
+  const formation = lesson === undefined ? plan : { ...plan, rounds: lesson.rounds.length };
   const battle: Battle = {
     formation,
     round: 1,
-    foes: formation.foes.map((enemyId, index) => freshFoe(content, enemyId, names[index] as string)),
-    conditions: state.party.map(() => ({})),
-    used: state.party.map(() => ({ firstBlow: false, rescue: false })),
+    foes,
+    conditions: ready.party.map(() => ({})),
+    used: ready.party.map(() => ({ firstBlow: false, rescue: false })),
     escapes: 0,
     riddle: null,
     asked: [],
     words: ALL_WORDS,
+    ...(lesson === undefined ? {} : { kept: { party: state.party, bag: state.bag } }),
   };
-  return { state: { ...state, battle }, events: [{ type: 'battleStarted', formation, names }] };
+  return { state: { ...ready, battle }, events: [{ type: 'battleStarted', formation, names }] };
 }
 
 const powerOfEnemy = ({ hp, attack, defence, agility, wisdom }: Enemy): Power => ({
@@ -113,12 +136,13 @@ export function outfitIn(battle: Battle | null, { gear }: Hero, index: number): 
   );
 }
 
-const enterFoe = (content: Content, foe: Foe, who: Who): Fighter => {
+const enterFoe = (content: Content, foe: Foe, who: Who, leastHp: Fighter['leastHp'] = 0): Fighter => {
   const enemy = lookup(content.enemies, foe.enemyId, 'enemy');
   const { hp, prepared, cover, plates, wear, phase, left, lift, loan } = foe;
   return {
     who,
     power: powerOfEnemy(enemy),
+    leastHp,
     elements: enemy.elements,
     immune: enemy.immune,
     outfit: NOTHING_ON,
@@ -151,11 +175,16 @@ export function enterArena(
   battle: Battle | null,
   difficulty?: Difficulty,
 ): Arena {
+  const last = battle?.formation.rounds;
+  const isScene = last !== undefined;
+  // In a lesson the enemy has to be there until the end. A scene ends without anybody falling at all.
+  const isFinal = battle?.kept !== undefined && battle.round === last;
   const party = state.party.map((hero, index): Fighter => {
     const outfit = outfitIn(battle, hero, index);
     return {
       who: { side: 'party', index },
       power: powerOf(content, hero),
+      leastHp: isScene ? 1 : 0,
       elements: {},
       immune: [],
       outfit,
@@ -178,9 +207,10 @@ export function enterArena(
       ...READY,
     };
   });
-  const foes = (battle?.foes ?? []).map((foe, index) => enterFoe(content, foe, { side: 'foes', index }));
-  const leastHp = battle?.formation.rounds === undefined ? 0 : 1;
-  return new Arena(new Dice(state.rng), party, foes, content.items, leastHp, difficulty);
+  const foes = (battle?.foes ?? []).map((foe, index) =>
+    enterFoe(content, foe, { side: 'foes', index }, isScene && !isFinal ? 1 : 0),
+  );
+  return new Arena(new Dice(state.rng), party, foes, content.items, difficulty);
 }
 
 /** The heroes with the health and magic they left the arena with. */
@@ -196,6 +226,11 @@ export function sleeps(conditions: Conditions): boolean {
   return STATUSES.some((status) => conditions[status] !== undefined && STATUS_RULES[status].skipsTurn);
 }
 
+/** What the next round is about, if the battle is a lesson. */
+export function dueIn(content: Pick<Content, 'enemies'>, battle: Battle): LessonRound | undefined {
+  return lessonFor(content, battle)?.rounds[battle.round - 1];
+}
+
 /** Whether a hero may be given an order, apart from surprises during the round. */
 export function isPossible(
   content: Content,
@@ -207,7 +242,8 @@ export function isPossible(
   const hero = state.party[heroIndex];
   // Whoever sleeps does not need a word for it.
   const isAwake = !sleeps(battle.conditions[heroIndex] ?? {});
-  if (hero === undefined || (isAwake && battle.words.gone === wordOf(order))) {
+  const due = dueIn(content, battle)?.due ?? wordOf(order);
+  if (hero === undefined || due !== wordOf(order) || (isAwake && battle.words.gone === wordOf(order))) {
     return false;
   }
   const isTarget = (target: Target, index: number): boolean =>
@@ -514,10 +550,13 @@ class Round {
     const enemy = this.#enemyOf(foe.who);
     const { round } = this.battle;
     const skillNamed = (id: string): Skill => lookup(this.content.skills, id, 'skill');
+    const taught = dueIn(this.content, this.battle)?.skillId;
     let skill: Skill;
     if (foe.prepared !== null && !isExtra) {
       skill = skillNamed(foe.prepared);
       foe.prepared = null;
+    } else if (taught !== undefined) {
+      skill = skillNamed(taught);
     } else {
       const share = foe.hp / foe.power.maxHp;
       const moves = phaseOf(foe)?.moves ?? enemy.moves;
@@ -677,6 +716,9 @@ const lose = (content: Content, state: GameState): Outcome => {
   };
 };
 
+/** The end of a scene, or of a lesson, after which everything is as it was before. */
+const dismiss = (state: GameState, { kept }: Battle): GameState => ({ ...state, ...kept, battle: null });
+
 const playRound = (
   content: Content,
   state: GameState,
@@ -695,7 +737,7 @@ const playRound = (
     battle.escapes + (orders === null ? 1 : 0),
   );
   if (battle.round === battle.formation.rounds) {
-    return { state: { ...after, battle: null }, events: [...arena.events, ended('scene')] };
+    return { state: dismiss(after, battle), events: [...arena.events, ended('scene')] };
   }
   if (!arena.isOver) {
     return { state: after, events: arena.events };
@@ -765,7 +807,10 @@ export function answer(content: Content, state: GameState, option: number): Outc
 /** Tries to run away. If that fails, the foes get a round to themselves. */
 export function flee(content: Content, state: GameState, difficulty?: Difficulty): Outcome {
   const { battle } = state;
-  if (battle?.formation.canFlee !== true || battle.riddle !== null) {
+  if (battle !== null && dueIn(content, battle)?.due === 'flee') {
+    return { state: dismiss(state, battle), events: [ended('fled')] };
+  }
+  if (battle?.formation.canFlee !== true || battle.riddle !== null || battle.kept !== undefined) {
     return { state, events: [] };
   }
   const arena = enterArena(content, state, battle);

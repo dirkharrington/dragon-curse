@@ -1,6 +1,6 @@
 import type { GameContent } from '../../content/types';
 import type { Status } from '../../core/battle/effects';
-import { levelAt, powerOf, type Hero, type Power } from '../../core/party/hero';
+import { levelAt, powerOf, type Hero, type LevelGain, type Power, type Stats } from '../../core/party/hero';
 import { lookup } from '../../core/state/lookup';
 import type { GameState } from '../../core/state/state';
 
@@ -47,6 +47,28 @@ export const STAT_WORDS: Readonly<Record<keyof Power, string>> = {
   maxHp: 'Max HP',
   maxMp: 'Max MP',
 };
+
+/** What each stat of a hero adds to. The screens only ever name that. */
+const ADDS_TO: Readonly<Record<keyof Stats, keyof Power>> = {
+  hp: 'maxHp',
+  mp: 'maxMp',
+  strength: 'attack',
+  toughness: 'defence',
+  agility: 'agility',
+  wisdom: 'wisdom',
+};
+
+/** What a new level brings, line by line. */
+export function levelLines({ skills }: GameContent, name: string, gain: LevelGain): readonly string[] {
+  const gains = (Object.keys(ADDS_TO) as (keyof Stats)[])
+    .filter((stat) => gain.stats[stat] > 0)
+    .map((stat) => `${STAT_WORDS[ADDS_TO[stat]]} +${gain.stats[stat]}`);
+  return [
+    `${name} reaches level ${gain.level}!`,
+    `${gains.join(', ')}.`,
+    ...gain.skillIds.map((id) => `New skill: ${lookup(skills, id, 'skill').name}!`),
+  ];
+}
 
 /** The card of one hero. */
 export function cardOf(

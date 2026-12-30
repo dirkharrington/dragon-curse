@@ -36,6 +36,7 @@ describe('parseScripts', () => {
       { op: 'battle', foes: ['Rat'], background: 'cellar', rounds: 3 },
     ],
     ['{ credits: roll }', { op: 'credits' }],
+    ['{ learn: 8 }', { op: 'learn', xp: 8 }],
     ['{ spell: NO, notes: [d, a], hints: [N.] }', { op: 'spell', word: 'NO', notes: ['d', 'a'], hints: ['N.'] }],
   ])('reads %s', (step, line) => {
     expect(only(step)).toEqual([line]);

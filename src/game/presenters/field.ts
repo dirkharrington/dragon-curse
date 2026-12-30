@@ -1,6 +1,6 @@
 import type { Command, GameEvent } from '../../core/state/events';
 import { lookup } from '../../core/state/lookup';
-import { isFree, leaderOf, type GameState } from '../../core/state/state';
+import { everybody, isFree, leaderOf, type GameState } from '../../core/state/state';
 import { directionTo, stepFrom, type Direction, type Point } from '../../core/world/direction';
 import { isSlippery, musicOf, personInFront, visibleActors } from '../../core/world/explore';
 import type { WorldMap } from '../../core/world/map';
@@ -8,6 +8,7 @@ import type { Hero } from '../../core/party/hero';
 import type { GameContent } from '../../content/types';
 import type { DialogueModel, Message } from './dialogue';
 import { pieceName } from './gear';
+import { levelLines } from './party';
 import type { Session } from './session';
 import { cameraScroll, isBoxOnTop, TILE_SIZE } from './view';
 
@@ -77,8 +78,10 @@ export interface Figure extends Point {
 /** What the dialogue box shows for an event, or null when it shows nothing. */
 export function messageOf(
   event: GameEvent,
-  { items, heroes }: Pick<GameContent, 'items' | 'heroes'>,
+  content: GameContent,
+  party: readonly Hero[] = [],
 ): Message | null {
+  const { items, heroes } = content;
   switch (event.type) {
     case 'said':
       return { speaker: event.speaker, text: event.text };
@@ -98,6 +101,12 @@ export function messageOf(
       return { speaker: null, text: `Forged: ${pieceName({ items }, event.piece)}.` };
     case 'joined':
       return { speaker: null, text: `${lookup(heroes, event.heroId, 'hero').name} joins you!` };
+    case 'xpGained':
+      return { speaker: null, text: `You gain ${event.xp} XP.` };
+    case 'levelGained': {
+      const { name } = lookup(heroes, (party[event.index] as Hero).id, 'hero');
+      return { speaker: null, text: levelLines(content, name, event.gain).join(' ') };
+    }
     case 'repellentFaded':
       return { speaker: null, text: 'The smell of bitterroot has worn off.' };
     default:
@@ -279,7 +288,8 @@ export class FieldModel {
     if (this.map.travel === 'ship') {
       return [];
     }
-    const { party, position, steps } = this.state;
+    const { position, steps } = this.state;
+    const party = everybody(this.state);
     const progress = progressOf(this.#step);
     return this.#trail.slice(0, party.length - 1).map((to, index) => {
       const from = this.#trail[index + 1] ?? to;
@@ -550,7 +560,7 @@ export class FieldModel {
         const isSlide = this.#isIce(from);
         const ms = isSlide ? SLIDE_MS : STEP_MS;
         this.#bumped = null;
-        this.#trail = [from, ...this.#trail].slice(0, this.state.party.length);
+        this.#trail = [from, ...this.#trail].slice(0, everybody(this.state).length);
         this.#step = { from, to, ms, isSlide, elapsed: Math.min(this.#spare, ms - 1) };
         if (isSlide && !this.#wasSliding) {
           signals.push({ type: 'sound', soundId: 'slide' });
@@ -609,14 +619,16 @@ export class FieldModel {
       case 'itemGained':
       case 'bagFull':
       case 'goldGained':
+      case 'xpGained':
       case 'reforged':
       case 'repellentFaded':
         this.dialogue.show(messageOf(event, this.session.content) as Message);
         this.#isReading = true;
         break;
       case 'joined':
+      case 'levelGained':
         signals.push({ type: 'sound', soundId: 'level-up' });
-        this.dialogue.show(messageOf(event, this.session.content) as Message);
+        this.dialogue.show(messageOf(event, this.session.content, this.state.party) as Message);
         this.#isReading = true;
         break;
       case 'goldPaid':

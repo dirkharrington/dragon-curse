@@ -3,6 +3,7 @@ import type {
   Conditions,
   Foe,
   Enemy,
+  LessonRound,
   OpenRiddle,
   Order,
   OrderWord,
@@ -11,7 +12,7 @@ import type {
   Who,
 } from '../../core/battle/battle';
 import type { Difficulty } from '../../core/battle/difficulty';
-import { outfitIn, sleeps } from '../../core/battle/fight';
+import { dueIn, outfitIn, sleeps } from '../../core/battle/fight';
 import { ATTACK, type Skill, type Status, type Target } from '../../core/battle/effects';
 import { getsUp, traitsOf } from '../../core/forge/tempers';
 import { countOf, type Potion } from '../../core/items/bag';
@@ -185,6 +186,8 @@ export class BattleModel {
   #isIntroduced = false;
   /** Whether nobody has an order for this round yet. Then the player is told how everybody is. */
   #isRoundNew = true;
+  /** The latest round of a lesson that the teacher has talked about. */
+  #taught = 0;
 
   constructor(
     private readonly session: Session,
@@ -309,10 +312,12 @@ export class BattleModel {
     if (menu.kind !== 'root' || id === ALL_ATTACK) {
       return `${line}. ${reason ?? detail}`;
     }
+    // In a lesson nobody knows yet what there is to do, so it is said, unless the line does.
+    const task = this.#due === undefined || this.#isIntroduced || reason !== undefined ? [] : [detail.replace(/\.$/, '')];
     // Whose turn it is comes last, right before what they can do.
     const others = this.#isRoundNew ? this.#cards.filter((_card, index) => index !== this.#hero) : [];
     const cards = this.#isIntroduced ? [] : [...others, this.#cards[this.#hero] as HeroCard];
-    return [...cards.map((card) => cardWords(card)), line, ...(reason === undefined ? [] : [reason])].join('. ');
+    return [...cards.map((card) => cardWords(card)), ...task, line, ...(reason === undefined ? [] : [reason])].join('. ');
   }
 
   /** What the new words belong to, for whoever reads them: a riddle, or the hero who is waiting for an order. */
@@ -384,6 +389,11 @@ export class BattleModel {
     return battle;
   }
 
+  /** What the next round is about, if the battle is a lesson. */
+  get #due(): LessonRound | undefined {
+    return dueIn(this.session.content, this.#battle);
+  }
+
   /** What somebody is, if that is an enemy. */
   readonly #enemyOf = ({ side, index }: Who): Enemy | undefined =>
     side === 'foes'
@@ -427,8 +437,14 @@ export class BattleModel {
       }
       const event = this.#queue.shift();
       if (event === undefined) {
-        const { riddle } = this.#battle;
-        if (riddle === null) {
+        const { riddle, round } = this.#battle;
+        const due = this.#due;
+        if (due !== undefined && this.#taught < round) {
+          this.#taught = round;
+          this.#lines = [due.says];
+          this.#news = this.#lines;
+          this.#left = 'press';
+        } else if (riddle === null) {
           this.#askForOrders();
         } else {
           this.#askRiddle(riddle);
@@ -627,8 +643,12 @@ export class BattleModel {
     this.#menus = [{ kind: 'root', model: new MenuModel(this.#rootItems()) }];
   }
 
-  /** Why an order cannot be given while somebody has the word for it. */
-  #missing(word: OrderWord): string | undefined {
+  /** Why an order cannot be given, because it is not its time in a lesson or somebody has the word for it. */
+  #missing(word: OrderWord | 'flee'): string | undefined {
+    const due = this.#due;
+    if (due !== undefined && due.due !== word) {
+      return `Not now. ${due.how}`;
+    }
     const { gone, left } = this.#battle.words;
     return gone === word
       ? `The word for that is gone, for ${left === 1 ? 'one more round' : `${left} more rounds`}.`
@@ -637,7 +657,8 @@ export class BattleModel {
 
   #rootItems(): readonly BattleItem[] {
     const { name } = this.#cards[this.#hero] as HeroCard;
-    const detail = `What will ${name} do?`;
+    const due = this.#due;
+    const detail = due?.how ?? `What will ${name} do?`;
     const { canFlee } = this.#battle.formation;
     const awake = this.session.state.party.filter((_hero, index) => this.#isAwake(index));
     const canAllAttack = this.#before < 0 && awake.length > 1;
@@ -688,7 +709,12 @@ export class BattleModel {
         id: 'flee',
         label: 'Flee',
         detail,
-        reason: canFlee ? undefined : 'There is no way out of this fight.',
+        reason:
+          due !== undefined
+            ? this.#missing('flee')
+            : canFlee
+              ? undefined
+              : 'There is no way out of this fight.',
       },
     ];
   }

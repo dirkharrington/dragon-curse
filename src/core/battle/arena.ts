@@ -32,6 +32,8 @@ export const COVER = 0.2;
 export interface Fighter {
   readonly who: Who;
   readonly power: Power;
+  /** The least health that harm can leave. More than 0 when this one may not fall. */
+  readonly leastHp: 0 | 1;
   readonly elements: Resistance;
   readonly immune: readonly Status[];
   /** The gear of a hero, without any temper that somebody has borrowed, and what it does. */
@@ -89,8 +91,6 @@ export class Arena {
     readonly party: readonly Fighter[],
     readonly foes: readonly Fighter[],
     private readonly items: HeroContent['items'],
-    /** The least health a blow can leave. More than 0 when nobody may fall. */
-    private readonly leastHp = 0,
     private readonly difficulty: Difficulty = 'normal',
   ) {}
 
@@ -477,9 +477,9 @@ export class Arena {
     amount: number,
     how: Pick<Extract<BattleEvent, { type: 'hurt' }>, 'isCritical' | 'match' | 'by'>,
   ): void {
-    const isSaved =
-      target.traits.endures && !target.wasSaved && this.leastHp === 0 && amount >= target.hp;
-    target.hp = Math.max(isSaved ? 1 : this.leastHp, target.hp - amount);
+    const { leastHp } = target;
+    const isSaved = target.traits.endures && !target.wasSaved && leastHp === 0 && amount >= target.hp;
+    target.hp = Math.max(isSaved ? 1 : leastHp, target.hp - amount);
     this.events.push({ type: 'hurt', who: target.who, amount, hp: target.hp, ...how });
     if (isSaved) {
       target.wasSaved = true;

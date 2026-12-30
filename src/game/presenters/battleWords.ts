@@ -1,12 +1,11 @@
 import type { GameContent } from '../../content/types';
 import type { Deed, Enemy, OrderWord, Phase, Riddle, Riddler, Thief, Who } from '../../core/battle/battle';
 import type { Element, Skill, Status } from '../../core/battle/effects';
-import type { Power, Stats } from '../../core/party/hero';
 import type { GameEvent } from '../../core/state/events';
 import { lookup } from '../../core/state/lookup';
 import { messageOf } from './field';
 import { temperName } from './gear';
-import { STAT_WORDS } from './party';
+import { levelLines } from './party';
 import { listed } from './text';
 
 /** Something to see on one of the fighters. */
@@ -99,16 +98,6 @@ const COST: Partial<Readonly<Record<Status | 'thorn', string>>> = {
   thorn: 'The thorns cost',
 };
 
-/** What each stat of a hero adds to. The screens only ever name that. */
-const ADDS_TO: Readonly<Record<keyof Stats, keyof Power>> = {
-  hp: 'maxHp',
-  mp: 'maxMp',
-  strength: 'attack',
-  toughness: 'defence',
-  agility: 'agility',
-  wisdom: 'wisdom',
-};
-
 /** What is told of a skill, with the name of whoever uses it. */
 const saidOf = ({ says }: Skill, name: string): string =>
   says.replaceAll('{name}', (_name, place: number) => (place === 0 ? name : amid(name)));
@@ -131,6 +120,10 @@ const QUIET: Beat = { lines: [], isNew: false, soundId: null, look: null, time: 
 export const amid = (name: string): string => name.replace(/^The /, 'the ');
 
 const appearing = (content: GameContent, foes: readonly string[], names: readonly string[]): string => {
+  const { lesson } = lookup(content.enemies, foes[0] as string, 'enemy');
+  if (lesson !== undefined) {
+    return lesson.begins;
+  }
   if (foes.some((id) => lookup(content.enemies, id, 'enemy').isBoss)) {
     return `${listed(names)} blocks the way!`;
   }
@@ -514,23 +507,14 @@ export function beatOf(
         time: 'press',
       };
     }
-    case 'levelGained': {
-      const { gain } = event;
-      const gains = (Object.keys(ADDS_TO) as (keyof Stats)[])
-        .filter((stat) => gain.stats[stat] > 0)
-        .map((stat) => `${STAT_WORDS[ADDS_TO[stat]]} +${gain.stats[stat]}`);
+    case 'levelGained':
       return {
         ...QUIET,
-        lines: [
-          `${nameOf({ side: 'party', index: event.index })} reaches level ${gain.level}!`,
-          `${gains.join(', ')}.`,
-          ...gain.skillIds.map((id) => `New skill: ${lookup(content.skills, id, 'skill').name}!`),
-        ],
+        lines: levelLines(content, nameOf({ side: 'party', index: event.index }), event.gain),
         isNew: true,
         soundId: 'level-up',
         time: 'press',
       };
-    }
     case 'battleLost':
       return {
         ...QUIET,

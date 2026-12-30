@@ -74,6 +74,8 @@ export type GameEvent =
   | { readonly type: 'bagFull'; readonly itemId: string }
   | { readonly type: 'goldGained'; readonly amount: number }
   | { readonly type: 'goldPaid'; readonly amount: number }
+  /** Everyone has learned something without a battle. */
+  | { readonly type: 'xpGained'; readonly xp: number }
   /** Everyone has all their health and magic back. */
   | { readonly type: 'rested' }
   | { readonly type: 'shopOpened'; readonly shopId: string }

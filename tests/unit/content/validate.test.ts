@@ -56,6 +56,14 @@ const riddles = (right: number, says = 'Yes.') => ({
 const said = { nears: 'Now%', goes: 'Gone.' };
 const thief = { every: 3, lasts: 1, words: { attack: said, skills: said, items: said, guard: said }, returns: 'Back.' };
 
+/** A lesson with these orders and this in the bag. */
+const lesson = (due: readonly ('attack' | 'items' | 'flee')[], bag: Record<string, number> = {}, how = 'So.') => ({
+  begins: 'Hello.',
+  level: 1,
+  bag,
+  rounds: due.map((order) => ({ due: order, says: 'Now.', how, skillId: 'attack' })),
+});
+
 const quest = (flag: string, text: string): GameContent['quests'][number] => ({
   id: 'tea',
   name: 'Tea',
@@ -292,6 +300,14 @@ exits:
     expect(findProblems(makeContent({ ...SOUND, ...wild({ enemies }) }), art)).toEqual([]);
   });
 
+  it('is content with a lesson', () => {
+    const enemies = {
+      ...pick(base.enemies, 'Boss'),
+      Rat: { ...rat, lesson: lesson(['attack', 'items', 'flee'], { 'minor-potion': 1 }) },
+    };
+    expect(problems(wild({ enemies }))).toEqual([]);
+  });
+
   it('is content with words to spell, credits, and somebody who only helps', () => {
     const scene = `{ ask: 'Well?', options: [{ label: Yes, when: found, then: [Good.] }, { label: No, then: [Bad.] }] }
   - { spell: NO, notes: [door, door], hints: [N.] }
@@ -372,6 +388,16 @@ exits:
       wild({ enemies: { ...base.enemies, Rat: { ...rat, riddles: riddles(1, 'Go%') } } }),
       'enemy Rat: uses letters',
     ],
+    ...([
+      ['nobody can read', lesson(['attack'], {}, 'Go%'), 'uses letters the font does not have: %'],
+      ['with nothing to use', lesson(['items']), 'teaches how to use a thing, and has none in the bag'],
+      ['with something unknown', lesson(['items'], { pie: 1 }), 'names the item "pie", which does not exist'],
+      ['that goes on afterwards', lesson(['flee', 'attack']), 'teaches how to flee before the lesson is over'],
+    ] as const).map(([what, taught, problem]): [string, Partial<GameContent>, string] => [
+      `a lesson ${what}`,
+      wild({ enemies: { ...pick(base.enemies, 'Boss'), Rat: { ...rat, lesson: taught } } }),
+      `enemy Rat: ${problem}`,
+    ]),
     ['a shop nobody runs', wild({ shops: {} }), 'names the shop "stall", which does not exist'],
     ['an enemy nobody knows', wild({ enemies: {} }), 'names the enemy "Boss", which does not exist'],
     ['a zone nobody knows', wild({ zones: {} }), 'names the zone "wilds", which does not exist'],
