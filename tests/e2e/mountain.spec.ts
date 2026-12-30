@@ -94,7 +94,7 @@ test('a letter of one line finds its way, and brings an answer on two feet', asy
   const player = await Player.resume(page, {
     chapter: 6,
     position: { mapId: 'sefas-house', x: 6, y: 7, facing: 'up' },
-    flags: { ...ON_THE_MOUNTAIN, ...flags('warm-valley', 'saw-valley', 'met-maud') },
+    flags: { ...ON_THE_MOUNTAIN, ...flags('cellar-open', 'warm-valley', 'saw-valley', 'met-maud') },
     party: party(40),
     untilBattle: 999,
   });

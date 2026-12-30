@@ -102,7 +102,7 @@ test('Dawnbrand is mended, worn, and still there after closing the page', async 
   await player.press('Enter');
   player.do({ type: 'equip', hero: 0, slot: 'weapon', piece: 0 });
   await expect(player.spoken).toContainText('Weapon: Dawnbrand');
-  await player.press('Escape', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'Enter');
+  await player.press('Escape', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'Enter');
   await expect(player.spoken).toContainText('Saved.');
   expect(await player.saved('save-1')).toEqual(player.state);
 

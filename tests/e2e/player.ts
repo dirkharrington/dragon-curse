@@ -146,9 +146,15 @@ export class Player {
 
   /** Goes on with a saved game in the given state. */
   static async resume(page: Page, changes: Partial<GameState>, own: OwnKeys = {}): Promise<Player> {
-    const state = { ...newGame(content, 7), ...changes };
+    const text = writeSave({ state: { ...newGame(content, 7), ...changes }, seconds: 3600, savedAt: 0 });
     await Player.store(page, 'settings', '{"textSpeed":"instant"}');
-    await Player.store(page, 'autosave', writeSave({ state, seconds: 3600, savedAt: 0 }));
+    await Player.store(page, 'autosave', text);
+    // The party looks around as soon as the save opens, on the page and here.
+    const reading = readSave(content, text);
+    if (!reading.isOk) {
+      throw new Error(`The save is ${reading.why}`);
+    }
+    const { state } = reading.save;
     await Player.open(page);
     await page.keyboard.press(own['Enter'] ?? 'Enter', { delay: 50 });
     const player = new Player(page, state);

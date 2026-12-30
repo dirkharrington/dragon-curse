@@ -27,7 +27,7 @@ test('buy, fight, drink, save, and go on after closing the page', async ({ page 
   await player.press('Escape');
   await expect(player.spoken).toContainText('Menu');
 
-  await player.press('ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter');
+  await player.press('ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter');
   await expect(player.spoken).toContainText('Slot 1: Empty');
   await player.press('Enter');
   await expect(player.spoken).toContainText('Saved.');

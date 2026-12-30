@@ -108,8 +108,8 @@ test('a mouse alone brings the usual keys back', async ({ page }) => {
   await expect(spoken).toContainText('Back');
   await line(4);
   await expect(spoken).toContainText('Up: I');
-  await more();
-  await line(5);
+  // Eight lines are all in sight, a little closer to each other.
+  await click(60, top + 6 * 13 + 4);
   await expect(spoken).toContainText('Bring back the usual keys?');
   // The second answer of the question in the middle of the screen.
   await click(120, 119);
