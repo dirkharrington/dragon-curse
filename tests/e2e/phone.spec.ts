@@ -286,6 +286,15 @@ test('the buttons can be larger, on the other side and somewhere else, and stay 
 
   await tap(page, 'Down', 'Down', 'Down', 'OK');
   await expect(spoken).toContainText('Drag the arrows');
+  // "Done" is on the picture, a little below its middle.
+  const picture = await boxOf(page.locator('#game canvas'));
+  await page.touchscreen.tap(
+    picture.x + (picture.width * 145) / VIEW.width,
+    picture.y + (picture.height * 127) / VIEW.height,
+  );
+  await expect(spoken).toContainText('Move them.');
+  await tap(page, 'OK');
+  await expect(spoken).toContainText('Drag the arrows');
   const { width, height } = page.viewportSize() as { width: number; height: number };
   await drag(page, '.arrows', 10, 10);
   await expect(spoken).toContainText('There they are.');
@@ -297,16 +306,6 @@ test('the buttons can be larger, on the other side and somewhere else, and stay 
   await checkButtons(page);
   // What is dragged does not press anything, but a tap still does.
   await tap(page, 'OK');
-  await expect(spoken).toContainText('Move them.');
-  await tap(page, 'OK');
-  await expect(spoken).toContainText('Drag the arrows');
-  // "Done" is on the picture, a little below its middle.
-  const picture = await boxOf(page.locator('#game canvas'));
-  const at = (x: number, y: number): [number, number] => [
-    picture.x + (picture.width * x) / VIEW.width,
-    picture.y + (picture.height * y) / VIEW.height,
-  ];
-  await page.touchscreen.tap(...at(145, 127));
   await expect(spoken).toContainText('Move them.');
 
   // Held sideways, everything is where it always was, apart from the sides and the size.
@@ -344,6 +343,25 @@ test('one tap brings the usual buttons back', async ({ page }) => {
   await tap(page, ...TO_THE_BUTTONS, 'Up', 'Up', 'OK');
   await expect(spoken).toContainText('These are the usual buttons.');
   expect(await Promise.all(NAMES.map((name) => boxOf(page.getByRole('button', { name }))))).toEqual(before);
+});
+
+test('what lies under a button does not feel the thumb', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await Player.store(page, 'settings', '{"textSpeed":"instant"}');
+  await Player.store(page, 'touch', '{"upright":{"arrows":[0.5,0.2]}}');
+  await Player.open(page);
+  const spoken = page.locator('#spoken');
+  await tap(page, 'Up', 'OK');
+  await expect(spoken).toContainText('Settings. Text speed');
+  // The button is over another line of the list, far below the one that the cursor goes to.
+  const picture = await boxOf(page.locator('#game canvas'));
+  const down = await boxOf(page.getByRole('button', { name: 'Down' }));
+  const at = ((down.y + down.height / 2 - picture.y) / picture.height) * VIEW.height;
+  expect(at).toBeGreaterThan(90);
+  expect(at).toBeLessThan(130);
+  await tap(page, 'Down');
+  await page.waitForTimeout(200);
+  await expect(spoken).toContainText('Battle speed');
 });
 
 test('over the picture, the buttons leave it the whole screen', async ({ page }) => {

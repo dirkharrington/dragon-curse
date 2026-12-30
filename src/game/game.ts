@@ -60,8 +60,9 @@ export function startGame(host: Host): FrugalGame {
     pixelArt: true,
     backgroundColor: PALETTE.ink,
     banner: false,
-    // The game has its own controls and its own synthesiser.
-    input: { keyboard: false, gamepad: false },
+    // The game has its own controls and its own synthesiser. What lies in front of the picture, such
+    // as the touch buttons, keeps its taps to itself: the picture only feels what is meant for it.
+    input: { keyboard: false, gamepad: false, windowEvents: false },
     audio: { noAudio: true },
     scale: {
       parent,
