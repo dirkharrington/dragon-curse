@@ -91,7 +91,7 @@ Approved pictures are in `tests/e2e/pictures`. After a change you wanted, look a
 npx playwright test --update-snapshots
 ```
 
-The tests ask for less motion, so water, arrows and the logo stand still. The words on the touch buttons are left out, because they use the font of the device (`tests/e2e/pictures.css`).
+The tests ask for less motion, so water, arrows and the logo stand still. The words on the touch buttons are left out, because they use the font of the device (`tests/e2e/pictures.css`). For the same reason there are no pictures of the boxes that belong to the page, such as the one for reports: `report.spec.ts` and `phone.spec.ts` check what is in sight there.
 
 ## Pictures that are left out
 

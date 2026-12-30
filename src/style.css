@@ -331,6 +331,12 @@ body:not(.is-ready) #pad {
   resize: none;
 }
 
+/* Every browser has a frame of its own for this. The same one everywhere fits everywhere. */
+.box textarea:focus-visible {
+  outline: 2px solid var(--light);
+  outline-offset: 1px;
+}
+
 /* What is asked for can be longer than the box. The buttons stay in sight. */
 #report {
   width: min(640px, calc(100vw - 32px));

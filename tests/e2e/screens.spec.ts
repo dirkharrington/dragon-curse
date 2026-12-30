@@ -153,20 +153,6 @@ test.describe('the screens look as approved', () => {
     await picture(page, 'keys-waiting');
   });
 
-  test('a report', async ({ page }) => {
-    const player = await Player.resume(page, SEASONED);
-    await player.press('Escape', 'ArrowUp', 'ArrowUp', 'Enter', 'ArrowUp', 'ArrowUp', 'Enter');
-    const facts = page.getByRole('dialog').getByRole('listitem');
-    // These two are not the same everywhere.
-    for (const [line, text] of [[facts.first(), 'Version: 1.4.0'], [facts.last(), 'Browser: Chrome 140 on Linux']] as const) {
-      await line.evaluate((element, words) => {
-        element.textContent = words;
-      }, text);
-    }
-    await page.getByRole('dialog').getByRole('checkbox').check();
-    await picture(page, 'report');
-  });
-
   test('field and dialogue', async ({ page }) => {
     const player = await Player.begin(page);
     await player.walkTo('smithy', ({ x, y }) => x === 5 && y === 5);

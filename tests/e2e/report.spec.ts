@@ -28,7 +28,19 @@ test("a problem is told in the game, and GitHub's form has everything in it", as
   await expect(happened).toHaveValue('The goose swam away.');
   await box.getByRole('checkbox').check();
   await expect(box.getByText('paste it into the last field')).toBeVisible();
-  await expect(box.getByRole('button', { name: 'Copy the saved game' })).toBeVisible();
+  // The box uses the font of the device, so a picture of it would look different on every machine.
+  for (const name of ['Copy the saved game', 'Close']) {
+    await expect(box.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
+  }
+  await expect(box.getByRole('link')).toBeInViewport({ ratio: 1 });
+  // Nothing cuts off the frame around the field that somebody writes in.
+  await happened.focus();
+  const roomAround = await happened.evaluate((field) => {
+    const { outlineWidth, outlineOffset } = getComputedStyle(field);
+    const [inner, outer] = [field, field.closest('.form') as Element].map((part) => part.getBoundingClientRect());
+    return (inner as DOMRect).left - (outer as DOMRect).left - parseFloat(outlineWidth) - parseFloat(outlineOffset);
+  });
+  expect(roomAround).toBeGreaterThanOrEqual(0);
 
   const [form] = await Promise.all([context.waitForEvent('page'), box.getByRole('link').click()]);
   const { origin, pathname, searchParams } = new URL(form.url());
