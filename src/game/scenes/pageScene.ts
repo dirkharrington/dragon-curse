@@ -138,6 +138,9 @@ export class PageScene extends Phaser.Scene {
         case 'listening':
           this.#listen(signal.to);
           break;
+        case 'moving':
+          this.services.moveTouch(signal.isAllowed ? (moved) => { this.#receive(moved); } : null);
+          break;
       }
     }
   }
@@ -150,9 +153,14 @@ export class PageScene extends Phaser.Scene {
       return;
     }
     controls.listen(device, (part) => {
-      this.#handle(this.#page.receive(part));
-      this.#draw();
+      this.#receive(part);
     });
+  }
+
+  /** Hands something from outside to the page that has asked for it. */
+  #receive(text: string): void {
+    this.#handle(this.#page.receive(text));
+    this.#draw();
   }
 
   /** Closes every other screen and opens one of them anew. */
@@ -176,8 +184,7 @@ export class PageScene extends Phaser.Scene {
   async #import(): Promise<void> {
     const text = await this.#waitFor(this.services.transfer.ask());
     if (text !== null) {
-      this.#handle(this.#page.receive(text));
-      this.#draw();
+      this.#receive(text);
     }
   }
 }

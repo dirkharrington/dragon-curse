@@ -7,7 +7,8 @@ import { TRANSFER_WORDS } from './game/presenters/transfer';
 import { Speakers } from './platform/audio/speakers';
 import { ActionState } from './platform/input/actions';
 import { Controls, type KeyboardLayout } from './platform/input/controls';
-import { connectKeyboard, connectTouchPad } from './platform/input/devices';
+import { connectKeyboard } from './platform/input/devices';
+import { TouchPad } from './platform/input/touchPad';
 import { playOffline } from './platform/offline';
 import { ReportBox } from './platform/reportBox';
 import { browserName, sendReport } from './platform/reports';
@@ -30,7 +31,11 @@ const controls = new Controls();
 // Only some browsers can tell which letters are on the keyboard.
 void controls.askFor((navigator as { readonly keyboard?: KeyboardLayout }).keyboard);
 connectKeyboard(window, actions, controls);
-connectTouchPad(element('pad'), actions);
+const touch = new TouchPad(
+  { stage: element('stage'), pad: element('pad'), words: element('spoken') },
+  actions,
+  window.matchMedia('(pointer: coarse)'),
+);
 for (const name of ['keydown', 'pointerup'] as const) {
   window.addEventListener(name, () => {
     speakers.turnOn();
@@ -57,6 +62,7 @@ startGame({
   assets: 'assets/',
   actions,
   controls,
+  touch,
   speakers,
   store: new Store(() => window.localStorage, 'dragon-curse/'),
   transfer: new TransferBox(element('stage'), TRANSFER_WORDS, clipboard),

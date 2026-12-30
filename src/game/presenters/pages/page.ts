@@ -8,7 +8,7 @@ import { MenuModel, wrapAround, type MenuItem } from '../menu';
 import { cardWords, type HeroCard } from '../party';
 
 /** The pages that can be opened from another one. */
-export type PageId = 'items' | 'equipment' | 'skills' | 'journal' | 'map' | 'save' | 'load' | 'settings' | 'keys';
+export type PageId = 'items' | 'equipment' | 'skills' | 'journal' | 'map' | 'save' | 'load' | 'settings' | 'keys' | 'touch';
 
 /** Something the screen or the speakers have to do. */
 export type PageSignal =
@@ -27,7 +27,9 @@ export type PageSignal =
   /** Asks the player about a problem with the game. */
   | { readonly type: 'reporting' }
   /** Waits for the next key or button of a device, or stops waiting. It goes to `receive`. */
-  | { readonly type: 'listening'; readonly to: Device | null };
+  | { readonly type: 'listening'; readonly to: Device | null }
+  /** Lets the buttons on the screen be moved, or stops that. What becomes of each move goes to `receive`. */
+  | { readonly type: 'moving'; readonly isAllowed: boolean };
 
 /** A fact at the side of a page, such as a stat and what it would become. */
 export interface Fact {
@@ -107,6 +109,8 @@ export interface PageRow extends MenuItem {
 export interface QuestionView {
   readonly text: string;
   readonly answers: MenuModel;
+  /** What listeners hear before a single answer, which is not what the question asks for. */
+  readonly lead?: string;
 }
 
 /** A number being picked. */
@@ -211,7 +215,7 @@ export abstract class Page {
     return [sound('cancel'), { type: 'closed' }];
   }
 
-  /** What the player gave after `importing` or `listening`. Most pages never ask for anything. */
+  /** What the player gave after `importing`, `listening` or `moving`. Most pages never ask for anything. */
   receive(_text: string): readonly PageSignal[] {
     return [];
   }
@@ -346,10 +350,12 @@ export abstract class Page {
 
   /**
    * Asks for something that has to come from outside the page. The only answer
-   * is for those who change their mind.
+   * is the way out.
+   *
+   * @param lead What listeners hear before the answer.
    */
-  protected askOutside(text: string, leave: string, then: () => readonly PageSignal[]): void {
-    this.#question = { text, answers: new MenuModel([{ id: 'no', label: leave }]), then };
+  protected askOutside(text: string, leave: string, then: () => readonly PageSignal[], lead = 'Or'): void {
+    this.#question = { text, answers: new MenuModel([{ id: 'no', label: leave }]), lead, then };
   }
 
   /** Asks for a number of things that cost something each. */
@@ -552,9 +558,8 @@ const sideOf = ({ side, corner, list, question, stepper }: PageView): string | n
 const focusOf = (view: PageView): string => {
   const { list, empty, side, detail, question, stepper } = view;
   if (question !== null) {
-    const { items, selected } = question.answers;
-    // A single answer is not what the question asks for, but the way out.
-    return items.length === 1 ? `Or: ${selected.label}` : selected.label;
+    const { lead, answers } = question;
+    return lead === undefined ? answers.selected.label : `${lead}: ${answers.selected.label}`;
   }
   if (stepper !== null) {
     return sentences(`${stepper.label}: ${stepper.count}`, stepper.total);

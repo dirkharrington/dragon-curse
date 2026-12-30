@@ -245,6 +245,48 @@ describe('own keys', () => {
   });
 });
 
+describe('the buttons on the screen', () => {
+  const PLACES = { upright: { arrows: [0, 0.5] }, sideways: {} } as const;
+
+  it('are asked for by the page, moved, and kept', async () => {
+    play = await Play.open({ places: '' });
+    const { show, move } = play.touch;
+    expect(show).toHaveBeenLastCalledWith(
+      { size: 'normal', arrows: 'left', seeThrough: 'off', sideways: 'beside' },
+      { upright: {}, sideways: {} },
+    );
+    await play.press('up', 'confirm', 'up', 'up', 'up', 'confirm');
+    await play.hears('Touch buttons. Size: Normal');
+    await play.press('right');
+    await play.hears('Size: Large');
+    expect(show.mock.lastCall?.[0].size).toBe('large');
+
+    await play.press('down', 'down', 'down', 'down', 'confirm');
+    await play.hears('Drag the arrows or the round buttons to where you want them. When you are finished: Done');
+    const onDrop = move.mock.lastCall?.[0];
+    onDrop?.(null);
+    await play.hears('they went back');
+    expect(play.kept.get('touch')).toBe('');
+    onDrop?.(PLACES);
+    await play.hears('There they are.');
+    expect(play.kept.get('touch')).toBe(JSON.stringify(PLACES));
+    expect(show.mock.lastCall?.[1]).toEqual(PLACES);
+    await play.press('confirm');
+    expect(move).toHaveBeenLastCalledWith(null);
+
+    await play.press('down', 'confirm');
+    await play.hears('These are the usual buttons.');
+    expect(show.mock.lastCall?.[0].size).toBe('normal');
+    expect(show.mock.lastCall?.[1]).toEqual({ upright: {}, sideways: {} });
+  });
+
+  it('are where they were at the last visit', async () => {
+    play = await Play.open({ places: JSON.stringify(PLACES), settings: { touchArrows: 'right' } });
+    expect(play.touch.show.mock.lastCall?.[0].arrows).toBe('right');
+    expect(play.touch.show.mock.lastCall?.[1]).toEqual(PLACES);
+  });
+});
+
 describe('loading', () => {
   it('goes on from a slot', async () => {
     play = await Play.open({ state: { gold: 5 } });

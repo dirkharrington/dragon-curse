@@ -1,5 +1,15 @@
-
 import { DIFFICULTIES, type Difficulty } from '../../core/battle/difficulty';
+import {
+  SEE_THROUGH,
+  SIDEWAYS,
+  TOUCH_SIDES,
+  TOUCH_SIZES,
+  type SeeThrough,
+  type Sideways,
+  type TouchLook,
+  type TouchSide,
+  type TouchSize,
+} from '../../platform/input/touchLayout';
 
 /** How quickly text appears. */
 export const TEXT_SPEEDS = ['slow', 'normal', 'fast', 'instant'] as const;
@@ -41,7 +51,19 @@ export interface Settings {
   readonly effects: Effects;
   readonly music: number;
   readonly sound: number;
+  readonly touchSize: TouchSize;
+  readonly touchArrows: TouchSide;
+  readonly touchSeeThrough: SeeThrough;
+  readonly touchSideways: Sideways;
 }
+
+/** What the buttons on a touch screen look like before anyone has changed them. */
+export const USUAL_TOUCH = {
+  touchSize: 'normal',
+  touchArrows: 'left',
+  touchSeeThrough: 'off',
+  touchSideways: 'beside',
+} as const satisfies Partial<Settings>;
 
 /** The settings before anyone has changed them. */
 export const DEFAULT_SETTINGS: Settings = {
@@ -53,6 +75,7 @@ export const DEFAULT_SETTINGS: Settings = {
   effects: 'full',
   music: 6,
   sound: 7,
+  ...USUAL_TOUCH,
 };
 
 /** The settings with a few words to choose from, in order. */
@@ -63,6 +86,10 @@ const CHOICES = {
   encounters: ENCOUNTERS,
   difficulty: DIFFICULTIES,
   effects: EFFECTS,
+  touchSize: TOUCH_SIZES,
+  touchArrows: TOUCH_SIDES,
+  touchSeeThrough: SEE_THROUGH,
+  touchSideways: SIDEWAYS,
 } as const;
 
 const MAX_VOLUME = 10;
@@ -132,8 +159,20 @@ export function parseSettings(text: string | null): Settings {
     effects: choice(EFFECTS, found.effects, DEFAULT_SETTINGS.effects),
     music: volume(found.music, DEFAULT_SETTINGS.music),
     sound: volume(found.sound, DEFAULT_SETTINGS.sound),
+    touchSize: choice(TOUCH_SIZES, found.touchSize, DEFAULT_SETTINGS.touchSize),
+    touchArrows: choice(TOUCH_SIDES, found.touchArrows, DEFAULT_SETTINGS.touchArrows),
+    touchSeeThrough: choice(SEE_THROUGH, found.touchSeeThrough, DEFAULT_SETTINGS.touchSeeThrough),
+    touchSideways: choice(SIDEWAYS, found.touchSideways, DEFAULT_SETTINGS.touchSideways),
   };
 }
+
+/** What the settings say about the buttons on a touch screen. */
+export const touchLook = ({ touchSize, touchArrows, touchSeeThrough, touchSideways }: Settings): TouchLook => ({
+  size: touchSize,
+  arrows: touchArrows,
+  seeThrough: touchSeeThrough,
+  sideways: touchSideways,
+});
 
 /** The name of a setting. */
 export type SettingName = keyof Settings;

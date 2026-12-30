@@ -6,6 +6,8 @@ import type { Speakers } from '../platform/audio/speakers';
 import type { ActionState } from '../platform/input/actions';
 import type { Controls } from '../platform/input/controls';
 import type { Chosen } from '../platform/input/keys';
+import { readPlaces, type TouchPlaces } from '../platform/input/touchLayout';
+import type { TouchButtons } from '../platform/input/touchPad';
 import type { Store } from '../platform/store';
 import { DialogueModel } from './presenters/dialogue';
 import { FieldModel } from './presenters/field';
@@ -24,11 +26,12 @@ import { ShopPage } from './presenters/pages/shop';
 import { SkillsPage } from './presenters/pages/skills';
 import { LoadPage, SavePage } from './presenters/pages/slots';
 import { SpellPage } from './presenters/pages/spell';
+import { TouchPage, type Moved } from './presenters/pages/touch';
 import { TravelPage } from './presenters/pages/travel';
 import { reportFacts, SAVE_LABELS, type Reporter } from './presenters/report';
 import { AUTOSAVE, SaveSlots, toTransfer } from './presenters/saves';
 import { Session } from './presenters/session';
-import { parseSettings, type Settings } from './presenters/settings';
+import { parseSettings, touchLook, type Settings } from './presenters/settings';
 import type { FontWidths } from './presenters/text';
 import type { TileSheet } from './presenters/tiles';
 import { planChart, type Dot, type DotSheet } from './presenters/chart';
@@ -39,6 +42,7 @@ import { DIALOGUE_LINE_WIDTH } from './ui/theme';
 
 const SETTINGS_NAME = 'settings';
 const CONTROLS_NAME = 'controls';
+const TOUCH_NAME = 'touch';
 const VOLUME_STEPS = 10;
 
 /** What the art builder tells the game about its pictures. */
@@ -55,6 +59,8 @@ export interface Outside {
   readonly actions: ActionState;
   /** What every key and button does. */
   readonly controls: Controls;
+  /** The buttons on a touch screen. */
+  readonly touch: TouchButtons;
   readonly speakers: Speakers;
   readonly store: Store;
   readonly transfer: Transfer;
@@ -94,6 +100,7 @@ export class Services {
   readonly slots: SaveSlots;
 
   #settings: Settings;
+  #places: TouchPlaces;
 
   constructor(
     readonly content: GameContent,
@@ -102,6 +109,7 @@ export class Services {
   ) {
     this.slots = new SaveSlots(content, outside.store);
     this.#settings = parseSettings(outside.store.read(SETTINGS_NAME));
+    this.#places = readPlaces(outside.store.read(TOUCH_NAME));
     this.#applySettings();
     this.controls.restore(outside.store.read(CONTROLS_NAME));
     outside.describe(describeGame(this.controls));
@@ -138,6 +146,32 @@ export class Services {
     this.#settings = settings;
     this.#applySettings();
     this.outside.store.write(SETTINGS_NAME, JSON.stringify(settings));
+  }
+
+  /** Where the buttons on a touch screen have been moved to. */
+  get places(): TouchPlaces {
+    return this.#places;
+  }
+
+  /** Puts the buttons on a touch screen somewhere else, and keeps that for the next visit. */
+  changePlaces(places: TouchPlaces): void {
+    this.#places = places;
+    this.#showTouch();
+    this.outside.store.write(TOUCH_NAME, JSON.stringify(places));
+  }
+
+  /** Lets the buttons on a touch screen be moved, or stops that when it is called with null. */
+  moveTouch(onMoved: ((moved: Moved) => void) | null): void {
+    this.outside.touch.move(
+      onMoved === null
+        ? null
+        : (places) => {
+            if (places !== null) {
+              this.changePlaces(places);
+            }
+            onMoved(places === null ? 'refused' : 'placed');
+          },
+    );
   }
 
   /** Uses other keys and buttons from now on, and keeps them for the next visit. */
@@ -190,11 +224,13 @@ export class Services {
       case 'load':
         return new LoadPage(this.content, this.slots, formatDate);
       case 'settings':
-        return new SettingsPage(this);
+        return new SettingsPage(this, this.outside.touch.isThere);
       case 'keys':
         return new KeysPage(this.controls, (chosen) => {
           this.changeControls(chosen);
         });
+      case 'touch':
+        return new TouchPage(this);
       case 'menu':
         return new MainMenuPage(this.#session);
       case 'items':
@@ -289,5 +325,10 @@ export class Services {
     const { music, sound, largeText } = this.#settings;
     this.outside.speakers.setVolumes(music / VOLUME_STEPS, sound / VOLUME_STEPS);
     this.outside.showLargeText(largeText === 'on');
+    this.#showTouch();
+  }
+
+  #showTouch(): void {
+    this.outside.touch.show(touchLook(this.#settings), this.#places);
   }
 }

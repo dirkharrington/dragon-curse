@@ -633,14 +633,14 @@ describe('saves', () => {
 });
 
 describe('settings', () => {
-  const make = (settings: Settings = DEFAULT_SETTINGS) => {
+  const make = (settings: Settings = DEFAULT_SETTINGS, hasTouch = false) => {
     const holder = {
       settings,
       changeSettings: (next: Settings): void => {
         holder.settings = next;
       },
     };
-    return { holder, page: new SettingsPage(holder) };
+    return { holder, page: new SettingsPage(holder, hasTouch) };
   };
 
   it('are changed with left and right, as far as they go', () => {
@@ -680,6 +680,19 @@ describe('settings', () => {
       { type: 'sound', soundId: 'confirm' },
       { type: 'opened', page: 'keys' },
     ]);
+  });
+
+  it('lead to the buttons on the screen, where there are any', () => {
+    const { page } = make(DEFAULT_SETTINGS, true);
+    press(page, 'up', 'up', 'up');
+    expect(page.view.detail).toBe('Choose how large the buttons on the screen are, and where.');
+    expect(press(page, 'right')).toEqual([]);
+    expect(press(page, 'confirm')).toEqual([
+      { type: 'sound', soundId: 'confirm' },
+      { type: 'opened', page: 'touch' },
+    ]);
+    press(page, 'up');
+    expect(page.view.detail).toBe('Choose which keys and buttons do what.');
   });
 
   it('lead to the box for reports', () => {

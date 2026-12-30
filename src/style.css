@@ -25,6 +25,10 @@ body {
   display: grid;
   height: 100dvh;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+
+  /* How wide the square with the arrows is, and a round button. Whoever wants another size gets it from touchPad.ts. */
+  --arrows: 168px;
+  --round: 72px;
 }
 
 #game,
@@ -147,12 +151,23 @@ body:not(.is-ready) #pad {
   color: var(--light);
   font: 600 16px/1 system-ui, sans-serif;
   touch-action: none;
+  pointer-events: auto;
+}
+
+/* What lies between the buttons does not keep anybody from the picture behind it. */
+#pad .arrows,
+#pad .buttons {
+  touch-action: none;
+  pointer-events: none;
 }
 
 #pad .arrows {
+  /* How large the signs on the arrows are. */
+  --sign: max(9px, var(--arrows) * 0.053);
+
   display: grid;
-  width: 168px;
-  height: 168px;
+  width: var(--arrows);
+  height: var(--arrows);
   grid-template: repeat(3, 1fr) / repeat(3, 1fr);
 }
 
@@ -166,9 +181,9 @@ body:not(.is-ready) #pad {
   width: 0;
   height: 0;
   margin: auto;
-  border: 9px solid transparent;
+  border: var(--sign) solid transparent;
   border-top-width: 0;
-  border-bottom: 13px solid var(--cream);
+  border-bottom: calc(var(--sign) * 13 / 9) solid var(--cream);
   content: '';
 }
 
@@ -187,13 +202,31 @@ body:not(.is-ready) #pad {
 }
 
 #pad .buttons button {
-  width: 72px;
-  height: 72px;
+  width: var(--round);
+  height: var(--round);
   border-radius: 50%;
+  /* The words grow and shrink with a button that is far from its usual size. */
+  font-size: min(var(--round) * 0.28, max(16px, var(--round) * 0.2));
 }
 
 #pad .buttons [data-action='confirm'] {
   background: var(--plum);
+}
+
+#pad[data-see-through='a little'] > * {
+  opacity: 0.7;
+}
+
+#pad[data-see-through='a lot'] > * {
+  opacity: 0.4;
+}
+
+/* While they are being moved, a group is one thing. */
+.is-moving #pad > * {
+  outline: 2px dashed var(--light);
+  outline-offset: 2px;
+  cursor: grab;
+  pointer-events: auto;
 }
 
 @media (pointer: coarse) {
@@ -211,26 +244,40 @@ body:not(.is-ready) #pad {
 
 /* On the narrowest phones both thumbs need their room as well. */
 @media (pointer: coarse) and (max-width: 359px) {
-  #pad .arrows {
-    width: 138px;
-    height: 138px;
-  }
-
-  #pad .buttons button {
-    width: 62px;
-    height: 62px;
+  #stage {
+    --arrows: 138px;
+    --round: 62px;
   }
 }
 
-/* Held sideways, the buttons stand left and right of the picture and never cover it. */
+/* Held upright, OK is always the button at the edge, and the lower one if they stand above each other. */
+@media (orientation: portrait) {
+  .is-swapped #pad,
+  .is-swapped .buttons {
+    flex-direction: row-reverse;
+  }
+
+  .is-stacked .buttons {
+    flex-direction: column;
+  }
+}
+
+/* Held sideways, the buttons stand left and right of the picture and only cover it if somebody wants that. */
 @media (pointer: coarse) and (orientation: landscape) {
   #stage {
+    --arrows: 138px;
+    --round: 62px;
+
     grid-template: minmax(0, 1fr) / auto minmax(0, 1fr) auto;
   }
 
-  /* The buttons on both sides are 232 pixels wide together. */
+  /* There are 8 pixels on every side of the buttons. */
   .is-large #stage {
-    --picture: calc((100vw - 232px) * 9 / 16);
+    --picture: calc((100vw - var(--arrows) - var(--round) - 32px) * 9 / 16);
+  }
+
+  .is-large #stage.is-over {
+    --picture: calc(100vw * 9 / 16);
   }
 
   .is-large #spoken {
@@ -246,11 +293,14 @@ body:not(.is-ready) #pad {
     grid-area: 1 / 2;
   }
 
+  .is-over #game,
+  .is-over #boot {
+    grid-column: 1 / -1;
+  }
+
   #pad .arrows {
     grid-area: 1 / 1 / -1;
     align-self: end;
-    width: 138px;
-    height: 138px;
     margin: 0 8px 16px;
   }
 
@@ -261,9 +311,12 @@ body:not(.is-ready) #pad {
     margin: 0 8px 16px;
   }
 
-  #pad .buttons button {
-    width: 62px;
-    height: 62px;
+  .is-swapped #pad .arrows {
+    grid-column: 3;
+  }
+
+  .is-swapped #pad .buttons {
+    grid-column: 1;
   }
 }
 

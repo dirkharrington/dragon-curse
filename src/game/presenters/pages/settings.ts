@@ -1,23 +1,25 @@
-import { adjust, cycle, type SettingName, type Settings } from '../settings';
 import { capitalised } from '../text';
-import { Page, sound, type PageRow, type PageSignal } from './page';
-
-/** Where the settings are kept. */
-export interface SettingsHolder {
-  readonly settings: Settings;
-  changeSettings(settings: Settings): void;
-}
+import { AdjustingPage, HOW, type SettingsHolder } from './adjusting';
+import { sound, type PageRow, type PageSignal } from './page';
 
 const volumeLabel = (value: number): string => (value === 0 ? 'Off' : String(value));
 
-const HOW = 'Left and right change it.';
+const TOUCH: PageRow = {
+  id: 'touch',
+  label: 'Touch buttons',
+  detail: 'Choose how large the buttons on the screen are, and where.',
+};
 
 /** Everything the player can adjust. */
-export class SettingsPage extends Page {
+export class SettingsPage extends AdjustingPage {
   protected readonly title = 'Settings';
 
-  constructor(private readonly holder: SettingsHolder) {
-    super();
+  constructor(
+    holder: SettingsHolder,
+    /** Whether there are buttons on the screen. */
+    private readonly hasTouch: boolean,
+  ) {
+    super(holder);
   }
 
   protected rows(): readonly PageRow[] {
@@ -68,39 +70,24 @@ export class SettingsPage extends Page {
         detail: `How loud everything else is. ${HOW}`,
       },
       { id: 'keys', label: 'Keys', detail: 'Choose which keys and buttons do what.' },
+      ...(this.hasTouch ? [TOUCH] : []),
       { id: 'report', label: 'Report a problem', detail: 'Is something wrong with the game? Say so here.' },
       { id: 'back', label: 'Back', detail: 'Settings are kept as soon as you change them.' },
     ];
   }
 
-  protected side(): null {
-    return null;
-  }
-
-  protected pick({ id }: PageRow): readonly PageSignal[] {
+  protected pick(row: PageRow): readonly PageSignal[] {
+    const { id } = row;
     switch (id) {
       case 'keys':
+      case 'touch':
         return [sound('confirm'), { type: 'opened', page: id }];
       case 'report':
         return [sound('confirm'), { type: 'reporting' }];
       case 'back':
         return this.back();
       default:
-        return this.#change(cycle(this.holder.settings, id as SettingName));
+        return this.cycle(row);
     }
-  }
-
-  protected override nudge({ value, id }: PageRow, by: 1 | -1): readonly PageSignal[] {
-    // Lines without a value lead somewhere else.
-    return value === undefined ? [] : this.#change(adjust(this.holder.settings, id as SettingName, by));
-  }
-
-  #change(settings: Settings): readonly PageSignal[] {
-    // At the end of the range there is nothing left to change.
-    if (settings === this.holder.settings) {
-      return [];
-    }
-    this.holder.changeSettings(settings);
-    return [sound('cursor')];
   }
 }

@@ -11,6 +11,7 @@ import type { FrugalGame } from '../../src/game/ui/frugalGame';
 import { Speakers } from '../../src/platform/audio/speakers';
 import { ActionState, type Action } from '../../src/platform/input/actions';
 import { Controls } from '../../src/platform/input/controls';
+import type { TouchButtons } from '../../src/platform/input/touchPad';
 import { Store } from '../../src/platform/store';
 import { PixelGuard } from './guard';
 
@@ -24,6 +25,8 @@ export interface Visit {
   readonly settings?: object;
   /** What is kept about the keys. */
   readonly controls?: string;
+  /** What is kept about where the buttons on the screen are. Without it, there are no such buttons. */
+  readonly places?: string;
   readonly isCalm?: boolean;
   /** Where the pictures are, if not where they should be. */
   readonly assets?: string;
@@ -41,6 +44,8 @@ export class Play {
   readonly transfer = { show: vi.fn<Transfer['show']>(), ask: vi.fn<Transfer['ask']>() };
   readonly #parent = document.createElement('div');
   readonly controls = new Controls();
+  /** The buttons on a touch screen. Without `touch` in the visit there are none. */
+  readonly touch;
   /** What screen readers are told about the game as a whole. */
   description = '';
   readonly #actions = new ActionState();
@@ -49,8 +54,16 @@ export class Play {
   guard!: PixelGuard;
   services!: Services;
 
-  constructor({ state, settings = {}, controls }: Visit) {
+  constructor({ state, settings = {}, controls, places }: Visit) {
+    this.touch = {
+      isThere: places !== undefined,
+      show: vi.fn<TouchButtons['show']>(),
+      move: vi.fn<TouchButtons['move']>(),
+    };
     this.kept = new Map([['settings', JSON.stringify({ ...QUIET, ...settings })]]);
+    if (places !== undefined) {
+      this.kept.set('touch', places);
+    }
     if (controls !== undefined) {
       this.kept.set('controls', controls);
     }
@@ -87,6 +100,7 @@ export class Play {
         assets,
         actions: this.#actions,
         controls: this.controls,
+        touch: this.touch,
         speakers: new Speakers(() => new AudioContext()),
         store: new Store(
           () => ({

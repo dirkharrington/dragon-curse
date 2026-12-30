@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+import { VIEW } from '../../src/game/presenters/view';
 import { Player } from './player';
 
 const boxOf = async (locator: Locator): Promise<{ x: number; y: number; width: number; height: number }> => {
@@ -220,6 +221,162 @@ test('a mistake in somebody else’s script takes nothing away', async ({ page }
   await expect(page.getByRole('alert')).toBeHidden();
   await page.getByRole('button', { name: 'Down' }).tap();
   await expect(page.locator('#spoken')).toHaveText('Load');
+});
+
+const NAMES = ['Up', 'Left', 'Right', 'Down', 'Menu', 'OK'];
+const TO_THE_BUTTONS = ['Up', 'OK', 'Up', 'Up', 'Up', 'OK'];
+
+const tap = async (page: Page, ...names: readonly string[]): Promise<void> => {
+  for (const name of names) {
+    await page.getByRole('button', { name }).tap();
+    // The game looks once for every picture whether something is pressed.
+    await page.waitForTimeout(60);
+  }
+};
+
+/** Every button is on the screen, large enough for a thumb, and apart from the others. */
+const checkButtons = async (page: Page): Promise<void> => {
+  const boxes = [];
+  for (const name of NAMES) {
+    const button = page.getByRole('button', { name });
+    await expect(button).toBeInViewport({ ratio: 1 });
+    boxes.push(await boxOf(button));
+  }
+  for (const [index, one] of boxes.entries()) {
+    expect(Math.min(one.width, one.height)).toBeGreaterThanOrEqual(43.9);
+    for (const other of boxes.slice(index + 1)) {
+      const isApart =
+        one.x + one.width <= other.x + 0.1 ||
+        other.x + other.width <= one.x + 0.1 ||
+        one.y + one.height <= other.y + 0.1 ||
+        other.y + other.height <= one.y + 0.1;
+      expect(isApart, JSON.stringify({ one, other })).toBe(true);
+    }
+  }
+};
+
+/** Drags a group from the middle, between its buttons, to another place on the screen. */
+const drag = async (page: Page, group: '.arrows' | '.buttons', x: number, y: number): Promise<void> => {
+  const { x: left, y: top, width, height } = await boxOf(page.locator(`#pad ${group}`));
+  await page.mouse.move(left + width / 2, top + height / 2);
+  await page.mouse.down();
+  await page.mouse.move((left + width / 2 + x) / 2, (top + height / 2 + y) / 2);
+  await page.mouse.move(x, y);
+  await page.mouse.up();
+};
+
+test('the buttons can be larger, on the other side and somewhere else, and stay like that', async ({ page }) => {
+  await Player.store(page, 'settings', '{"textSpeed":"instant"}');
+  await Player.open(page);
+  const spoken = page.locator('#spoken');
+  const usual = await boxOf(page.getByRole('button', { name: 'OK' }));
+  await tap(page, ...TO_THE_BUTTONS);
+  await expect(spoken).toContainText('Touch buttons. Size: Normal');
+  await tap(page, 'OK', 'OK');
+  await expect(spoken).toHaveText('Size: Very large. How large they are. They only grow as far as they fit. Left and right change it.');
+  expect((await boxOf(page.getByRole('button', { name: 'OK' }))).width).toBeGreaterThan(usual.width * 1.3);
+  await checkButtons(page);
+
+  await tap(page, 'Down', 'OK');
+  await expect(spoken).toContainText('Sides: Arrows right');
+  const arrows = await boxOf(page.locator('#pad .arrows'));
+  expect(arrows.x).toBeGreaterThan((await boxOf(page.locator('#pad .buttons'))).x);
+  await checkButtons(page);
+  await expect(page).toHaveScreenshot('phone-buttons.png');
+
+  await tap(page, 'Down', 'Down', 'Down', 'OK');
+  await expect(spoken).toContainText('Drag the arrows');
+  const { width, height } = page.viewportSize() as { width: number; height: number };
+  await drag(page, '.arrows', 10, 10);
+  await expect(spoken).toContainText('There they are.');
+  const moved = await boxOf(page.locator('#pad .arrows'));
+  expect([moved.x, moved.y]).toEqual([8, 8]);
+  // Somewhere that is taken already.
+  await drag(page, '.buttons', 20, 20);
+  await expect(spoken).toContainText('they went back');
+  await checkButtons(page);
+  // What is dragged does not press anything. "Done" is on the picture, a little above its middle.
+  const picture = await boxOf(page.locator('#game canvas'));
+  const at = (x: number, y: number): [number, number] => [
+    picture.x + (picture.width * x) / VIEW.width,
+    picture.y + (picture.height * y) / VIEW.height,
+  ];
+  await page.touchscreen.tap(...at(145, 119));
+  await expect(spoken).toContainText('Move them.');
+
+  // Held sideways, everything is where it always was, apart from the sides and the size.
+  await page.setViewportSize({ width: height, height: width });
+  await expect.poll(async () => (await boxOf(page.locator('#pad .arrows'))).x).toBeGreaterThan(height / 2);
+  await checkButtons(page);
+  await page.setViewportSize({ width, height });
+  await expect.poll(async () => (await boxOf(page.locator('#pad .arrows'))).y).toBe(8);
+
+  await page.reload();
+  await expect(spoken).toHaveText('New Game');
+  expect(await boxOf(page.locator('#pad .arrows'))).toEqual(moved);
+  await checkButtons(page);
+  await tap(page, 'Down');
+  await expect(spoken).toHaveText('Load');
+  await tap(page, 'Up', 'OK');
+  await expect(spoken).toContainText('Dawn over Hearthmere');
+});
+
+test('one tap brings the usual buttons back', async ({ page }) => {
+  await Player.open(page);
+  const before = await Promise.all(NAMES.map((name) => boxOf(page.getByRole('button', { name }))));
+  await page.evaluate(() => {
+    localStorage.setItem(
+      'dragon-curse/settings',
+      '{"textSpeed":"instant","touchSize":"small","touchArrows":"right","touchSeeThrough":"a lot"}',
+    );
+    localStorage.setItem('dragon-curse/touch', '{"upright":{"round":[0.5,0.1]}}');
+  });
+  await page.reload();
+  const spoken = page.locator('#spoken');
+  await expect(spoken).toHaveText('New Game');
+  await expect(page.locator('#pad .buttons')).toHaveCSS('opacity', '0.4');
+  await checkButtons(page);
+  await tap(page, ...TO_THE_BUTTONS, 'Up', 'Up', 'OK');
+  await expect(spoken).toContainText('These are the usual buttons.');
+  expect(await Promise.all(NAMES.map((name) => boxOf(page.getByRole('button', { name }))))).toEqual(before);
+});
+
+test('over the picture, the buttons leave it the whole screen', async ({ page }) => {
+  await page.setViewportSize({ width: 839, height: 412 });
+  await Player.store(page, 'settings', '{"textSpeed":"instant"}');
+  await Player.open(page);
+  const canvas = page.locator('#game canvas');
+  const before = await boxOf(canvas);
+  await tap(page, ...TO_THE_BUTTONS, 'Down', 'Down', 'Down', 'OK');
+  await expect(page.locator('#spoken')).toContainText('Held sideways: Over the picture');
+  await expect.poll(async () => (await boxOf(canvas)).height).toBeGreaterThan(411);
+  expect((await boxOf(canvas)).width).toBeGreaterThan(before.width);
+  await checkButtons(page);
+  await tap(page, 'Menu', 'Menu', 'Up', 'OK');
+  await expect(page.locator('#spoken')).toContainText('Slot 1');
+});
+
+test('a finger drags the buttons without moving the page', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium can move a finger in a test');
+  await page.setViewportSize({ width: 839, height: 412 });
+  await Player.store(page, 'settings', '{"textSpeed":"instant"}');
+  await Player.open(page);
+  await tap(page, ...TO_THE_BUTTONS, 'Down', 'Down', 'Down', 'Down', 'OK');
+  await expect(page.locator('#spoken')).toContainText('Drag the arrows');
+  const finger = await context.newCDPSession(page);
+  const { x, y, width, height } = await boxOf(page.locator('#pad .arrows'));
+  const send = async (type: string, ...touchPoints: { x: number; y: number }[]): Promise<void> => {
+    await finger.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints });
+    await page.waitForTimeout(30);
+  };
+  await send('touchStart', { x: x + width / 2, y: y + height / 2 });
+  for (const step of [20, 60, 120, 180]) {
+    await send('touchMove', { x: x + width / 2 + step, y: y + height / 2 - step / 2 });
+  }
+  await send('touchEnd');
+  await expect(page.locator('#spoken')).toContainText('There they are.');
+  const after = await boxOf(page.locator('#pad .arrows'));
+  expect([after.x, after.y]).toEqual([x + 180, y - 90]);
 });
 
 test('on the narrowest phones no button touches another', async ({ page }) => {

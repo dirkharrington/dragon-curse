@@ -116,6 +116,10 @@ describe('settings', () => {
       effects: 'gentle',
       music: 0,
       sound: 10,
+      touchSize: 'very large',
+      touchArrows: 'right',
+      touchSeeThrough: 'a lot',
+      touchSideways: 'over',
     } as const;
     expect(parseSettings(JSON.stringify(own))).toEqual(own);
   });
