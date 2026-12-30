@@ -6,10 +6,12 @@ import {
   type Enemy,
   type Foe,
   type Order,
+  type OrderWord,
   type Phase,
   type Riddle,
 } from '../../src/core/battle/battle';
 import type { Difficulty } from '../../src/core/battle/difficulty';
+import { dueIn } from '../../src/core/battle/fight';
 import { ATTACK, STATUS_RULES, type Element, type Skill, type Status } from '../../src/core/battle/effects';
 import { getsUp, liftOf, traitsOf, type Traits } from '../../src/core/forge/tempers';
 import { canPay, gearPlaces, missingFor, nextUpgrade, pieceAt, type GearPlace, type Price } from '../../src/core/forge/forge';
@@ -347,6 +349,20 @@ const forEveryone = (
   return skill && { type: 'skill', skillId: skill.id, target: 0 };
 };
 
+/** What somebody does who takes a lesson: whatever the teacher says, with the first thing there is for it. */
+function asTold(content: Content, { party, bag }: GameState, due: OrderWord): Order {
+  switch (due) {
+    case 'attack':
+      return { type: 'skill', skillId: ATTACK, target: 0 };
+    case 'skills':
+      return { type: 'skill', skillId: skillsOf(content, party[0] as Hero)[0] as string, target: 0 };
+    case 'items':
+      return { type: 'item', itemId: Object.keys(bag)[0] as string, target: 0 };
+    case 'guard':
+      return { type: 'guard' };
+  }
+}
+
 /**
  * What a player of middling skill would order this round: after a warning, break
  * the shield in front of it or guard, wake the fallen, help whoever is badly hurt, find
@@ -358,6 +374,10 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
   const { battle, party, bag } = state;
   if (battle === null) {
     throw new Error('There is no battle to give orders in');
+  }
+  const due = dueIn(content, battle)?.due;
+  if (due !== undefined && due !== 'flee') {
+    return [asTold(content, state, due)];
   }
   const isWarned = battle.foes.some(({ hp, prepared }) => hp > 0 && prepared !== null);
   const orders: Order[] = [];
@@ -482,6 +502,9 @@ export function replyTo(
   difficulty?: Difficulty,
 ): Command {
   const { battle } = state;
+  if (battle !== null && dueIn(content, battle)?.due === 'flee') {
+    return { type: 'flee' };
+  }
   const open = battle?.riddle ?? null;
   if (battle === null || open === null) {
     return { type: 'fight', orders: ordersFor(content, state), ...(difficulty && { difficulty }) };

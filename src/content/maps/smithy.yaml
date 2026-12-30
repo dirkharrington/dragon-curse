@@ -27,6 +27,7 @@ place:
   - { prop: forge-fire, at: [1, 2] }
   - { prop: weapon-rack, at: [6, 2] }
   - { prop: bed, at: [11, 3] }
+  - { prop: dummy, at: [8, 5] }
   - { prop: table, at: [9, 7] }
   - { prop: chest, at: [9, 2], when: '!smithy-chest' }
   - { prop: chest-open, at: [9, 2], when: smithy-chest }
@@ -40,4 +41,5 @@ spots:
   - { id: smithy-rack-right, at: [7, 2], on: search, script: smithy-rack }
   - { id: smithy-anvil, at: [4, 3], on: search, script: anvil, when: '!saw-moor' }
   - { id: smithy-note, at: [4, 3], on: touch, script: smithy-note, when: saw-moor }
+  - { id: smithy-dummy, at: [8, 5], on: search, script: dummy }
   - { id: smithy-bed, at: [11, 4], on: search, script: smithy-bed }

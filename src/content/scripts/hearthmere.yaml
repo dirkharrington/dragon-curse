@@ -2,7 +2,7 @@
 #
 # A step is a line of narration, "Speaker: words", or a keyword:
 # ask, if, set, clear, give, warp, sound, wait, face,
-# gold, pay, take, rest, shrine, shop, forge, reforge, battle,
+# gold, learn, pay, take, rest, shrine, shop, forge, reforge, battle,
 # chapter, music, walk, look, shake, flash.
 #
 # "give" with "once" sets that flag only if the item fitted into the bag.
@@ -27,6 +27,31 @@ brannoc:
             then:
               - Brannoc: "You hammered half of it, {hero}. You just don't know which half was the good one."
               - Brannoc: "Take it. That wasn't really a question."
+      - Brannoc: "But first I want to see that you can look after yourself. That's what the dummy's for. I've got the rope."
+      - ask: "Has anybody ever shown you how to fight?"
+        by: Brannoc
+        options:
+          - label: Show me
+            then:
+              - battle: [dummy]
+                background: smithy
+              - Brannoc: "Not bad. That was the shoulder. Last week it was all elbow."
+              - learn: 8
+              - Brannoc: "Did you feel that? That's how it goes. You don't get better. You notice that you have."
+              - Brannoc: "Once more. This time it's going to be clever."
+              - battle: [dummy-lid]
+                background: smithy
+              - Brannoc: "Good. And if you're ever too slow for that, somebody will carry you back to where you last slept. They always do. They help themselves to your purse, mind."
+          - label: "I know how to fight"
+            then:
+              - Brannoc: "Do you, now."
+              - sound: break
+              - You hit it once. The pot goes up into the rafters, and stays there.
+              - Brannoc: "...That was my good pot."
+              - learn: 8
+      - Brannoc: "Take this along. It tastes of nails."
+      - { give: minor-potion }
+      - Brannoc: "And now for this one."
       - sound: item
       - { give: kings-blade, once: has-blade }
       - Brannoc: "It still wants its scabbard. I left that in Tilda's cellar, at the mill. Cool air is good for leather."
@@ -98,6 +123,33 @@ brannoc:
               - label: Nothing
                 then:
                   - Brannoc: "Then have some broth at Hesper's, and tell her I sent you. She'll be unbearable."
+
+dummy:
+  - if: '!has-blade'
+    then:
+      - Two sacks, a broomstick, and most of Hesper's old kitchen. It looks surprised to see you.
+    else:
+      - ask: The dummy looks as if it has been practising.
+        options:
+          - label: So should you
+            then:
+              - if: '!saw-moor'
+                then:
+                  - Brannoc: "Hold on. I've got the rope."
+                else:
+                  - You pull the rope yourself. You can hear him anyway.
+              - battle: [dummy]
+                background: smithy
+              - battle: [dummy-lid]
+                background: smithy
+              - if: '!saw-moor'
+                then:
+                  - Brannoc: "Better. Not good. Better."
+                else:
+                  - Nobody says that it was better. You can hear that, too.
+          - label: Leave it be
+            then:
+              - It takes that well.
 
 smithy-chest:
   - sound: chest

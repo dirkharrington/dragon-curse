@@ -3,6 +3,7 @@ import { expect, type Page } from '@playwright/test';
 import type { Battle, Conditions, Enemy, Foe, Order, Riddle } from '../../src/core/battle/battle';
 import type { Difficulty } from '../../src/core/battle/difficulty';
 import { ATTACK, STATUS_RULES, type Status } from '../../src/core/battle/effects';
+import { dueIn, lessonFor } from '../../src/core/battle/fight';
 import { beginGame, perform } from '../../src/core/engine';
 import { gearPlaces, isForgeOpen, pieceAt } from '../../src/core/forge/forge';
 import { countOf } from '../../src/core/items/bag';
@@ -37,6 +38,15 @@ const KEYS: Readonly<Record<Direction, string>> = {
   down: 'ArrowDown',
   left: 'ArrowLeft',
   right: 'ArrowRight',
+};
+/** What stands on the button for a key. */
+const THUMBS: Readonly<Record<string, string>> = {
+  ArrowUp: 'Up',
+  ArrowDown: 'Down',
+  ArrowLeft: 'Left',
+  ArrowRight: 'Right',
+  Enter: 'OK',
+  Escape: 'Menu',
 };
 /** How long the screen takes to change over to a battle and back. */
 const CURTAIN_MS = 900;
@@ -74,6 +84,10 @@ export class Player {
   difficulty: Difficulty = 'normal';
   /** Which key to press instead of a usual one, for somebody who has chosen their own. */
   own: OwnKeys = {};
+  /** Whether to play with the buttons on the screen, as on a phone. */
+  hasThumbs = false;
+  /** A plan that has moved the cursor sets this, and leaves the cursor on the first line. */
+  hasLookedAround = false;
   /** How many battles there have been. */
   battles = 0;
   #state: GameState;
@@ -165,8 +179,16 @@ export class Player {
 
   async press(...keys: string[]): Promise<void> {
     for (const key of keys) {
-      await this.page.keyboard.press(this.own[key] ?? key, { delay: 40 });
+      await this.#touch(key);
       await this.page.waitForTimeout(40);
+    }
+  }
+
+  async #touch(key: string): Promise<void> {
+    if (this.hasThumbs) {
+      await this.page.getByRole('button', { name: THUMBS[key] as string }).tap();
+    } else {
+      await this.page.keyboard.press(this.own[key] ?? key, { delay: 40 });
     }
   }
 
@@ -208,7 +230,7 @@ export class Player {
 
   /** Takes a step, or turns. */
   async step(direction: Direction, answer: Answer = 0): Promise<void> {
-    await this.page.keyboard.press(this.own[KEYS[direction]] ?? KEYS[direction], { delay: 40 });
+    await this.#touch(KEYS[direction]);
     await this.page.waitForTimeout(170);
     const events = this.do({ type: 'move', direction });
     // On ice there may be more of the way still to come.
@@ -240,7 +262,7 @@ export class Player {
   async #listen(events: readonly GameEvent[], answer: Answer = 0): Promise<void> {
     let option = 0;
     for (const event of events) {
-      const message = messageOf(event, content);
+      const message = messageOf(event, content, this.#state.party);
       if (message !== null) {
         option = optionOf(answer, message.options ?? []);
         await this.#read(message, option);
@@ -406,9 +428,22 @@ export class Player {
   async #fight(answer: Answer): Promise<void> {
     this.battles += 1;
     // Who appears is only said for a moment, before the first question.
-    await expect(this.spoken).toHaveText(/((appears?|blocks the way)!|\. Attack)$/);
+    const lesson = lessonFor(content, this.#state.battle);
+    const begins = lesson === undefined ? '' : `|${[lesson.begins, lesson.rounds[0]?.says ?? ''].map(escape).join('|')}`;
+    await expect(this.spoken).toHaveText(new RegExp(`((appears?|blocks the way)!|\\. Attack${begins})$`));
     let after: readonly GameEvent[] = [];
     while (this.#state.battle !== null) {
+      const due = dueIn(content, this.#state.battle);
+      if (due !== undefined) {
+        await expect(this.spoken).toHaveText(due.says, { timeout: 20_000 });
+        await this.press('Enter');
+      }
+      if (due?.due === 'flee') {
+        await this.#isAsked(0);
+        await this.press('ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter');
+        this.do({ type: 'flee', difficulty: this.difficulty });
+        break;
+      }
       if (this.#state.battle.riddle !== null) {
         await this.#answer(this.#state.battle);
         continue;
@@ -493,9 +528,15 @@ export class Player {
 
   /** Waits until a hero is asked for an order. */
   async #isAsked(index: number): Promise<void> {
+    if (this.hasLookedAround) {
+      this.hasLookedAround = false;
+      await expect(this.spoken).toHaveText('Attack');
+      return;
+    }
     const { name } = lookup(content.heroes, (this.#state.party[index] as Hero).id, 'hero');
     // Against an enemy in the air it says at once who cannot strike it, and also that somebody has the word for it.
-    const but = `(\\. ${name} cannot reach that high\\.|\\. The word for that is gone, .*)?`;
+    // In a lesson it says what to do, before the line or after it.
+    const but = `(\\. ${name} cannot reach that high\\.|\\. The word for that is gone, .*|\\. Not now\\. .*)?`;
     const asked = new RegExp(`${name}, .*\\. Attack${but}$`);
     await expect(this.spoken).toHaveText(asked, { timeout: 20_000 });
   }

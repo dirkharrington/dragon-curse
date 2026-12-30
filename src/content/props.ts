@@ -68,6 +68,7 @@ export const PROPS: readonly PropEntry[] = [
   { ...SOLID, id: 'forge-fire', width: 3, height: 2, solid: ['###', '###'] },
   { ...SOLID, id: 'quench-tub', letter: 'q' },
   { ...SOLID, id: 'weapon-rack', width: 2, height: 1, solid: ['##'] },
+  { ...SOLID, id: 'dummy' },
   { ...SOLID, id: 'bookshelf', width: 2, height: 1, solid: ['##'] },
   { ...SOLID, id: 'cupboard', letter: 'k' },
   { ...SOLID, id: 'table', width: 2, height: 1, solid: ['##'] },

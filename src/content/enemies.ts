@@ -3,8 +3,87 @@ import { ATTACK } from '../core/battle/effects';
 
 const COMMON = { wisdom: 0, elements: {}, immune: [], drop: null, isBoss: false, isListed: true } as const;
 
+const DUMMY = {
+  ...COMMON,
+  name: 'The Dummy',
+  about: 'Two sacks, a broomstick and most of a kitchen.',
+  hp: 10,
+  attack: 34,
+  defence: 4,
+  agility: 1,
+  xp: 0,
+  gold: 0,
+  moves: [],
+  isListed: false,
+} as const;
+
 /** Everything that fights back. The picture of an enemy has the same name. */
 export const ENEMIES: readonly Enemy[] = [
+  // The dummy in the smithy, which only ever teaches, and so is not in the journal
+  {
+    ...DUMMY,
+    id: 'dummy',
+    lesson: {
+      begins: 'The rope goes tight, and the dummy wakes up.',
+      level: 1,
+      bag: { 'minor-potion': 1 },
+      rounds: [
+        {
+          due: 'attack',
+          says: '"Go on, hit it. You\'re quicker than a sack, so you go first."',
+          how: 'Choose Attack. Then say who it is meant for.',
+          skillId: 'creak-back',
+        },
+        {
+          due: 'guard',
+          says: '"See that? When something draws breath, it\'s never to sing. Get your guard up."',
+          how: 'An exclamation mark: the next blow will be a heavy one. Choose Defend.',
+          skillId: 'swing-round',
+        },
+        {
+          due: 'items',
+          says: '"That\'ll bruise. There\'s a bottle in your apron. It tastes of nails, and it works."',
+          how: 'HP are your health. Choose Items, and drink the Minor Potion.',
+          skillId: 'wobble',
+        },
+        {
+          due: 'attack',
+          says: '"Better? Then finish it. It\'s only sacks. It won\'t hold a grudge."',
+          how: 'Choose Attack once more.',
+          skillId: 'wobble',
+        },
+      ],
+    },
+  },
+  {
+    ...DUMMY,
+    id: 'dummy-lid',
+    lesson: {
+      begins: 'The dummy stands up again. Most of the straw goes back in.',
+      level: 2,
+      bag: {},
+      rounds: [
+        {
+          due: 'attack',
+          says: '"Same as before. Only watch its left hand."',
+          how: 'Choose Attack, while the lid is still down.',
+          skillId: 'lift-lid',
+        },
+        {
+          due: 'skills',
+          says: '"You could hit that lid all day. Or you hit it ONCE, and mean it."',
+          how: 'Choose Skills, then Hammer Blow. It costs MP, and breaks a shield.',
+          skillId: 'wobble',
+        },
+        {
+          due: 'flee',
+          says: '"And if it ever gets too much, you run. I\'d rather have a slow smith than a flat one."',
+          how: 'Choose Flee. It does not always work, and never when somebody blocks the way.',
+          skillId: 'wobble',
+        },
+      ],
+    },
+  },
   {
     ...COMMON,
     id: 'cellar-rat',

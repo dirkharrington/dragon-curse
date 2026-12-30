@@ -2,6 +2,7 @@ import { Canvas, dither, noise } from './canvas';
 import { RAMPS, type Ramp } from './palette';
 import { CREAM, eye, PINK, STEEL, toes } from './creatureKit';
 import { buildCryptEnemies } from './cryptEnemies';
+import { drawDummy } from './dummy';
 import { buildRoadEnemies } from './roadEnemies';
 import { limb, sculpt, type Ball, type Part } from './sculpt';
 
@@ -314,6 +315,8 @@ export function buildEnemies(): Record<string, Canvas> {
     candlewisp: candlewisp(),
     'burrow-thief': burrowThief(),
     gnawbrand: gnawbrand(),
+    dummy: drawDummy(),
+    'dummy-lid': drawDummy(),
     ...buildRoadEnemies(),
     ...buildCryptEnemies(),
   };

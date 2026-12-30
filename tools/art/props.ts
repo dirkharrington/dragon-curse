@@ -1,4 +1,5 @@
 import { Canvas, dither, noise } from './canvas';
+import { drawDummyProp } from './dummy';
 import { buildCastleProps } from './castleProps';
 import { house } from './house';
 import { RAMPS, type Colour, type Ramp } from './palette';
@@ -731,6 +732,7 @@ export function buildProps(): Record<string, Canvas> {
     'forge-fire': forgeFire(),
     'quench-tub': quenchTub(),
     'weapon-rack': weaponRack(),
+    dummy: drawDummyProp(),
     bookshelf: bookshelf(),
     cupboard: cupboard(),
     table: table(),

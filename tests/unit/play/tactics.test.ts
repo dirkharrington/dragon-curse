@@ -535,6 +535,30 @@ describe('replyTo', () => {
   });
 });
 
+describe('somebody who takes a lesson', () => {
+  it('does as told, with the first thing there is for it', () => {
+    const rounds = (['attack', 'skills', 'items', 'guard', 'flee'] as const).map((due) => ({
+      due,
+      says: '',
+      how: '',
+      skillId: 'attack',
+    }));
+    const lesson = { begins: '', level: 1, bag: { tonic: 1 }, rounds };
+    const school = makeContent({
+      enemies: { Dummy: { ...(content.enemies['Rat'] as Enemy), id: 'Dummy', lesson } },
+    });
+    const start = battleWith(school, ['Dummy'], {}, false);
+    const replies = rounds.map((_round, index) => replyTo(school, changed(start, () => ({ round: index + 1 }))));
+    expect(replies).toEqual([
+      { type: 'fight', orders: [HIT] },
+      { type: 'fight', orders: [{ ...HIT, skillId: 'smash' }] },
+      { type: 'fight', orders: [{ type: 'item', itemId: 'tonic', target: 0 }] },
+      { type: 'fight', orders: [GUARD] },
+      { type: 'flee' },
+    ]);
+  });
+});
+
 describe('careFor', () => {
   const wounded = (hp: number, changes: Partial<GameState> = {}, mp = 10): GameState =>
     makeState(content, { party: [hero(content, 'rowan', 1, { hp, mp })], ...changes });

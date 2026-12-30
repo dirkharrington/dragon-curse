@@ -3,6 +3,7 @@ import { FLOOR, lit, onFloor, shade, smooth } from './backdropKit';
 import { Canvas, dither, noise } from './canvas';
 import { buildCoastBackdrops } from './coastBackdrops';
 import { buildDesertBackdrops } from './desertBackdrops';
+import { drawSmithyBackdrop } from './dummy';
 import { buildIceBackdrops } from './iceBackdrops';
 import { buildPeakBackdrops } from './peakBackdrops';
 import { buildForgeBackdrops } from './forgeBackdrops';
@@ -358,5 +359,5 @@ const roots = (): Canvas => {
 
 /** The places where battles are fought, by name. */
 export function buildBackdrops(): Record<string, Canvas> {
-  return { cellar: cellar(), barrow: barrow(), vale: vale(), hall: hall(), crypt: crypt(), wood: wood(), roots: roots(), ...buildCoastBackdrops(), ...buildDesertBackdrops(), ...buildTempleBackdrops(), ...buildIceBackdrops(), ...buildPeakBackdrops(), ...buildSpireBackdrops(), ...buildForgeBackdrops() };
+  return { smithy: drawSmithyBackdrop(), cellar: cellar(), barrow: barrow(), vale: vale(), hall: hall(), crypt: crypt(), wood: wood(), roots: roots(), ...buildCoastBackdrops(), ...buildDesertBackdrops(), ...buildTempleBackdrops(), ...buildIceBackdrops(), ...buildPeakBackdrops(), ...buildSpireBackdrops(), ...buildForgeBackdrops() };
 }

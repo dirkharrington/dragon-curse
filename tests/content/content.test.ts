@@ -249,6 +249,18 @@ describe('the words of the game', () => {
     }
   });
 
+  it('fit into a lesson, also when it says that something else comes first', () => {
+    const lessons = Object.values(content.enemies).flatMap(({ lesson }) => lesson ?? []);
+    expect(lessons.length).toBeGreaterThan(0);
+    for (const { begins, rounds } of lessons) {
+      expect(linesOf(begins, message.width), begins).toBe(1);
+      for (const { says, how } of rounds) {
+        expect(linesOf(says, message.width), says).toBeLessThanOrEqual(2);
+        expect(linesOf(`Not now. ${how}`, message.width), how).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+
   it('fit for every step of a quest and every clue', () => {
     const { quests, secrets, enemies } = content;
     const texts = [

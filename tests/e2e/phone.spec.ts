@@ -23,6 +23,14 @@ test('the game can be played with a thumb', async ({ page }) => {
   await expect(spoken).toContainText('Dawn over Hearthmere');
 });
 
+test('a thumb is enough to learn how to fight', async ({ page }) => {
+  const player = await Player.begin(page);
+  player.hasThumbs = true;
+  await player.visit('brannoc');
+  expect(player.battles).toBe(2);
+  expect(player.state.bag['kings-blade']).toBe(1);
+});
+
 test('held sideways, the buttons lie beside the picture', async ({ page }) => {
   await page.setViewportSize({ width: 839, height: 412 });
   await page.goto('/?seed=7');

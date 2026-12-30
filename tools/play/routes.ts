@@ -189,7 +189,9 @@ export const ROUTES: readonly Route[] = [
     id: 'secrets',
     name: 'Every secret and every chest',
     stops: [
-      ...visit('smithy-chest', 'brannoc', 'brannoc', 'pip', 'ember-behind-smithy', 'maud', 'well'),
+      ...visit('smithy-chest'),
+      { visit: 'brannoc', answer: 'I know how to fight' },
+      ...visit('brannoc', 'smithy-dummy', 'pip', 'ember-behind-smithy', 'maud', 'well'),
       ...visit('hesper', 'mill-books', 'tilda', 'cellar-chest-coins', 'cellar-chest-lid'),
       ...visit('cellar-wall', 'ember-cold-room', 'joss', 'brannoc'),
       ...visit('barrow-chest-tonic', 'barrow-chest-horseshoe', 'barrow-chest-potion', 'barrow-shrine'),
