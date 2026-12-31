@@ -247,6 +247,9 @@ export function findRuleProblems(
 
   for (const item of Object.values(items)) {
     checkText(`item ${item.id}`, item.name + item.description);
+    if (item.kind === 'gear' && item.look !== undefined && !art.characterSprites.has(item.look)) {
+      report(`item ${item.id}`, `makes somebody look like "${item.look}", which nobody has drawn`);
+    }
   }
 
   for (const table of Object.keys(NAMES) as Table[]) {

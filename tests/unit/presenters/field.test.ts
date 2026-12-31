@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { newHero } from '../../../src/core/party/hero';
+import type { Gear } from '../../../src/core/items/bag';
+import { newHero, newPiece, type Hero } from '../../../src/core/party/hero';
 import type { GameEvent } from '../../../src/core/state/events';
 import type { GameState } from '../../../src/core/state/state';
 import type { GameContent } from '../../../src/content/types';
@@ -547,6 +548,22 @@ describe('companions', () => {
       [2, 1, 'down'],
       [2, 0, 'down'],
     ]);
+  });
+
+  it('look different in clothes that can be seen from far away', () => {
+    const robe = { ...content.items['vest'], id: 'robe', look: 'king' } as Gear;
+    const dressed = { ...content, items: { ...content.items, robe } };
+    const wear = (id: string, armour: string) => ({
+      ...newHero(content, id),
+      gear: { ...newHero(content, id).gear, armour: newPiece(armour) },
+    });
+    const sprites = (...heroes: readonly Hero[]): readonly string[] => {
+      const { model, run } = start({ ...at(2, 0, 'down'), party: heroes }, [], dressed);
+      run(16, go('down'));
+      return [model.hero.sprite, model.followers[0]?.sprite ?? ''];
+    };
+    expect(sprites(wear('rowan', 'vest'), wear('wren', 'robe'))).toEqual(['rowan', 'king']);
+    expect(sprites(wear('rowan', 'robe'), wear('wren', 'vest'))).toEqual(['king', 'pip']);
   });
 
   it('go around corners in the footsteps of the one in front, and stand still with the hero', () => {

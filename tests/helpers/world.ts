@@ -395,6 +395,7 @@ export function makeContent(changes: Partial<GameContent> = {}): GameContent {
     secrets: [],
     chapters: { 2: 'Further On' },
     endings: [],
+    rematches: [],
     credits: [],
     shops: { stall: { id: 'stall', name: 'Stall', stock: ['minor-potion', 'sword', 'hammer'] } },
     travel: [

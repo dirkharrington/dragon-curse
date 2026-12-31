@@ -48,6 +48,8 @@ export interface Gear extends ItemBase {
   readonly reaches?: true;
   /** Whether it cuts through scales, and leaves them open for the others. */
   readonly pierces?: true;
+  /** What whoever wears it looks like on a map, if one can see it from there. */
+  readonly look?: string;
 }
 
 /** One kind of item. */

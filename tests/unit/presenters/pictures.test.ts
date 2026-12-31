@@ -11,6 +11,7 @@ const enemies = Object.values(content.enemies);
 describe('looksOf', () => {
   it('knows every way in which an enemy can fight', () => {
     expect(looksOf({ id: 'rat' })).toEqual(['rat']);
+    expect(looksOf({ id: 'rat-again', drawnAs: 'rat' })).toEqual(['rat']);
     expect(looksOf({ id: 'maw', plates: { count: 2, blows: 1, blocks: 0.1, hastens: 0 } })).toEqual(['maw', 'maw-0', 'maw-1']);
     expect(looksOf(content.enemies['nameless'] as Enemy)).toEqual(
       ['nameless', 'nameless-scholar', 'nameless-feathers', 'nameless-feathers-high', 'nameless-small'],
@@ -22,7 +23,7 @@ describe('looksOf', () => {
   it('names pictures that somebody has drawn, and leaves none of them out', () => {
     const drawn = new Set(Object.keys(buildAllEnemies()));
     // Whoever only helps is never seen.
-    const looks = new Set(enemies.filter(({ id }) => drawn.has(id)).flatMap(looksOf));
+    const looks = new Set(enemies.filter(({ id, drawnAs = id }) => drawn.has(drawnAs)).flatMap(looksOf));
     expect(looks).toEqual(drawn);
   });
 });

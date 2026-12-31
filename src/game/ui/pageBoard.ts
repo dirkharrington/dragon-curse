@@ -12,8 +12,8 @@ import type {
 } from '../presenters/pages/page';
 import type { Dot } from '../presenters/chart';
 import { isCrowded } from '../presenters/party';
-import { wrap, type FontWidths } from '../presenters/text';
-import { VIEW } from '../presenters/view';
+import { measure, wrap, type FontWidths } from '../presenters/text';
+import { tabsInSight, VIEW } from '../presenters/view';
 import { ChartView } from './chartView';
 import { HeroRow } from './heroRow';
 import { Label } from './label';
@@ -181,8 +181,35 @@ export class PageBoard extends Phaser.GameObjects.Container {
         this.handlers.onTap('back', 0);
       }),
     ]);
-    let x = name.x + Math.ceil(name.width) + THEME.page.tabGap * 2;
-    tabs.forEach((text, index) => {
+    const count = new Label(this.scene, bar.width - padding, BAR_TEXT_Y, corner, 'quiet').setOrigin(1, 0);
+    bar.add(count);
+    this.#addTabs(bar, tabs, tab, {
+      left: name.x + Math.ceil(name.width) + THEME.page.tabGap * 2,
+      right: count.x - Math.ceil(count.width) - THEME.page.tabGap,
+    });
+  }
+
+  /** The tabs, or those around the chosen one if there is no room for all of them. An arrow leads on to the others. */
+  #addTabs(bar: Window, tabs: readonly string[], tab: number, { left, right }: { left: number; right: number }): void {
+    const { tabGap } = THEME.page;
+    const lengths = tabs.map((text) => Math.ceil(measure(text, this.widths)));
+    const { first, end } = tabsInSight(lengths, tab, { room: right - left, gap: tabGap, arrow: ARROW_REACH });
+    const addArrow = (x: number, isRight: boolean, to: number): void => {
+      const arrow = new Phaser.GameObjects.Image(this.scene, x, BAR_TEXT_Y + 1, 'sprites', 'ui/back');
+      bar.add([
+        arrow.setOrigin(0, 0).setFlipX(isRight),
+        this.#button(x + arrow.width / 2 - ARROW_REACH, ARROW_REACH * 2, BAR_TEXT_Y, () => {
+          this.handlers.onTap('tab', to);
+        }),
+      ]);
+    };
+    let x = left;
+    if (first > 0) {
+      addArrow(x, false, first - 1);
+      x += ARROW_REACH;
+    }
+    tabs.slice(first, end).forEach((text, place) => {
+      const index = first + place;
       const label = new Label(this.scene, x, BAR_TEXT_Y, text, index === tab ? 'accent' : 'quiet');
       bar.add([
         label,
@@ -194,9 +221,11 @@ export class PageBoard extends Phaser.GameObjects.Container {
         const line = new Phaser.GameObjects.Graphics(this.scene, { x, y: BAR_TEXT_Y + lineHeight - 2 });
         bar.add(line.fillStyle(THEME.text.accent).fillRect(0, 0, Math.ceil(label.width) - 1, 1));
       }
-      x += Math.ceil(label.width) + THEME.page.tabGap;
+      x += Math.ceil(label.width) + tabGap;
     });
-    bar.add(new Label(this.scene, bar.width - padding, BAR_TEXT_Y, corner, 'quiet').setOrigin(1, 0));
+    if (end < tabs.length) {
+      addArrow(x - tabGap / 2, true, end);
+    }
   }
 
   #addList(place: Phaser.GameObjects.Container, { list, empty, side }: PageView): void {

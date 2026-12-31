@@ -1,4 +1,4 @@
-import type { Ending, Quest, Secret } from '../core/journal/journal';
+import type { Ending, Quest, Rematch, Secret } from '../core/journal/journal';
 import type { Song } from '../core/music/song';
 import type { Content } from '../core/state/state';
 
@@ -17,6 +17,8 @@ export interface GameContent extends Content {
   readonly chapters: Readonly<Record<number, string>>;
   /** How the story can end. */
   readonly endings: readonly Ending[];
+  /** What can be fought once more after the story, in the order of the book. */
+  readonly rematches: readonly Rematch[];
   /** Who and what made the game, one screen after the other. */
   readonly credits: readonly CreditsCard[];
   readonly songs: Readonly<Record<string, Song>>;

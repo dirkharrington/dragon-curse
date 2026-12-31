@@ -208,6 +208,21 @@ const asFeathers = (isUp: boolean): Canvas => {
     : canvas;
 };
 
+/** The coat that was one too many. There is something of everybody in it. */
+const asYours = (): Canvas =>
+  hollow(['ink', 'sky0', 'sky0', 'sky1', 'sky2'], 15, (canvas) => {
+    // Rowan's scarf, and an apron like the one in the smithy
+    canvas.polygon([[46, 66], [74, 66], [80, 112], [40, 112]], 'bark1').polygon([[48, 68], [60, 68], [57, 110], [43, 110]], 'bark2').line(46, 66, 74, 66, 'bark3');
+    canvas.rect(42, 29, 36, 6, 'fire4').rect(42, 34, 36, 1, 'fire3').polygon([[66, 34], [76, 34], [80, 56], [70, 58]], 'fire4').line(76, 35, 80, 55, 'fire3').line(70, 58, 80, 56, 'fire3');
+    // Somebody's cloak over one shoulder, and somebody's spoon in the pocket
+    canvas.polygon([[30, 34], [44, 32], [40, 78], [26, 72]], 'leaf1').line(31, 35, 28, 71, 'leaf2').line(40, 36, 37, 76, 'leaf0');
+    canvas.box(62, 82, 13, 12, 'bark0', 'ink').line(70, 74, 68, 84, 'bark4').line(71, 74, 69, 84, 'bark3').ellipse(71, 71, 3, 4, 'bark4').ellipse(71, 71, 1.4, 2.4, 'bark3');
+    // A pair of glasses, folded, and a hammer that hangs a little too low
+    canvas.ellipse(84, 48, 3, 3, 'fire4').ellipse(84, 48, 1.6, 1.6, 'sky3').ellipse(91, 50, 3, 3, 'fire4').ellipse(91, 50, 1.6, 1.6, 'sky3');
+    canvas.line(104, 72, 112, 100, 'bark3').line(105, 72, 113, 100, 'bark1').box(104, 98, 16, 9, 'stone2', 'ink').rect(105, 99, 14, 2, 'stone4');
+    return eyes(canvas, 'fire4');
+  });
+
 /** The small coat. It does not reach down to the ground, and there is nothing under it. */
 const asItself = (): Canvas => {
   const canvas = new Canvas(120, 118).paint((x, y) => {
@@ -250,5 +265,6 @@ export function buildForgeEnemies(): Record<string, Canvas> {
     'nameless-feathers': asFeathers(false),
     'nameless-feathers-high': asFeathers(true),
     'nameless-small': asItself(),
+    'nameless-yours': asYours(),
   };
 }

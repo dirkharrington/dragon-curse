@@ -31,6 +31,17 @@ const building = (width: number, height: number, door: number): Pick<Prop, 'widt
   ),
 });
 
+/** Everybody who has a picture in the second edition, in the order of the pages. */
+export const PLATES = ['gnawbrand', 'halvard', 'mother-bramble', 'drowned-keeper', 'tallow-ghost', 'ironmaw', 'sphinx', 'isvarra', 'cindermaw', 'morrow', 'vezarin', 'una', 'nameless'] as const;
+
+/** A picture that lies flat on a page. Nobody steps on one. */
+const plate = (width: number, height: number): Pick<Prop, 'width' | 'height' | 'solid' | 'flat'> => ({
+  width,
+  height,
+  solid: Array.from({ length: height }, () => '#'.repeat(width)),
+  flat: true,
+});
+
 export const PROPS: readonly PropEntry[] = [
   // Outdoors
   { ...SOLID, id: 'oak', letter: 'T', width: 2, solid: ['##'] },
@@ -493,6 +504,24 @@ export const PROPS: readonly PropEntry[] = [
   { ...SOLID, id: 'aurelis-landed', width: 6, height: 3, solid: ['######', '######', '######'] },
   { ...SOLID, id: 'aurelis-bowed', width: 6, height: 3, solid: ['######', '######', '######'] },
   { ...SOLID, id: 'candles-for-it', width: 2, height: 1, solid: ['##'] },
+
+  // The book in the Study, and what lies on its pages
+  { ...SOLID, id: 'open-book', width: 2, height: 1, solid: ['##'] },
+  ...PLATES.flatMap((name) => [
+    { ...SOLID, id: `plate-${name}`, ...plate(4, 3) },
+    { ...SOLID, id: `plate-${name}-won`, ...plate(4, 3) },
+  ]),
+  { ...SOLID, id: 'plate-empty', ...plate(4, 3) },
+  { ...SOLID, id: 'plate-everybody', ...plate(9, 4) },
+  { ...SOLID, id: 'plate-everybody-won', ...plate(9, 4) },
+  { ...OPEN, id: 'page-title', width: 16, height: 3, solid: ['................', '................', '................'] },
+  { ...OPEN, id: 'writing', width: 4, height: 1, solid: ['....'] },
+  { ...OPEN, id: 'writing-long', width: 7, height: 2, solid: ['.......', '.......'] },
+  { ...OPEN, id: 'remark', width: 2, height: 2, solid: ['..', '..'] },
+  { ...OPEN, id: 'remark-other', width: 2, height: 2, solid: ['..', '..'] },
+  { ...OPEN, id: 'ribbon', width: 1, height: 3, solid: ['.', '.', '.'] },
+  { ...SOLID, id: 'bookmark', flat: true },
+  { ...SOLID, id: 'lost-comma', flat: true },
 
   // The First Forge, and what belongs to it elsewhere
   { ...SOLID, id: 'iron-door' },

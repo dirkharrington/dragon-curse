@@ -53,6 +53,22 @@ export interface Ending {
   readonly picture?: string;
 }
 
+/** A fight that can be fought once more after the story, and the mark that it leaves. */
+export interface Rematch {
+  readonly id: string;
+  readonly name: string;
+  /** What is different this time. */
+  readonly about: string;
+  /** What to say about it while it cannot be fought yet. */
+  readonly clue: string;
+  /** The enemy, unless it is about more than one. */
+  readonly enemyId: string | null;
+  /** What has to have happened before it can be fought. */
+  readonly open: readonly Condition[];
+  /** The story flag that is set for good when it has been won. */
+  readonly won: string;
+}
+
 const lastThatFits = <T extends Note>(flags: Flags, notes: readonly T[]): T | undefined =>
   notes.findLast(({ when }) => meets(flags, when));
 

@@ -8,7 +8,7 @@ import type { Hero } from '../../core/party/hero';
 import type { GameContent } from '../../content/types';
 import type { DialogueModel, Message } from './dialogue';
 import { pieceName } from './gear';
-import { levelLines } from './party';
+import { levelLines, spriteOf } from './party';
 import type { Session } from './session';
 import { cameraScroll, isBoxOnTop, TILE_SIZE } from './view';
 
@@ -286,7 +286,7 @@ export class FieldModel {
       sprite:
         this.map.travel === 'ship'
           ? SHIP
-          : lookup(this.session.content.heroes, leaderOf(this.state).id, 'hero').sprite,
+          : spriteOf(this.session.content, leaderOf(this.state)),
       x: (from.x + (to.x - from.x) * progress) * TILE_SIZE,
       y: (from.y + (to.y - from.y) * progress) * TILE_SIZE,
       facing: position.facing,
@@ -310,10 +310,10 @@ export class FieldModel {
       const from = this.#trail[index + 1] ?? to;
       const front = this.#trail[index - 1] ?? position;
       const isWalking = this.#step !== null && from !== to && !this.#isIce(from);
-      const { id } = party[index + 1] as Hero;
+      const hero = party[index + 1] as Hero;
       return {
-        id: `follower-${id}`,
-        sprite: lookup(this.session.content.heroes, id, 'hero').sprite,
+        id: `follower-${hero.id}`,
+        sprite: spriteOf(this.session.content, hero),
         x: (from.x + (to.x - from.x) * progress) * TILE_SIZE,
         y: (from.y + (to.y - from.y) * progress) * TILE_SIZE,
         facing: from === to ? directionTo(to, front) : directionTo(from, to),

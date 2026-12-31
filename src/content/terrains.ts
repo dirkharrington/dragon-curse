@@ -94,6 +94,9 @@ export const TERRAINS: readonly TerrainEntry[] = [
   // Where somebody has taken the word away
   { id: 'nothing', letter: '*', kind: 'blob', walkable: false },
   { id: 'spire-roof', letter: '+', kind: 'plain', walkable: true },
+  // Inside a book
+  { id: 'page', letter: '{', kind: 'blob', walkable: true },
+  { id: 'page-fold', letter: '|', kind: 'plain', walkable: true },
   // The First Forge
   { id: 'forge-floor', letter: '(', kind: 'plain', walkable: true },
   { id: 'forge-grate', letter: '[', kind: 'blob', walkable: true },

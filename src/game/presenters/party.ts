@@ -1,8 +1,8 @@
 import type { GameContent } from '../../content/types';
 import type { Status } from '../../core/battle/effects';
-import { levelAt, powerOf, type Hero, type LevelGain, type Power, type Stats } from '../../core/party/hero';
+import { GEAR_SLOTS, levelAt, powerOf, type Hero, type LevelGain, type Power, type Stats } from '../../core/party/hero';
 import { lookup } from '../../core/state/lookup';
-import type { GameState } from '../../core/state/state';
+import type { Content, GameState } from '../../core/state/state';
 
 /** What the screens show about a hero at a glance. */
 export interface HeroCard {
@@ -31,7 +31,7 @@ export const STATUS_WORDS: Readonly<Record<Status, string>> = {
   weakened: 'Weaker',
   exposed: 'Exposed',
   bared: 'Scales open',
-  carried: 'Carried off',
+  carried: 'Carried',
   unnamed: 'Nameless',
   shielded: 'Shielded',
   roused: 'Stronger',
@@ -112,4 +112,14 @@ export function cardWords(card: HeroCard, hasLevel = false): string {
     ...(hp === 0 ? [FALLEN] : ailments),
     ...(isShielded ? [STATUS_WORDS.shielded] : []),
   ].join(', ');
+}
+
+/** The sprite of a hero on a map. Some clothes change what somebody looks like from far away. */
+export function spriteOf({ heroes, items }: Content, { id, gear }: Hero): string {
+  const looks = GEAR_SLOTS.flatMap((slot) => {
+    const piece = gear[slot];
+    const item = piece === null ? null : lookup(items, piece.itemId, 'item');
+    return item?.kind === 'gear' && item.look !== undefined ? [item.look] : [];
+  });
+  return looks[0] ?? lookup(heroes, id, 'hero').sprite;
 }

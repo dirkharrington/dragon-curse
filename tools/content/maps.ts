@@ -13,6 +13,8 @@ export interface Legend {
 
 const id = z.string().regex(/^[a-z0-9-]+$/, 'must be lower case with dashes');
 const at = z.tuple([z.int().min(0), z.int().min(0)]);
+/** How many squares something takes up, across and down. */
+const size = z.tuple([z.int().min(1), z.int().min(1)]);
 const when = conditions.default([]);
 
 const mapShape = z.strictObject({
@@ -39,7 +41,7 @@ const mapShape = z.strictObject({
     .default([]),
   exits: z.array(z.strictObject({ at, to: position })).default([]),
   spots: z
-    .array(z.strictObject({ id, at, on: z.enum(['touch', 'search']), script: id, when }))
+    .array(z.strictObject({ id, at, size: size.default([1, 1]), on: z.enum(['touch', 'search']), script: id, when }))
     .default([]),
   zones: z.record(id, id).default({}),
 });
@@ -111,7 +113,17 @@ export function parseMap(file: string, text: string, legend: Legend): WorldMap {
     ],
     actors: source.people.map(({ at: [x, y], ...person }) => ({ ...person, x, y })),
     exits: source.exits.map(({ at: [x, y], to }) => ({ x, y, to })),
-    spots: source.spots.map(({ at: [x, y], ...spot }) => ({ ...spot, x, y })),
+    // Something large is a spot for each square at its edge, as nobody gets to those in the middle.
+    spots: source.spots.flatMap(({ at: [left, top], size: [wide, tall], ...spot }) =>
+      Array.from({ length: wide * tall }, (_square, index) => [index % wide, Math.floor(index / wide)] as const)
+        .filter(([x, y]) => x === 0 || y === 0 || x === wide - 1 || y === tall - 1)
+        .map(([x, y], index) => ({
+          ...spot,
+          id: index === 0 ? spot.id : `${spot.id}-${index}`,
+          x: left + x,
+          y: top + y,
+        })),
+    ),
     zones: source.zones,
   };
 }

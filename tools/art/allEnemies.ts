@@ -1,3 +1,4 @@
+import { buildBookEnemies } from './bookArt';
 import { buildBosses } from './bosses';
 import { buildCoastEnemies } from './coastEnemies';
 import { buildEnemies } from './enemies';
@@ -23,5 +24,6 @@ export function buildAllEnemies(): Record<string, Canvas> {
     ...buildSpireEnemies(),
     ...buildForgeEnemies(),
     ...buildBosses(),
+    ...buildBookEnemies(),
   };
 }

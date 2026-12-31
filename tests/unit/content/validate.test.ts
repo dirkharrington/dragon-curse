@@ -495,6 +495,21 @@ exits:
       'shop stall: sells "hammer", which has no price',
     ],
     [
+      'clothes that nobody has drawn',
+      { items: { ...SOUND.items, hammer: { ...base.items['hammer'], look: 'ghost' } as never } },
+      'item hammer: makes somebody look like "ghost", which nobody has drawn',
+    ],
+    [
+      'a rematch with nobody',
+      { rematches: [{ id: 'rat', name: 'Rat', about: 'Oh%', clue: 'No.', enemyId: 'Rats', open: [], won: 'moon' }] },
+      'rematch rat: uses letters the font does not have: %\nrematch rat: asks for the flag "moon"',
+    ],
+    [
+      'a rematch with an enemy that is gone',
+      { rematches: [{ id: 'rat', name: 'Rat', about: 'Oh.', clue: 'No.', enemyId: 'Rats', open: [], won: 'found' }] },
+      'rematch rat: is about "Rats", which does not exist',
+    ],
+    [
       'an ending nobody can see',
       { endings: [{ id: 'bad', name: 'Bad', about: 'Oh%', clue: 'No.', seen: 'moon', now: 'found' }] },
       'ending bad: uses letters the font does not have: %\nending bad: asks for the flag "moon"',

@@ -20,19 +20,27 @@ const SWITCHES = new Set(
   ),
 );
 
+/** What the book in the Study does. It is there for those who have finished everything else. */
+const BOOK = new Set(['open-book', ...(content.maps['second-edition']?.spots ?? []).map(({ script }) => script)]);
+
 /** Every flag that some script sets for good. What lies behind a switch has flags of its own. */
-const flagsOfTheGame = (): readonly string[] => {
-  const flags = Object.values(content.scripts).flatMap((script) =>
+const flagsSetBy = (isMeant: (scriptId: string) => boolean): readonly string[] => {
+  const flags = Object.entries(content.scripts).flatMap(([scriptId, script]) =>
     script.flatMap((line) =>
-      line.op === 'set' && line.isSet
-        ? [line.flag]
-        : line.op === 'give' && line.once !== null
-          ? [line.once]
-          : [],
+      !isMeant(scriptId)
+        ? []
+        : line.op === 'set' && line.isSet
+          ? [line.flag]
+          : line.op === 'give' && line.once !== null
+            ? [line.once]
+            : [],
     ),
   );
   return [...new Set(flags)].filter((flag) => !SWITCHES.has(flag)).sort();
 };
+
+export const flagsOfTheBook = (): readonly string[] => flagsSetBy((scriptId) => BOOK.has(scriptId));
+const flagsOfTheGame = (): readonly string[] => flagsSetBy((scriptId) => !BOOK.has(scriptId));
 
 /** Potions that are still in their chest, because the robot stood before it with a full bag. */
 const potionsLeft = ({ leftBehind }: Robot): readonly string[] =>

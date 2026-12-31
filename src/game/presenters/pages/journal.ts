@@ -1,6 +1,7 @@
 import { SECRETS_PLANNED } from '../../../content/secrets';
 import type { Enemy } from '../../../core/battle/battle';
 import { countFound, knownQuests, lastNote } from '../../../core/journal/journal';
+import { meets } from '../../../core/state/conditions';
 import { lookup } from '../../../core/state/lookup';
 import { elementsOf } from '../creatures';
 import { seenEndings } from '../endings';
@@ -25,7 +26,7 @@ export class JournalPage extends Page {
 
   protected override tabs(): readonly string[] {
     const isOver = seenEndings(this.session.content, this.session.state.flags).length > 0;
-    return ['Quests', 'Creatures', 'Secrets', ...(isOver ? ['Endings'] : [])];
+    return ['Quests', 'Creatures', 'Secrets', ...(isOver ? ['Endings', 'Rematches'] : [])];
   }
 
   protected override corner(): string {
@@ -42,8 +43,10 @@ export class JournalPage extends Page {
       }
       case 2:
         return `${countFound(state.flags, content.secrets)} of ${SECRETS_PLANNED}`;
-      default:
+      case 3:
         return `${seenEndings(content, state.flags).length} of ${content.endings.length}`;
+      default:
+        return `${content.rematches.filter(({ won }) => state.flags[won] === true).length} of ${content.rematches.length}`;
     }
   }
 
@@ -75,8 +78,10 @@ export class JournalPage extends Page {
         return this.#creatures();
       case 2:
         return this.#secrets();
-      default:
+      case 3:
         return this.#endings();
+      default:
+        return this.#rematches();
     }
   }
 
@@ -89,6 +94,20 @@ export class JournalPage extends Page {
           : { id, label: UNKNOWN, detail: clue },
       facts: [],
     }));
+  }
+
+  #rematches(): readonly Entry[] {
+    const { content, state } = this.session;
+    return content.rematches.map(({ id, name, about, clue, enemyId, open, won }) => {
+      if (!meets(state.flags, open)) {
+        return { row: { id, label: UNKNOWN, detail: clue }, facts: [] };
+      }
+      const isWon = state.flags[won] === true;
+      return {
+        row: { id, label: name, ...(isWon ? { value: 'Won' } : {}), detail: about },
+        facts: isWon && enemyId !== null ? this.#factsOf(lookup(content.enemies, enemyId, 'enemy')) : [],
+      };
+    });
   }
 
   #quests(): readonly Entry[] {

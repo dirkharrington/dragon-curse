@@ -1,3 +1,4 @@
+import { buildBookBackdrops } from './bookArt';
 import { VIEW } from '../../src/game/presenters/view';
 import { FLOOR, lit, onFloor, shade, smooth } from './backdropKit';
 import { Canvas, dither, noise } from './canvas';
@@ -359,5 +360,5 @@ const roots = (): Canvas => {
 
 /** The places where battles are fought, by name. */
 export function buildBackdrops(): Record<string, Canvas> {
-  return { smithy: drawSmithyBackdrop(), cellar: cellar(), barrow: barrow(), vale: vale(), hall: hall(), crypt: crypt(), wood: wood(), roots: roots(), ...buildCoastBackdrops(), ...buildDesertBackdrops(), ...buildTempleBackdrops(), ...buildIceBackdrops(), ...buildPeakBackdrops(), ...buildSpireBackdrops(), ...buildForgeBackdrops() };
+  return { smithy: drawSmithyBackdrop(), cellar: cellar(), barrow: barrow(), vale: vale(), hall: hall(), crypt: crypt(), wood: wood(), roots: roots(), ...buildCoastBackdrops(), ...buildDesertBackdrops(), ...buildTempleBackdrops(), ...buildIceBackdrops(), ...buildPeakBackdrops(), ...buildSpireBackdrops(), ...buildForgeBackdrops(), ...buildBookBackdrops() };
 }

@@ -165,6 +165,7 @@ place:
   - { prop: last-door, at: [43, 2], when: '!last-door-open' }
   - { prop: last-door-open, at: [43, 2], when: last-door-open }
   - { prop: shrine, at: [39, 6] }
+  - { prop: open-book, at: [41, 6], when: saw-an-ending }
   - { prop: lost-drawer, at: [47, 3] }
 exits:
   - { at: [16, 38], to: [spire-four, 47, 34, down] }
@@ -240,5 +241,6 @@ spots:
   - { id: last-door-1, at: [44, 2], on: search, script: last-door, when: '!last-door-open' }
   - { id: last-door-in-1, at: [44, 2], on: touch, script: last-door-in, when: last-door-open }
   - { id: last-spire-shrine, at: [39, 6], on: search, script: shrine }
+  - { id: open-book, at: [41, 6], size: [2, 1], on: search, script: open-book, when: saw-an-ending }
   - { id: drawer-six, at: [47, 3], on: search, script: lost-drawer }
   - { id: drawer-sixb, at: [48, 3], on: search, script: lost-drawer }

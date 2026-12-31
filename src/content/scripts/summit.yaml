@@ -351,6 +351,7 @@ after-work:
           - rest: everyone
           - shrine: here
           - The last shrine. It hasn't happened yet. Behind the purple door somebody pushes back a chair.
+          - Next to the shrine there's a book on a stand. That's new.
       - label: Not yet
         then:
           - It can wait. It's waited all this time.

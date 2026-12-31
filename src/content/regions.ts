@@ -70,7 +70,7 @@ export const REGIONS: readonly Region[] = [
     about: 'One tower and a great deal of moor. Somebody still sweeps the path.',
     places: ['spire-moor', 'spire-one', 'spire-two', 'spire-three', 'spire-four', 'spire-five', 'spire-top'],
     inside: [],
-    secret: ['spire-cellar'],
+    secret: ['spire-cellar', 'second-edition'],
   },
 ];
 
@@ -83,5 +83,6 @@ export const UNMAPPED: Readonly<Record<string, string>> = {
   'paths-stones': SHIFTING,
   'lost-clearing': 'Things that come here are lost. The map would be, too.',
   'gallery-thirteen': 'This gallery is on no plan. The miners would like it to stay that way.',
+  'second-edition': 'You draw a map of the page. Now there is a map on the page, and you are standing next to it.',
   'warm-valley': 'There was one map of this valley. The goat has eaten it.',
 };

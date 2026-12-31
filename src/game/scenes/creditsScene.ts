@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
 
 import type { CreditsCard } from '../../content/types';
-import { lookup } from '../../core/state/lookup';
 import { creditsOf, creditsWords } from '../presenters/credits';
 import { WALK_CYCLE } from '../presenters/field';
+import { spriteOf } from '../presenters/party';
 import { VIEW } from '../presenters/view';
 import type { Services } from '../services';
 import { Label } from '../ui/label';
@@ -37,8 +37,8 @@ export class CreditsScene extends Phaser.Scene {
     this.add.graphics().fillStyle(THEME.window.shade).fillRect(0, 0, VIEW.width, VIEW.height);
     const { partyY, partyGap } = THEME.credits;
     const { party } = game.session.state;
-    this.#party = party.map(({ id }, index) => {
-      const { sprite } = lookup(content.heroes, id, 'hero');
+    this.#party = party.map((hero, index) => {
+      const sprite = spriteOf(content, hero);
       const x = Math.round(VIEW.width / 2 + (index - (party.length - 1) / 2) * partyGap);
       const image = this.add.image(x, partyY, 'sprites', `character/${sprite}/down/0`);
       return { sprite, image: image.setOrigin(0.5, 1) };

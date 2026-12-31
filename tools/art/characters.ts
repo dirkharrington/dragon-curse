@@ -248,6 +248,19 @@ interface Look {
   readonly without?: readonly number[];
 }
 
+/** Somebody as the second edition shows them: paper, ink, and one thing in red. */
+const PRINTED = {
+  hair: ['ink', 'ink', 'stone0'],
+  clothes: ['stone0', 'stone4', 'stone4'],
+  trim: 'fire1',
+  trimLight: 'fire2',
+  trousers: ['stone0', 'stone3'],
+  boots: 'ink',
+  apron: ['stone2', 'stone4'],
+  cape: ['ink', 'stone1', 'stone3'],
+  skin: ['stone2', 'stone4', 'stone4'],
+} as const satisfies Look;
+
 const LOOKS: Readonly<Record<string, Look>> = {
   rowan: {
     hair: ['fire0', 'fire1', 'fire2'],
@@ -484,6 +497,12 @@ const LOOKS: Readonly<Record<string, Look>> = {
     cape: ['ink', 'dusk', 'sky0'],
     pieces: ['cap', 'cape'],
   },
+
+  // The four of them, once they have seen how they look in a book
+  'rowan-printed': { ...PRINTED, pieces: ['scarf'] },
+  'wren-printed': { ...PRINTED, pieces: ['longHair', 'cape', 'scarf'] },
+  'osric-printed': { ...PRINTED, pieces: ['beard', 'skirt', 'scarf'] },
+  'tamsin-printed': { ...PRINTED, trim: 'stone1', apron: ['fire1', 'fire2'], pieces: ['longHair', 'apron', 'glasses'] },
 
   // Saltwick
   osric: {

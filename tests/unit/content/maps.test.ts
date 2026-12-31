@@ -27,6 +27,16 @@ describe('parseMap', () => {
     expect(field.spots[0]).toEqual({ id: 'stump', x: 3, y: 2, on: 'search', script: 'look', when: [] });
   });
 
+  it('makes something large a spot on every side that somebody can stand at', () => {
+    const { spots } = map(`${BARE}spots:\n  - { id: rock, at: [2, 1], size: [3, 3], on: search, script: look }\n`);
+    expect(spots.map(({ x, y }) => [x, y])).toEqual([
+      [2, 1], [3, 1], [4, 1],
+      [2, 2], [4, 2],
+      [2, 3], [3, 3], [4, 3],
+    ]);
+    expect(spots.map(({ id }) => id).slice(0, 3)).toEqual(['rock', 'rock-1', 'rock-2']);
+  });
+
   it('needs nothing but the ground', () => {
     expect(map(BARE)).toMatchObject({ props: [], actors: [], exits: [], spots: [] });
   });

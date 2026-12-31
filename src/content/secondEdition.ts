@@ -64,7 +64,7 @@ export const SECOND_SKILLS: readonly Skill[] = [
       { type: 'revive', share: 0.7 },
       { type: 'heal', amount: 150, perWisdom: 0 },
     ],
-    says: '{name} shakes her crown. Wherever an acorn falls, something gets up.',
+    says: 'An acorn falls. Where it lands, something gets up again!',
   },
   {
     ...ENEMY,
@@ -134,7 +134,7 @@ export const SECOND_SKILLS: readonly Skill[] = [
       { type: 'strike', power: 0.5, element: null },
       { type: 'afflict', status: 'carried', chance: 1 },
     ],
-    says: '{name} comes down like a kite on a chick, and goes up again!',
+    says: '{name} comes down, and takes somebody along!',
   },
   {
     ...ENEMY,
@@ -144,7 +144,7 @@ export const SECOND_SKILLS: readonly Skill[] = [
       { type: 'strike', power: 0.7, element: null },
       { type: 'afflict', status: 'unnamed', chance: 1 },
     ],
-    says: '"And who was that again?" asks {name}, and rubs something out.',
+    says: '{name} rubs something out. "Who was that?"',
   },
 ];
 

@@ -6,6 +6,7 @@ import type { WorldMap } from '../../src/core/world/map';
 import { packAtlas } from './atlas';
 import { buildAllEnemies } from './allEnemies';
 import { buildBackdrops } from './backdrops';
+import { buildBookProps } from './bookArt';
 import type { Canvas } from './canvas';
 import { buildCharacters } from './characters';
 import { buildDots } from './dots';
@@ -34,10 +35,11 @@ export const LOGO_TEXT = 'DRAGON CURSE';
 export function drawSprites(): Record<string, Canvas> {
   const named = (group: string, pictures: Record<string, Canvas>): [string, Canvas][] =>
     Object.entries(pictures).map(([name, canvas]) => [`${group}/${name}`, canvas]);
+  const enemies = buildAllEnemies();
   return Object.fromEntries([
-    ...named('prop', buildProps()),
+    ...named('prop', { ...buildProps(), ...buildBookProps(enemies) }),
     ...named('character', { ...buildCharacters(), ...buildShip() }),
-    ...named('enemy', buildAllEnemies()),
+    ...named('enemy', enemies),
     ...named('backdrop', buildBackdrops()),
     ...Object.entries(buildUi()),
     ['ui/logo', carve(LOGO_TEXT, GLYPHS, 2)],

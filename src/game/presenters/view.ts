@@ -68,3 +68,28 @@ export function spreadOut(widths: readonly number[], room: number, gap: number):
     return Math.round(middle);
   });
 }
+
+/**
+ * Which of several tabs next to each other are in sight when there is no room for all of them:
+ * from `first` up to, but not including, `end`. The chosen one always is, and the first ones are
+ * for as long as they can be. `arrow` is what it takes to show at one end that there are more.
+ */
+export function tabsInSight(
+  widths: readonly number[],
+  chosen: number,
+  { room, gap, arrow }: { readonly room: number; readonly gap: number; readonly arrow: number },
+): { readonly first: number; readonly end: number } {
+  const fits = (first: number, end: number): boolean => {
+    const arrows = (first > 0 ? arrow : 0) + (end < widths.length ? arrow : 0);
+    const tabs = widths.slice(first, end).reduce((sum, width) => sum + width, 0);
+    return tabs + gap * (end - first - 1) + arrows <= room;
+  };
+  let [first, end] = [0, chosen + 1];
+  while (first < chosen && !fits(first, end)) {
+    first += 1;
+  }
+  while (end < widths.length && fits(first, end + 1)) {
+    end += 1;
+  }
+  return { first, end };
+}

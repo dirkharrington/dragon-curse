@@ -1,0 +1,493 @@
+# The book in the Study, which is there after an ending. Whoever goes in can fight every boss again, in a
+# stronger form. None of these fights costs anything, so every one has a way on for those who lose.
+# What the red ink says about somebody is what `src/content/secondEdition.ts` says about them.
+
+open-book:
+  - if: '!read-again'
+    then:
+      - A large book, open on a small stand. The ink is still wet.
+      - '"On Being Beaten", it says. "Second, revised edition."'
+      - Tamsin: "That's his writing. He's never been able to leave a mistake alone."
+      - Osric turns a page. There's a rat on it, as big as a cow, and in front of the rat there's somebody with a hammer.
+      - Rowan: "I don't hold it like that."
+      - Wren: "You do."
+      - wait: 900
+      - The rat turns its head, and looks at you.
+    else:
+      - The book lies open where you left it. Something in it is scratching at the paper.
+  - ask: The page is about as large as a tablecloth. It looks deeper than that.
+    options:
+      - label: Step onto it
+        then:
+          - sound: word
+          - warp: [second-edition, 22, 27, up]
+          - if: '!read-again'
+            then:
+              - set: read-again
+              - The ground is soft, and it smells of ink. Above you, very far away, there's a ceiling with a lamp on it.
+              - 'Somebody has written in the margin, in red: "Nobody gets hurt in here. One is merely corrected."'
+              - Osric: "I don't like the way he's put that."
+      - label: Shut it
+        then:
+          - You shut it. When you look again, it's open.
+
+ribbon:
+  - ask: The ribbon hangs down over the edge of the page. You could climb down on it.
+    options:
+      - label: Climb down
+        then:
+          - sound: word
+          - warp: [spire-five, 41, 7, up]
+      - label: Read on
+        then:
+          - warp: [second-edition, 22, 29, up]
+
+bookmark:
+  - A bookmark. It's two pages before the end.
+  - Tamsin: "He does that with every book. I've never dared to ask."
+  - You leave it where it is.
+
+lost-comma:
+  - A comma. It has come a long way from its sentence, and it's having a rest.
+  - It looks at you as if there were something more to follow,
+
+margin-cat:
+  - The cat is sitting in the margin. Nobody has drawn it. It got in by itself.
+
+plate-empty:
+  - An empty frame. "To follow", somebody has written in it, in red.
+  - Wren: "There's one that we haven't met yet, then."
+
+# The left page --------------------------------------------------------------------------------------
+
+plate-gnawbrand:
+  - if: mark-gnawbrand
+    then:
+      - Page one, in colour. The rat has turned round, and is looking for something in the grass.
+    else:
+      - Page one. A cellar, a great many barrels, and Gnawbrand on top of them.
+  - 'In red: "Corrected: it has found out what a bag is. It thrives on whatever is good for wounds. Everything else disagrees with it."'
+  - ask: The straw in the picture is moving.
+    options:
+      - label: Go in
+        then:
+          - battle: [gnawbrand-again]
+            background: barrow
+            then:
+              - if: '!mark-gnawbrand'
+                then:
+                  - sound: secret
+                  - set: mark-gnawbrand
+                  - You're standing on the page again. Brown runs into the drawing, from the tail to the teeth.
+                  - Osric counts what's in his bag. It's all still there. He counts it again.
+                else:
+                  - You're standing on the page again. The rat is back on its barrels, and pretends that it was never away.
+            else:
+              - You're standing on the page again, all of you. Nothing hurts. Something in the picture burps.
+      - label: Read on
+        then:
+          - You read on. It's safer.
+
+plate-halvard:
+  - if: mark-halvard
+    then:
+      - Page two, in colour. He's standing at attention. Somebody has drawn a chair behind him, but he hasn't seen it yet.
+    else:
+      - Page two. A crypt, and Sir Halvard in front of a door.
+  - 'In red: "Corrected: an oath like his is not broken by falling over once. Please keep something in reserve."'
+  - ask: One of his gloves closes round the hilt.
+    options:
+      - label: Go in
+        then:
+          - battle: [halvard-again]
+            background: crypt
+            then:
+              - if: '!mark-halvard'
+                then:
+                  - sound: secret
+                  - set: mark-halvard
+                  - You're standing on the page again. His plume is the first thing to turn blue.
+                  - Rowan straightens up. He doesn't notice that he's doing it.
+                else:
+                  - You're standing on the page again. In the picture he lifts his visor by one finger's width.
+            else:
+              - You're standing on the page again. In the picture he puts down his sword, and waits for you to catch your breath.
+      - label: Read on
+        then:
+          - He goes on standing there. He's good at it.
+
+plate-mother-bramble:
+  - if: mark-mother-bramble
+    then:
+      - Page three, in colour. The two small ones are standing in front of her now. Somebody has given them hats.
+    else:
+      - Page three. Mother Bramble, and next to her two trees that are much too young to frown like that.
+  - 'In red: "Corrected: she has children. They bring her water. One should look after the children first, and hurry."'
+  - ask: A twig is hanging over the frame.
+    options:
+      - label: Go in
+        then:
+          - battle: [sapling, mother-bramble-again, sapling]
+            background: roots
+            then:
+              - if: '!mark-mother-bramble'
+                then:
+                  - sound: secret
+                  - set: mark-mother-bramble
+                  - You're standing on the page again. Green runs into the drawing, and then there are flowers.
+                  - Wren takes a leaf out of her hair. It's made of paper.
+                else:
+                  - You're standing on the page again. One of the small ones waves its can at you.
+            else:
+              - You're standing on the page again. Your boots are full of water, and it's only drawn.
+      - label: Read on
+        then:
+          - Wren pushes the twig back into the picture, quite carefully.
+
+plate-drowned-keeper:
+  - if: mark-drowned-keeper
+    then:
+      - Page four, in colour. The lamp is lit. It throws a small round light onto the page next to it.
+    else:
+      - Page four. A lighthouse at night, and the Drowned Keeper at the top of the stairs.
+  - 'In red: "Corrected: a lamp does not light itself. It stays dark until somebody does something about it. Any fire will do."'
+  - ask: It smells of salt here.
+    options:
+      - label: Go in
+        then:
+          - battle: [drowned-keeper-again]
+            background: lamp-lit
+            then:
+              - if: '!mark-drowned-keeper'
+                then:
+                  - sound: secret
+                  - set: mark-drowned-keeper
+                  - You're standing on the page again. The first colour in the picture is the yellow of the lamp.
+                  - Osric looks at the drawing for a while. "The coat's right," he says.
+                else:
+                  - You're standing on the page again. The lamp in the picture goes out, and comes on again. It's a greeting.
+            else:
+              - You're standing on the page again. It's a moment before you can see anything.
+      - label: Read on
+        then:
+          - You read on. The sea stays where it is.
+
+plate-tallow-ghost:
+  - if: mark-tallow-ghost
+    then:
+      - Page five, in colour. It has run a little, right down to the page number.
+    else:
+      - Page five. The Tallow Ghost, a hundred candles high.
+  - 'In red: "Corrected: a candle that burns likes fire, and a candle that has gone hard likes the cold. The first edition had this the wrong way round."'
+  - ask: The paper is warm at this spot.
+    options:
+      - label: Go in
+        then:
+          - battle: [tallow-ghost-again]
+            background: lamp-dark
+            then:
+              - if: '!mark-tallow-ghost'
+                then:
+                  - sound: secret
+                  - set: mark-tallow-ghost
+                  - You're standing on the page again. The drawing gets its colour from below, as if somebody had dipped it.
+                  - Tamsin has wax on her glasses. She says that it's an improvement.
+                else:
+                  - You're standing on the page again. In the picture a hundred small flames bow to you, one after the other.
+            else:
+              - You're standing on the page again. Somebody in the picture blows you out.
+      - label: Read on
+        then:
+          - You walk on, on tiptoe. One of the candles goes on watching you.
+
+plate-ironmaw:
+  - if: mark-ironmaw
+    then:
+      - Page six, in colour. A small sign hangs on the boiler. "WET PAINT", it says.
+    else:
+      - Page six. Ironmaw, cut open from the side, with a number on every part.
+  - 'In red: "Corrected: after nineteen years among engineers one picks things up. She puts her plates back on. One has to be quicker."'
+  - ask: Two of the numbers have changed places while you were looking.
+    options:
+      - label: Go in
+        then:
+          - battle: [ironmaw-again]
+            background: old-gallery
+            then:
+              - if: '!mark-ironmaw'
+                then:
+                  - sound: secret
+                  - set: mark-ironmaw
+                  - You're standing on the page again. The fire box turns red, and then all the rest follows.
+                  - Tamsin picks up a screw. It's drawn, but it fits.
+                else:
+                  - You're standing on the page again. The engine in the picture is already looking for its plates.
+            else:
+              - You're standing on the page again. You've got the print of a rivet on your forehead.
+      - label: Read on
+        then:
+          - You read on. Behind you somebody screws something tight.
+
+plate-sphinx:
+  - if: mark-sphinx
+    then:
+      - Page seven, in colour. She has closed the book in front of her. She has got to the end.
+    else:
+      - Page seven. The Sphinx, lying down, with a book between her paws. It's this one.
+  - 'In red: "Corrected: she has read the first edition. Her questions are about you now."'
+  - ask: She looks up, and marks the place with a claw.
+    options:
+      - label: Go in
+        then:
+          - battle: [sphinx-again]
+            background: temple-noon
+            then:
+              - if: '!mark-sphinx'
+                then:
+                  - sound: secret
+                  - set: mark-sphinx
+                  - You're standing on the page again. Gold runs into the drawing, stripe by stripe.
+                  - Rowan: "I didn't know that anybody had written all that down."
+                else:
+                  - You're standing on the page again. The Sphinx opens the book at the beginning. She likes it.
+            else:
+              - You're standing on the page again. "Do read it," says the picture. "It is about you."
+      - label: Read on
+        then:
+          - '"So shall I," she says.'
+
+# The right page -------------------------------------------------------------------------------------
+
+plate-isvarra:
+  - if: mark-isvarra
+    then:
+      - Page eight, in colour. It's nearly all white. One has to look for a while to find the blue.
+    else:
+      - Page eight. A large hall, and Isvarra, quite small, at the end of it.
+  - 'In red: "Corrected: she cannot help it. Whenever somebody is healed near her, she is, too. It is better not to need it."'
+  - ask: There's frost on the frame.
+    options:
+      - label: Go in
+        then:
+          - battle: [isvarra-again]
+            background: winter-hall
+            then:
+              - if: '!mark-isvarra'
+                then:
+                  - sound: secret
+                  - set: mark-isvarra
+                  - You're standing on the page again. The colour comes so quietly that nobody notices when it starts.
+                  - Osric breathes on the frame, and wipes it dry with his sleeve.
+                else:
+                  - You're standing on the page again. In the picture she has sat down. She looks better.
+            else:
+              - You're standing on the page again. Your breath has turned to ink. It goes away after a while.
+      - label: Read on
+        then:
+          - You read on, with your hands in your sleeves.
+
+plate-cindermaw:
+  - if: mark-cindermaw
+    then:
+      - Page nine, in colour. It's asleep. Somebody has drawn a line round it, so that nobody treads on its tail.
+    else:
+      - Page nine. A mountain, open at the top, and Cindermaw in the middle of it with the ring round its neck.
+  - 'In red: "Corrected: a dragon that can lift a church bell can also lift a smith. One gets them back by bringing it down."'
+  - ask: The paper is a little brown at the edges here.
+    options:
+      - label: Go in
+        then:
+          - battle: [cindermaw-again]
+            background: crater
+            music: cindermaw
+            then:
+              - if: '!mark-cindermaw'
+                then:
+                  - sound: secret
+                  - set: mark-cindermaw
+                  - You're standing on the page again. Red runs into the wings, one after the other.
+                  - Rowan: "It's a good likeness. He's made the eyes too small."
+                else:
+                  - You're standing on the page again. The dragon in the picture yawns, and a corner of the page curls up.
+            else:
+              - You're standing on the page again. You've got ash on you. It's only pencil.
+      - label: Read on
+        then:
+          - You go round it, in a wide circle.
+
+plate-morrow:
+  - if: mark-morrow
+    then:
+      - Page ten, in colour. He's writing something in a small book of his own. He holds it so that you can't read it.
+    else:
+      - Page ten. Captain Morrow, exactly in the middle, with the same distance on all four sides.
+  - 'In red: "Corrected: he no longer copies the last in the row. He copies the best. He has been reading at night, so nobody should show him a spell that they would not like to meet."'
+  - ask: He puts his hand to his sword. You haven't moved yet.
+    options:
+      - label: Go in
+        then:
+          - battle: [morrow-again]
+            background: shelves
+            music: morrow
+            then:
+              - if: '!mark-morrow'
+                then:
+                  - sound: secret
+                  - set: mark-morrow
+                  - You're standing on the page again. The red of his cape stops exactly at the line.
+                  - Tamsin: "He's read my notes. The good ones."
+                else:
+                  - You're standing on the page again. The captain in the picture salutes, a moment before you do.
+            else:
+              - You're standing on the page again. In the picture he's putting your spell back in its place, by the alphabet.
+      - label: Read on
+        then:
+          - You turn away. So does he.
+
+plate-vezarin:
+  - if: mark-vezarin
+    then:
+      - Page eleven, in colour. He's drawn himself with rather more hair.
+    else:
+      - Page eleven. Vezarin, by Vezarin. It has been rubbed out and drawn again a good many times.
+  - 'In red: "Corrected: I took words. I ought to have begun with names. Whoever has lost theirs only has to be told by a friend. I have never had that looked up."'
+  - ask: He's holding a piece of chalk. It isn't drawn. It's a real one.
+    options:
+      - label: Go in
+        then:
+          - battle: [vezarin-again]
+            background: summit
+            music: vezarin
+            then:
+              - if: '!mark-vezarin'
+                then:
+                  - sound: secret
+                  - set: mark-vezarin
+                  - You're standing on the page again. Purple runs into the gown. The face stays white a little longer than the rest.
+                  - Below the picture a new line appears, in red. "Better", it says.
+                else:
+                  - You're standing on the page again. "Thank you," it says below the picture. "That was most helpful."
+            else:
+              - You're standing on the page again. You go through all your names, to be sure. There are four. That's right.
+      - label: Read on
+        then:
+          - '"By all means," it says below the picture.'
+
+plate-una:
+  - if: mark-una
+    then:
+      - Page twelve, in colour. She's leaning on the frame. It has bent a little.
+    else:
+      - Page twelve. Una, with her sleeves rolled up. She doesn't quite fit on the page.
+  - 'In red: "Corrected: she was only warming up. She gets hotter with every blow. Any smith knows what one does about that."'
+  - ask: Something is ringing in there, slowly and very evenly.
+    options:
+      - label: Go in
+        then:
+          - battle: [una-again]
+            background: first-forge
+            music: una
+            then:
+              - if: '!mark-una'
+                then:
+                  - sound: secret
+                  - set: mark-una
+                  - You're standing on the page again. The colour comes in blows, a bit more with each one.
+                  - Rowan is looking at his hands. He's grinning.
+                else:
+                  - You're standing on the page again. "Again," says the picture. It has already rolled its sleeves up further.
+            else:
+              - You're standing on the page again. "Not bad," says the picture. "It's only a bit crooked."
+      - label: Read on
+        then:
+          - The ringing goes on. It doesn't stop for anybody.
+
+plate-nameless:
+  - if: mark-nameless
+    then:
+      - Page thirteen, in colour. The coats are hanging on their hooks. One of them has a scarf round its collar.
+    else:
+      - Page thirteen. There's no title above this one, and no number below it. You've counted.
+  - 'In red, and not as neat as the rest: "Not corrected. I did not know that it was in here. There was one coat too many on the rail, and it is yours."'
+  - ask: Four empty sleeves are moving in the picture. There's no wind here.
+    options:
+      - label: Go in
+        then:
+          - battle: [nameless-again]
+            background: coats
+            music: nameless
+            then:
+              - if: '!mark-nameless'
+                then:
+                  - sound: secret
+                  - set: mark-nameless
+                  - You're standing on the page again. Each coat turns another colour. It takes its time over it.
+                  - Wren hangs one of them up straight. She gets as far into the picture as her elbow.
+                else:
+                  - You're standing on the page again. In the picture a sleeve is waving. It's rather a small one.
+            else:
+              - You're standing on the page again. You feel for your collars. They're all there.
+      - label: Read on
+        then:
+          - You read on. All the coats turn their collars after you.
+
+# The last page --------------------------------------------------------------------------------------
+
+plate-everybody:
+  - if: [mark-gnawbrand, mark-halvard, mark-mother-bramble, mark-drowned-keeper, mark-tallow-ghost, mark-ironmaw, mark-sphinx, mark-isvarra, mark-cindermaw, mark-morrow, mark-vezarin, mark-una, mark-nameless]
+    then:
+      - if: mark-everybody
+        then:
+          - The last page, in colour. They're all on it, in two rows. The rat has blinked.
+        else:
+          - The last page. They're all on it, in two rows, as at a wedding.
+      - 'In red: "From cover to cover. This is the abridged version, so everybody is a little shorter. There is no room for a rest, I am afraid."'
+      - ask: Thirteen heads turn round.
+        options:
+          - label: Go in
+            then:
+              - battle: [gnawbrand-again]
+                background: book-page
+                music: last-chalk
+                share: { health: 0.1, blows: 0.46 }
+                more:
+                  - [halvard-again]
+                  - [sapling, mother-bramble-again, sapling]
+                  - [drowned-keeper-again]
+                  - [tallow-ghost-again]
+                  - [ironmaw-again]
+                  - [sphinx-again]
+                  - [isvarra-again]
+                  - [cindermaw-again]
+                  - [morrow-again]
+                  - [vezarin-again]
+                  - [una-again]
+                  - [nameless-again]
+                then:
+                  - if: '!mark-everybody'
+                    then:
+                      - set: mark-everybody
+                      - You're standing on the page again. For a while nothing happens at all.
+                      - wait: 900
+                      - sound: secret
+                      - Then the colour comes, from the left to the right, as when somebody pulls back a curtain.
+                      - Something was stuck between the last page and the cover. It's flat, and folded very small. There are four of them.
+                      - give: title-page
+                      - give: margin-cloak
+                      - give: collected-works
+                      - give: errata-apron
+                      - Wren: "That's us. That's how he's drawn us."
+                      - Osric: "He's got the stain right."
+                      - Tamsin: "There's a mistake in mine. ...No. There's one in all of them. He's left them in."
+                      - wait: 900
+                      - 'At the very bottom there''s one more line, in red. "Third edition: nothing to add."'
+                    else:
+                      - You're standing on the page again. In the picture somebody has begun to clap, and now it's too late to stop.
+                else:
+                  - You're standing on the page again, a little out of breath. Whoever you got as far as nods to you from the picture.
+          - label: Read on
+            then:
+              - Thirteen heads turn back again.
+    else:
+      - The last page is stuck to the cover. Whatever is on it is still wet.
+      - 'In red: "Kindly finish the others first."'

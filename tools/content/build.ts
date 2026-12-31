@@ -11,6 +11,7 @@ import { ITEMS } from '../../src/content/items';
 import { PROPS } from '../../src/content/props';
 import { QUESTS } from '../../src/content/quests';
 import { REGIONS, UNMAPPED } from '../../src/content/regions';
+import { REMATCHES } from '../../src/content/rematches';
 import { SECRETS } from '../../src/content/secrets';
 import { SHOPS } from '../../src/content/shops';
 import { SECOND_ENEMIES, SECOND_SKILLS } from '../../src/content/secondEdition';
@@ -76,6 +77,7 @@ export function buildContent(dir: string = CONTENT_DIR): GameContent {
     secrets: Object.values(indexById(SECRETS, 'secrets')),
     chapters: CHAPTERS,
     endings: ENDINGS,
+    rematches: REMATCHES,
     credits: CREDITS,
     maps: indexById(readMaps(dir), 'maps'),
     scripts: mergeTables(scripts, 'scripts'),

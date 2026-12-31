@@ -15,6 +15,7 @@ import { MapPage } from '../../src/game/presenters/pages/map';
 import { TravelPage } from '../../src/game/presenters/pages/travel';
 import { Session } from '../../src/game/presenters/session';
 import { measure, wrap } from '../../src/game/presenters/text';
+import { tabsInSight } from '../../src/game/presenters/view';
 import { planGround } from '../../src/game/presenters/tiles';
 import { THEME } from '../../src/game/ui/theme';
 import { movesOf, type Enemy } from '../../src/core/battle/battle';
@@ -164,9 +165,12 @@ describe('the words of the game', () => {
     shown.view.tabs.forEach((_tab, tab) => {
       shown.point('tab', tab);
       const { title, tabs, corner } = shown.view;
-      const bar = [title, ...tabs, corner].map((text) => measure(text, widths) + page.tabGap);
-      const edges = padding + THEME.space.cursor + page.tabGap;
-      check(bar.reduce((sum, width) => sum + width, edges) <= page.bar.width, 'bar', corner);
+      const [name, count] = [title, corner].map((text) => measure(text, widths) + page.tabGap) as [number, number];
+      const room = page.bar.width - padding - THEME.space.cursor - page.tabGap - name - count;
+      const lengths = tabs.map((text) => measure(text, widths));
+      const { first, end } = tabsInSight(lengths, tab, { room, gap: page.tabGap, arrow: page.tabGap });
+      // Those that are not in sight are never far away.
+      check(end - first >= Math.min(3, tabs.length), 'bar', corner);
       const lines = shown.view.list?.items ?? [];
       lines.forEach(({ label, value, detail, reason }, row) => {
         shown.point('row', row);
@@ -213,6 +217,8 @@ describe('the words of the game', () => {
         { flag: found },
         ...clues.flatMap(({ when }) => when),
       ]),
+      ...content.endings.map(({ seen }) => ({ flag: seen })),
+      ...content.rematches.flatMap(({ open, won }) => [...open, { flag: won }]),
     ].map(({ flag }) => [flag, true] as const),
   );
 
@@ -294,8 +300,9 @@ describe('the words of the game', () => {
   });
 
   it('fit for every step of a quest and every clue', () => {
-    const { quests, secrets, enemies } = content;
+    const { quests, secrets, enemies, rematches } = content;
     const texts = [
+      ...rematches.flatMap(({ about, clue }) => [about, clue]),
       ...quests.flatMap(({ notes }) => notes.map(({ text }) => text)),
       ...secrets.flatMap(({ about, clues }) => [about, ...clues.map(({ text }) => text)]),
       ...Object.values(enemies).map(({ about }) => about),
@@ -389,9 +396,10 @@ describe('the enemies', () => {
   const groups = [
     ...Object.values(content.zones).flatMap(({ groups }) => groups.map(({ foes }) => foes)),
     ...Object.values(content.scripts).flatMap((script) =>
-      script.flatMap((line) => (line.op === 'battle' ? [line.foes] : [])),
+      script.flatMap((line) => (line.op === 'battle' ? [line.foes, ...(line.more ?? [])] : [])),
     ),
   ];
+  const pictureOf = (id: string): string => content.enemies[id]?.drawnAs ?? id;
 
   it('never cause more at once than there is room for next to a hero', () => {
     const widths = fontWidths(GLYPHS);
@@ -420,7 +428,7 @@ describe('the enemies', () => {
   it('stand next to each other on the screen, all of them', () => {
     const { room, gap } = THEME.battle;
     for (const foes of groups) {
-      const width = foes.reduce((sum, id) => sum + (sprites[`enemy/${id}`]?.width ?? Infinity), 0);
+      const width = foes.reduce((sum, id) => sum + (sprites[`enemy/${pictureOf(id)}`]?.width ?? Infinity), 0);
       expect(width + gap * (foes.length - 1), foes.join()).toBeLessThanOrEqual(room);
     }
   });
@@ -428,7 +436,7 @@ describe('the enemies', () => {
   it('stay below the message, even in the air', () => {
     const { floor, ceiling, flight } = THEME.battle;
     const flyers = Object.values(content.enemies).flatMap(({ id, phases }) =>
-      (phases?.list ?? []).filter(({ high }) => high !== undefined).map(({ picture = id }) => picture),
+      (phases?.list ?? []).filter(({ high }) => high !== undefined).map(({ picture = pictureOf(id) }) => picture),
     );
     expect(new Set(flyers).size).toBeGreaterThan(1);
     for (const id of flyers) {

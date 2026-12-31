@@ -64,7 +64,7 @@ function checkRegions(content: GameContent, { report, checkText }: Checks): void
 export function checkStory(content: GameContent, checks: Checks): void {
   checkRegions(content, checks);
   const { report, checkText, checkConditions, isEverOpen } = checks;
-  const { quests, secrets, chapters, endings, credits, forge, maps, scripts, songs } = content;
+  const { quests, secrets, chapters, endings, rematches, credits, forge, maps, scripts, songs } = content;
 
   for (const { id, name, from, notes, done } of quests) {
     const where = `quest ${id}`;
@@ -85,6 +85,14 @@ export function checkStory(content: GameContent, checks: Checks): void {
   for (const { id, name, about, clue, seen, now } of endings) {
     checkText(`ending ${id}`, [name, about, clue].join(' '));
     checkConditions(`ending ${id}`, [seen, now].map((flag) => ({ flag, isSet: true })));
+  }
+  for (const { id, name, about, clue, enemyId, open, won } of rematches) {
+    const where = `rematch ${id}`;
+    checkText(where, [name, about, clue].join(' '));
+    checkConditions(where, [...open, { flag: won, isSet: true }]);
+    if (enemyId !== null && content.enemies[enemyId] === undefined) {
+      report(where, `is about "${enemyId}", which does not exist`);
+    }
   }
   for (const { title, lines } of credits) {
     checkText('credits', [title, ...lines.flatMap(({ label, value = '' }) => [label, value])].join(' '));

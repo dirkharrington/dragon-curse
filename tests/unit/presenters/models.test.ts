@@ -1,3 +1,4 @@
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { DialogueModel } from '../../../src/game/presenters/dialogue';
@@ -12,7 +13,7 @@ import {
   parseSettings,
 } from '../../../src/game/presenters/settings';
 import { measure, paginate, shortened, wrap } from '../../../src/game/presenters/text';
-import { cameraScroll, fitZoom, isBoxOnTop, spreadOut } from '../../../src/game/presenters/view';
+import { cameraScroll, fitZoom, isBoxOnTop, spreadOut, tabsInSight } from '../../../src/game/presenters/view';
 
 const WIDTHS = Object.fromEntries(Array.from('abcdefghijklmnopqrstuvwxyz ', (letter) => [letter, 1]));
 
@@ -268,6 +269,31 @@ describe('view', () => {
     expect(spreadOut([60, 40], 300, 10)).toEqual([167, 227]);
     // Too many for the room: they overlap, but stay inside.
     expect(spreadOut([200, 200], 300, 10)).toEqual([142, 242]);
+  });
+
+  it('shows as many tabs as there is room for, and always the chosen one', async () => {
+    const sight = (chosen: number, room: number) => {
+      const { first, end } = tabsInSight([30, 50, 40, 40, 50], chosen, { room, gap: 10, arrow: 10 });
+      return [first, end];
+    };
+    expect(sight(0, 250)).toEqual([0, 5]);
+    // One pixel less, and the last one has to go. The arrow takes its place.
+    expect(sight(0, 249)).toEqual([0, 4]);
+    expect(sight(3, 249)).toEqual([0, 4]);
+    expect(sight(4, 249)).toEqual([1, 5]);
+    expect(sight(2, 100)).toEqual([2, 3]);
+    // Even if it has no room of its own.
+    expect(sight(1, 5)).toEqual([1, 2]);
+    const widths = fc.array(fc.integer({ min: 1, max: 60 }), { minLength: 1, maxLength: 8 });
+    await fc.assert(
+      fc.property(widths, fc.nat(7), fc.integer({ min: 80, max: 400 }), (all, chosen, room) => {
+        const tab = Math.min(chosen, all.length - 1);
+        const { first, end } = tabsInSight(all, tab, { room, gap: 5, arrow: 8 });
+        const shown = all.slice(first, end).reduce((sum, width) => sum + width + 5, -5);
+        expect(first <= tab && tab < end && end <= all.length).toBe(true);
+        expect(shown + (first > 0 ? 8 : 0) + (end < all.length ? 8 : 0)).toBeLessThanOrEqual(room);
+      }),
+    );
   });
 
   it('moves the dialogue box away from the hero', () => {
