@@ -19,6 +19,9 @@ describe('outlook', () => {
     expect(easy.hurt).toBeGreaterThan(0);
     expect(easy.hurt).toBeLessThan(0.5);
     expect(easy.rounds).toBeGreaterThanOrEqual(1);
+    expect(easy.short).toBe(1);
+    // Nobody wins against the boss as quickly as that, if they win at all.
+    expect(outlook(small, { ...ready, level: 9 }, against('Boss', 'Boss', 'Boss', 'Boss'), 5).short).toBeLessThan(1);
     expect(outlook(small, ready, against('Rat'), 20)).toEqual(easy);
   });
 
@@ -193,7 +196,7 @@ describe('the report', () => {
   });
 
   it('complains about everything that is out of balance', () => {
-    const seen = (won: number, hurt = 0): Outlook => ({ won, hurt, rounds: 5 });
+    const seen = (won: number, hurt = 0): Outlook => ({ won, hurt, rounds: 5, short: 0 });
     const elsewhere = {
       easy: { asPlanned: seen(0.96), stronger: seen(1) },
       hard: { asPlanned: seen(0.5), stronger: seen(0.95) },
@@ -227,7 +230,7 @@ describe('the report', () => {
   });
 
   it('complains about Easy and Hard as well', () => {
-    const seen = (won: number): Outlook => ({ won, hurt: 0, rounds: 5 });
+    const seen = (won: number): Outlook => ({ won, hurt: 0, rounds: 5, short: 0 });
     const both = (asPlanned: number, stronger = 1) => ({ asPlanned: seen(asPlanned), stronger: seen(stronger) });
     const ogre = { id: 'ogre', ready, unprepared: [], ...both(0.7), elsewhere: { easy: both(0.96), hard: both(0.5, 0.9) } };
     const wolf = { id: 'wood', ready, foes: ['wolf'], outlook: seen(1), elsewhere: { easy: seen(1), hard: seen(0.8) } };
@@ -256,7 +259,7 @@ describe('the report', () => {
   });
 
   it('asks less of the hardest fight, which nobody can be too strong for', () => {
-    const seen = (won: number): Outlook => ({ won, hurt: 0, rounds: 5 });
+    const seen = (won: number): Outlook => ({ won, hurt: 0, rounds: 5, short: 0 });
     const hardest = { id: 'ogre', ready: { ...ready, level: MAX_LEVEL }, stronger: null, unprepared: [] };
     const at = (won: number, onHard = 0.25): readonly string[] => {
       const elsewhere = {

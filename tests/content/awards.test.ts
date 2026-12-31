@@ -9,9 +9,11 @@ import { isFree, type GameState } from '../../src/core/state/state';
 import { AwardShelf } from '../../src/game/presenters/awards';
 import { Session } from '../../src/game/presenters/session';
 import { buildContent } from '../../tools/content/build';
+import { outlook } from '../../tools/play/balance';
 import { Robot } from '../../tools/play/robot';
 import { DAY_AFTER, follow, type Stop } from '../../tools/play/routes';
 import { replyTo } from '../../tools/play/tactics';
+import { BOSS_TRIALS, formationOf } from '../../tools/play/trials';
 import { errandFor } from '../../tools/play/way';
 import { ATTACK_FIRST, drink, GUARD_UP } from '../helpers/battle';
 import { atTheLastDoor, kept, withTheName } from '../helpers/spire';
@@ -259,6 +261,14 @@ const waited = (session: Session, rounds: number): Session => {
 const potion = 'great-potion';
 const withPotions = (state = END): GameState => ({ ...state, bag: { ...state.bag, [potion]: 5 } });
 
+/** How often the quickest of some bosses is beaten in few enough rounds by a party that nobody told to hurry. */
+const shortest = (isRematch: boolean): number =>
+  Math.max(
+    ...BOSS_TRIALS.filter((boss) => (boss.isRematch ?? false) === isRematch).map(
+      ({ id, ready }) => outlook(content, ready, formationOf(content, id), 100).short,
+    ),
+  );
+
 /** For everything that has to be seen: how it is done, and how somebody just fails to do it. */
 const FEATS: Readonly<Record<string, readonly [won: () => Session, missed: () => Session]>> = {
   'nobody-fell': [
@@ -342,5 +352,12 @@ describe('the forty awards', () => {
     // Whoever just fails has not lost, which would be too easy.
     expect(shelf.won).not.toContain('was-beaten');
     expect(state.battle).toBeNull();
+  });
+
+  it('ask for a short fight that every fifth party manages, in the story and again after it', () => {
+    for (const share of [shortest(false), shortest(true)]) {
+      expect(share).toBeGreaterThan(0.12);
+      expect(share).toBeLessThan(0.45);
+    }
   });
 });

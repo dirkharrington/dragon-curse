@@ -1,3 +1,4 @@
+import { SHORT_FIGHT } from '../../src/core/awards/feats';
 import { startBattle } from '../../src/core/battle/fight';
 import type { Formation } from '../../src/core/battle/battle';
 import { perform } from '../../src/core/engine';
@@ -45,6 +46,8 @@ export interface Outlook {
   readonly hurt: number;
   /** How many rounds a fight took on average. */
   readonly rounds: number;
+  /** The share that was won in so few rounds that there is an award for it. */
+  readonly short: number;
 }
 
 /** Fights that go on for longer than this are going nowhere. */
@@ -144,9 +147,10 @@ export function outlook(world: Content, trial: Trial, { helper, ...foes }: Forma
   const seen = trial.isHeedless === true ? heedless(content) : content;
   const ready = partyFor(content, trial);
   const most = ready.party.reduce((sum, hero) => sum + powerOf(content, hero).maxHp, 0);
-  let [won, hurt, rounds] = [0, 0, 0];
+  let [won, hurt, rounds, short] = [0, 0, 0, 0];
   for (let seed = 1; seed <= fights; seed += 1) {
     let { state } = startBattle(content, { ...ready, rng: createRng(seed) }, formation);
+    const before = rounds;
     while (state.battle !== null) {
       if (state.battle.round > MOST_ROUNDS) {
         throw new Error(`Nobody wins against ${formation.foes.join(', ')}`);
@@ -155,10 +159,11 @@ export function outlook(world: Content, trial: Trial, { helper, ...foes }: Forma
       const next = perform(content, state, replyTo(seen, state, trial.isGuessing, trial.difficulty));
       if (next.events.some(({ type }) => type === 'battleWon')) {
         won += 1;
+        short += rounds - before <= SHORT_FIGHT ? 1 : 0;
         hurt += 1 - healthAfter(next) / most;
       }
       state = next.state;
     }
   }
-  return { won: won / fights, hurt: won === 0 ? 0 : hurt / won, rounds: rounds / fights };
+  return { won: won / fights, hurt: won === 0 ? 0 : hurt / won, rounds: rounds / fights, short: short / fights };
 }

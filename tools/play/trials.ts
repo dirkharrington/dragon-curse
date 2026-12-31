@@ -478,7 +478,7 @@ export interface Balance {
 }
 
 /** The battle against a boss, as the story sets it up. */
-function formationOf(content: Content, bossId: string): Formation {
+export function formationOf(content: Content, bossId: string): Formation {
   for (const script of Object.values(content.scripts)) {
     for (const line of script) {
       // A row begins with one of the others, so it goes by a name of its own.

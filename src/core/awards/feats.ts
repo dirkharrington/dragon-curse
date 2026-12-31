@@ -25,7 +25,7 @@ export type FeatId =
   | 'needless-potion';
 
 /** The most rounds of a short fight. */
-export const SHORT_FIGHT = 5;
+export const SHORT_FIGHT = 8;
 
 /** As many as there can be. */
 const FULL_PARTY = 4;
