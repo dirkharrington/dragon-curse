@@ -21,6 +21,8 @@ interface Banner {
   readonly slide: Phaser.Tweens.Tween;
   /** The award it is about, unless it is the name of a place. */
   readonly sign: AwardSign | null;
+  /** Whether the player had the time to read that. */
+  isTold: boolean;
 }
 
 /** What lies over the map: the dialogue box, and the name of the place or an award. */
@@ -52,6 +54,7 @@ export class HudScene extends Phaser.Scene {
     if (game === null) {
       return;
     }
+    this.#countSign();
     const { dialogue, isBoxOnTop, place } = game.field;
     if (!dialogue.isOpen) {
       // The box stays where it is until the conversation is over.
@@ -124,7 +127,15 @@ export class HudScene extends Phaser.Scene {
         this.#takeDown();
       },
     });
-    this.#banner = { window, slide, sign };
+    this.#banner = { window, slide, sign, isTold: false };
+  }
+
+  /** A sign counts as soon as it could be read, or it would come again for somebody who leaves now. */
+  #countSign(): void {
+    const banner = this.#banner;
+    if (banner !== null && banner.sign !== null && !banner.isTold) {
+      banner.isTold = this.services.awards.wasShown(banner.sign, banner.slide.totalProgress);
+    }
   }
 
   /** Makes room at once. An award comes again later if nobody had the time to read it. */
@@ -132,10 +143,8 @@ export class HudScene extends Phaser.Scene {
     if (this.#banner === null) {
       return;
     }
-    const { window, slide, sign } = this.#banner;
-    if (sign !== null) {
-      this.services.awards.wasShown(sign, slide.totalProgress);
-    }
+    this.#countSign();
+    const { window, slide } = this.#banner;
     slide.remove();
     window.destroy();
     this.#banner = null;

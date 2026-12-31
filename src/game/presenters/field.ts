@@ -265,8 +265,15 @@ export class FieldModel {
 
   /** Whether a sign may come: nothing goes on but walking, and the story is not just coming to its end. */
   get hasTimeForSigns(): boolean {
-    const { flags } = this.state;
-    return this.isQuiet && !this.session.content.endings.some(({ now }) => flags[now] === true);
+    if (!this.isQuiet) {
+      return false;
+    }
+    for (const { now } of this.session.content.endings) {
+      if (this.state.flags[now] === true) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /** Whether nothing goes on but walking. */

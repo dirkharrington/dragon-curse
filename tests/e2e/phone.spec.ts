@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { VIEW } from '../../src/game/presenters/view';
-import { Player } from './player';
+import { content, Player } from './player';
 
 const boxOf = async (locator: Locator): Promise<{ x: number; y: number; width: number; height: number }> => {
   const box = await locator.boundingBox();
@@ -200,6 +200,41 @@ test('a tablet held sideways gives the words what the picture leaves over', asyn
   expect((await boxOf(page.locator('#spoken'))).height).toBeGreaterThan(300);
   expect(picture.width).toBeGreaterThan(700);
 });
+
+for (const [width, height] of [[390, 664], [740, 320]] as const) {
+  test(`every award can be read with a thumb and in large text, on ${width} x ${height}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width, height });
+    await Player.store(page, 'settings', '{"textSpeed":"instant","largeText":"on"}');
+    // With everything won, the words are at their longest.
+    await Player.store(page, 'awards', JSON.stringify(content.awards.map(({ id }) => id)));
+    await Player.store(page, 'autosave', readFileSync('tests/saves/version-1-5-story.json', 'utf8'));
+    await Player.open(page);
+    const spoken = page.locator('#spoken');
+    await page.getByRole('button', { name: 'OK' }).tap();
+    await expect(spoken).not.toContainText('Continue');
+    await page.waitForTimeout(900);
+    for (const name of ['Menu, or back', 'Down', 'Down', 'Down', 'OK']) {
+      await page.getByRole('button', { name, exact: true }).tap();
+    }
+    await expect(spoken).toContainText('Journal');
+    // Three tabs to the right.
+    for (let tab = 0; tab < 3; tab += 1) {
+      await page.getByRole('button', { name: 'Right', exact: true }).tap();
+    }
+    await expect(spoken).toContainText('40 of 40. Awards. Somebody Had To');
+    const read = new Set<string>();
+    for (let line = 0; line < 40; line += 1) {
+      read.add(await spoken.innerText());
+      await expect(spoken).toBeInViewport({ ratio: 1 });
+      const isWhole = await spoken.evaluate((element) => element.scrollHeight <= element.clientHeight);
+      expect(isWhole, `there is no room for "${await spoken.innerText()}"`).toBe(true);
+      await page.getByRole('button', { name: 'Down', exact: true }).tap();
+      await page.waitForTimeout(60);
+    }
+    expect(read.size).toBe(40);
+  });
+}
 
 test('without a game there are no buttons for it', async ({ page }) => {
   await page.route('**/tiles.json', (route) => route.abort());

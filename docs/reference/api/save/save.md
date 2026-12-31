@@ -10,6 +10,7 @@ A saved game, with what the list of saves shows about it.
 
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
+| <a id="property-awards"></a> `awards?` | `readonly` | readonly `string`[] | The awards of the player, by ID, so that they come along to another device. They are no part of the game. Saves from before 1.8 have none. |
 | <a id="property-savedat"></a> `savedAt` | `readonly` | `number` | When it was saved, in milliseconds since 1970. |
 | <a id="property-seconds"></a> `seconds` | `readonly` | `number` | How long the game has been played. |
 | <a id="property-state"></a> `state` | `readonly` | [`GameState`](../state/state.md#gamestate) | - |

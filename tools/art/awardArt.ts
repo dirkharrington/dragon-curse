@@ -84,7 +84,7 @@ const stairs = (): Canvas => {
   const canvas = drawing(SIZE, SIZE);
   for (let step = 0; step < 5; step += 1) {
     const [x, y] = [1 + step * 6, 5 + step * 5];
-    canvas.rect(x, y, 6, 3, 'stone3').rect(x, y, 6, 1, 'stone4').rect(x, y + 3, 6, SIZE - 1 - y - 3, step % 2 === 0 ? 'stone1' : 'stone0');
+    canvas.rect(x, y, 6, 3, 'stone3').rect(x, y, 6, 1, 'stone4').rect(x, y + 3, 6, SIZE - 1 - y - 3, 'stone1').rect(x + 5, y + 1, 1, 2, 'stone1');
   }
   return canvas.rect(29, 0, 2, 25, 'bark3').rect(28, 0, 4, 2, 'fire3').line(7, 0, 28, 17, 'bark3').line(7, 1, 28, 18, 'bark2');
 };
@@ -93,14 +93,33 @@ const stairs = (): Canvas => {
 const eye = (): Canvas =>
   drawing(SIZE, 26)
     .polygon([[0, 14], [8, 7], [16, 5], [23, 7], [31, 14], [23, 21], [16, 23], [8, 21]], 'stone4')
-    .ellipse(15.5, 14, 7.5, 7.5, null)
-    .ellipse(15.5, 14, 6, 6, 'sky2')
-    .ellipse(15.5, 14, 3, 3, null)
+    .ellipse(15.5, 14, 6.5, 6.5, null)
+    .ellipse(15.5, 14, 5, 5, 'sky2')
+    .ellipse(15.5, 14, 2.5, 2.5, null)
     .rect(12, 10, 3, 3, 'stone4')
     .line(6, 6, 3, 2, 'bark3')
     .line(12, 3, 11, 0, 'bark3')
     .line(19, 3, 20, 0, 'bark3')
     .line(25, 6, 28, 2, 'bark3');
+
+/** Soup, too hot to eat, and a spoon. */
+const soup = (): Canvas =>
+  drawing(30, 28)
+    .line(20, 17, 27, 5, 'bark3')
+    .line(21, 17, 28, 5, 'bark2')
+    .ellipse(14.5, 17, 13, 3.5, 'stone4')
+    .ellipse(14.5, 17, 11, 2.5, 'fire3')
+    .rect(9, 16, 2, 1, 'leaf3')
+    .rect(16, 17, 2, 1, 'leaf3')
+    .polygon([[2, 18], [27, 18], [23, 25], [19, 27], [10, 27], [6, 25]], 'sky2')
+    .ellipse(14.5, 17.5, 11, 2.5, 'fire3')
+    .rect(9, 17, 2, 1, 'leaf3')
+    .rect(16, 18, 2, 1, 'leaf3')
+    .line(4, 21, 25, 21, 'stone4')
+    .line(8, 11, 7, 8, 'stone3')
+    .line(7, 7, 8, 4, 'stone3')
+    .line(14, 12, 13, 8, 'stone3')
+    .line(13, 7, 15, 2, 'stone3');
 
 /** A wheelbarrow, and somebody's boots. */
 const barrow = (): Canvas =>
@@ -241,7 +260,7 @@ const MOTIFS: Readonly<Record<string, () => readonly Layer[]>> = {
   'chapter-2': () => [['prop/fern', 1, 17], ['prop/name-lamp-lit', 9, -2], ['prop/fern', 16, 17]],
   'chapter-3': () => [[lighthouse(), 0, 0]],
   'chapter-4': () => [['prop/abacus', -1, 4]],
-  'chapter-5': () => [['prop/snowman', 6, 2]],
+  'chapter-5': () => [[soup(), 1, 2]],
   'chapter-6': () => [['prop/bell-amber', 7, -1]],
   'chapter-7': () => [['prop/open-book', -1, 2]],
   'by-ear': () => [[notes(), 3, 3]],

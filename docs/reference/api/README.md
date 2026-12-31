@@ -2,6 +2,8 @@
 
 ## Modules
 
+- [awards/awards](awards/awards.md)
+- [awards/feats](awards/feats.md)
 - [battle/arena](battle/arena.md)
 - [battle/battle](battle/battle.md)
 - [battle/difficulty](battle/difficulty.md)

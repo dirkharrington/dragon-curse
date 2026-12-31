@@ -159,9 +159,9 @@ describe('the signs', () => {
     shelf.add(save({ gold: 100, flags: { found: true } }));
     const sign = shelf.nextSign();
     if (sign === null) throw new Error('no sign');
-    shelf.wasShown(sign, 0.4);
+    expect(shelf.wasShown(sign, 0.4)).toBe(false);
     expect(shelf.nextSign()).toEqual(sign);
-    shelf.wasShown(sign, 0.6);
+    expect(shelf.wasShown(sign, 0.6)).toBe(true);
     expect(texts(shelf)).toEqual(['Award: RICH']);
   });
 
@@ -174,6 +174,30 @@ describe('the signs', () => {
     next.wasShown(sign, 1);
     expect(texts(new AwardShelf(content, store))).toEqual(['Award: RICH']);
     expect(texts(new AwardShelf(content, store))).toEqual([]);
+  });
+
+  it('tell what was won in another window that is gone', () => {
+    const store = browser();
+    const shelf = new AwardShelf(content, store);
+    new AwardShelf(content, store).add(save({ gold: 100, flags: { found: true } }));
+    const other = new AwardShelf(content, store);
+    const sign = other.nextSign();
+    if (sign === null) throw new Error('no sign');
+    other.wasShown(sign, 1);
+    // By now FOUND was told over there, and RICH was not. Both count here as well.
+    shelf.see(makeState(content), ['bare-hands']);
+    expect(shelf.won).toEqual(['found', 'rich', 'fists']);
+    expect(texts(shelf)).toEqual(['Award: RICH', 'Award: FISTS']);
+    expect(store.kept['awards-untold']).toBe('[]');
+  });
+
+  it('leave alone what another window still has to tell', () => {
+    const store = browser();
+    const shelf = new AwardShelf(content, store);
+    shelf.see(makeState(content), ['bare-hands']);
+    new AwardShelf(content, store).add(save({ gold: 100 }));
+    expect(texts(shelf)).toEqual(['Award: FISTS']);
+    expect(texts(new AwardShelf(content, store))).toEqual(['Award: RICH']);
   });
 
   it('are not for something that nobody has won', () => {

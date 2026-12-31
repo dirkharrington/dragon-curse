@@ -59,12 +59,12 @@ export const AWARDS: readonly Award[] = [
   chapter(2, { name: 'Out of the Woods', about: 'The forest remembers everybody again. You, too.' }),
   chapter(3, { name: 'A Light Left On', about: 'Ships come home by it again.' }),
   chapter(4, { name: 'It All Adds Up', about: 'A city has its names back. The wind has one as well.' }),
-  chapter(5, { name: 'A Week of Soup', about: 'Everybody who has slept for that long wakes up hungry.' }),
+  chapter(5, { name: 'A Week of Soup', about: 'Whoever has slept for forty years wakes up hungry.' }),
   chapter(6, { name: 'In Tune', about: 'One wrong note in seven. Now you know which.' }),
   flags('story', 'chapter-7', ['saw-an-ending'], {
-    name: 'The Last Page',
+    name: 'Back to Work',
     task: 'Finish the story.',
-    about: 'Other books stop two pages before it.',
+    about: 'After all that, the king still needed a sword.',
   }),
   flags('story', 'by-ear', ['seen-tune'], {
     name: 'By Ear',

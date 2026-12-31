@@ -75,8 +75,8 @@ export class AwardShelf {
     private readonly content: Pick<GameContent, 'awards' | 'enemies' | 'quests' | 'secrets'>,
     private readonly store: TextStore = NOWHERE,
   ) {
-    this.#names = new Set(readNames(store.read(STORE_NAME)));
-    const untold = readNames(store.read(UNTOLD_NAME));
+    this.#names = new Set(this.#read(STORE_NAME));
+    const untold = this.#read(UNTOLD_NAME);
     this.#news = content.awards.filter(({ id }) => this.#names.has(id) && untold.includes(id));
   }
 
@@ -117,20 +117,28 @@ export class AwardShelf {
   }
 
   /**
-   * Says that a sign has gone. It comes again if nobody could read it.
+   * Says how long a sign has been there. It counts as told if somebody could read it, and
+   * comes again if not, on the next visit if need be.
    *
    * @param share How much of its time it was there, from 0 to 1.
+   * @returns Whether it was told.
    */
-  wasShown({ awards }: AwardSign, share: number): void {
-    if (share >= READ) {
-      this.#tellLater(this.#news.filter((award) => !awards.includes(award)));
+  wasShown({ awards }: AwardSign, share: number): boolean {
+    if (share < READ) {
+      return false;
     }
+    this.#news = this.#news.filter((award) => !awards.includes(award));
+    const told = new Set(awards.map(({ id }) => id));
+    this.#keep(UNTOLD_NAME, this.#read(UNTOLD_NAME).filter((id) => !told.has(id)));
+    return true;
   }
 
-  /** Keeps what has not been told, so that nothing is lost when somebody leaves before it is. */
-  #tellLater(news: readonly Award[]): void {
-    this.#news = news;
-    this.store.write(UNTOLD_NAME, JSON.stringify(news.map(({ id }) => id)));
+  #read(name: string): readonly string[] {
+    return readNames(this.store.read(name));
+  }
+
+  #keep(name: string, ids: Iterable<string>): void {
+    this.store.write(name, JSON.stringify([...ids]));
   }
 
   #win(state: GameState, isWon: (award: Award) => boolean): void {
@@ -140,11 +148,15 @@ export class AwardShelf {
     if (news.length === 0) {
       return;
     }
-    // Another window may have won something since.
-    for (const id of [...readNames(this.store.read(STORE_NAME)), ...news.map((award) => award.id)]) {
+    // Another window may have won something since, and may be gone before it could say so.
+    const others = this.#read(STORE_NAME).filter((id) => !this.#names.has(id));
+    const untold = this.#read(UNTOLD_NAME);
+    const missed = open.filter((award) => !news.includes(award) && others.includes(award.id) && untold.includes(award.id));
+    for (const id of [...others, ...news.map((award) => award.id)]) {
       this.#names.add(id);
     }
-    this.store.write(STORE_NAME, JSON.stringify([...this.#names]));
-    this.#tellLater([...this.#news, ...news]);
+    this.#news = [...this.#news, ...missed, ...news];
+    this.#keep(STORE_NAME, this.#names);
+    this.#keep(UNTOLD_NAME, new Set([...untold, ...news.map((award) => award.id)]));
   }
 }
