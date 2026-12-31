@@ -1,4 +1,4 @@
-import type { Helper } from '../battle/battle';
+import type { Helper, Share } from '../battle/battle';
 import type { Condition } from '../state/conditions';
 import type { Direction } from '../world/direction';
 import type { Position } from '../world/map';
@@ -69,7 +69,7 @@ export type Step =
       readonly helper?: Helper;
       readonly music?: string;
       readonly more?: readonly (readonly string[])[];
-      readonly share?: number;
+      readonly share?: Share;
       /** With two ways to go on, the battle costs nothing. */
       readonly ways?: { readonly then: readonly Step[]; readonly otherwise: readonly Step[] };
     };

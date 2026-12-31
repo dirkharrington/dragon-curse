@@ -1,4 +1,4 @@
-import type { Enemy } from '../core/battle/battle';
+import type { Enemy, Thief } from '../core/battle/battle';
 import { ATTACK } from '../core/battle/effects';
 
 const COMMON = { wisdom: 0, elements: {}, immune: [], drop: null, isBoss: false, isListed: true } as const;
@@ -16,6 +16,29 @@ const DUMMY = {
   moves: [],
   isListed: false,
 } as const;
+
+/** What is said when Vezarin takes a word away, and does not ask any more. */
+export const LAST_WORDS: Pick<Thief, 'words' | 'returns'> = {
+  words: {
+    attack: {
+      nears: '"ATTACK," says Vezarin. He does not ask this time.',
+      goes: 'ATTACK is gone, out of the middle of the sentence.',
+    },
+    skills: {
+      nears: 'Vezarin holds out a hand. "Your SKILLS, please."',
+      goes: 'SKILLS is gone. Everything that you ever learned is on the other side of a door.',
+    },
+    items: {
+      nears: '"You will not be needing your THINGS," says Vezarin.',
+      goes: 'ITEMS is gone. The bag is quite heavy, for something that does not mean anything.',
+    },
+    guard: {
+      nears: '"There is no DEFENCE against a question," says Vezarin.',
+      goes: 'DEFEND is gone. You stand there, and that is all that you do.',
+    },
+  },
+  returns: 'The word comes back all by itself. He has not got a hand free any more.',
+};
 
 /** Everything that fights back. The picture of an enemy has the same name. */
 export const ENEMIES: readonly Enemy[] = [
@@ -1553,29 +1576,7 @@ export const ENEMIES: readonly Enemy[] = [
       { skillId: 'both-hands', weight: 2 },
       { skillId: 'last-question', weight: 0, every: 4 },
     ],
-    thief: {
-      every: 3,
-      lasts: 2,
-      words: {
-        attack: {
-          nears: '"ATTACK," says Vezarin. He does not ask this time.',
-          goes: 'ATTACK is gone, out of the middle of the sentence.',
-        },
-        skills: {
-          nears: 'Vezarin holds out a hand. "Your SKILLS, please."',
-          goes: 'SKILLS is gone. Everything that you ever learned is on the other side of a door.',
-        },
-        items: {
-          nears: '"You will not be needing your THINGS," says Vezarin.',
-          goes: 'ITEMS is gone. The bag is quite heavy, for something that does not mean anything.',
-        },
-        guard: {
-          nears: '"There is no DEFENCE against a question," says Vezarin.',
-          goes: 'DEFEND is gone. You stand there, and that is all that you do.',
-        },
-      },
-      returns: 'The word comes back all by itself. He has not got a hand free any more.',
-    },
+    thief: { every: 3, lasts: 2, ...LAST_WORDS },
     yields: 'The last piece of chalk breaks.',
     isBoss: true,
   },
@@ -1597,29 +1598,7 @@ export const ENEMIES: readonly Enemy[] = [
       { skillId: 'both-hands', weight: 2 },
       { skillId: 'last-question', weight: 0, every: 4 },
     ],
-    thief: {
-      every: 3,
-      lasts: 2,
-      words: {
-        attack: {
-          nears: '"ATTACK," says Vezarin. He does not ask this time.',
-          goes: 'ATTACK is gone, out of the middle of the sentence.',
-        },
-        skills: {
-          nears: 'Vezarin holds out a hand. "Your SKILLS, please."',
-          goes: 'SKILLS is gone. Everything that you ever learned is on the other side of a door.',
-        },
-        items: {
-          nears: '"You will not be needing your THINGS," says Vezarin.',
-          goes: 'ITEMS is gone. The bag is quite heavy, for something that does not mean anything.',
-        },
-        guard: {
-          nears: '"There is no DEFENCE against a question," says Vezarin.',
-          goes: 'DEFEND is gone. You stand there, and that is all that you do.',
-        },
-      },
-      returns: 'The word comes back all by itself. He has not got a hand free any more.',
-    },
+    thief: { every: 3, lasts: 2, ...LAST_WORDS },
     yields: 'The last piece of chalk breaks.',
     isBoss: true,
   },

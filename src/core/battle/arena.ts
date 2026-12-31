@@ -79,6 +79,8 @@ export interface Fighter {
   /** How its blows grow, and for how many rounds they have. */
   readonly heats: Heats | undefined;
   heat: number;
+  /** How hard all of its blows are, as a share of what they should be. */
+  readonly force: number;
 }
 
 /** What ends as soon as the enemy who did it is beaten. */
@@ -522,7 +524,7 @@ export class Arena {
     const ward = element === null ? 1 : traits.ward;
     const level = user.who.side === 'foes' ? HARM[this.difficulty] : 1;
     const heat = 1 + user.heat * (user.heats?.by ?? 0);
-    const strength = share(user, 'deals') * share(target, 'takes') * level * heat;
+    const strength = share(user, 'deals') * share(target, 'takes') * level * heat * user.force;
     const amount = Math.max(1, Math.round(force * factor * spread * guard * ward * strength));
     target.isScorched ||= element === 'fire';
     if (element !== null && phaseOf(target)?.feeds === element) {

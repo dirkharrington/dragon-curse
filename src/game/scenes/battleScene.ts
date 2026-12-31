@@ -164,12 +164,12 @@ export class BattleScene extends Phaser.Scene {
       figure.destroy();
     });
     const widths = foes.map(
-      ({ enemyId }) => this.textures.getFrame(foePicture(enemyId)).realWidth,
+      ({ picture }) => this.textures.getFrame(foePicture(picture)).realWidth,
     );
     const places = spreadOut(widths, LAYOUT.room, LAYOUT.gap);
     this.#foes = foes.map(
-      ({ enemyId }, index) =>
-        new FoeFigure(this, places[index] as number, index, enemyId, this.#pointingAt('foe'), this.#partyTop),
+      ({ picture }, index) =>
+        new FoeFigure(this, places[index] as number, index, picture, this.#pointingAt('foe'), this.#partyTop),
     );
     // Whoever comes later must not stand in front of the windows.
     if (wave > 0) {

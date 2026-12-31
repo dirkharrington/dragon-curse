@@ -57,6 +57,10 @@ const WOUNDED = 2;
 const IN_VAIN = 1 / 3;
 /** With less than this, not even a plain blow is worth lowering the guard. */
 const HOPELESS = 0.1;
+/** With less than this share of magic left, a tonic is worth a turn against a boss. */
+const DRY = 0.2;
+/** Whoever has been getting hotter for this many rounds needs something cold. */
+const TOO_HOT = 2;
 
 /** One way of giving somebody health. */
 interface Help {
@@ -161,7 +165,8 @@ const harms = (
     const isOpen = isBare || (effect.type === 'strike' && traits.pierces);
     const passes = isOpen ? 1 : (enemy.scales ?? 1);
     const match = (element === null ? undefined : enemy.elements[element]) ?? 1;
-    return [{ element, amount: force * passes * match }];
+    const isFood = element !== null && phase?.feeds === element;
+    return [{ element, amount: force * passes * match * (isFood ? -1 : 1) }];
   });
 };
 
@@ -177,6 +182,8 @@ const attackWith = (
   isBurning: boolean,
   /** Whether somebody can open scales, so that it is worth waiting for that. */
   isOpening: boolean,
+  /** The most harm that magic may do, so that nobody gets ideas. */
+  limit: number,
 ): { readonly order: Order; readonly isInVain: boolean } => {
   const standing = battle.foes.flatMap(({ enemyId, hp, phase, conditions }, index) => {
     const enemy = lookup(content.enemies, enemyId, 'enemy');
@@ -195,12 +202,6 @@ const attackWith = (
   const rescue = skills.find((skill) => !isForOne(skill) && skill.effects.some(heals));
   const kept =
     (raisesShield ? BREAKS * (skills.find(breaks)?.cost ?? 0) : 0) + RESCUES * (rescue?.cost ?? 0);
-  // Magic is saved for the fights that need it, and for the moments in them that do.
-  const special = skills.filter(
-    ({ target, cost }) =>
-      hero.mp - cost >= kept &&
-      ((isBig && target === 'one-foe') || ((isBig || isCrowd) && target === 'all-foes')),
-  );
   const power = powerOf(content, hero);
   const traits = traitsOf(content.items, hero.gear);
   const harmOf = (skill: Skill, moment: Moment): number => {
@@ -213,6 +214,13 @@ const attackWith = (
       (isSaving ? (weakest.enemy.regrowth ?? 0) * weakest.enemy.hp : 0)
     );
   };
+  // Magic is saved for the fights that need it, and for the moments in them that do.
+  const special = skills.filter(
+    (skill) =>
+      hero.mp - skill.cost >= kept &&
+      !(isMagic(skill) && harmOf(skill, weakest.moment) > limit) &&
+      ((isBig && skill.target === 'one-foe') || ((isBig || isCrowd) && skill.target === 'all-foes')),
+  );
   const blow = lookup(content.skills, ATTACK, 'skill');
   const bestIn = (moment: Moment): Skill =>
     [blow, ...special].reduce((a, b) => (harmOf(b, moment) > harmOf(a, moment) ? b : a));
@@ -236,14 +244,57 @@ const attackWith = (
   };
 };
 
-/** Whether an order burns whoever it hits. */
-const burns = (content: Content, hero: Hero, order: Order): boolean =>
-  order.type === 'skill' &&
-  lookup(content.skills, order.skillId, 'skill').effects.some(
+const isMagic = ({ effects }: Skill): boolean => effects.some(({ type }) => type === 'blast');
+
+/** Magic that does less than this share of what a weapon does is not going to be the best by chance. */
+const SAFELY_LESS = 0.8;
+
+/**
+ * The most that magic may do in this round, if somebody is there who copies the best: less
+ * than a weapon does in an order that has already been given.
+ */
+const mostToShow = (content: Content, { party }: GameState, battle: Battle, orders: readonly Order[]): number => {
+  const watcher = battle.foes
+    .filter(({ hp }) => hp > 0)
+    .map(({ enemyId }) => lookup(content.enemies, enemyId, 'enemy'))
+    .find(({ mirrors }) => mirrors === 'strongest');
+  if (watcher === undefined) {
+    return Infinity;
+  }
+  const blows = orders.map((order, index) => {
+    const hero = party[index] as Hero;
+    const skill = order.type === 'skill' ? lookup(content.skills, order.skillId, 'skill') : undefined;
+    return skill === undefined || isMagic(skill)
+      ? 0
+      : harms(skill, powerOf(content, hero), traitsOf(content.items, hero.gear), watcher, {
+          phase: undefined,
+          isBare: false,
+        }).reduce((sum, { amount }) => sum + amount, 0);
+  });
+  return Math.max(0, ...blows) * SAFELY_LESS;
+};
+
+/** Whether a skill of a hero touches whoever it hits with fire, or with another element. */
+const touches = (content: Content, { gear }: Hero, { effects }: Skill, wanted: Element): boolean =>
+  effects.some(
     (effect) =>
-      (effect.type === 'strike' && (effect.element ?? traitsOf(content.items, hero.gear).element) === 'fire') ||
-      (effect.type === 'blast' && effect.element === 'fire'),
+      (effect.type === 'strike' && (effect.element ?? traitsOf(content.items, gear).element) === wanted) ||
+      (effect.type === 'blast' && effect.element === wanted),
   );
+
+/** The least that a hero can do to touch somebody with an element. */
+const touchingOrder = (
+  content: Content,
+  hero: Hero,
+  target: number,
+  canCast: boolean,
+  wanted: Element,
+): Order | undefined => {
+  const [best] = [lookup(content.skills, ATTACK, 'skill'), ...(canCast ? skillsWith(content, hero) : [])]
+    .filter((skill) => touches(content, hero, skill, wanted))
+    .sort((a, b) => a.cost - b.cost);
+  return best && { type: 'skill', skillId: best.id, target };
+};
 
 const breaks = ({ effects }: Skill): boolean =>
   effects.some((effect) => effect.type === 'strike' && effect.breaks === true);
@@ -368,7 +419,9 @@ function asTold(content: Content, { party, bag }: GameState, due: OrderWord): Or
  * the shield in front of it or guard, wake the fallen, help whoever is badly hurt, find
  * shelter from a boss, and otherwise strike the weakest enemy with whatever hurts it
  * most. When nothing gets through for now, it is time to look after smaller wounds. While
- * somebody copies the last in the row, that one does nothing worth copying.
+ * somebody copies the last in the row, that one does nothing worth copying, and while
+ * somebody copies the best, that is never magic. Whoever has lost their name
+ * is helped, a lamp that has gone out is lit, and whoever is getting too hot is cooled.
  */
 export function ordersFor(content: Content, state: GameState): readonly Order[] {
   const { battle, party, bag } = state;
@@ -407,9 +460,27 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
   const canAct = party.map(
     ({ hp }, index) => hp > 0 && !suffersFrom(battle.conditions[index] as Conditions, 'skipsTurn'),
   );
-  const isCopied = battle.foes.some(({ hp, enemyId }) => hp > 0 && lookup(content.enemies, enemyId, 'enemy').mirrors);
+  const isCopied = battle.foes.some(
+    ({ hp, enemyId }) => hp > 0 && lookup(content.enemies, enemyId, 'enemy').mirrors === 'last',
+  );
   /** Who has to be careful, or -1 if nobody is, or if there is nobody else to do any harm. */
   const example = isCopied && canAct.filter(Boolean).length > 1 ? canAct.lastIndexOf(true) : -1;
+
+  /** Whether somebody already brings fire in this round, or another element. */
+  const isTouched = (wanted: Element): boolean =>
+    orders.some(
+      (order, at) =>
+        order.type === 'skill' &&
+        touches(content, party[at] as Hero, lookup(content.skills, order.skillId, 'skill'), wanted),
+    );
+  /** Who has to be touched with an element now, or -1. */
+  const inNeedOf = (wanted: Element): number =>
+    isTouched(wanted)
+      ? -1
+      : battle.foes.findIndex(({ hp, heat, phase, enemyId }) => {
+          const { phases } = lookup(content.enemies, enemyId, 'enemy');
+          return hp > 0 && (wanted === 'frost' ? heat >= TOO_HOT : phases?.list[phase]?.until === wanted);
+        });
 
   party.forEach((hero, index) => {
     const conditions = battle.conditions[index] as Conditions;
@@ -426,10 +497,10 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
       return;
     }
     const fallen = party.findIndex((one, at) => one.hp === 0 && !isHelped(at));
-    const call = canCast ? skillsWith(content, hero).find(({ effects }) => wakes(effects)) : undefined;
+    const wakeUp = canCast ? skillsWith(content, hero).find(({ effects }) => wakes(effects)) : undefined;
     const waker = potionsIn(content, state).find(({ id, effects }) => wakes(effects) && isLeft(id));
-    if (fallen >= 0 && call !== undefined) {
-      orders.push({ type: 'skill', skillId: call.id, target: fallen });
+    if (fallen >= 0 && wakeUp !== undefined) {
+      orders.push({ type: 'skill', skillId: wakeUp.id, target: fallen });
       return;
     }
     if (fallen >= 0 && waker !== undefined) {
@@ -463,10 +534,22 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
     const frozen = party.flatMap((one, at) =>
       one.hp > 0 && (battle.conditions[at]?.frozen ?? 0) > 1 && !isThawed(at) ? [at] : [],
     );
+    const lost = party.findIndex((_one, at) => battle.conditions[at]?.unnamed !== undefined && !isHelped(at));
+    // Any help will do, so it is the smallest.
+    const [call] = helpsFor(content, state, hero, lost, isLeft, canCast)
+      .filter(({ amount }) => amount > 0)
+      .sort((a, b) => a.amount - b.amount);
+    const touching = (wanted: Element): Order | undefined => {
+      const target = inNeedOf(wanted);
+      return target < 0 ? undefined : touchingOrder(content, hero, target, canCast, wanted);
+    };
     const shelter =
       isBig && canCast && !isSheltered() ? forEveryone(content, hero, shields) : undefined;
     const urgent =
       helpBelow(HELP_BELOW) ??
+      (lost < 0 ? undefined : call?.order) ??
+      touching('fire') ??
+      touching('frost') ??
       thawingOrder(content, state, hero, frozen, isLeft, canCast) ??
       breakingOrder(content, hero, battle, canCast) ??
       shelter ??
@@ -476,13 +559,19 @@ export function ordersFor(content: Content, state: GameState): readonly Order[] 
       say(urgent);
       return;
     }
+    const tonic = isBig && hero.mp < powerOf(content, hero).maxMp * DRY ? potionsIn(content, state).find(({ id, effects }) => effects.some(({ type }) => type === 'restore') && isLeft(id)) : undefined;
+    if (tonic !== undefined) {
+      say({ type: 'item', itemId: tonic.id, target: index });
+      return;
+    }
     const { order, isInVain } = attackWith(
       content,
       hero,
       battle,
       canCast,
-      orders.some((one, at) => burns(content, party[at] as Hero, one)),
+      isTouched('fire'),
       party.some(({ hp, gear }) => hp > 0 && traitsOf(content.items, gear).pierces),
+      mostToShow(content, state, battle, orders),
     );
     say((isInVain ? helpBelow(TEND_BELOW) : undefined) ?? order);
   });

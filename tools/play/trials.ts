@@ -271,7 +271,7 @@ export const BOSS_TRIALS: readonly BossTrial[] = [
   },
   {
     id: 'nameless',
-    ready: { level: 60, party: FROM_THE_FIRST_FORGE, forged: 3, bag: { 'great-potion': 9, 'waking-salts': 4, salve: 3, 'mana-tonic': 3 } },
+    ready: { level: 60, party: FROM_THE_FIRST_FORGE, forged: 3, bag: { 'great-potion': 9, 'waking-salts': 4, salve: 3 } },
     without: [{ what: 'upgrades', changes: { forged: 0 } }],
   },
 ];

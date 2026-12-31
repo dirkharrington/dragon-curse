@@ -36,6 +36,7 @@ import {
   type Order,
   type Riddle,
   type Riddler,
+  type Share,
   type Thief,
   type Trial,
   type Who,
@@ -59,13 +60,16 @@ export function foeNames(content: Content, foes: readonly string[]): readonly st
   });
 }
 
+/** Nobody holds anything back. */
+const WHOLE: Share = { health: 1, blows: 1 };
+
 /** An enemy that has not done anything yet. */
-const freshFoe = (content: Content, enemyId: string, name: string, share: number): Foe => {
+const freshFoe = (content: Content, enemyId: string, name: string, share = WHOLE): Foe => {
   const { hp, plates, phases } = lookup(content.enemies, enemyId, 'enemy');
   return {
     enemyId,
     name,
-    hp: Math.round(hp * share),
+    hp: Math.round(hp * share.health),
     conditions: {},
     prepared: null,
     cover: 0,
@@ -79,7 +83,7 @@ const freshFoe = (content: Content, enemyId: string, name: string, share: number
 };
 
 /** The foes of one group, with a letter for each when there are several of a kind. */
-const freshFoes = (content: Content, ids: readonly string[], share = 1): readonly Foe[] => {
+const freshFoes = (content: Content, ids: readonly string[], share = WHOLE): readonly Foe[] => {
   const names = foeNames(content, ids);
   return ids.map((id, index) => freshFoe(content, id, names[index] as string, share));
 };
@@ -126,8 +130,8 @@ export function startBattle(content: Content, state: GameState, plan: Formation)
   return { state: { ...ready, battle }, events: [{ type: 'battleStarted', formation, names }] };
 }
 
-const powerOfEnemy = ({ hp, attack, defence, agility, wisdom }: Enemy, share: number): Power => ({
-  maxHp: Math.round(hp * share),
+const powerOfEnemy = ({ hp, attack, defence, agility, wisdom }: Enemy, { health }: Share): Power => ({
+  maxHp: Math.round(hp * health),
   maxMp: 0,
   attack,
   defence,
@@ -139,7 +143,7 @@ const powerOfEnemy = ({ hp, attack, defence, agility, wisdom }: Enemy, share: nu
 const READY = { isGuarding: false, isInFront: false, isScorched: false, isChilled: false } as const;
 
 /** Nobody in the party does any of this. */
-const PLAIN = { rises: 0, hasRisen: false, shares: 0, heats: undefined, heat: 0 } as const;
+const PLAIN = { rises: 0, hasRisen: false, shares: 0, heats: undefined, heat: 0, force: 1 } as const;
 
 const NOTHING_ON: Outfit = { weapon: null, armour: null, shield: null, charm: null };
 
@@ -159,7 +163,7 @@ const enterFoe = (
   foe: Foe,
   who: Who,
   leastHp: Fighter['leastHp'] = 0,
-  share = 1,
+  share = WHOLE,
 ): Fighter => {
   const enemy = lookup(content.enemies, foe.enemyId, 'enemy');
   const { hp, prepared, cover, plates, wear, phase, left, lift, loan, hasRisen, heat } = foe;
@@ -193,6 +197,7 @@ const enterFoe = (
     shares: enemy.shares ?? 0,
     heats: enemy.heats,
     heat,
+    force: share.blows,
     ...READY,
   };
 };
@@ -375,7 +380,7 @@ class Round {
     }
     const { enemyId, side } = helper;
     // It is out of reach of everybody. Without health, nothing gets back at it either.
-    const user = { ...enterFoe(this.content, freshFoe(this.content, enemyId, '', 1), { side, index: -1 }), hp: 0 };
+    const user = { ...enterFoe(this.content, freshFoe(this.content, enemyId, ''), { side, index: -1 }), hp: 0 };
     const { moves } = lookup(this.content.enemies, enemyId, 'enemy');
     const { skillId } = arena.dice.weighted('battle', moves);
     const skill = lookup(this.content.skills, skillId, 'skill');
@@ -704,11 +709,11 @@ const nextRound = (
 const ended = (result: BattleResult): GameEvent => ({ type: 'battleEnded', result });
 
 const win = (content: Content, outcome: GameState, { formation, kept }: Battle): Outcome => {
-  const { foes, more = [], share = 1 } = formation;
+  const { foes, more = [], share = WHOLE } = formation;
   const state = { ...outcome, ...kept };
   const enemies = [foes, ...more].flat().map((enemyId) => lookup(content.enemies, enemyId, 'enemy'));
   // Less of them is less to learn from.
-  const xp = Math.round(enemies.reduce((sum, enemy) => sum + enemy.xp, 0) * share);
+  const xp = Math.round(enemies.reduce((sum, enemy) => sum + enemy.xp, 0) * share.health);
   const gold = enemies.reduce((sum, enemy) => sum + enemy.gold, 0);
   const events: GameEvent[] = [{ type: 'battleWon', xp, gold }];
 

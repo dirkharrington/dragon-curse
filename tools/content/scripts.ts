@@ -14,6 +14,8 @@ const KEYWORDS = [
 ] as const;
 
 const id = z.string().min(1);
+/** More than nothing, and at most all of it. */
+const part = z.number().gt(0).max(1);
 const nested = z.lazy(() => z.array(stepShape).min(1));
 
 const time = z.int().min(1);
@@ -153,7 +155,7 @@ const stepShape: z.ZodType<Step> = z.union([
         .transform(({ enemy, ...helper }) => ({ enemyId: enemy, ...helper }))
         .optional(),
       more: z.array(z.array(id).min(1).max(6)).min(1).optional(),
-      share: z.number().gt(0).lt(1).optional(),
+      share: z.strictObject({ health: part, blows: part }).optional(),
       then: nested.optional(),
       else: nested.optional(),
     })

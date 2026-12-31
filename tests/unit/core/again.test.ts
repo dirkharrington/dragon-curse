@@ -382,7 +382,7 @@ once-more:
 row:
   - battle: [Sapling]
     more: [[Knight], [Sapling, Sapling]]
-    share: 0.5
+    share: { health: 0.5, blows: 0.2 }
     background: cellar
     then: [All of them.]
     else: [Another time.]
@@ -464,5 +464,15 @@ row:
     expect(eventsOf(won.events, 'battleWon')).toEqual([{ type: 'battleWon', xp: 200, gold: 0 }]);
     expect(won.state.beaten).toEqual({ Sapling: 3, Knight: 1 });
     expect(says(won.state)).toEqual(['All of them.']);
+  });
+
+  it('hits less hard in a shorter fight', () => {
+    const fierce = { ...book.enemies['Sapling'], attack: 200, moves: [] } as Enemy;
+    const wild = { ...book, enemies: { ...book.enemies, Sapling: fierce } };
+    const harmIn = (scriptId: string) => {
+      const { events } = fight(wild, start(scriptId, { party: [hero(book, 'rowan', 60)] }), [GUARD_UP]);
+      return eventsOf(events, 'hurt').find(({ who }) => who.side === 'party')?.amount as number;
+    };
+    expect(harmIn('row') / harmIn('once-more')).toBeCloseTo(0.2, 1);
   });
 });

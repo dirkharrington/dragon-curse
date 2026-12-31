@@ -434,8 +434,8 @@ export class BattleModel {
   /** The picture of an enemy, as long as nothing has happened to it. */
   #lookOf(index: number): string {
     const { phase } = this.#foes[index] as Told;
-    const { picture } = this.#enemyOf({ side: 'foes', index })?.phases?.list[phase] ?? {};
-    return picture ?? (this.#enemyIds[index] as string);
+    const { id, drawnAs = id, phases } = this.#enemyOf({ side: 'foes', index }) as Enemy;
+    return phases?.list[phase]?.picture ?? drawnAs;
   }
 
   /** Shows enemies who have not done anything yet. */

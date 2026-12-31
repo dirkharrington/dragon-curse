@@ -158,6 +158,8 @@ export interface Heats {
 /** One kind of enemy. */
 export interface Enemy {
   readonly id: string;
+  /** The enemy whose pictures it has, if there are none of its own. */
+  readonly drawnAs?: string;
   readonly name: string;
   readonly about: string;
   readonly hp: number;
@@ -259,8 +261,15 @@ export interface Formation {
   readonly trial?: Trial;
   /** Who comes next, each group as soon as the one before is beaten. */
   readonly more?: readonly (readonly string[])[];
-  /** The share of their health that all foes bring along, if that is not all of it. */
-  readonly share?: number;
+  /** How much of themselves all foes bring along, if that is not all of it. */
+  readonly share?: Share;
+}
+
+/** How much is left of somebody in a shorter fight, from 0 to 1. */
+export interface Share {
+  readonly health: number;
+  /** How hard all blows and spells are. */
+  readonly blows: number;
 }
 
 /** An area with random battles. */

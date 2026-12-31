@@ -24,12 +24,13 @@ export const mapPictures = ({ props }: Pick<WorldMap, 'props'>): readonly string
  * with some of its plates gone, or in the air. Whoever is brought down from there looks for a
  * moment as if it had never flown.
  */
-export function looksOf({ id, phases, plates }: Pick<Enemy, 'id' | 'phases' | 'plates'>): readonly string[] {
+export function looksOf({ id, drawnAs, phases, plates }: Pick<Enemy, 'id' | 'drawnAs' | 'phases' | 'plates'>): readonly string[] {
+  const own = drawnAs ?? id;
   const worn = ['', ...Array.from({ length: plates?.count ?? 0 }, (_plate, left) => `-${left}`)];
-  const looks = (phases?.list ?? []).flatMap(({ picture = id, high }) =>
+  const looks = (phases?.list ?? []).flatMap(({ picture = own, high }) =>
     worn.flatMap((wear) => [`${picture}${wear}`, ...(high === undefined ? [] : [`${picture}${wear}-high`])]),
   );
-  return [...new Set([...worn.map((wear) => `${id}${wear}`), ...looks])];
+  return [...new Set([...worn.map((wear) => `${own}${wear}`), ...looks])];
 }
 
 /** Every picture that a battle can need from its beginning to its end, except for another light in the middle of it. */

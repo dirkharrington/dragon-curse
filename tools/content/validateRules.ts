@@ -123,7 +123,8 @@ export function findRuleProblems(
       });
       continue;
     }
-    if (!art.enemyPictures.has(enemy.id)) {
+    const { drawnAs = enemy.id } = enemy;
+    if (!art.enemyPictures.has(drawnAs)) {
       report(where, 'has no picture');
     }
     moves.forEach(({ skillId }) => {
@@ -133,7 +134,7 @@ export function findRuleProblems(
       if (picture !== undefined && !art.enemyPictures.has(picture)) {
         report(where, `turns into "${picture}", which nobody has painted`);
       }
-      const inTheAir = `${picture ?? enemy.id}-high`;
+      const inTheAir = `${picture ?? drawnAs}-high`;
       if (high !== undefined && !art.enemyPictures.has(inTheAir)) {
         report(where, `has no picture "${inTheAir}" for when it is in the air`);
       }
@@ -170,7 +171,7 @@ export function findRuleProblems(
     });
     if (plates !== undefined) {
       for (let left = 0; left < plates.count; left += 1) {
-        if (!art.enemyPictures.has(`${enemy.id}-${left}`)) {
+        if (!art.enemyPictures.has(`${drawnAs}-${left}`)) {
           report(where, `has no picture for ${left} plates`);
         }
       }

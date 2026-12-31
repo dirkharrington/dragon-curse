@@ -454,7 +454,8 @@ const HERO_SKILLS: readonly Skill[] = [
   },
 ];
 
-const ENEMY = { description: '', cost: 0, target: 'one-foe' } as const;
+/** What all moves of enemies have in common. Nobody reads about them in a menu. */
+export const ENEMY = { description: '', cost: 0, target: 'one-foe' } as const;
 
 /** What enemies do. They need no magic, but those with a cost can be silenced. */
 const ENEMY_SKILLS: readonly Skill[] = [

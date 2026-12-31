@@ -1,4 +1,4 @@
-import type { Helper, Trial } from '../battle/battle';
+import type { Helper, Share, Trial } from '../battle/battle';
 import type { Condition } from '../state/conditions';
 import type { Direction } from '../world/direction';
 import type { Position } from '../world/map';
@@ -87,7 +87,7 @@ export type Instruction =
       readonly music?: string;
       readonly trial?: Trial;
       readonly more?: readonly (readonly string[])[];
-      readonly share?: number;
+      readonly share?: Share;
     }
   | { readonly op: 'chapter'; readonly chapter: number }
   /** Plays another song until the party goes somewhere else, or none at all. */

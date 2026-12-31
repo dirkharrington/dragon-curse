@@ -45,13 +45,13 @@ export class FoeFigure extends Phaser.GameObjects.Container {
     scene: Phaser.Scene,
     x: number,
     index: number,
-    enemyId: string,
+    picture: string,
     pointing: Pointing,
     lowest: number = VIEW.height,
   ) {
     super(scene, x, 0);
-    this.#look = enemyId;
-    this.#picture = new Phaser.GameObjects.Image(scene, 0, 0, foePicture(enemyId));
+    this.#look = picture;
+    this.#picture = new Phaser.GameObjects.Image(scene, 0, 0, foePicture(picture));
     this.#picture.setOrigin(0.5, 1);
     const { width, height } = this.#picture;
     this.#breadth = width;

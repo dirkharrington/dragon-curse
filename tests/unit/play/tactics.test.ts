@@ -228,6 +228,77 @@ describe('ordersFor', () => {
       expect(ordersIn(worldWith({ phases: lit }))).toEqual(['smash', 'smash']);
       expect(ordersIn(worldWith({ phases: dark }))).toEqual(['sparks', 'sparks']);
     });
+
+    it('brings fire where nothing changes without it, once a round', () => {
+      const phase = { background: 'cellar', moves: [], steel: 1, magic: 1, nears: '', begins: '' };
+      const dark = { rounds: 2, list: [{ ...phase, steel: 0.1, magic: 0.1, until: 'fire' as const }, phase] };
+      expect(ordersIn(worldWith({ phases: dark }))).toEqual(['torch', 'guard']);
+      expect(ordersIn(worldWith({ phases: dark }), 'ember')).toEqual(['attack', 'guard']);
+      const lit = { rounds: 2, list: [...dark.list].reverse() };
+      expect(ordersIn(worldWith({ phases: lit }))).toEqual(['smash', 'smash']);
+      // Nobody can light anything without magic.
+      expect(ordersIn(worldWith({ phases: dark }), null, 0)).not.toContain('torch');
+    });
+
+    it('does not feed anybody', () => {
+      const phase = { background: 'cellar', moves: [], steel: 1, magic: 1, nears: '', begins: '' };
+      const hungry = (feeds: 'fire' | 'frost') => ({ rounds: 2, list: [{ ...phase, feeds }, phase] });
+      const elements = { fire: 1.5 } as const;
+      expect(ordersIn(worldWith({ defence: 0, elements, phases: hungry('frost') }))).toEqual(['sparks', 'sparks']);
+      expect(ordersIn(worldWith({ defence: 0, elements, phases: hungry('fire') }))).toEqual(['smash', 'smash']);
+      // Not even with a blade that burns.
+      expect(ordersIn(worldWith({ defence: 0, phases: hungry('fire') }), 'ember')).toEqual(['guard', 'guard']);
+    });
+
+    it('cools down whoever is getting hot, once a round', () => {
+      const ice = { ...content.skills['smash'], id: 'smash', effects: [{ type: 'strike', power: 0.2, element: 'frost' }] };
+      const world = worldWith(
+        { heats: { by: 0.2, most: 5, grows: '', cools: '' } },
+        { smash: ice as never },
+      );
+      const ordersAt = (heat: number) => {
+        const party = ['rowan', 'wren'].map((id) => hero(world, id, 1, { mp: 9 }));
+        const start = battleWith(world, ['Boss'], { party });
+        const hot = changed(start, ({ foes }) => ({ foes: foes.map((foe) => ({ ...foe, heat })) }));
+        return ordersFor(world, hot).map((order) => (order.type === 'skill' ? order.skillId : order.type));
+      };
+      expect(ordersAt(1)).not.toContain('smash');
+      expect(ordersAt(2).filter((id) => id === 'smash')).toHaveLength(1);
+    });
+
+    it('takes care that magic is not the best, while somebody copies that', () => {
+      expect(ordersIn(worldWith({ defence: 24 }))).toEqual(['sparks', 'sparks']);
+      expect(ordersIn(worldWith({ defence: 24, mirrors: 'strongest' }))).not.toContain('sparks');
+      expect(ordersIn(worldWith({ defence: 24, mirrors: 'last' }))).toEqual(['sparks', 'guard']);
+      // A little magic does no harm, as long as somebody does more with a hammer.
+      const world = worldWith({ defence: 0, mirrors: 'strongest' });
+      const wise = { ...(world.heroes['wren'] as object), skills: [{ level: 1, skillId: 'sparks' }] } as never;
+      const mixed = { ...world, heroes: { ...world.heroes, wren: wise } };
+      expect(ordersIn(mixed)).toEqual(['smash', 'sparks']);
+      const asleep = suffering(
+        battleWith(mixed, ['Boss'], { party: [hero(mixed, 'rowan', 1), hero(mixed, 'wren', 1)] }),
+        { sleep: 2 },
+        {},
+      );
+      expect(ordersFor(mixed, asleep)).toEqual([GUARD, HIT]);
+    });
+  });
+
+  it('tells a friend who they are, once', () => {
+    const party = [hero(content, 'rowan', 1), hero(content, 'wren', 1), hero(content, 'rowan', 1)];
+    const lost = (bag: Record<string, number>, mp = 9) =>
+      ordersFor(
+        content,
+        suffering(
+          battleWith(content, ['Boss'], { party: party.map((one) => ({ ...one, mp })), bag }),
+          {},
+          { unnamed: 3 },
+          {},
+        ),
+      );
+    expect(lost({})).toMatchObject([{ skillId: 'mend', target: 1 }, GUARD, { target: 0 }]);
+    expect(lost({ 'minor-potion': 1 }, 0)).toMatchObject([{ type: 'item', itemId: 'minor-potion', target: 1 }, GUARD, HIT]);
+    expect(lost({}, 0)).toEqual([HIT, GUARD, HIT]);
   });
 
   describe('with nothing getting through for now', () => {

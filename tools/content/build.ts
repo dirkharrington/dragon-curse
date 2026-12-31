@@ -13,6 +13,7 @@ import { QUESTS } from '../../src/content/quests';
 import { REGIONS, UNMAPPED } from '../../src/content/regions';
 import { SECRETS } from '../../src/content/secrets';
 import { SHOPS } from '../../src/content/shops';
+import { SECOND_ENEMIES, SECOND_SKILLS } from '../../src/content/secondEdition';
 import { SKILLS } from '../../src/content/skills';
 import { START } from '../../src/content/start';
 import { TERRAINS } from '../../src/content/terrains';
@@ -63,8 +64,8 @@ export function buildContent(dir: string = CONTENT_DIR): GameContent {
     props: indexById(PROPS, 'props'),
     items: indexById(ITEMS, 'items'),
     heroes: indexById(HEROES, 'heroes'),
-    skills: indexById(SKILLS, 'skills'),
-    enemies: indexById(ENEMIES, 'enemies'),
+    skills: indexById([...SKILLS, ...SECOND_SKILLS], 'skills'),
+    enemies: indexById([...ENEMIES, ...SECOND_ENEMIES], 'enemies'),
     zones: indexById(ZONES, 'zones'),
     shops: indexById(SHOPS, 'shops'),
     forge: FORGE,

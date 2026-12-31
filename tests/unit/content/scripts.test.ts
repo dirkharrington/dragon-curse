@@ -48,9 +48,9 @@ describe('parseScripts', () => {
   });
 
   it('reads a fight that costs nothing, and who comes next in it', () => {
-    const row = '{ battle: [Rat], more: [[Moth, Moth], [Rat]], share: 0.5, background: cellar, then: [Good.], else: [Oh.] }';
+    const row = '{ battle: [Rat], more: [[Moth, Moth], [Rat]], share: { health: 0.5, blows: 1 }, background: cellar, then: [Good.], else: [Oh.] }';
     expect(only(row)).toMatchObject([
-      { op: 'battle', foes: ['Rat'], more: [['Moth', 'Moth'], ['Rat']], share: 0.5, rounds: null, trial: { otherwise: 3 } },
+      { op: 'battle', foes: ['Rat'], more: [['Moth', 'Moth'], ['Rat']], share: { health: 0.5, blows: 1 }, rounds: null, trial: { otherwise: 3 } },
       { text: 'Good.' },
       { op: 'jump', target: 4 },
       { text: 'Oh.' },
@@ -60,7 +60,7 @@ describe('parseScripts', () => {
   it.each([
     ['only one way on', '{ battle: [Rat], background: cellar, then: [Good.] }'],
     ['more foes in a real fight', '{ battle: [Rat], background: cellar, more: [[Rat]] }'],
-    ['weaker foes in a real fight', '{ battle: [Rat], background: cellar, share: 0.5 }'],
+    ['weaker foes in a real fight', '{ battle: [Rat], background: cellar, share: { health: 0.5, blows: 1 } }'],
   ])('refuses a fight with %s', (_what, step) => {
     expect(() => only(step)).toThrow('Invalid input');
   });

@@ -167,7 +167,7 @@ describe('a fight that costs nothing', () => {
   });
 
   it('goes on with the next enemies, who have nothing to do with those before', () => {
-    const { model, cast } = start({ foes: ['Smith'], more: [['Rat', 'Knight'], ['Phoenix']], share: 0.5, trial });
+    const { model, cast } = start({ foes: ['Smith'], more: [['Rat', 'Knight'], ['Phoenix']], share: { health: 0.5, blows: 1 }, trial });
     expect(model.wave).toBe(0);
     expect(cast('storm')).toContain('Rat and the Knight appear!');
     expect(model.wave).toBe(1);
