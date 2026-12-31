@@ -102,6 +102,23 @@ const eye = (): Canvas =>
     .line(19, 3, 20, 0, 'bark3')
     .line(25, 6, 28, 2, 'bark3');
 
+/** A sword that is still in the making, on the coals. */
+const newSword = (): Canvas =>
+  drawing(SIZE, 31)
+    .polygon([[4, 27], [9, 22], [22, 22], [28, 27], [30, 30], [2, 30]], 'fire0')
+    .ellipse(8, 27, 3, 2, 'fire2')
+    .ellipse(15, 28, 3, 2, 'fire3')
+    .ellipse(23, 27, 3, 2, 'fire2')
+    .rect(14, 7, 4, 16, 'stone4')
+    .rect(17, 7, 1, 16, 'stone2')
+    .rect(14, 17, 4, 4, 'fire4')
+    .rect(14, 21, 4, 5, 'fire3')
+    .rect(9, 5, 14, 2, 'fire3')
+    .rect(9, 5, 14, 1, 'fire4')
+    .rect(15, 1, 2, 4, 'bark2')
+    .rect(14, 0, 4, 1, 'fire4')
+    .outline('ink');
+
 /** Soup, too hot to eat, and a spoon. */
 const soup = (): Canvas =>
   drawing(30, 28)
@@ -262,7 +279,7 @@ const MOTIFS: Readonly<Record<string, () => readonly Layer[]>> = {
   'chapter-4': () => [['prop/abacus', -1, 4]],
   'chapter-5': () => [[soup(), 1, 2]],
   'chapter-6': () => [['prop/bell-amber', 7, -1]],
-  'chapter-7': () => [['prop/open-book', -1, 2]],
+  'chapter-7': () => [[newSword(), 0, 0]],
   'by-ear': () => [[notes(), 3, 3]],
   'by-name': () => [[written(), 1, 1]],
   'secrets-10': () => [[key(), 1, 1]],
