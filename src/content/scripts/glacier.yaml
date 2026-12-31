@@ -180,6 +180,16 @@ echo-wall:
               - That's always sensible.
     else:
       - Ice, blue and smooth. If you breathe on it, it breathes back.
+      # The sleeper beside it, who made one say something here, has gone home.
+      - if: king-steady
+        then:
+          - Osric: "Nobody left up here."
+          - '"Nobody left up here," says the ice beside him.'
+          - wait: 600
+          - '"Nobody left up here," says somebody behind the ice.'
+          - wait: 600
+          - Wren: "That was one too many."
+          - set: heard-echo
 
 glacier-chest-three:
   - sound: chest

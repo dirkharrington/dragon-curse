@@ -343,6 +343,7 @@ export const SECRETS: readonly Secret[] = [
     clues: [
       rumour('In the glacier there is a place where every word comes back once too often.'),
       heard('heard-of-echo', "Gyda's teacher went up to ask the ice something. He stands at the end of the second floor."),
+      heard('king-steady', 'The sleepers have gone home. Up in the west of the second floor the ice still answers, and not alone.'),
     ],
   },
   {

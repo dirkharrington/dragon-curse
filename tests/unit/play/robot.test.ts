@@ -407,6 +407,27 @@ bed:
     }).toThrow('no shrine');
   });
 
+  it('is content with a shrine that is where it wants to go', () => {
+    const lamp = `
+bed:
+  - ask: Go?
+    options:
+      - { label: Stay, then: [{ set: stayed }] }
+      - { label: Travel, then: [{ travel: open }] }
+`;
+    const to = { mapId: 'field', x: 6, y: 1, facing: 'up' as const };
+    const roads = {
+      ...world,
+      maps: { ...world.maps, field: { ...world.maps['field'], zones: {} } as never },
+      scripts: { ...world.scripts, ...parseScripts('lamp.yaml', lamp) },
+      travel: [{ id: 'field', name: 'Meadow', region: 'Here', about: 'Small.', to, when: [] }],
+    };
+    const robot = new Robot(roads, 1);
+    follow(robot, { stops: [{ travel: 'field' }] });
+    // Nobody can go where they are, so it closes the list and stands beside the shrine.
+    expect(robot.state).toMatchObject({ position: { mapId: 'field' }, script: null, flags: {} });
+  });
+
   it('goes to a far shop by shrine as well, once it knows how, and back to sleep', () => {
     const roads = `
 bed:

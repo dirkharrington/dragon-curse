@@ -14,7 +14,7 @@ import { isFree, leaderOf, type GameState } from '../../src/core/state/state';
 import { DIRECTIONS, stepFrom, type Direction, type Point } from '../../src/core/world/direction';
 import { canEnter } from '../../src/core/world/explore';
 import { terrainAt, type Position } from '../../src/core/world/map';
-import { isTravelOpen, travelPlaces } from '../../src/core/world/travel';
+import { isHere, isTravelOpen, travelPlaces } from '../../src/core/world/travel';
 import type { GameContent } from '../../src/content/types';
 import { beatOf } from '../../src/game/presenters/battleWords';
 import { beatMs } from '../../src/game/presenters/settings';
@@ -77,6 +77,8 @@ export class Robot {
   readonly diary: Diary = { ...NOTHING, steps: 0, rests: 0, chapters: [] };
   /** The scripts that had something for it when its bag was full. It is still there. */
   readonly leftBehind = new Set<string>();
+  /** Everything it has done, so that somebody else can play the same game once more. */
+  readonly log: Command[] = [];
   #state: GameState;
   /** Whether it is on its way to a bed or a shop, and must not look for another one. */
   #isRetreating = false;
@@ -191,6 +193,7 @@ export class Robot {
       const { position } = this.#state;
       throw new Error(`The robot is stuck on ${position.mapId} at ${position.x},${position.y}`);
     }
+    this.log.push(command);
     const { battle } = this.#state;
     const { state, events } = perform(this.content, this.#state, command);
     const change = state.gold - this.#state.gold;
@@ -441,7 +444,10 @@ export class Robot {
       return errand;
     }
     if (this.#journey !== null && isTravelOpen(this.content, this.#state)) {
-      return this.#journey;
+      const { placeId } = this.#journey;
+      const isThere = this.content.travel.some((place) => place.id === placeId && isHere(this.#state, place));
+      // A shrine leads everywhere but to itself. Whoever wanted to go there closes the list again.
+      return isThere ? { type: 'continue' } : this.#journey;
     }
     const wish =
       shop !== null
