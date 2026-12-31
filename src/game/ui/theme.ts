@@ -117,7 +117,7 @@ export const THEME = {
     rise: { foes: 14, party: 5 },
   },
   /** What an award looks like before it is won, and the sign that says so: from its edge to what is in it, and from the picture to the words. */
-  award: { shape: tint('stone1'), sign: { space: 6, gap: 8 } },
+  award: { shape: tint('stone2'), sign: { space: 6, gap: 8 } },
   /** The last note stands at `noteY`, and the others above it. The keys of both devices together stay below the logo. */
   title: { logoY: 27, logoDrop: 60, menuX: 150, menuY: 170, noteX: 376, noteY: 198, keysWidth: 176, keysLetters: 120 },
   /** The two lines on the card between chapters. */

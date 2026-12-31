@@ -2,6 +2,15 @@
 
 Milestones are listed newest first.
 
+## Version 1.8: something to show for it
+
+- **Forty awards**, for the story, for what you find, for skill, and for nonsense. Every one has a picture, and a few of them say no more than a hint. [How it works](docs/player-guide.md#awards).
+- **They belong to you and not to a saved game.** A new game takes none of them away, and an exported save brings them along to another device.
+- **What you have done already counts.** Your older saves are looked through when the game opens. Nine awards are for things that no save remembers, so those count from now on.
+- **Awards**, a new tab of the Journal, says what each is for, and how far you are. When you win one, a sign tells you as soon as you are back on the map. The title screen says how many you have.
+- They make nobody stronger, none of them asks for Hard, and none can be missed for good.
+- **Fixed:** Two secrets in the glacier could be missed for good if you finished the story without them. The wall there goes on answering after the end.
+
 ## Version 1.7: once more, harder
 
 - **Every boss again, in a stronger form.** After an ending, a book stands open next to the last shrine. In it are thirteen fights for level 60, and each boss has learned something new. What it is stands next to the picture, in red.

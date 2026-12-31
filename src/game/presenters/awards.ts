@@ -7,6 +7,10 @@ import type { FramedPicture } from './pages/page';
 import type { TextStore } from './saves';
 
 const STORE_NAME = 'awards';
+/** Those that no sign has told about yet. */
+const UNTOLD_NAME = 'awards-untold';
+/** How much of its time somebody needs to read a sign. */
+const READ = 0.5;
 /** With more than this at once, nobody wants to see them one after the other. */
 const MOST_SIGNS = 3;
 
@@ -72,6 +76,8 @@ export class AwardShelf {
     private readonly store: TextStore = NOWHERE,
   ) {
     this.#names = new Set(readNames(store.read(STORE_NAME)));
+    const untold = readNames(store.read(UNTOLD_NAME));
+    this.#news = content.awards.filter(({ id }) => this.#names.has(id) && untold.includes(id));
   }
 
   /** The IDs of those that were won, in the order of the journal. */
@@ -100,17 +106,31 @@ export class AwardShelf {
     this.#win(state, ({ proof }) => proof.type === 'feat' && feats.includes(proof.feat));
   }
 
-  /** The next thing to tell the player about, or null when there is nothing. Each of them comes once. */
-  nextSign(): AwardSign | null {
-    const count = this.#news.length > MOST_SIGNS ? this.#news.length : 1;
-    const awards = this.#news.slice(0, count);
-    this.#news = this.#news.slice(count);
-    return awards.length === 0 ? null : signFor(awards);
+  /** Whether there is something to tell the player about. */
+  get hasNews(): boolean {
+    return this.#news.length > 0;
   }
 
-  /** Takes back a sign that nobody could see. It will be the next one. */
-  putBack({ awards }: AwardSign): void {
-    this.#news = [...awards, ...this.#news];
+  /** The next thing to tell the player about, or null when there is nothing. It stays the next one until it was shown. */
+  nextSign(): AwardSign | null {
+    return this.hasNews ? signFor(this.#news.length > MOST_SIGNS ? this.#news : this.#news.slice(0, 1)) : null;
+  }
+
+  /**
+   * Says that a sign has gone. It comes again if nobody could read it.
+   *
+   * @param share How much of its time it was there, from 0 to 1.
+   */
+  wasShown({ awards }: AwardSign, share: number): void {
+    if (share >= READ) {
+      this.#tellLater(this.#news.filter((award) => !awards.includes(award)));
+    }
+  }
+
+  /** Keeps what has not been told, so that nothing is lost when somebody leaves before it is. */
+  #tellLater(news: readonly Award[]): void {
+    this.#news = news;
+    this.store.write(UNTOLD_NAME, JSON.stringify(news.map(({ id }) => id)));
   }
 
   #win(state: GameState, isWon: (award: Award) => boolean): void {
@@ -124,7 +144,7 @@ export class AwardShelf {
     for (const id of [...readNames(this.store.read(STORE_NAME)), ...news.map((award) => award.id)]) {
       this.#names.add(id);
     }
-    this.#news = [...this.#news, ...news];
     this.store.write(STORE_NAME, JSON.stringify([...this.#names]));
+    this.#tellLater([...this.#news, ...news]);
   }
 }

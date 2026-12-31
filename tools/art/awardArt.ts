@@ -52,24 +52,91 @@ const written = (): Canvas =>
     .line(17, 15, 26, 3, 'sky3')
     .outline('ink');
 
+/** A letter with a seal. Its folds are gaps, so that the shape alone says what it is. */
 const envelope = (): Canvas =>
-  drawing(28, 21)
-    .rect(1, 1, 26, 18, 'stone4')
-    .line(1, 18, 11, 9, 'stone3')
-    .line(26, 18, 16, 9, 'stone3')
-    .line(1, 1, 13, 11, 'bark3')
-    .line(26, 1, 14, 11, 'bark3')
-    .ellipse(13.5, 11, 3, 3, 'fire1')
-    .set(12, 10, 'fire2')
+  drawing(30, 22)
+    .rect(1, 1, 28, 20, 'stone4')
+    .rect(1, 20, 28, 1, 'stone3')
+    .line(2, 20, 10, 11, null)
+    .line(27, 20, 19, 11, null)
+    .line(1, 1, 14, 12, null)
+    .line(1, 2, 13, 12, null)
+    .line(28, 1, 15, 12, null)
+    .line(28, 2, 16, 12, null)
+    .ellipse(14.5, 12, 5, 5, null)
+    .ellipse(14.5, 12, 3.5, 3.5, 'fire1')
+    .rect(13, 10, 2, 1, 'fire2');
+
+/** What opens most of the things that nobody has mentioned. */
+const key = (): Canvas =>
+  drawing(30, 30)
+    .ellipse(9, 9, 8, 8, 'fire3')
+    .ellipse(8, 8, 6, 6, 'fire4')
+    .ellipse(9, 9, 4, 4, null)
+    .polygon([[13, 15], [15, 13], [28, 26], [26, 28]], 'fire3')
+    .line(14, 13, 27, 26, 'fire4')
+    .polygon([[20, 22], [22, 20], [18, 16 + 11], [16, 25]], 'fire3')
+    .polygon([[24, 26], [26, 24], [22, 30], [20, 29]], 'fire3')
     .outline('ink');
+
+/** Stairs that go down, where there should be none. */
+const stairs = (): Canvas => {
+  const canvas = drawing(SIZE, SIZE);
+  for (let step = 0; step < 5; step += 1) {
+    const [x, y] = [1 + step * 6, 5 + step * 5];
+    canvas.rect(x, y, 6, 3, 'stone3').rect(x, y, 6, 1, 'stone4').rect(x, y + 3, 6, SIZE - 1 - y - 3, step % 2 === 0 ? 'stone1' : 'stone0');
+  }
+  return canvas.rect(29, 0, 2, 25, 'bark3').rect(28, 0, 4, 2, 'fire3').line(7, 0, 28, 17, 'bark3').line(7, 1, 28, 18, 'bark2');
+};
+
+/** An eye that does not think of shutting. */
+const eye = (): Canvas =>
+  drawing(SIZE, 26)
+    .polygon([[0, 14], [8, 7], [16, 5], [23, 7], [31, 14], [23, 21], [16, 23], [8, 21]], 'stone4')
+    .ellipse(15.5, 14, 7.5, 7.5, null)
+    .ellipse(15.5, 14, 6, 6, 'sky2')
+    .ellipse(15.5, 14, 3, 3, null)
+    .rect(12, 10, 3, 3, 'stone4')
+    .line(6, 6, 3, 2, 'bark3')
+    .line(12, 3, 11, 0, 'bark3')
+    .line(19, 3, 20, 0, 'bark3')
+    .line(25, 6, 28, 2, 'bark3');
+
+/** A wheelbarrow, and somebody's boots. */
+const barrow = (): Canvas =>
+  drawing(SIZE, 28)
+    .rect(8, 2, 4, 8, 'sky2')
+    .rect(6, 1, 6, 3, 'bark2')
+    .rect(15, 1, 4, 9, 'sky2')
+    .rect(13, 0, 6, 3, 'bark2')
+    .polygon([[4, 10], [25, 10], [21, 19], [8, 19]], 'bark3')
+    .polygon([[4, 10], [25, 10], [25, 11], [5, 11]], 'bark4')
+    .line(22, 13, 31, 9, 'bark2')
+    .line(22, 14, 31, 10, 'bark2')
+    .line(20, 19, 23, 26, 'bark2')
+    .line(21, 19, 24, 26, 'bark2')
+    .ellipse(6, 21, 5.5, 5.5, 'stone3')
+    .ellipse(6, 21, 3, 3, null)
+    .rect(5, 20, 2, 2, 'stone4');
+
+/** A wall that somebody has looked behind. */
+const brokenWall = (): Canvas => {
+  const canvas = drawing(SIZE, SIZE);
+  for (let row = 0; row < 5; row += 1) {
+    for (let x = row % 2 === 0 ? 0 : -6; x < SIZE; x += 12) {
+      canvas.rect(x, row * 7 - 2, 10, 5, 'stone2').rect(x, row * 7 - 2, 10, 1, 'stone3').rect(x + 9, row * 7 - 1, 1, 4, 'stone1');
+    }
+  }
+  return canvas.polygon([[10, 6], [17, 4], [24, 9], [25, 19], [20, 26], [11, 25], [7, 16]], null);
+};
 
 /** A list on which everything is done. */
 const doneList = (): Canvas => {
-  const canvas = drawing(24, 31).rect(1, 3, 22, 27, 'bark2').rect(3, 6, 18, 22, 'stone4').rect(8, 1, 8, 4, 'stone2').rect(9, 2, 6, 1, 'stone4');
+  const canvas = drawing(24, 31).rect(1, 3, 22, 27, 'bark2').rect(3, 6, 18, 22, 'stone4').rect(8, 1, 8, 4, 'stone2').rect(9, 2, 6, 1, 'stone4').outline('ink');
   for (const y of [9, 15, 21]) {
-    canvas.line(5, y + 1, 6, y + 3, 'leaf2').line(6, y + 3, 9, y - 1, 'leaf2').rect(12, y + 1, 7, 1, 'stone1');
+    canvas.line(5, y + 1, 6, y + 3, null).line(6, y + 3, 9, y - 1, null).line(5, y + 2, 6, y + 4, null).rect(12, y + 1, 7, 2, null);
   }
-  return canvas.outline('ink');
+  return canvas;
 };
 
 /** A bag whose straps are shut. */
@@ -166,9 +233,6 @@ const boot = (): Canvas =>
     .rect(1, 17, 15, 2, 'bark0')
     .outline('ink');
 
-/** What lies behind a door that is open. */
-const dark = (width: number, height: number): Canvas => drawing(width, height).rect(0, 0, width, height, 'ink');
-
 const FOOT = SIZE - 2;
 
 /** What every award shows, by its ID. Whoever has not won one sees only its shape. */
@@ -182,16 +246,10 @@ const MOTIFS: Readonly<Record<string, () => readonly Layer[]>> = {
   'chapter-7': () => [['prop/open-book', -1, 2]],
   'by-ear': () => [[notes(), 3, 3]],
   'by-name': () => [[written(), 1, 1]],
-  'secrets-10': () => [['prop/chest-open', 7, 7]],
-  'secrets-25': () => [
-    ['prop/cracked-bricks', 0, 0],
-    ['prop/cracked-bricks', 16, 0],
-    ['prop/cracked-bricks', 0, 16],
-    ['prop/cracked-bricks', 16, 16],
-    ['prop/niche', 8, 4],
-  ],
+  'secrets-10': () => [[key(), 1, 1]],
+  'secrets-25': () => [[brokenWall(), 0, 0]],
   'secrets-all': () => [['prop/telescope', 3, 2]],
-  letters: () => [[envelope(), 2, 6]],
+  letters: () => [[envelope(), 1, 5]],
   'quests-10': () => [['prop/note-post', 6, 3]],
   'quests-all': () => [[doneList(), 4, 0]],
   'creatures-half': () => [['enemy/hedge-wolf', 0, FOOT]],
@@ -211,12 +269,12 @@ const MOTIFS: Readonly<Record<string, () => readonly Layer[]>> = {
   tempered: () => [['prop/quench-tub', 8, 11], ['prop/dawn-steel', 4, -4]],
   recipes: () => [['prop/cauldron', 6, 5]],
   level: () => [['prop/ladder', 8, -1]],
-  uninvited: () => [[dark(14, 30), 9, 2], ['prop/iron-door-open', 8, 0]],
+  uninvited: () => [[stairs(), 0, 0]],
   plates: () => [[crooked(), 1, 2], ['enemy/gnawbrand', 9, 22]],
   'cover-to-cover': () => [['prop/bookmark', 10, 1]],
   'ran-from-one': () => [['enemy/cellar-rat', 0, FOOT]],
-  'was-beaten': () => [['prop/sled', -1, 12], ['prop/grave-flowers', 8, 2]],
-  'wide-awake': () => [['prop/bed', 7, -1]],
+  'was-beaten': () => [[barrow(), 0, 2]],
+  'wide-awake': () => [[eye(), 0, 3]],
   'needless-potion': () => [[potion(), 5, 2]],
   'bare-hands': () => [[fist(), 3, 2]],
   gold: () => [[coins(), 0, 4]],

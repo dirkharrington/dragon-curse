@@ -14,10 +14,8 @@ import { SCENES } from './keys';
 /** From the edges of the banner to the name in it. */
 const BANNER_SPACE = { x: THEME.space.window + 4, y: 7 } as const;
 const BANNER_HEIGHT = THEME.font.lineHeight + 10;
-/** How much of its time somebody needs to read a sign. */
-const READ = 0.5;
 
-/** What slides in at the top, one thing at a time. */
+/** What slides in, one thing at a time. */
 interface Banner {
   readonly window: Window;
   readonly slide: Phaser.Tweens.Tween;
@@ -25,7 +23,7 @@ interface Banner {
   readonly sign: AwardSign | null;
 }
 
-/** What lies over the map: the dialogue box, and at the top the name of the place or an award. */
+/** What lies over the map: the dialogue box, and the name of the place or an award. */
 export class HudScene extends Phaser.Scene {
   #box!: DialogueBox;
   #banner: Banner | null = null;
@@ -50,11 +48,11 @@ export class HudScene extends Phaser.Scene {
   }
 
   override update(time: number): void {
-    const { game } = this.services;
+    const { awards, game } = this.services;
     if (game === null) {
       return;
     }
-    const { dialogue, isBoxOnTop, isQuiet, place } = game.field;
+    const { dialogue, isBoxOnTop, place } = game.field;
     if (!dialogue.isOpen) {
       // The box stays where it is until the conversation is over.
       this.#isOnTop = isBoxOnTop;
@@ -65,8 +63,8 @@ export class HudScene extends Phaser.Scene {
       this.#place = place.id;
       this.#showName(place.name);
       news = place.name;
-    } else if (this.#banner === null && isQuiet) {
-      news = this.#showSign();
+    } else if (this.#banner === null && awards.hasNews && game.field.hasTimeForSigns) {
+      news = this.#showSign(game.field.isSignBelow);
     }
     if (dialogue.isOpen && (this.#isOnTop || (this.#banner?.sign ?? null) !== null)) {
       // The name must not hang out from behind the box, and an award can wait.
@@ -86,7 +84,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   /** Shows the next award if there is one. Tells what the sign says. */
-  #showSign(): string | null {
+  #showSign(isBelow: boolean): string | null {
     const sign = this.services.awards.nextSign();
     if (sign === null) {
       return null;
@@ -104,38 +102,39 @@ export class HudScene extends Phaser.Scene {
     const title = new Label(this, x, y, sign.title, titleTone);
     const text = new Label(this, x, y + THEME.font.lineHeight, sign.text, textTone);
     const width = x + Math.ceil(Math.max(title.width, text.width)) + BANNER_SPACE.x;
-    this.#slideIn([...pictures, title, text], { width, height }, sign);
+    this.#slideIn([...pictures, title, text], { width, height }, sign, isBelow);
     this.services.playSound('secret');
     return sign.words;
   }
 
-  /** Slides something in from the top, and out again. */
-  #slideIn(parts: Phaser.GameObjects.GameObject[], size: Size, sign: AwardSign | null): void {
+  /** Slides something in from the top or from below, and out again. */
+  #slideIn(parts: Phaser.GameObjects.GameObject[], size: Size, sign: AwardSign | null, isBelow = false): void {
     this.#takeDown();
-    const window = new Window(this, Math.round((VIEW.width - size.width) / 2), -size.height, size);
+    const { screen } = THEME.space;
+    const [away, there] = isBelow ? [VIEW.height, VIEW.height - size.height - screen] : [-size.height, screen];
+    const window = new Window(this, Math.round((VIEW.width - size.width) / 2), away, size);
     window.add(parts);
     const slide = this.tweens.add({
       targets: window,
-      y: THEME.space.screen,
+      y: there,
       duration: THEME.time.bannerSlide,
       hold: THEME.time.banner,
       yoyo: true,
       onComplete: () => {
-        window.destroy();
-        this.#banner = null;
+        this.#takeDown();
       },
     });
     this.#banner = { window, slide, sign };
   }
 
-  /** Makes room at the top at once. An award comes again later if nobody had the time to read it. */
+  /** Makes room at once. An award comes again later if nobody had the time to read it. */
   #takeDown(): void {
     if (this.#banner === null) {
       return;
     }
     const { window, slide, sign } = this.#banner;
-    if (sign !== null && slide.totalProgress < READ) {
-      this.services.awards.putBack(sign);
+    if (sign !== null) {
+      this.services.awards.wasShown(sign, slide.totalProgress);
     }
     slide.remove();
     window.destroy();

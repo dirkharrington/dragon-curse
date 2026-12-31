@@ -10,7 +10,7 @@ import type { DialogueModel, Message } from './dialogue';
 import { pieceName } from './gear';
 import { levelLines, spriteOf } from './party';
 import type { Session } from './session';
-import { cameraScroll, isBoxOnTop, TILE_SIZE } from './view';
+import { cameraScroll, isBoxOnTop, isSignBelow, TILE_SIZE } from './view';
 
 /** How long one step takes. */
 export const STEP_MS = 160;
@@ -263,7 +263,13 @@ export class FieldModel {
     return this.isQuiet && this.#step === null && this.#stroll === null;
   }
 
-  /** Whether nothing goes on but walking, so that something may slide in at the top. */
+  /** Whether a sign may come: nothing goes on but walking, and the story is not just coming to its end. */
+  get hasTimeForSigns(): boolean {
+    const { flags } = this.state;
+    return this.isQuiet && !this.session.content.endings.some(({ now }) => flags[now] === true);
+  }
+
+  /** Whether nothing goes on but walking. */
   get isQuiet(): boolean {
     return (
       isFree(this.state) &&
@@ -365,7 +371,16 @@ export class FieldModel {
    * the box stays where it is, or it would cover what there is to see.
    */
   get isBoxOnTop(): boolean {
-    return isBoxOnTop(this.hero.y - this.#scrollFrom(AT_HERO).y);
+    return isBoxOnTop(this.#heroScreenY);
+  }
+
+  /** Whether a sign goes to the bottom, or it would cover the hero. */
+  get isSignBelow(): boolean {
+    return isSignBelow(this.#heroScreenY);
+  }
+
+  get #heroScreenY(): number {
+    return this.hero.y - this.#scrollFrom(AT_HERO).y;
   }
 
   /** What the camera sees when it is a little way from the hero. */

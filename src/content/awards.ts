@@ -59,24 +59,24 @@ export const AWARDS: readonly Award[] = [
   chapter(2, { name: 'Out of the Woods', about: 'The forest remembers everybody again. You, too.' }),
   chapter(3, { name: 'A Light Left On', about: 'Ships come home by it again.' }),
   chapter(4, { name: 'It All Adds Up', about: 'A city has its names back. The wind has one as well.' }),
-  chapter(5, { name: 'Cold Feet', about: 'The cure had been on a shelf by the sea all the time.' }),
+  chapter(5, { name: 'A Week of Soup', about: 'Everybody who has slept for that long wakes up hungry.' }),
   chapter(6, { name: 'In Tune', about: 'One wrong note in seven. Now you know which.' }),
   flags('story', 'chapter-7', ['saw-an-ending'], {
     name: 'The Last Page',
     task: 'Finish the story.',
-    about: 'And you stayed for the credits.',
+    about: 'Other books stop two pages before it.',
   }),
   flags('story', 'by-ear', ['seen-tune'], {
     name: 'By Ear',
     task: 'See the ending "The Right Tune".',
-    about: 'Nobody had the word for it. It was enough.',
-    hint: 'This is one of the two ways in which the story can end. It takes nothing but courage.',
+    about: 'It sang its line right through. You know it by heart now.',
+    hint: 'This waits at the end of the story. It takes nothing but courage.',
   }),
   flags('story', 'by-name', ['seen-name'], {
     name: 'By Name',
     task: 'See the ending "The Right Word".',
     about: 'Nobody had called it that for a long time.',
-    hint: 'This is the other way in which the story can end. It takes more than courage.',
+    hint: 'This waits at the end of the story as well. It takes more than courage.',
   }),
 
   count('finding', 'secrets-10', 'secrets', 10, {
@@ -147,7 +147,7 @@ export const AWARDS: readonly Award[] = [
   }),
   count('skill', 'finished-one', 'finished', 1, {
     name: "Smith's Honour",
-    task: 'Own a piece of gear that has got to +5.',
+    task: 'Bring a piece of gear to +5.',
     about: 'There is a mark on it now, and whoever made it answers for it.',
   }),
   count('skill', 'finished-all', 'worn', 16, {
@@ -194,12 +194,12 @@ export const AWARDS: readonly Award[] = [
   }),
   feat('nonsense', 'was-beaten', {
     name: 'Carried Home',
-    task: 'Lose a fight.',
+    task: 'Lose a fight, and wake up somewhere else.',
     about: 'Somebody always brings you back. Nobody has ever said who.',
   }),
   feat('nonsense', 'wide-awake', {
     name: 'Wide Awake',
-    task: 'Pay for a bed when nobody is tired.',
+    task: 'Pay for a bed when nobody lacks any health or magic.',
     about: 'You lay there and counted the beams. There were nine.',
   }),
   feat('nonsense', 'needless-potion', {

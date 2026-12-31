@@ -86,6 +86,8 @@ The menu, items, equipment, skills, the journal, the map, shops, the forge, save
 
 The journal keeps nothing of its own. What it shows follows from the story flags and from the count of beaten creatures. That goes for the marks in [the second edition](content-guide.md#a-boss-once-more) as well.
 
+Awards are kept [beside the saves](save-format.md#awards), because they belong to no single game. `provenBy` in `core/awards/awards.ts` says what a state proves. The few that leave no trace in it are seen by `watchFeats` in `core/awards/feats.ts`, which gets every command and its events from `Session`. Both only look on: the same game with and without them ends in the same state, and a test says so. The sign on the map waits until nothing else is going on, and until the credits are over if the story is coming to its end. One that is covered too early comes again, also at the next visit. If the hero stands where it would hang, it comes from below.
+
 The map keeps only what has been [on the screen](save-format.md#what-has-been-seen). `perform` adds to it whenever the party has moved. What is marked follows from the exits, the people and the things on a map, and from what their scripts can come to (`src/core/world/chart.ts`), so nobody enters marks by hand. The picture has one dot for each square. `tools/art/dots.ts` takes the colours from the tiles and the props when the pictures are built, `planChart` puts them together, and `ChartView` draws them. It throws its picture away when the page closes.
 
 The chapter card and the credits are scenes of their own, `ChapterScene` and `CreditsScene`. The field sleeps while one of them is on, and its script goes on afterwards.

@@ -190,6 +190,18 @@ After an ending, a book stands open next to the last shrine. Step onto its page,
 
 Whoever has got through the last page gets something to wear for each of the four. It makes nobody stronger, but you can see it from far away.
 
+## Awards
+
+There are forty of them, under **Awards** in the Journal: for the story, for what you find, for skill, and for nonsense. They change nothing in the game. You get no gold for them, and nobody gets stronger.
+
+- **The list** says "Won" beside those you have. Choose one, and it says below what it is for. If something has to be counted, it says how far you are.
+- **Until you win it, you only see the shape of its picture.** Four of them keep their names to themselves as well, and only give you a hint.
+- **They belong to you, not to a saved game.** You keep them when you begin again, in every slot. If something has to be counted, it has to come together in one game.
+- **What your saves prove counts by itself**, also in those from older versions. Nine awards leave no trace in a save, such as winning against a boss with nobody falling. They count from version 1.8 on.
+- **None of them can be missed for good**, and none asks for Hard.
+- When you win one, a sign says so, once you are back on the map. If there are more than three at once, one sign speaks for all of them.
+- To take them to another device, [export a save](#saving) and bring it along. The awards travel with it, and those you have there already stay.
+
 ## Saving
 
 There are three slots, under Save in the menu. The game also saves by itself in a fourth one whenever you enter a place, finish a battle, leave a shop or rest. Continue on the title screen goes on from whichever is newest.
@@ -239,7 +251,7 @@ The game reads out what it shows to screen readers. If your device asks for less
 | Normal | As they were made | You like to prepare for a boss, and to need a second try now and then |
 | Hard | 10% more harm | You have good gear, know your skills, and do not mind losing to a boss about every second time |
 
-Nothing else changes. Enemies have the same health, poison hurts as much as before, and you get the same gold, experience and things. No secret and no ending asks for a level of its own.
+Nothing else changes. Enemies have the same health, poison hurts as much as before, and you get the same gold, experience and things. No secret, no ending and no award asks for a level of its own.
 
 The setting belongs to the device, like all the others, and not to a saved game. If you take a save to another device, look there as well.
 

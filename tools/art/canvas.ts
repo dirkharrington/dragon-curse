@@ -74,8 +74,8 @@ export class Canvas {
     return this;
   }
 
-  /** Draws a line one pixel wide. */
-  line(x0: number, y0: number, x1: number, y1: number, colour: Colour): this {
+  /** Draws a line one pixel wide, or a gap as wide as that. */
+  line(x0: number, y0: number, x1: number, y1: number, colour: Colour | null): this {
     const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
     for (let step = 0; step <= steps; step += 1) {
       const t = step / steps;
@@ -85,7 +85,7 @@ export class Canvas {
   }
 
   /** Fills a shape given by its corners. */
-  polygon(corners: readonly (readonly [number, number])[], colour: Colour): this {
+  polygon(corners: readonly (readonly [number, number])[], colour: Colour | null): this {
     const [across, down] = [corners.map(([x]) => x), corners.map(([, y]) => y)];
     for (let y = Math.floor(Math.min(...down)); y < Math.max(...down); y += 1) {
       for (let x = Math.floor(Math.min(...across)); x < Math.max(...across); x += 1) {

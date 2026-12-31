@@ -158,6 +158,12 @@ Each entry says what was decided, why, and what it costs.
 **Why:** Square by square, a finished game would be twice as long, too long for a report with a saved game. In blocks it grows by a third.
 **Cost:** At the edge of the screen, up to one row of squares stays dark a step longer than it has to.
 
+## Awards belong to the player, and change nothing
+
+**Decided:** Awards are kept beside the saves, not in them. They give nothing, none asks for Hard, and all of them can still be won after the story. What a saved game proves counts by itself.
+**Why:** Whoever begins again should not lose anything, and whoever has played for ten hours should not begin at nothing. An award that made somebody stronger, or that could be missed, would turn a joke into a duty.
+**Cost:** Nine of the forty leave no trace in a game, so they only count from the version on that brought them. An ID can never change, and a version with more things to do needs awards of its own, or a full page would no longer be full.
+
 ## TypeScript 6, not 7
 
 **Decided:** TypeScript stays at 6.0.

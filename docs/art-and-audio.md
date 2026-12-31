@@ -35,6 +35,7 @@ Because there are so few of them, `tools/art/png.ts` writes every file as a list
 | `enemies.ts`, `woodEnemies.ts`, `iceEnemies.ts` and so on, `bosses.ts` | Everything that fights. The picture has the id of the enemy. `allEnemies.ts` puts them together |
 | `backdrops.ts`, `coastBackdrops.ts`, `iceBackdrops.ts` and so on, `title.ts` | Pictures that fill the screen |
 | `ui.ts` | Cursors, frames and marks |
+| `awardArt.ts` | The awards and their frames. Most show something from the world, cut out and made larger or smaller by hand |
 | `icon.ts` | The dragon's head that stands for the game on a home screen |
 
 The font is drawn in `tools/art/glyphs.txt`, where `#` is ink. A letter the font lacks fails the content check.

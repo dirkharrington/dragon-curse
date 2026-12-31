@@ -182,6 +182,25 @@ Both are lists for the journal, in `src/content/quests.ts` and `src/content/secr
 - A secret has a `place`, which is always shown, a flag that says it was `found`, and `clues` that work like notes. Begin with a `rumour`, which needs no flag.
 - Every text has to fit into three lines. A test checks this for every page.
 
+## Awards
+
+`src/content/awards.ts` holds the forty, in the order of the Journal. Each has a `name`, a `task` for before and an `about` for after. If the name would give something away, a `hint` stands there instead until it is won.
+
+What proves it is one of four:
+
+| Written with | Proven by |
+|---|---|
+| `flags` | Story flags that all have to be set |
+| `chapter` | The chapter being over |
+| `count` | Something that a game counts, such as secrets, creatures, places or steps. What can be counted is in `src/core/awards/awards.ts` |
+| `feat` | Somebody seeing it happen, because no game remembers it. What can be seen is in `src/core/awards/feats.ts` |
+
+- Prefer the first three. A saved game proves them years later, but a feat only counts from the version on that knows it.
+- Every award needs a picture in `tools/art/awardArt.ts`. Most show something that stands or lives in the world already. Until it is won, only its shape is seen, so look at that as well: gaps in it say more than colours.
+- Every award needs two tests in `tests/content/awards.test.ts`: one that wins it with real commands, and one that just misses it. The test counts them.
+- It must be possible to win it after the story as well. `tests/content/playthrough/latecomer.test.ts` starts from the last save of the story and wins everything that is left.
+- Never change an `id`. [Browsers keep them](save-format.md#awards).
+
 ## Regions, for the map
 
 `src/content/regions.ts` says to which part of the world every map belongs. The build stops if one is missing. A region has three lists:

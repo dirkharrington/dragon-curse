@@ -52,6 +52,17 @@ describe('an award', () => {
     expect(play.kept.get('awards')).toContain('gold');
   });
 
+  it('comes from below when somebody stands where it would hang', async () => {
+    const [x, y] = [22, 3];
+    play = await Play.open({ state: { ...RICH, position: { mapId: 'hearthmere', x, y, facing: 'down' } } });
+    await play.hears(RICH_WORDS);
+    await play.frames(30);
+    const { list } = play.phaser.scene.getScene(SCENES.hud).children;
+    const sign = list.find((one): one is Window => one instanceof Window && one.list.some((part) => part instanceof AwardPicture));
+    expect(sign?.y).toBeGreaterThan(108);
+    expect((sign?.y ?? 0) + (sign?.height ?? 0)).toBeLessThanOrEqual(216);
+  });
+
   it('makes room for a conversation, and comes again when nobody had the time to read it', async () => {
     play = await Play.open({
       state: { ...RICH, position: { mapId: 'hearthmere', x: 16, y: 17, facing: 'up' } },

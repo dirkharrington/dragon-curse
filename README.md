@@ -12,6 +12,7 @@ His way leads from the smithy across a forest that forgets its own paths, a ligh
 - **Forges** that make weapons, armour, shields and charms better, and give them something of their own
 - **A ship**, eighteen side quests, and fifty secrets
 - **A map** that fills in as you walk, and keeps quiet about secrets
+- **Forty awards** that stay with you, whichever game you play
 - Plays in any new browser on a computer, a tablet or a phone, with keyboard, gamepad, mouse or finger, and **without a connection** after the first visit
 
 | | |

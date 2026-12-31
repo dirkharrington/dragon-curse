@@ -69,7 +69,12 @@ test('a game from before there were awards has already earned some of them', asy
   await expect(spoken).toHaveText('Awards: 12 of 40. Endings: 1 of 2. Continue');
   await page.keyboard.press('Enter', { delay: 50 });
   await expect(spoken).toHaveText('12 awards. The Journal has the list.', { timeout: 10_000 });
-  // They are told once, and not at the next visit.
+  // Whoever leaves before they could read it hears it again at the next visit, and then never again.
+  await page.reload();
+  await expect(spoken).toHaveText('Awards: 12 of 40. Endings: 1 of 2. Continue');
+  await page.keyboard.press('Enter', { delay: 50 });
+  await expect(spoken).toHaveText('12 awards. The Journal has the list.', { timeout: 10_000 });
+  await page.waitForTimeout(THEME.time.banner + THEME.time.bannerSlide * 2);
   await page.reload();
   await expect(spoken).toHaveText('Awards: 12 of 40. Endings: 1 of 2. Continue');
   await page.keyboard.press('Enter', { delay: 50 });

@@ -4,6 +4,7 @@ import type { Gear } from '../../../src/core/items/bag';
 import { newHero, newPiece, type Hero } from '../../../src/core/party/hero';
 import type { GameEvent } from '../../../src/core/state/events';
 import type { GameState } from '../../../src/core/state/state';
+import type { WorldMap } from '../../../src/core/world/map';
 import type { GameContent } from '../../../src/content/types';
 import { DialogueModel } from '../../../src/game/presenters/dialogue';
 import {
@@ -64,6 +65,24 @@ describe('walking', () => {
     run(STEP_MS / 2, IDLE);
     expect(model.hero).toMatchObject({ x: 32, y: 32, frame: 0 });
     expect(model.isFree).toBe(true);
+  });
+
+  it('has no time for signs while the story comes to its end', () => {
+    const ending = { id: 'one', name: 'One', about: '', clue: '', seen: 'seen-one', now: 'now-one' };
+    const content = makeContent({ endings: [ending] });
+    expect(start({ flags: { 'seen-one': true } }, [], content).model.hasTimeForSigns).toBe(true);
+    const { model } = start({ flags: { 'seen-one': true, 'now-one': true } }, [], content);
+    expect(model.isQuiet).toBe(true);
+    expect(model.hasTimeForSigns).toBe(false);
+  });
+
+  it('lets a sign make way for somebody at the top', () => {
+    // A small map lies in the middle of the screen, and this one goes on for longer than that.
+    expect(start(at(2, 1, 'down')).model.isSignBelow).toBe(false);
+    const { maps } = makeContent();
+    const { field } = maps as { readonly field: WorldMap };
+    const high = makeContent({ maps: { ...maps, field: { ...field, height: 40 } } });
+    expect(start(at(2, 1, 'down'), [], high).model.isSignBelow).toBe(true);
   });
 
   it('carries spare time into the next step', () => {

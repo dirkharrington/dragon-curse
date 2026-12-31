@@ -252,7 +252,7 @@ The Journal counts 50, and all of them can be found.
 | The Fifth Letter | After the fight, search the Sphinx, and take the letter | What glowed on her forehead |
 | The Warmest Rock | In the North Sea, one lane leads east to an islet. Wait for the seal who lies on bare rock | Seals lie on snow |
 | The Middle Button | In the Snowfield, a path goes north-west and stops. Look at the snowman | He is melting from the inside |
-| The Listening Room | On the second floor of the glacier, read the last board in the north-west. Then knock on the ice to the right of it | One echo too many |
+| The Listening Room | On the second floor of the glacier, read the last board in the north-west. Then knock on the ice to the right of it. This works after the end of the story as well | One echo too many |
 | What Comes Back | On the pillar in the Listening Room. It holds the recipe for the temper Echo | Gyda, if you ask her for secrets |
 | The Sixth Letter | After the fight, talk to Isvarra again, and take the letter | What glowed on her apron |
 | The Tidy Hearth | On the Pass, take the path to the north, to what is left of a hut, and search the hearth | It is swept |
@@ -272,6 +272,26 @@ The Journal counts 50, and all of them can be found.
 | The One in the Cellar | When you have seen an ending, go back to the Cloakroom of the Spire. One rack in the east has moved, and behind it there are stairs. After the fight, say the name that was on the tape: **ROBIN** | One coat is still standing there |
 
 Fenn in Aldercrest collects Lost Embers. **Five at once earn you the Ember Brooch**, a charm, **five more his waistcoat**, and **another five his firescreen**, which anyone can use. For the last five he gives you his poker, and you had better run after the embers.
+
+## Awards
+
+The Journal says what most of the forty are for, and all of them can still be won after the story. These are the ones that take some thought. The first four keep their names hidden until you have them.
+
+| Award | How |
+|---|---|
+| By Ear, By Name | One for each of [the two endings](#the-two-endings) |
+| Uninvited | Beat [Una](#una) and [the Nameless](#the-nameless) |
+| It's the Soil | In the Listening Halls, search the second pipe from the left, in the north wall of the room in the south |
+| Still Standing | Rowan is alone against Gnawbrand and Sir Halvard, so it begins with Mother Bramble. Somebody who falls and is woken again has fallen |
+| Short and Polite | About every fifth party that is ready for [the Sphinx](#the-sphinx), [Isvarra](#isvarra) or [Vezarin](#vezarin) is that quick, and nearly everybody who comes back five levels stronger. After the story, Isvarra in [the second edition](#the-second-edition) is the quickest |
+| Think Before You Speak | The answers stand under [the Sphinx](#the-sphinx), and those to her new questions in [the second edition](#the-second-edition) |
+| Sixteen Out of Sixteen | Weapon, armour, shield and charm of all four at +5 |
+| Four Against One | With all four, meet a single creature in the wild, and choose Flee. If it does not work, try again in the next round. The second edition does not count |
+| Carried Home | Lose anywhere but in the second edition |
+| Wide Awake | Stay at an inn, and pay for the same bed again right away. Hesper in Hearthmere is the cheapest |
+| Just in Case | In Items, give a potion to somebody who has all their health. It is not used up |
+| Bare Hands | Take the weapons away from everybody under Equipment, and win against anything at all. The rats in the Mill Cellars will do |
+| One Pebble | Look into the well on the square of Hearthmere, and make a wish |
 
 ## Bosses
 

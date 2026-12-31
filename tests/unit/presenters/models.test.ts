@@ -13,7 +13,7 @@ import {
   parseSettings,
 } from '../../../src/game/presenters/settings';
 import { measure, paginate, shortened, wrap } from '../../../src/game/presenters/text';
-import { cameraScroll, fitZoom, isBoxOnTop, spreadOut, tabsInSight } from '../../../src/game/presenters/view';
+import { cameraScroll, fitZoom, isBoxOnTop, isSignBelow, spreadOut, tabsInSight } from '../../../src/game/presenters/view';
 
 const WIDTHS = Object.fromEntries(Array.from('abcdefghijklmnopqrstuvwxyz ', (letter) => [letter, 1]));
 
@@ -299,5 +299,8 @@ describe('view', () => {
   it('moves the dialogue box away from the hero', () => {
     expect(isBoxOnTop(40)).toBe(false);
     expect(isBoxOnTop(180)).toBe(true);
+    // A sign is not as wide, so it only makes way for somebody who stands right at the top.
+    expect(isSignBelow(40)).toBe(true);
+    expect(isSignBelow(100)).toBe(false);
   });
 });

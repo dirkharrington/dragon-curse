@@ -129,6 +129,7 @@ describe('the signs', () => {
     const found: string[] = [];
     for (let sign = shelf.nextSign(); sign !== null; sign = shelf.nextSign()) {
       found.push(sign.words);
+      shelf.wasShown(sign, 1);
     }
     return found;
   };
@@ -137,9 +138,9 @@ describe('the signs', () => {
     const shelf = new AwardShelf(content, browser());
     shelf.see(makeState(content, { gold: 100, flags: { found: true } }), ['bare-hands']);
     shelf.see(makeState(content, { gold: 100, flags: { found: true } }), ['bare-hands']);
-    const sign = shelf.nextSign();
-    expect(sign).toMatchObject({ title: 'Award', text: 'FOUND', awards: [{ id: 'found' }] });
-    expect(texts(shelf)).toEqual(['Award: RICH', 'Award: FISTS']);
+    expect(shelf.nextSign()).toMatchObject({ title: 'Award', text: 'FOUND', awards: [{ id: 'found' }] });
+    expect(texts(shelf)).toEqual(['Award: FOUND', 'Award: RICH', 'Award: FISTS']);
+    expect(shelf.nextSign()).toBeNull();
   });
 
   it('are one sign when there are more than three', () => {
@@ -150,16 +151,35 @@ describe('the signs', () => {
       text: 'The Journal has the list.',
       words: '4 awards. The Journal has the list.',
     });
-    expect(shelf.nextSign()).toBeNull();
+    expect(texts(shelf)).toHaveLength(1);
   });
 
-  it('come back when something got in the way', () => {
+  it('come again when something got in the way before anybody could read them', () => {
     const shelf = new AwardShelf(content, browser());
     shelf.add(save({ gold: 100, flags: { found: true } }));
     const sign = shelf.nextSign();
     if (sign === null) throw new Error('no sign');
-    shelf.putBack(sign);
-    expect(texts(shelf)).toEqual(['Award: FOUND', 'Award: RICH']);
+    shelf.wasShown(sign, 0.4);
+    expect(shelf.nextSign()).toEqual(sign);
+    shelf.wasShown(sign, 0.6);
+    expect(texts(shelf)).toEqual(['Award: RICH']);
+  });
+
+  it('wait for the next visit when somebody leaves before they come', () => {
+    const store = browser();
+    new AwardShelf(content, store).add(save({ gold: 100, flags: { found: true } }));
+    const next = new AwardShelf(content, store);
+    const sign = next.nextSign();
+    if (sign === null) throw new Error('no sign');
+    next.wasShown(sign, 1);
+    expect(texts(new AwardShelf(content, store))).toEqual(['Award: RICH']);
+    expect(texts(new AwardShelf(content, store))).toEqual([]);
+  });
+
+  it('are not for something that nobody has won', () => {
+    const shelf = new AwardShelf(content, browser({ awards: '["rich"]', 'awards-untold': '["rich", "found", "moon"]' }));
+    expect(texts(shelf)).toEqual(['Award: RICH']);
+    expect(texts(new AwardShelf(content, browser({ awards: '["rich"]', 'awards-untold': '{' })))).toEqual([]);
   });
 
   it('do not come for what was won on an earlier visit', () => {

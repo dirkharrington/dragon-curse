@@ -37,6 +37,11 @@ export function isBoxOnTop(heroScreenY: number): boolean {
   return heroScreenY > VIEW.height / 2;
 }
 
+/** Whether a sign goes to the bottom, because the hero stands where it usually is. */
+export function isSignBelow(heroScreenY: number): boolean {
+  return heroScreenY < VIEW.height / 3;
+}
+
 const scrollAxis = (centre: number, map: number, view: number): number =>
   map <= view
     ? Math.round((map - view) / 2)

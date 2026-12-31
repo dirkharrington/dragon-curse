@@ -29,14 +29,14 @@ export const ready = (
 /**
  * Saves into the first place, closes the page, and goes on from there.
  *
- * @param note What the title says before that about the endings somebody has seen.
+ * @param note What the title says before that about the endings somebody has seen. The awards come before it.
  */
 export const comeBack = async (page: Page, player: Player, place: string, note = ''): Promise<void> => {
   await player.press('Escape', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'Enter');
   await expect(player.spoken).toContainText('Saved.');
   expect(await player.saved('save-1')).toEqual(player.state);
   await page.reload();
-  await expect(player.spoken).toHaveText(`${note}Continue`);
+  await expect(player.spoken).toHaveText(new RegExp(`^(Awards: \\d+ of 40\\. )?${note}Continue$`));
   await player.press('ArrowDown', 'ArrowDown', 'Enter', 'Enter');
   await expect(player.spoken).toHaveText(place);
   await page.waitForTimeout(900);
