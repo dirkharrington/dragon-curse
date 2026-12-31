@@ -115,7 +115,7 @@ export type Effect =
   /** Puts a plate back on that has come off. */
   | { readonly type: 'mend' }
   /**
-   * Eats something out of the bag, whatever comes first. If it is good for wounds, it does so many
+   * Eats something out of the bag, most likely what there is most of. If it is good for wounds, it does so many
    * times as much for the enemy. Anything else does not agree with it, and costs a turn.
    */
   | { readonly type: 'eat'; readonly times: number }

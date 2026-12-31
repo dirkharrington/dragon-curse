@@ -347,4 +347,28 @@ describe('the journal', () => {
     await play.press('cancel');
     await play.hears('Menu');
   });
+
+  it('has arrows that lead on to the tabs there is no room for', async () => {
+    /** Taps the arrow at the given place in the bar. The first one leads back to the menu. */
+    const tapArrow = async (place: number): Promise<void> => {
+      const arrows = [...parts()]
+        .filter((part) => part instanceof Phaser.GameObjects.Image)
+        .filter(({ frame }) => frame.name === 'ui/back')
+        .map((arrow) => arrow.getBounds())
+        .filter(({ y }) => y < 30)
+        .sort((a, b) => a.x - b.x);
+      const { centerX, centerY } = arrows[place] as Phaser.Geom.Rectangle;
+      await play.click(centerX, centerY);
+    };
+    await openMenu({ flags: { 'has-blade': true, 'saw-an-ending': true, 'seen-tune': true } });
+    await play.press('down', 'down', 'down', 'confirm');
+    await play.hears('Quests.');
+    // All that fits is in sight. The arrow turns to the first tab that does not.
+    await tapArrow(1);
+    await play.hears('Rematches.');
+    await tapArrow(1);
+    await play.hears('Quests.');
+    await tapArrow(0);
+    await play.hears('Menu');
+  });
 });

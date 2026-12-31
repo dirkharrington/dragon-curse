@@ -84,6 +84,7 @@ Every area, with its size in tiles.
 | Saltwick | 54 x 40 | 8 | The Grey Coast, Keeper's Head, The Sailors' Infirmary, The Harbour Office, The Low Tide, Thora's Slip | `saltwick` |
 | The Patient Seal | 16 x 11 | 1 | Frostgate | `seal-inn-room` |
 | Seal Islet | 20 x 15 | 0 | The North Sea | `seal-islet` |
+| On Being Beaten | 46 x 34 | 0 |  | `second-edition` |
 | Sefa's House | 13 x 10 | 1 | The Warm Valley | `sefas-house` |
 | The Sleeping Lion | 14 x 9 | 1 | Aldercrest | `sleeping-lion` |
 | Thora's Slip | 14 x 10 | 1 | Saltwick | `slip` |

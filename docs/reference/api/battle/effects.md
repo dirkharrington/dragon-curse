@@ -29,8 +29,10 @@ How a status behaves.
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
 | <a id="property-deals"></a> `deals` | `readonly` | `number` | The share of all harm that its bearer does. |
+| <a id="property-endswhenhelped"></a> `endsWhenHelped` | `readonly` | `boolean` | Whether it ends when a friend does anything at all for whoever has it. |
 | <a id="property-endswhenhit"></a> `endsWhenHit` | `readonly` | `boolean` | Whether a blow ends it. |
 | <a id="property-hurts"></a> `hurts` | `readonly` | `number` | The share of all health it costs at the end of every round. |
+| <a id="property-isheld"></a> `isHeld` | `readonly` | `boolean` | Whether an enemy does it to one hero at a time, and never to the last who stands. It is over as soon as that enemy is beaten. |
 | <a id="property-iswarded"></a> `isWarded` | `readonly` | `boolean` | Whether somebody who defends is safe from it. |
 | <a id="property-mutes"></a> `mutes` | `readonly` | `boolean` | Whether it stops skills that cost magic. |
 | <a id="property-renews"></a> `renews` | `readonly` | `boolean` | Whether it can be given again before it has ended, and then lasts as long as at first. |
@@ -89,6 +91,13 @@ type Effect =
 }
   | {
   type: "borrow";
+}
+  | {
+  type: "mend";
+}
+  | {
+  times: number;
+  type: "eat";
 }
   | {
   next: string;
@@ -240,6 +249,32 @@ Takes a temper off the gear of a hero, and uses it until a blow that `breaks` ge
 
 ```ts
 {
+  type: "mend";
+}
+```
+
+Puts a plate back on that has come off.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  times: number;
+  type: "eat";
+}
+```
+
+Eats something out of the bag, most likely what there is most of. If it is good for wounds, it does so many
+times as much for the enemy. Anything else does not agree with it, and costs a turn.
+
+***
+
+##### Type Literal
+
+```ts
+{
   next: string;
   type: "windUp";
 }
@@ -325,7 +360,7 @@ The rules for every status.
 ### STATUSES
 
 ```ts
-const STATUSES: readonly ["poison", "burn", "sleep", "silence", "stun", "frozen", "weakened", "exposed", "bared", "shielded", "roused"];
+const STATUSES: readonly ["poison", "burn", "sleep", "silence", "stun", "frozen", "weakened", "exposed", "bared", "carried", "unnamed", "shielded", "roused"];
 ```
 
 What can be wrong with a fighter for a few rounds, and the two things that can be right.

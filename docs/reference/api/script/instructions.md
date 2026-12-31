@@ -138,9 +138,12 @@ type Instruction =
   background: string;
   foes: readonly string[];
   helper?: Helper;
+  more?: readonly (readonly string[])[];
   music?: string;
   op: "battle";
   rounds: number | null;
+  share?: Share;
+  trial?: Trial;
 }
   | {
   chapter: number;
@@ -480,13 +483,17 @@ Somebody joins the party for good, on the level of whoever leads it.
   background: string;
   foes: readonly string[];
   helper?: Helper;
+  more?: readonly (readonly string[])[];
   music?: string;
   op: "battle";
   rounds: number | null;
+  share?: Share;
+  trial?: Trial;
 }
 ```
 
-A battle that has to be won for the script to go on. With `rounds` it is only a scene.
+A battle that has to be won for the script to go on. With `rounds` it is only a scene, and
+with `trial` it costs nothing, and there is a way on for whoever loses as well.
 
 ***
 

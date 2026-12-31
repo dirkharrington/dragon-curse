@@ -31,7 +31,7 @@ Each number is the share of 1000 fights that were won.
 | Vezarin | 49 | Rowan: Dawnbrand Whole +3, Parade Plate +3, Tower Shield +3. Wren: Quiet Longbow +3, Winter Greatcoat +3, Scale Shield +3. Osric: Night Watch Staff +3, Keeper's Felt +3, Scale Shield +3. Tamsin: Candle Snuffer +3, Winter Greatcoat +3, Scale Shield +3. 7 × Great Potion. 4 × Strong Potion. 3 × Waking Salts. 3 × Salve | 69% | 10 | 47% without upgrades | 98% |
 | Vezarin | 49 | Rowan: Dawnbrand Whole +3, Parade Plate +3, Tower Shield +3. Wren: Quiet Longbow +3, Winter Greatcoat +3, Scale Shield +3. Osric: Night Watch Staff +3, Keeper's Felt +3, Scale Shield +3. Tamsin: Candle Snuffer +3, Winter Greatcoat +3, Scale Shield +3. 7 × Great Potion. 4 × Strong Potion. 3 × Waking Salts. 3 × Salve | 77% | 14 | 57% without upgrades, 44% without the dragon | 97% |
 | Una | 52 | Rowan: Dawnbrand Whole +3, Scorched Apron +3, Tower Shield +3. Wren: Quiet Longbow +3, Winter Greatcoat +3, Scale Shield +3. Osric: Night Watch Staff +3, Keeper's Felt +3, The First Attempt +3. Tamsin: Candle Snuffer +3, Winter Greatcoat +3, Scale Shield +3. 7 × Great Potion. 4 × Strong Potion. 3 × Waking Salts. 3 × Salve | 75% | 20 | 7% without upgrades | 95% |
-| The Nameless | 60 | Rowan: Dawnbrand Awake +3, Scorched Apron +3, The First Attempt +3, Duty Whistle +3. Wren: Winter Wren +3, Parade Plate +3, Tower Shield +3, Mason's Plumb Line +3. Osric: Una's Walking Stick +3, Winter Greatcoat +3, Serving Lid +3, Leave of Absence +3. Tamsin: First Spark +3, Winter Greatcoat +3, Serving Lid +3, Keeper's Badge +3. 9 × Great Potion. 4 × Waking Salts. 3 × Salve. 3 × Mana Tonic | 60% | 21 | 9% without upgrades | - |
+| The Nameless | 60 | Rowan: Dawnbrand Awake +3, Scorched Apron +3, The First Attempt +3, Duty Whistle +3. Wren: Winter Wren +3, Parade Plate +3, Tower Shield +3, Mason's Plumb Line +3. Osric: Una's Walking Stick +3, Winter Greatcoat +3, Serving Lid +3, Leave of Absence +3. Tamsin: First Spark +3, Winter Greatcoat +3, Serving Lid +3, Keeper's Badge +3. 9 × Great Potion. 4 × Waking Salts. 3 × Salve | 60% | 21 | 9% without upgrades | - |
 
 ## Wild creatures
 
@@ -216,6 +216,33 @@ Wild creatures, for a party that has just arrived:
 | Normal | 96% | 0 | 50% |
 | Hard | 87% | 6 | 53% |
 
+## The second edition
+
+Whoever has seen an ending can fight every boss once more, in a stronger form. These fights are for level
+60 and for the best gear there is, so they have the targets of the hardest fight: 45% to 65% on
+Normal, at least 85% on Easy and 20% on Hard. What each of them asks for has to matter: without it, at least
+20% less are won.
+
+Everybody comes with this: Rowan: Dawnbrand Awake +3, Scorched Apron +3, The First Attempt +3, Duty Whistle +3. Wren: Winter Wren +3, Parade Plate +3, Tower Shield +3, Mason's Plumb Line +3. Osric: Una's Walking Stick +3, Winter Greatcoat +3, Serving Lid +3, Leave of Absence +3. Tamsin: First Spark +3, Winter Greatcoat +3, Serving Lid +3, Keeper's Badge +3. 9 × Great Potion. 4 × Waking Salts. 3 × Salve. 4 × Mana Tonic. Only for Gnawbrand there is less to drink
+in the bag, and more salve.
+
+| Boss | Easy | Normal | Hard | Rounds | Unprepared |
+| --- | --- | --- | --- | --- | --- |
+| Gnawbrand | 89% | 54% | 41% | 14 | 23% without upgrades, 4% without the right bag |
+| Sir Halvard | 92% | 56% | 31% | 28 | 0% without upgrades, 8% without blows that break a guard |
+| Mother Bramble | 88% | 56% | 29% | 20 | 4% without upgrades, 0% without fire |
+| The Drowned Keeper | 99% | 57% | 34% | 17 | 10% without upgrades, 28% without an eye on the light |
+| The Tallow Ghost | 98% | 60% | 40% | 17 | 17% without upgrades, 1% without an eye on the light |
+| Ironmaw | 97% | 58% | 27% | 23 | 7% without upgrades, 3% without blows that break plates |
+| Sphinx | 100% | 59% | 41% | 18 | 1% without upgrades, 0% without the answers |
+| Isvarra | 86% | 59% | 43% | 12 | 33% without upgrades |
+| Cindermaw | 97% | 60% | 27% | 26 | 6% without upgrades, 0% without Dawnbrand |
+| Captain Morrow | 100% | 58% | 36% | 22 | 14% without upgrades, 32% without an eye on the strongest |
+| Vezarin | 88% | 60% | 35% | 14 | 20% without upgrades |
+| Una | 96% | 51% | 23% | 21 | 0% without upgrades, 0% without frost |
+| The Nameless | 91% | 53% | 31% | 20 | 12% without upgrades, 12% without an eye on its coats |
+| All thirteen in a row | 92% | 57% | 36% | 43 | 1% without upgrades |
+
 ## Whole games
 
 The robot also plays the game from beginning to end, 12 times on every route here, each time with
@@ -232,25 +259,25 @@ brackets. The minutes are those of somebody who never hesitates.
 | The story and nothing else | 2 | 18 | 36 (22 to 51) | 26 | 0 (0 to 1) | 64% | 3172 | 3308 | 969 |
 | The story and nothing else | 3 | 23 | 36 (27 to 70) | 26 | 0 (0 to 1) | 79% | 4054 | 3334 | 2223 |
 | The story and nothing else | 4 | 33 | 99 (70 to 114) | 48 | 0 (0 to 2) | 56% | 19145 | 19072 | 2070 |
-| The story and nothing else | 5 | 38 | 69 (41 to 93) | 27 | 1 (0 to 1) | 44% | 18305 | 15920 | 4490 |
-| The story and nothing else | 6 | 44 | 69 (58 to 123) | 32 | 0 (0 to 2) | 49% | 17070 | 15700 | 5565 |
-| The story and nothing else | 7 | 52 | 99 (72 to 155) | 39 | 1 (0 to 3) | 45% | 33785 | 30520 | 6246 |
-| Every secret and every chest | 1 | 12 | 64 (61 to 73) | 83 | 0 (0 to 1) | 83% | 3027 | 2184 | 806 |
-| Every secret and every chest | 2 | 18 | 35 (32 to 38) | 30 | 0 | 72% | 3492 | 2785 | 1386 |
-| Every secret and every chest | 3 | 26 | 59 (55 to 61) | 45 | 0 | 71% | 8264 | 7484 | 2209 |
-| Every secret and every chest | 4 | 37 | 132 (127 to 137) | 74 | 0 | 72% | 25025 | 25072 | 2012 |
-| Every secret and every chest | 5 | 42 | 52 (50 to 56) | 23 | 0 | 72% | 17620 | 12870 | 7004 |
-| Every secret and every chest | 6 | 48 | 77 (73 to 82) | 46 | 0 | 63% | 25375 | 16900 | 15381 |
-| Every secret and every chest | 7 | 60 | 152 (138 to 182) | 52 | 1 (0 to 2) | 44% | 53180 | 45360 | 17855 |
+| The story and nothing else | 5 | 38 | 60 (41 to 95) | 23 | 0 (0 to 1) | 47% | 18285 | 15920 | 4431 |
+| The story and nothing else | 6 | 43 | 68 (58 to 128) | 32 | 0 (0 to 2) | 51% | 16955 | 15630 | 5889 |
+| The story and nothing else | 7 | 52 | 107 (73 to 142) | 41 | 1 (0 to 2) | 50% | 34875 | 34758 | 5738 |
+| Every secret and every chest | 1 | 12 | 64 (62 to 69) | 83 | 0 (0 to 1) | 82% | 3027 | 2194 | 852 |
+| Every secret and every chest | 2 | 18 | 36 (33 to 38) | 30 | 0 | 73% | 3502 | 2707 | 1525 |
+| Every secret and every chest | 3 | 26 | 58 (57 to 61) | 45 | 0 | 72% | 8248 | 7584 | 2177 |
+| Every secret and every chest | 4 | 37 | 132 (128 to 136) | 74 | 0 | 70% | 25165 | 25612 | 1810 |
+| Every secret and every chest | 5 | 42 | 53 (50 to 75) | 23 | 0 (0 to 1) | 69% | 17620 | 12990 | 6736 |
+| Every secret and every chest | 6 | 48 | 78 (71 to 82) | 46 | 0 | 64% | 25210 | 16900 | 15763 |
+| Every secret and every chest | 7 | 60 | 144 (131 to 173) | 52 | 0 (0 to 3) | 44% | 53000 | 36340 | 32525 |
 
 On Easy and on Hard it plays 4 games each on every route. Here they are next to the games on
 Normal, from beginning to end:
 
 | Route | Difficulty | Games | Hours | Battles | Defeats | Level at the end |
 | --- | --- | --- | --- | --- | --- | --- |
-| The story and nothing else | Easy | 4 | 7.2 | 259 | 1 (1 to 2) | 51 |
-| The story and nothing else | Normal | 12 | 7.9 | 290 | 4 (2 to 7) | 52 |
-| The story and nothing else | Hard | 4 | 8.6 | 331 | 10 (8 to 11) | 53 |
-| Every secret and every chest | Easy | 4 | 9.3 | 350 | 0 | 60 |
-| Every secret and every chest | Normal | 12 | 9.5 | 356 | 1 (0 to 3) | 60 |
-| Every secret and every chest | Hard | 4 | 10.0 | 376 | 4 (0 to 5) | 60 |
+| The story and nothing else | Easy | 4 | 7.2 | 261 | 1 (0 to 2) | 51 |
+| The story and nothing else | Normal | 12 | 7.9 | 296 | 5 (3 to 6) | 52 |
+| The story and nothing else | Hard | 4 | 8.8 | 331 | 9 (7 to 11) | 53 |
+| Every secret and every chest | Easy | 4 | 9.2 | 350 | 0 | 60 |
+| Every secret and every chest | Normal | 12 | 9.4 | 357 | 1 (0 to 4) | 60 |
+| Every secret and every chest | Hard | 4 | 9.9 | 371 | 3 (2 to 3) | 60 |

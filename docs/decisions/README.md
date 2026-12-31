@@ -50,6 +50,18 @@ Each entry says what was decided, why, and what it costs.
 **Why:** Whoever is stuck at a boss should not have to begin again, and nobody should have to play on Hard to see everything. Health stays as it is, because longer fights are not better ones. With one number, the same tests can say for all three levels whether every fight is fair.
 **Cost:** A saved game does not say on which level it was played, so a report of a mistake has to. Nobody gets anything for playing on Hard but the fight.
 
+## Every boss once more, and it costs nothing
+
+**Decided:** After an ending, every boss can be fought again in a stronger form. Everybody begins these fights rested, and afterwards everything is as it was, whether they are won, lost or left. What is won with them makes nobody stronger.
+**Why:** They are the hardest fights there are, and a prepared party loses every second one. If each try cost nine Great Potions, people would earn gold instead of trying something else. And if the prize were strong, whoever cannot win would miss something they need.
+**Cost:** Nothing can be won there but experience, a mark in the Journal and something to look at.
+
+## A stronger boss gets something new, and not only more health
+
+**Decided:** Each of them has one trick that it did not have before, and it stands next to the picture. A test takes away what the trick asks for, and fails if that makes no difference.
+**Why:** More health only makes a fight longer.
+**Cost:** Ten new rules in the battle, each with tests and with a robot that has to know it.
+
 ## The journal is worked out, not kept
 
 **Decided:** Quests and secrets are lists of texts with conditions. No progress is stored for them.

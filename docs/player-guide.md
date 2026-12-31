@@ -176,6 +176,20 @@ There are fifty of them, and some only open up once the story has ended. Look be
 
 The story has two endings. What you have found on the way decides which of them you can reach, and somebody says so in good time, before the last door. Nothing is lost by going in too early: after the credits you stand before that door again, with your levels, your gear and your gold. The Journal says which endings you have seen, and the title screen how many.
 
+### Every boss again
+
+After an ending, a book stands open next to the last shrine. Step onto its page, and you can fight every boss of the story once more.
+
+- They are made for **level 60** and for the best gear there is, upgraded as far as it goes. They are as hard as the hardest fight of the story.
+- **Each has learned something new.** What it is stands next to the picture, in red. Read it, and think about what you wear and what is in your bag before you go in.
+- **Nothing can go wrong.** Everybody begins rested. Afterwards your bag, your gold and your health are as they were, whether you have won, lost or fled. You keep the experience of a victory.
+- An empty frame stands for somebody you have not met yet.
+- **The last page** opens when you have beaten each of them once. They are all on it, one after the other, and there is no rest in between. They are a good deal weaker there than on their own pages, so save your magic more than your potions.
+- **Rematches** in the Journal says whom you have beaten in there.
+- The ribbon at the bottom leads out again.
+
+Whoever has got through the last page gets something to wear for each of the four. It makes nobody stronger, but you can see it from far away.
+
 ## Saving
 
 There are three slots, under Save in the menu. The game also saves by itself in a fourth one whenever you enter a place, finish a battle, leave a shop or rest. Continue on the title screen goes on from whichever is newest.

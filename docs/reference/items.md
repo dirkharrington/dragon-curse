@@ -74,6 +74,10 @@ Everything the party can carry. Shops pay half the price.
 | Parade Plate | Gear | Number one of twenty-four. Somebody has polished the number off. | armour: defence +94, agility +-3 | 5200 | `parade-plate` |
 | Winter Greatcoat | Gear | Ordered with a warm lining, for people who would have to stand still for a long time. | armour: defence +84 | 4000 | `winter-greatcoat` |
 | Scorched Apron | Gear | Leather that everything has already happened to. | armour: defence +101, wisdom +6 | - | `scorched-apron` |
+| Title Page | Gear | This is how the book draws Rowan. It has straightened the scarf. | armour: defence +94 | - | `title-page` |
+| Margin Cloak | Gear | Wren, in very few lines. That is how one gets through a book without being noticed. | armour: defence +94 | - | `margin-cloak` |
+| Collected Works | Gear | Osric, as printed. There is a stain on the front. It is part of the drawing. | armour: defence +94 | - | `collected-works` |
+| Errata | Gear | All mistakes in the book, in red, on one apron. Tamsin has already found another. | armour: defence +94 | - | `errata-apron` |
 | Fenn's Waistcoat | Gear | He wore it for thirty years, just in case. Pockets for twenty embers. | armour: defence +52, wisdom +8 | - | `fenns-waistcoat` |
 | Pot Lid | Gear | A lid from a very large pot. Rings when it is hit. | shield: defence +3 | 16 | `pot-lid` |
 | Oak Shield | Gear | Oak planks with an iron rim. Heavier than it looks. | shield: defence +7 | 60 | `oak-shield` |

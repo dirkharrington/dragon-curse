@@ -17,25 +17,37 @@ new Arena(
    party, 
    foes, 
    items, 
-   difficulty?
+   difficulty?, 
+   bag?
 ): Arena;
 ```
 
+Puts everybody in their places.
+
 ###### Parameters
 
-| Parameter | Type | Default value |
-| ------ | ------ | ------ |
-| `dice` | [`Dice`](../rng/rng.md#dice) | `undefined` |
-| `party` | readonly [`Fighter`](#fighter)[] | `undefined` |
-| `foes` | readonly [`Fighter`](#fighter)[] | `undefined` |
-| `items` | `Readonly`\<`Record`\<`string`, [`Item`](../items/bag.md#item)\>\> | `undefined` |
-| `difficulty?` | `"easy"` \| `"normal"` \| `"hard"` | `'normal'` |
+| Parameter | Type | Default value | Description |
+| ------ | ------ | ------ | ------ |
+| `dice` | [`Dice`](../rng/rng.md#dice) | `undefined` | - |
+| `party` | readonly [`Fighter`](#fighter)[] | `undefined` | - |
+| `foes` | readonly [`Fighter`](#fighter)[] | `undefined` | - |
+| `items` | `Readonly`\<`Record`\<`string`, [`Item`](../items/bag.md#item)\>\> | `undefined` | - |
+| `difficulty?` | `"easy"` \| `"normal"` \| `"hard"` | `'normal'` | - |
+| `bag?` | [`Bag`](../items/bag.md#bag) | `{}` | What the party carries. An enemy may help itself. |
 
 ###### Returns
 
 [`Arena`](#arena)
 
 #### Properties
+
+##### bag
+
+```ts
+bag: Bag = {};
+```
+
+What the party carries. An enemy may help itself.
 
 ##### dice
 
@@ -86,6 +98,24 @@ endRound(): void;
 ```
 
 What poison and fire do at the end of a round, and what grows back in spite of them.
+
+###### Returns
+
+`void`
+
+##### letGo()
+
+```ts
+letGo(statuses): void;
+```
+
+Lets go of every hero who is held in one of these ways.
+
+###### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `statuses` | readonly ( \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"frozen"` \| `"weakened"` \| `"exposed"` \| `"bared"` \| `"carried"` \| `"unnamed"` \| `"shielded"` \| `"roused"`)[] |
 
 ###### Returns
 
@@ -151,7 +181,7 @@ Takes a round off a status, and ends it when none are left.
 | Parameter | Type |
 | ------ | ------ |
 | `fighter` | [`Fighter`](#fighter) |
-| `status` | \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"frozen"` \| `"weakened"` \| `"exposed"` \| `"bared"` \| `"shielded"` \| `"roused"` |
+| `status` | \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"frozen"` \| `"weakened"` \| `"exposed"` \| `"bared"` \| `"carried"` \| `"unnamed"` \| `"shielded"` \| `"roused"` |
 | `left` | `number` |
 
 ###### Returns
@@ -172,12 +202,17 @@ Someone who takes part, with everything about them that a round can change.
 | <a id="property-conditions"></a> `conditions` | `public` | `Partial`\<`Record`\<[`Status`](effects.md#status), `number`\>\> | - |
 | <a id="property-cover"></a> `cover` | `public` | `number` | How many more blows a raised shield can take, or 0 without one. |
 | <a id="property-elements"></a> `elements` | `readonly` | [`Resistance`](battle.md#resistance) | - |
+| <a id="property-force"></a> `force` | `readonly` | `number` | How hard all of its blows are, as a share of what they should be. |
+| <a id="property-hasrisen"></a> `hasRisen` | `public` | `boolean` | - |
 | <a id="property-hasstruck"></a> `hasStruck` | `public` | `boolean` | What its gear has already done in this battle. |
+| <a id="property-heat"></a> `heat` | `public` | `number` | - |
+| <a id="property-heats"></a> `heats` | `readonly` | [`Heats`](battle.md#heats) \| `undefined` | How its blows grow, and for how many rounds they have. |
 | <a id="property-hp"></a> `hp` | `public` | `number` | - |
-| <a id="property-immune"></a> `immune` | `readonly` | readonly ( \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"frozen"` \| `"weakened"` \| `"exposed"` \| `"bared"` \| `"shielded"` \| `"roused"`)[] | - |
+| <a id="property-immune"></a> `immune` | `readonly` | readonly ( \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"frozen"` \| `"weakened"` \| `"exposed"` \| `"bared"` \| `"carried"` \| `"unnamed"` \| `"shielded"` \| `"roused"`)[] | - |
+| <a id="property-ischilled"></a> `isChilled` | `public` | `boolean` | - |
 | <a id="property-isguarding"></a> `isGuarding` | `public` | `boolean` | - |
 | <a id="property-isinfront"></a> `isInFront` | `public` | `boolean` | Whether this one stands in front of the others in this round. |
-| <a id="property-isscorched"></a> `isScorched` | `public` | `boolean` | Whether fire has touched this one in this round. |
+| <a id="property-isscorched"></a> `isScorched` | `public` | `boolean` | Whether fire has touched this one in this round, or frost. |
 | <a id="property-leasthp"></a> `leastHp` | `readonly` | `0` \| `1` | The least health that harm can leave. More than 0 when this one may not fall. |
 | <a id="property-left"></a> `left` | `public` | `number` | - |
 | <a id="property-lift"></a> `lift` | `public` | `number` | - |
@@ -190,7 +225,9 @@ Someone who takes part, with everything about them that a round can change.
 | <a id="property-power"></a> `power` | `readonly` | [`Power`](../party/hero.md#power) | - |
 | <a id="property-prepared"></a> `prepared` | `public` | `string` \| `null` | - |
 | <a id="property-regrowth"></a> `regrowth` | `readonly` | `number` | The share of all health that grows back every round. |
+| <a id="property-rises"></a> `rises` | `readonly` | `number` | The share of health it gets up with after it has fallen, or 0 if it stays down. |
 | <a id="property-scales"></a> `scales` | `readonly` | `number` | The share of all harm that closed scales let through, or 1 without any. |
+| <a id="property-shares"></a> `shares` | `readonly` | `number` | How much of all health that its enemies give each other it gets as well. |
 | <a id="property-traits"></a> `traits` | `public` | [`Traits`](../forge/tempers.md#traits) | - |
 | <a id="property-wassaved"></a> `wasSaved` | `public` | `boolean` | - |
 | <a id="property-wear"></a> `wear` | `public` | `number` | - |

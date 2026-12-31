@@ -213,6 +213,16 @@ The name has seven letters, and so there are seven fragments: A, U, R, E, L, I, 
 
 **Two endings.** Without all seven letters, or without a word from Rowan, Vezarin falls, the king wakes, but a little stone stays in him, and the dragon dies without knowing who it was. With all of them Rowan calls Aurelis by name, and the dragon burns the curse out of the king. After the credits it has not happened yet, so that the other ending can be seen as well.
 
+## The second edition
+
+After either ending a book lies in the Study: "On Being Beaten. Second, revised edition." Vezarin has written down every fight that somebody has won against him or his, and has corrected it, in red ink. He cannot leave a mistake alone, and least of all his own.
+
+- **It is not a story of its own.** Nobody comes back, nothing is taken back, and whatever happens in it has no consequences. The pictures are drawn ink. Those who have been beaten get their colours.
+- **It is kind to them.** Nobody in the pictures wants to be there again and be hurt. Halvard gets a chair, the lamp of the Keeper is lit, and Isvarra sits down.
+- **Vezarin speaks in it only in red.** He is polite, and he never writes "don't". Of the Nameless he says that he did not know it was in there.
+- **The bookmark** is two pages before the end, as in all of his books. Nobody asks about it, and nobody touches it: that point stays [open](#open-points).
+- The last line is "Third edition: nothing to add." He has left the mistakes in the drawings of the four in.
+
 ## Open points
 
 What the story has left open on purpose, for a later one to take up. Whoever changes one of these places must keep the promise in it.
@@ -222,7 +232,7 @@ What the story has left open on purpose, for a later one to take up. Whoever cha
 | Vezarin has the names of hundreds of people, as coats. He never gave one back | `spire.yaml`, the cloakroom: "Alma Reed", "Big Tom, the ferry", "The one with the laugh" |
 | A box with the label SECOND THOUGHTS is full to the brim, and has never been opened | `spire.yaml`, the cloakroom |
 | Tamsin was one of six pupils. The other five went home in spring | `frostgate.yaml`, the school |
-| In each of his books there is a bookmark two pages before the end | `spire.yaml` and `summit.yaml` |
+| In each of his books there is a bookmark two pages before the end | `spire.yaml`, `summit.yaml` and `second-edition.yaml` |
 | The wall that Ironmaw has dug free is far older than the mine, and written on from top to bottom | `mines.yaml`, behind the engine |
 | Una was not the first smith, only the first who stayed. The others went on | `forge.yaml`, the First Forge |
 | "A dragon in flight sings its name, so that the others know who is coming." Nobody has asked which others | `castle.yaml`, the library |

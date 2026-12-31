@@ -11,14 +11,15 @@ A battle between two rounds, waiting for orders.
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
 | <a id="property-asked"></a> `asked` | `readonly` | readonly `number`[] | The riddles that were asked since the last time all of them had been. |
-| <a id="property-conditions"></a> `conditions` | `readonly` | readonly `Readonly`\<`Partial`\<`Record`\< \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"frozen"` \| `"weakened"` \| `"exposed"` \| `"bared"` \| `"shielded"` \| `"roused"`, `number`\>\>\>[] | What each hero suffers from, in the order of the party. |
+| <a id="property-conditions"></a> `conditions` | `readonly` | readonly `Readonly`\<`Partial`\<`Record`\< \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"frozen"` \| `"weakened"` \| `"exposed"` \| `"bared"` \| `"carried"` \| `"unnamed"` \| `"shielded"` \| `"roused"`, `number`\>\>\>[] | What each hero suffers from, in the order of the party. |
 | <a id="property-escapes"></a> `escapes` | `readonly` | `number` | - |
 | <a id="property-foes"></a> `foes` | `readonly` | readonly [`Foe`](#foe)[] | - |
 | <a id="property-formation"></a> `formation` | `readonly` | [`Formation`](#formation) | - |
-| <a id="property-kept"></a> `kept?` | `readonly` | [`Kept`](#kept) | Set during a lesson. |
+| <a id="property-kept"></a> `kept?` | `readonly` | [`Kept`](#kept) | Set during a lesson, or a fight that costs nothing. |
 | <a id="property-riddle"></a> `riddle` | `readonly` | [`OpenRiddle`](#openriddle) \| `null` | While somebody waits for an answer, nobody takes orders. |
-| <a id="property-round"></a> `round` | `readonly` | `number` | The round that comes next, from 1. |
+| <a id="property-round"></a> `round` | `readonly` | `number` | The round that comes next, from 1. Everybody who comes later begins with the first. |
 | <a id="property-used"></a> `used` | `readonly` | readonly [`Used`](#used)[] | What the gear of each hero has done, in the order of the party. |
+| <a id="property-wave"></a> `wave` | `readonly` | `number` | How many groups of foes have been beaten already. |
 | <a id="property-words"></a> `words` | `readonly` | [`Words`](#words) | - |
 
 ***
@@ -35,23 +36,27 @@ One kind of enemy.
 | <a id="property-agility"></a> `agility` | `readonly` | `number` | - |
 | <a id="property-attack"></a> `attack` | `readonly` | `number` | - |
 | <a id="property-defence"></a> `defence` | `readonly` | `number` | - |
+| <a id="property-drawnas"></a> `drawnAs?` | `readonly` | `string` | The enemy whose pictures it has, if there are none of its own. |
 | <a id="property-drop"></a> `drop` | `readonly` | \| \{ `chance`: `number`; `itemId`: `string`; \} \| `null` | - |
 | <a id="property-elements"></a> `elements` | `readonly` | [`Resistance`](#resistance) | How much of each element gets through, if it is not the usual amount. |
 | <a id="property-gold"></a> `gold` | `readonly` | `number` | - |
+| <a id="property-heats"></a> `heats?` | `readonly` | [`Heats`](#heats) | - |
 | <a id="property-hp"></a> `hp` | `readonly` | `number` | - |
 | <a id="property-id"></a> `id` | `readonly` | `string` | - |
-| <a id="property-immune"></a> `immune` | `readonly` | readonly ( \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"frozen"` \| `"weakened"` \| `"exposed"` \| `"bared"` \| `"shielded"` \| `"roused"`)[] | - |
+| <a id="property-immune"></a> `immune` | `readonly` | readonly ( \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"frozen"` \| `"weakened"` \| `"exposed"` \| `"bared"` \| `"carried"` \| `"unnamed"` \| `"shielded"` \| `"roused"`)[] | - |
 | <a id="property-isboss"></a> `isBoss` | `readonly` | `boolean` | - |
 | <a id="property-islisted"></a> `isListed` | `readonly` | `boolean` | Whether the journal has a line for it. |
 | <a id="property-lesson"></a> `lesson?` | `readonly` | [`Lesson`](#lesson) | If set, a battle against it is a lesson. |
-| <a id="property-mirrors"></a> `mirrors?` | `readonly` | `true` | Whether it waits for everybody else, and then does what the last hero in the row did, however quick that one is. |
+| <a id="property-mirrors"></a> `mirrors?` | `readonly` | `"last"` \| `"strongest"` | Whether it waits for everybody else, and then does what one of the heroes did: the last in the row, however quick that one is, or whoever did the most harm in this round. |
 | <a id="property-moves"></a> `moves` | `readonly` | readonly [`Move`](#move)[] | - |
 | <a id="property-name"></a> `name` | `readonly` | `string` | - |
 | <a id="property-phases"></a> `phases?` | `readonly` | [`Phases`](#phases) | - |
 | <a id="property-plates"></a> `plates?` | `readonly` | [`Plates`](#plates) | - |
 | <a id="property-regrowth"></a> `regrowth?` | `readonly` | `number` | The share of all health that grows back every round, unless fire has touched it. |
 | <a id="property-riddles"></a> `riddles?` | `readonly` | [`Riddler`](#riddler) | - |
+| <a id="property-rises"></a> `rises?` | `readonly` | [`Riser`](#riser) | - |
 | <a id="property-scales"></a> `scales?` | `readonly` | `number` | The share of all harm that its scales let through until a blade has opened them. |
+| <a id="property-shares"></a> `shares?` | `readonly` | `number` | How much of all health that the heroes give each other it gets as well. |
 | <a id="property-thief"></a> `thief?` | `readonly` | [`Thief`](#thief) | - |
 | <a id="property-wisdom"></a> `wisdom` | `readonly` | `number` | - |
 | <a id="property-xp"></a> `xp` | `readonly` | `number` | - |
@@ -74,6 +79,8 @@ An enemy in a battle.
 | <a id="property-conditions-1"></a> `conditions` | `readonly` | [`Conditions`](#conditions) | - | - |
 | <a id="property-cover"></a> `cover` | `readonly` | `number` | How many more blows its shield can take, or 0 without one. | - |
 | <a id="property-enemyid-1"></a> `enemyId` | `readonly` | `string` | - | - |
+| <a id="property-hasrisen"></a> `hasRisen` | `readonly` | `boolean` | Whether it has got up again already. | - |
+| <a id="property-heat"></a> `heat` | `readonly` | `number` | For how many rounds it has been getting hotter. | - |
 | <a id="property-hp-1"></a> `hp` | `readonly` | `number` | - | - |
 | <a id="property-left"></a> `left` | `readonly` | `number` | How many rounds it still lasts. | [`Stance`](#stance).[`left`](#property-left-1) |
 | <a id="property-lift"></a> `lift` | `readonly` | `number` | How many more blows bring them down from the air, or 0 on the ground. | [`Stance`](#stance).[`lift`](#property-lift-1) |
@@ -98,8 +105,26 @@ Who fights, and where.
 | <a id="property-canflee"></a> `canFlee` | `readonly` | `boolean` | - |
 | <a id="property-foes-1"></a> `foes` | `readonly` | readonly `string`[] | - |
 | <a id="property-helper"></a> `helper?` | `readonly` | [`Helper`](#helper) | - |
+| <a id="property-more"></a> `more?` | `readonly` | readonly (readonly `string`[])[] | Who comes next, each group as soon as the one before is beaten. |
 | <a id="property-music"></a> `music?` | `readonly` | `string` | The song it is fought to, if that is not the usual one. |
 | <a id="property-rounds"></a> `rounds?` | `readonly` | `number` | A scene of the story ends after so many rounds, and nobody can fall before that. |
+| <a id="property-share"></a> `share?` | `readonly` | [`Share`](#share) | How much of themselves all foes bring along, if that is not all of it. |
+| <a id="property-trial"></a> `trial?` | `readonly` | [`Trial`](#trial) | If set, the fight costs nothing: everybody begins it rested, and afterwards everything is as it was before, except for what was learned. |
+
+***
+
+### Heats
+
+An enemy whose blows grow with every round, until frost cools it down.
+
+#### Properties
+
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-by"></a> `by` | `readonly` | `number` | How much harder it hits for every round, as a share of its usual strength. |
+| <a id="property-cools"></a> `cools` | `readonly` | `string` | - |
+| <a id="property-grows"></a> `grows` | `readonly` | `string` | - |
+| <a id="property-most"></a> `most` | `readonly` | `number` | After so many rounds it does not get any hotter. |
 
 ***
 
@@ -120,7 +145,7 @@ Somebody who takes no blows, but does something every few rounds.
 
 ### Kept
 
-What is put aside during a lesson.
+What is put aside during a lesson, or a fight that costs nothing.
 
 #### Properties
 
@@ -214,12 +239,14 @@ A way of fighting that lasts for some rounds, until the next one begins.
 | ------ | ------ | ------ | ------ |
 | <a id="property-background-1"></a> `background` | `readonly` | `string` | What is seen behind the fighters meanwhile. |
 | <a id="property-begins-1"></a> `begins` | `readonly` | `string` | What is said when it begins. |
+| <a id="property-feeds"></a> `feeds?` | `readonly` | `"fire"` \| `"frost"` \| `"storm"` | If set, harm of this kind gives health back meanwhile. |
 | <a id="property-high"></a> `high?` | `readonly` | `number` | If set, the enemy is in the air meanwhile. Only arrows, lightning and spells get there, and so many of them bring it down before its time. |
 | <a id="property-magic"></a> `magic` | `readonly` | `number` | The share of a spell that gets through. |
 | <a id="property-moves-1"></a> `moves` | `readonly` | readonly [`Move`](#move)[] | - |
 | <a id="property-nears-1"></a> `nears` | `readonly` | `string` | What is said a round before it begins. |
 | <a id="property-picture"></a> `picture?` | `readonly` | `string` | What the enemy looks like meanwhile, if that is not the same as ever. |
 | <a id="property-steel"></a> `steel` | `readonly` | `number` | The share of a blow with a weapon that gets through. |
+| <a id="property-until"></a> `until?` | `readonly` | `"fire"` | If set, it does not end by itself, but only when fire touches the enemy. Until then, what is said before the next way of fighting is said after every round. |
 
 ***
 
@@ -280,6 +307,32 @@ An enemy that asks before every round that a number divides.
 
 ***
 
+### Riser
+
+An enemy that gets up again once after it has fallen.
+
+#### Properties
+
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-says-1"></a> `says` | `readonly` | `string` | - |
+| <a id="property-share-1"></a> `share` | `readonly` | `number` | The share of its health that it has then. |
+
+***
+
+### Share
+
+How much is left of somebody in a shorter fight, from 0 to 1.
+
+#### Properties
+
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-blows-1"></a> `blows` | `readonly` | `number` | How hard all blows and spells are. |
+| <a id="property-health"></a> `health` | `readonly` | `number` | - |
+
+***
+
 ### Stance
 
 How somebody fights at the moment, if there are several ways.
@@ -313,6 +366,18 @@ An enemy that takes words away. Without the word, nobody can give the order.
 
 ***
 
+### Trial
+
+A fight that costs nothing.
+
+#### Properties
+
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-otherwise"></a> `otherwise` | `readonly` | `number` | The line of the script that whoever does not win goes on with. |
+
+***
+
 ### Used
 
 What marked gear does once in every battle, and has done already.
@@ -334,8 +399,8 @@ What comes of an answer: what is said, and what the asker has from it.
 
 | Property | Modifier | Type |
 | ------ | ------ | ------ |
-| <a id="property-gives"></a> `gives` | `readonly` | readonly ( \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"frozen"` \| `"weakened"` \| `"exposed"` \| `"bared"` \| `"shielded"` \| `"roused"`)[] |
-| <a id="property-says-1"></a> `says` | `readonly` | `string` |
+| <a id="property-gives"></a> `gives` | `readonly` | readonly ( \| `"poison"` \| `"burn"` \| `"sleep"` \| `"silence"` \| `"stun"` \| `"frozen"` \| `"weakened"` \| `"exposed"` \| `"bared"` \| `"carried"` \| `"unnamed"` \| `"shielded"` \| `"roused"`)[] |
+| <a id="property-says-2"></a> `says` | `readonly` | `string` |
 
 ***
 
@@ -390,6 +455,11 @@ type BattleEvent =
   formation: Formation;
   names: readonly string[];
   type: "battleStarted";
+}
+  | {
+  foes: readonly string[];
+  names: readonly string[];
+  type: "foesCame";
 }
   | {
   blade?: Element;
@@ -473,7 +543,7 @@ type BattleEvent =
 }
   | {
   amount: number;
-  by?: "tide" | "hearth";
+  by?: "tide" | "hearth" | "shared" | "fed";
   hp: number;
   type: "healed";
   who: Who;
@@ -545,6 +615,30 @@ type BattleEvent =
   who: Who;
 }
   | {
+  left: number;
+  type: "plateMended";
+  who: Who;
+}
+  | {
+  itemId: string | null;
+  type: "ate";
+  who: Who;
+}
+  | {
+  hp: number;
+  type: "rose";
+  who: Who;
+}
+  | {
+  heat: number;
+  type: "heated";
+  who: Who;
+}
+  | {
+  type: "cooled";
+  who: Who;
+}
+  | {
   type: "broughtDown";
   who: Who;
 }
@@ -609,6 +703,7 @@ type BattleEvent =
 }
   | {
   gold: number;
+  isTrial?: true;
   type: "battleLost";
 }
   | {
@@ -630,6 +725,20 @@ Something that happened in a battle.
   type: "battleStarted";
 }
 ```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  foes: readonly string[];
+  names: readonly string[];
+  type: "foesCame";
+}
+```
+
+The next foes are there, while everybody else is as they were.
 
 ***
 
@@ -845,7 +954,7 @@ A temper went from the gear of a hero to somebody else, or came back.
 ```ts
 {
   amount: number;
-  by?: "tide" | "hearth";
+  by?: "tide" | "hearth" | "shared" | "fed";
   hp: number;
   type: "healed";
   who: Who;
@@ -855,7 +964,7 @@ A temper went from the gear of a hero to somebody else, or came back.
 | Name | Type | Description |
 | ------ | ------ | ------ |
 | `amount` | `number` | - |
-| `by?` | `"tide"` \| `"hearth"` | Set when it came out of a blow with the tide in the blade, or from a hearth in the gear. |
+| `by?` | `"tide"` \| `"hearth"` \| `"shared"` \| `"fed"` | Set when it came out of a blow with the tide in the blade, or from a hearth in the gear. An enemy may have it from what the heroes gave each other, or from the very thing that was meant to hurt. |
 | `hp` | `number` | - |
 | `type` | `"healed"` | - |
 | `who` | [`Who`](#who) | - |
@@ -1041,6 +1150,73 @@ A plate of armour came off, and so many are left.
 
 ```ts
 {
+  left: number;
+  type: "plateMended";
+  who: Who;
+}
+```
+
+A plate is back in its place, and so many are there now.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  itemId: string | null;
+  type: "ate";
+  who: Who;
+}
+```
+
+An enemy ate something out of the bag, or found nothing there.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  hp: number;
+  type: "rose";
+  who: Who;
+}
+```
+
+An enemy that had fallen is up again.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  heat: number;
+  type: "heated";
+  who: Who;
+}
+```
+
+An enemy hits harder than in the round before, or no harder than at first.
+
+***
+
+##### Type Literal
+
+```ts
+{
+  type: "cooled";
+  who: Who;
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
   type: "broughtDown";
   who: Who;
 }
@@ -1219,9 +1395,12 @@ Nothing about them needed changing.
 ```ts
 {
   gold: number;
+  isTrial?: true;
   type: "battleLost";
 }
 ```
+
+Without a loss when the fight costs nothing. Then nobody is carried anywhere, either.
 
 ***
 

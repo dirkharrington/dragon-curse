@@ -42,7 +42,7 @@ spots:
 | `place` | Props without a letter, or ones that come and go with the story |
 | `people` | Everyone to talk to. `script` runs when the player does |
 | `exits` | Doors. `to` is the map, the square and the direction to face |
-| `spots` | Squares that run a script when stepped on (`touch`) or searched (`search`) |
+| `spots` | Squares that run a script when stepped on (`touch`) or searched (`search`). `size: [4, 3]` makes one spot of something that is four squares wide and three high |
 | `zones` | Optional. Which wild creatures live on which ground, such as `earth: old-barrow` |
 | `travel` | Optional. `ship` turns things round: the sea is open, and the land is not. The exits are the landing stages |
 | `weather` | Optional. `snow` or `ash` falls on the map. It stands still when somebody has asked for less movement |
@@ -102,6 +102,9 @@ shed-chest:
 | `rounds` | Belongs to `battle`. It ends after so many rounds, nobody can fall, and the script goes on |
 | `helper` | Belongs to `battle`. An enemy that cannot be aimed at takes a side: `{ enemy: aurelis, side: party, every: 3 }`. The other side is `foes`. `nears` is said a round before |
 | `music` | In a `battle`, the song for this fight alone |
+| `then`, `else` | In a `battle`, the ways on after a victory and after anything else. Such a fight costs nothing: everybody begins it rested, and afterwards the bag, the gold and all health are as they were |
+| `more` | Belongs to a `battle` with `then` and `else`. Further groups of enemies, each of which comes when the one before is beaten |
+| `share` | Belongs to the same. How much of themselves all enemies bring along: `{ health: 0.1, blows: 0.46 }` |
 | `spell`, `notes`, `hints` | Has a word put together from its letters. Every letter needs a sound in `notes`, and may only stand in the word once. Every mistake shows the next of the `hints`, so the last one should say it all. The script goes on when the word is right |
 | `credits: roll` | Shows the credits. What they say is in `src/content/credits.ts` |
 | `chapter` | Begins a chapter and shows its card. Its name is in `src/content/chapters.ts` |
@@ -140,7 +143,7 @@ Whoever has seen the credits stands before the last door once more. So every fla
 
 ## Items and gear
 
-Add an entry to `src/content/items.ts`. Potions have `effects`, and `limit` is the most the party can carry. Gear has a `slot`, a `bonus` and `wearers`, where `null` means everyone. A weapon that `reaches` hits enemies in the air, and one that `pierces` opens scales. Then run `npm run docs:build`, so that the [list of items](reference/items.md) knows it too.
+Add an entry to `src/content/items.ts`. Potions have `effects`, and `limit` is the most the party can carry. Gear has a `slot`, a `bonus` and `wearers`, where `null` means everyone. A weapon that `reaches` hits enemies in the air, and one that `pierces` opens scales. With `look`, whoever wears it has another sprite on the maps. Then run `npm run docs:build`, so that the [list of items](reference/items.md) knows it too.
 
 To sell something, add it to the `stock` of a shop in `src/content/shops.ts`.
 
@@ -237,11 +240,15 @@ These belong to the enemy itself, and suit a boss:
 | `regrowth` | The share of its health that it gets back in every round, unless fire has touched it |
 | `plates` | Armour that comes off. `count` plates, each of which takes `blows` blows and `blocks` a share of the damage. `hastens` says how much of a further turn every lost plate brings. Each stage needs a picture of its own: `ironmaw` for the full number, then `ironmaw-3` down to `ironmaw-0` |
 | `riddles` | Questions in the middle of the fight, `every` so many rounds. Each has a `question`, three `answers`, and the place of the one that is `right`, counted from 0. What the enemy `says` and `gives` itself after a right and a wrong answer stands beside the list. Let the world teach every answer before the fight, and put the right one in a different place each time |
-| `phases` | States that take turns, such as a lamp that is lit and dark. Each has its own `moves`, its own picture behind the battle, and how much `steel` and `magic` get through. `nears` is said a round before. A phase with `high` puts the enemy in the air, where only magic and weapons with `reaches` get to it. `high` is how many such blows bring it down early. It needs a picture of its own, such as `cindermaw-high` |
+| `phases` | States that take turns, such as a lamp that is lit and dark. Each has its own `moves`, its own picture behind the battle, and how much `steel` and `magic` get through. `nears` is said a round before. A phase with `high` puts the enemy in the air, where only magic and weapons with `reaches` get to it. `high` is how many such blows bring it down early. It needs a picture of its own, such as `cindermaw-high`. A phase with `until: 'fire'` does not end by itself, but when fire touches the enemy. In one with `feeds`, harm of that kind heals it |
 | `scales` | The share of all harm that they let through. A blow with gear that `pierces` opens them for everyone, until the end of the next round |
-| `mirrors` | It does what the last hero in the row did: strikes, uses the same kind of skill, heals itself or defends. Every other move only comes with `every` |
+| `mirrors` | It does what the last hero in the row did: strikes, uses the same kind of skill, heals itself or defends. Every other move only comes with `every`. With `'strongest'` it copies whoever did the most harm in this round |
 | `thief` | Takes one order away from everybody, `every` so many rounds, for as many as it `lasts`: attack, skills, items or guard. Each of the `words` says what is heard a round before (`nears`) and when it `goes`. `returns` is said when it comes back |
 | `lesson` | Makes the battle a lesson: on which `level` it is taken, what is in the `bag`, and the `rounds`. Each has the one order that is `due` (attack, skills, items, guard or flee), what the teacher `says`, `how` to do it in plain words, and the move of the enemy. Nobody can fall, and afterwards everything is as it was. A lesson that teaches how to flee ends with that. `dummy` shows how |
+| `rises` | It gets up again once, with this `share` of its health. `says` is the line for that |
+| `shares` | The share of all healing among the heroes that it gets as well |
+| `heats` | Its blows grow by `by` with every round, up to `most` times, until frost cools it. `grows` and `cools` are the lines for that |
+| `drawnAs` | The enemy whose pictures it has, if there are none of its own |
 | `yields` | What stands there after the fight, for somebody who gives up and does not die |
 
 The journal lists every creature. An enemy that nobody can beat yet needs `isListed: false`, or the list could never be completed.
@@ -251,6 +258,15 @@ New moves go into `src/content/skills.ts`. A move that hurts a lot needs a warni
 A battle has room for two words about what is wrong with a hero, such as "Poisoned Asleep". A test fails when the enemies of one group can cause more than that.
 
 A boss also needs a trial in `tools/play/trials.ts`, with the level and gear a player should have by then, and with everything that has to make a difference: `without` lists upgrades, or an element that nobody uses, and `avoid` a kind of blow that nobody strikes. A zone needs one, too.
+
+### A boss once more
+
+`src/content/secondEdition.ts` holds a stronger form of every boss, made for level 60. Each consists of four parts:
+
+1. An enemy with the id of the old one and `-again`, with `drawnAs` and one trick that the first form does not have. `about` is what stands next to its picture, in red.
+2. Its name in `PLATES` in `src/content/props.ts`. The two pictures of its page are made from the picture of the enemy, and its line in the Journal follows by itself (`src/content/rematches.ts`).
+3. Its place in `src/content/maps/second-edition.yaml`, its script in `scripts/second-edition.yaml`, and its turn on the last page.
+4. Its trial in `tools/play/trials.ts`, with `rematch(…)`. It has the targets of the hardest fight. Whatever its trick asks for has to make a difference there.
 
 ## Skills for heroes
 

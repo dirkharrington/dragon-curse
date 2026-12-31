@@ -447,7 +447,7 @@ Fire does little to a smith. Afterwards Dawnbrand is awake, there is something f
 | | |
 |---|---|
 | **Where** | The cellar of the Spire, when you have seen an ending |
-| **Ready at** | Level 60, with everything that Una made and everything upgraded three times. Nine Great Potions, four Waking Salts, three Salves and three Mana Tonics |
+| **Ready at** | Level 60, with everything that Una made and everything upgraded three times. Nine Great Potions, four Waking Salts and three Salves. Mana Tonics make it easier |
 
 This is the hardest fight in the game, and somebody who is ready for it still loses about half of the time. It wears four coats, one over the other, and changes every three rounds. The text says a round before what comes next.
 
@@ -457,3 +457,27 @@ This is the hardest fight in the game, and somebody who is ready for it still lo
 - **The small coat:** nothing bounces off that. Give it everything you have. In its fourth round of this it takes a breath, and then it says everything at once.
 
 After the fight, do not leave. Look at the drawing on the wall, count the holes in the tape, and say the name.
+
+## The second edition
+
+After an ending, Vezarin's book "On Being Beaten" stands on a small stand in the Study, next to the shrine. In it are all thirteen bosses again, for **level 60, with everything that Una made and everything upgraded three times**. With nine Great Potions, four Waking Salts, three Salves and four Mana Tonics, a prepared party wins about every second fight. All of that is there again after each of them.
+
+| Page | New | What helps |
+|---|---|---|
+| Gnawbrand | Every fourth round it eats something out of your bag. A potion heals it four times over, and anything else makes it lose a turn | Sell most of your potions, and take many Salves and Mana Tonics along. It finds most easily what there is most of |
+| Sir Halvard | He gets up again once, with half of his health | Keep magic and potions for the second half. Break the shield as ever |
+| Mother Bramble | Two saplings bring her water, and every fifth round an acorn brings them back | Blows that reach everybody, and fire for her |
+| The Drowned Keeper | He puts the lamp out, and it stays dark until fire touches him | Keep one spell or skill with fire ready for the round after |
+| The Tallow Ghost | While it burns, fire heals it. When it has gone hard, frost does | Frost while it burns, and fire while it is hard |
+| Ironmaw | Every third round she puts a plate back on | Skills that break plates, two in the same round |
+| The Sphinx | Her questions are about your own journey | Hammer, to be relieved, bow, the drowned, blows glass, numbers, one, stone |
+| Isvarra | She gets half of whatever health you give each other | Defend more and heal less, and never in small amounts. Fire hurts her |
+| Cindermaw | In the air it carries somebody off, who then misses every turn | Six blows with Wren's bow or with magic bring it down, and the hero back |
+| Captain Morrow | He copies whoever has done the most harm, and he is very good at magic | Strike with weapons, and let nobody use a great spell |
+| Vezarin | He takes somebody's name away, and nobody waits for a turn without one | Do anything at all for whoever it is: a potion, a spell, a Salve |
+| Una | She gets hotter in every round, and hits harder each time | Frost cools her down. Use some every third or fourth round |
+| The Nameless | It has a fifth coat: yours. Then it fights as you do | As before for the first four. The fifth keeps out a little of everything |
+
+On **the last page** they come one after the other, in this order. Each has a tenth of its health there, and hits less than half as hard. Nobody rests in between, but the fallen can be woken and magic does come back with a tonic. So use plain blows wherever they are enough.
+
+The four things to wear, **Title Page**, **Margin Cloak**, **Collected Works** and **Errata**, are as good as what a guard wears. Whoever has them on is drawn in ink on every map.

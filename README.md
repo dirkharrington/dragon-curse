@@ -8,7 +8,7 @@ His way leads from the smithy across a forest that forgets its own paths, a ligh
 
 - **Seven chapters and two endings**, about ten hours long, and more if you look into every corner
 - **Three companions**, and battles in turns in which you give the orders
-- **Thirteen bosses.** Each of them wants to be understood before it is beaten
+- **Thirteen bosses.** Each of them wants to be understood before it is beaten, and once more after an ending, when all of them have learned something new
 - **Forges** that make weapons, armour, shields and charms better, and give them something of their own
 - **A ship**, eighteen side quests, and fifty secrets
 - **A map** that fills in as you walk, and keeps quiet about secrets

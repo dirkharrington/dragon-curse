@@ -58,6 +58,8 @@ A battle that belongs to a scene has a number of `rounds`. It ends after them, a
 
 A lesson is such a battle as well. The enemy brings its `lesson` along, one round for each order that is due, and `isPossible` refuses every other one. Whoever leads the party goes in alone, on the level of the lesson and with its bag. The real party and the real bag wait in `battle.kept` and come back at the end, whichever way it ends. So a lesson can be saved in the middle, and costs nothing. `everybody` gives the whole party, also during a lesson.
 
+A trial is a fight that costs nothing. Its script has two ways on, for whoever wins and for whoever does not. The party begins it rested, and what it was before waits in `battle.kept`, as in a lesson. Only experience stays. A fight can also have several groups of foes, one after the other (`more`), and all of them can bring less of themselves along (`share`). The number of the group is `wave` in the battle. When the next one comes, only the foes and the count of rounds begin again.
+
 An enemy that prepares its biggest attack stores it in the state (`prepared`). This is how the warning a turn ahead can be shown, saved and tested.
 
 An enemy can also change with time. `movesOf` and `phaseIn` in `battle/battle.ts` say what it does in a round and in which light. The phase follows from the number of the round, so a save has nothing new to remember.
@@ -80,9 +82,9 @@ While somebody waits for a key, `Controls` hands them the next one instead of us
 
 ## Pages
 
-The menu, items, equipment, skills, the journal, the map, shops, the forge, saves, settings, the keys, the touch buttons and the page where something is spelled are one scene, `PageScene`. Each has a presenter based on `Page`, which says what the lines are and what choosing one does. A new page needs no drawing code.
+The menu, items, equipment, skills, the journal, the map, shops, the forge, saves, settings, the keys, the touch buttons and the page where something is spelled are one scene, `PageScene`. Each has a presenter based on `Page`, which says what the lines are and what choosing one does. A new page needs no drawing code. If its tabs need more room than there is, `tabsInSight` says which of them are shown next to the arrows.
 
-The journal keeps nothing of its own. What it shows follows from the story flags and from the count of beaten creatures.
+The journal keeps nothing of its own. What it shows follows from the story flags and from the count of beaten creatures. That goes for the marks in [the second edition](content-guide.md#a-boss-once-more) as well.
 
 The map keeps only what has been [on the screen](save-format.md#what-has-been-seen). `perform` adds to it whenever the party has moved. What is marked follows from the exits, the people and the things on a map, and from what their scripts can come to (`src/core/world/chart.ts`), so nobody enters marks by hand. The picture has one dot for each square. `tools/art/dots.ts` takes the colours from the tiles and the props when the pictures are built, `planChart` puts them together, and `ChartView` draws them. It throws its picture away when the page closes.
 

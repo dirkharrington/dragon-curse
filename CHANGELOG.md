@@ -2,6 +2,15 @@
 
 Milestones are listed newest first.
 
+## Version 1.7: once more, harder
+
+- **Every boss again, in a stronger form.** After an ending, a book stands open next to the last shrine. In it are thirteen fights for level 60, and each boss has learned something new. What it is stands next to the picture, in red.
+- **These fights cost nothing.** Everybody begins them rested. Whether you win or lose, your bag, your gold and your health are as they were before, and you keep the experience of a victory.
+- **The last page** has all thirteen on it, one after the other, without a rest. It opens when you have beaten each of them once.
+- **Rematches**, a new tab of the Journal, says whom you have beaten there. Whoever has got through the last page finds something to wear for each of the four. It makes nobody stronger, but everybody can see it. [How it works](docs/player-guide.md#every-boss-again).
+- If a page has more tabs than there is room for, arrows lead to the others.
+- **Fixed:** Everybody Up, the skill that Osric learns at level 52, took his magic and woke nobody. It wakes everybody who has fallen now.
+
 ## Version 1.6: under your thumbs
 
 - **Touch buttons**, a new page under Settings on devices with a touch screen. The buttons can be larger or smaller, swap sides, let the picture shine through, lie over the picture while the device is held sideways, and be dragged to wherever your thumbs are. Whoever changes nothing sees no difference. [How it works](docs/player-guide.md#your-own-touch-buttons).

@@ -86,6 +86,24 @@ What to do next, and where.
 
 ***
 
+### Rematch
+
+A fight that can be fought once more after the story, and the mark that it leaves.
+
+#### Properties
+
+| Property | Modifier | Type | Description |
+| ------ | ------ | ------ | ------ |
+| <a id="property-about-1"></a> `about` | `readonly` | `string` | What is different this time. |
+| <a id="property-clue-1"></a> `clue` | `readonly` | `string` | What to say about it while it cannot be fought yet. |
+| <a id="property-enemyid"></a> `enemyId` | `readonly` | `string` \| `null` | The enemy, unless it is about more than one. |
+| <a id="property-id-2"></a> `id` | `readonly` | `string` | - |
+| <a id="property-name-2"></a> `name` | `readonly` | `string` | - |
+| <a id="property-open"></a> `open` | `readonly` | readonly [`Condition`](../state/conditions.md#condition)[] | What has to have happened before it can be fought. |
+| <a id="property-won"></a> `won` | `readonly` | `string` | The story flag that is set for good when it has been won. |
+
+***
+
 ### Secret
 
 Something hidden.
@@ -94,11 +112,11 @@ Something hidden.
 
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
-| <a id="property-about-1"></a> `about` | `readonly` | `string` | What it was, once it is found. |
+| <a id="property-about-2"></a> `about` | `readonly` | `string` | What it was, once it is found. |
 | <a id="property-clues"></a> `clues` | `readonly` | readonly [`Note`](#note)[] | What people or books say about it. The last one that was heard counts. |
 | <a id="property-found"></a> `found` | `readonly` | `string` | The story flag that is set when it is found. |
-| <a id="property-id-2"></a> `id` | `readonly` | `string` | - |
-| <a id="property-name-2"></a> `name` | `readonly` | `string` | - |
+| <a id="property-id-3"></a> `id` | `readonly` | `string` | - |
+| <a id="property-name-3"></a> `name` | `readonly` | `string` | - |
 | <a id="property-place"></a> `place` | `readonly` | `string` | - |
 
 ## Functions

@@ -125,12 +125,241 @@ type Step =
   foes: readonly string[];
   helper?: Helper;
   kind: "battle";
+  more?: readonly (readonly string[])[];
   music?: string;
   rounds: number | null;
+  share?: Share;
+  ways?: {
+     otherwise: readonly Step[];
+     then: readonly Step[];
+  };
 };
 ```
 
 One step of a script as it is written, with choices and branches nested.
+
+#### Union Members
+
+##### Type Literal
+
+```ts
+{
+  kind: "say";
+  speaker: string | null;
+  text: string;
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  kind: "ask";
+  options: readonly StepOption[];
+  speaker: string | null;
+  text: string;
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  kind: "if";
+  otherwise: readonly Step[];
+  then: readonly Step[];
+  when: readonly Condition[];
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  flag: string;
+  isSet: boolean;
+  kind: "set";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  count: number;
+  itemId: string;
+  kind: "give";
+  once: string | null;
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  kind: "warp";
+  to: Position;
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  kind: "sound";
+  soundId: string;
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  kind: "wait";
+  ms: number;
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  actorId: string;
+  direction: Direction;
+  kind: "face";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  amount: number;
+  kind: "gold";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  amount: number;
+  kind: "pay";
+  otherwise: readonly Step[];
+  then: readonly Step[];
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  count: number;
+  itemId: string;
+  kind: "take";
+  otherwise: readonly Step[];
+  then: readonly Step[];
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  kind: "line";
+  line: PlainLine;
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  kind: "rest";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  kind: "shrine";
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  kind: "shop";
+  shopId: string;
+}
+```
+
+***
+
+##### Type Literal
+
+```ts
+{
+  background: string;
+  foes: readonly string[];
+  helper?: Helper;
+  kind: "battle";
+  more?: readonly (readonly string[])[];
+  music?: string;
+  rounds: number | null;
+  share?: Share;
+  ways?: {
+     otherwise: readonly Step[];
+     then: readonly Step[];
+  };
+}
+```
+
+| Name | Type | Description |
+| ------ | ------ | ------ |
+| `background` | `string` | - |
+| `foes` | readonly `string`[] | - |
+| `helper?` | [`Helper`](../battle/battle.md#helper) | - |
+| `kind` | `"battle"` | - |
+| `more?` | readonly (readonly `string`[])[] | - |
+| `music?` | `string` | - |
+| `rounds` | `number` \| `null` | - |
+| `share?` | [`Share`](../battle/battle.md#share) | - |
+| `ways?` | `object` | With two ways to go on, the battle costs nothing. |
+| `ways.otherwise` | readonly [`Step`](#step)[] | - |
+| `ways.then` | readonly [`Step`](#step)[] | - |
 
 ## Functions
 
