@@ -71,7 +71,7 @@ test('somebody chooses their own keys with the keyboard alone, and plays with th
 
   // The next visit begins with a walk that would end somewhere else if an old key did anything.
   const player = await Player.resume(page, {}, OWN);
-  expect(await player.heard()).toContain(`${TELLING} Continue`);
+  expect(await player.heard()).toContain(`Awards: 40 of 40. ${TELLING} Continue`);
   await expect(game).toHaveAttribute('aria-label', /Move up with I, .+ and confirm with O\. P opens the menu/);
   await type(page, 'ArrowLeft', 'KeyA', 'ArrowDown', 'KeyS', 'Escape', 'Enter');
   await player.walkTo('smithy');
