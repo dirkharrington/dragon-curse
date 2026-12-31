@@ -1,4 +1,4 @@
-import type { Battle, Enemy, Who } from '../../src/core/battle/battle';
+import type { Enemy, Foe, Who } from '../../src/core/battle/battle';
 import type { Difficulty } from '../../src/core/battle/difficulty';
 import { beginGame, perform } from '../../src/core/engine';
 import { countOf } from '../../src/core/items/bag';
@@ -208,7 +208,7 @@ export class Robot {
     } else if (!events.some(({ type }) => type === 'battleLost')) {
       this.diary.spent -= change;
     }
-    this.#note(events, battle);
+    this.#note(events, battle?.foes);
     return events;
   }
 
@@ -484,11 +484,11 @@ export class Robot {
     return { battles, defeats, rounds, plainRounds, earned, spent, seconds, level: this.level, gold };
   }
 
-  /** @param battle The one that all of this happened in, as it was before. */
-  #note(events: readonly GameEvent[], battle: Battle | null = null): void {
+  /** @param foes Whoever stood there before all of this happened, if it was in a battle. */
+  #note(events: readonly GameEvent[], foes: readonly Foe[] = []): void {
     const { diary } = this;
     const enemyOf = ({ side, index }: Who): Enemy | undefined =>
-      side === 'foes' ? this.content.enemies[battle?.foes[index]?.enemyId ?? ''] : undefined;
+      side === 'foes' ? lookup(this.content.enemies, (foes[index] as Foe).enemyId, 'enemy') : undefined;
     for (const event of events) {
       switch (event.type) {
         case 'moved':
