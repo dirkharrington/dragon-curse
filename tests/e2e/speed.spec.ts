@@ -24,6 +24,11 @@ const BORDER: GameState['position'] = { mapId: 'vale', x: 58, y: 22, facing: 'ri
 /** A step to the right, and creatures come. */
 const CELLAR: GameState['position'] = { mapId: 'mill-cellar', x: 3, y: 4, facing: 'right' };
 
+/** The end of the wooden floor of an inn. A step more, and somebody has walked far enough for an award. */
+const LONG_WALK = { position: { mapId: 'inn', x: 3, y: 5, facing: 'down' }, steps: 9_999 } as const;
+/** How long an award has something to show, in milliseconds. */
+const SHOW_MS = 4500;
+
 const readings = new Map<string, number[]>();
 const note = (name: string, value: number): void => {
   readings.set(name, [...(readings.get(name) ?? []), value]);
@@ -202,6 +207,28 @@ test('how fast the game is', async ({ browser }) => {
       await slowDown(devtools);
       await wait('a battle is there', page, 'Attack');
       note('Pictures in the graphics card, in a battle (MB)', (await bytesInCard(page)) / MEGABYTE);
+    });
+
+    await visit(browser, async ({ page, devtools }) => {
+      const player = await Player.resume(page, LONG_WALK, {}, 'proven');
+      await page.waitForTimeout(SETTLE_MS);
+      await slowDown(devtools);
+      await pause('an award', page, async () => {
+        await player.step('down');
+        await page.waitForTimeout(SHOW_MS);
+      });
+    });
+
+    await visit(browser, async ({ page, devtools }) => {
+      await Player.award(page, []);
+      await Player.resume(page, { ...secrets, position: HOUSE });
+      await slowDown(devtools);
+      await pause('many awards at once', page, async () => {
+        await expect(page.locator('#spoken')).toContainText('awards', { timeout: 10_000 });
+        await page.waitForTimeout(SHOW_MS);
+      });
+      await page.waitForTimeout(SETTLE_MS);
+      note('Pictures in a second, after many awards', await picturesAtRest(page));
     });
   }
 
