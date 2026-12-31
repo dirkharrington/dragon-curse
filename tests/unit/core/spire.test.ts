@@ -39,11 +39,11 @@ const world = makeContent({
   skills,
   enemies: {
     ...plain.enemies,
-    Copycat: { ...big, id: 'Copycat', agility: 99, mirrors: true },
+    Copycat: { ...big, id: 'Copycat', agility: 99, mirrors: 'last' },
     Planner: {
       ...big,
       id: 'Planner',
-      mirrors: true,
+      mirrors: 'last',
       moves: [
         { skillId: 'attack', weight: 1 },
         { skillId: 'shield-up', weight: 0, every: 2 },

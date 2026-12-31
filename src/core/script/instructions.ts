@@ -1,4 +1,4 @@
-import type { Helper } from '../battle/battle';
+import type { Helper, Trial } from '../battle/battle';
 import type { Condition } from '../state/conditions';
 import type { Direction } from '../world/direction';
 import type { Position } from '../world/map';
@@ -74,7 +74,10 @@ export type Instruction =
   | { readonly op: 'reforge'; readonly from: string; readonly to: string }
   /** Somebody joins the party for good, on the level of whoever leads it. */
   | { readonly op: 'join'; readonly heroId: string }
-  /** A battle that has to be won for the script to go on. With `rounds` it is only a scene. */
+  /**
+   * A battle that has to be won for the script to go on. With `rounds` it is only a scene, and
+   * with `trial` it costs nothing, and there is a way on for whoever loses as well.
+   */
   | {
       readonly op: 'battle';
       readonly foes: readonly string[];
@@ -82,6 +85,9 @@ export type Instruction =
       readonly rounds: number | null;
       readonly helper?: Helper;
       readonly music?: string;
+      readonly trial?: Trial;
+      readonly more?: readonly (readonly string[])[];
+      readonly share?: number;
     }
   | { readonly op: 'chapter'; readonly chapter: number }
   /** Plays another song until the party goes somewhere else, or none at all. */

@@ -120,7 +120,7 @@ describe('ordersFor', () => {
 
   it('lets the last one who can act do nothing worth copying', () => {
     const mirror = makeContent({
-      enemies: { ...content.enemies, Boss: { ...(content.enemies['Boss'] as Enemy), mirrors: true } },
+      enemies: { ...content.enemies, Boss: { ...(content.enemies['Boss'] as Enemy), mirrors: 'last' } },
     });
     const strong = (id: string, changes = {}) => hero(mirror, id, 9, { hp: 60, mp: 20, ...changes });
     const orders = (party: GameState['party'], ...conditions: Conditions[]) => {

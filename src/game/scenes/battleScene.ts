@@ -40,6 +40,8 @@ export class BattleScene extends Phaser.Scene {
   #game!: Game;
   #model!: BattleModel;
   #foes: readonly FoeFigure[] = [];
+  /** Which group of enemies these are. */
+  #wave = 0;
   #rows: readonly HeroRow[] = [];
   #party!: Window;
   #message!: Window;
@@ -75,6 +77,7 @@ export class BattleScene extends Phaser.Scene {
     this.#menus.clear();
     this.#said = '';
     this.#isLeaving = false;
+    this.#foes = [];
     actions.stopRepeating();
     this.input.on(Phaser.Input.Events.POINTER_UP, () => {
       // Tapping anywhere reads on, but orders are given by tapping them.
@@ -153,8 +156,13 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
+  /** Puts the enemies in their places, instead of those who were there before. */
   #addFoes(): void {
-    const { foes } = this.#model;
+    const { foes, wave } = this.#model;
+    this.#wave = wave;
+    this.#foes.forEach((figure) => {
+      figure.destroy();
+    });
     const widths = foes.map(
       ({ enemyId }) => this.textures.getFrame(foePicture(enemyId)).realWidth,
     );
@@ -163,6 +171,12 @@ export class BattleScene extends Phaser.Scene {
       ({ enemyId }, index) =>
         new FoeFigure(this, places[index] as number, index, enemyId, this.#pointingAt('foe'), this.#partyTop),
     );
+    // Whoever comes later must not stand in front of the windows.
+    if (wave > 0) {
+      this.#foes.forEach((figure) => {
+        this.children.moveBelow(figure, this.#message);
+      });
+    }
   }
 
   #addMessage(): void {
@@ -252,6 +266,9 @@ export class BattleScene extends Phaser.Scene {
     const { foes, heroes, picking, activeHero, isWaiting, background } = this.#model;
     if (background !== this.#background) {
       this.#paint(background);
+    }
+    if (this.#model.wave !== this.#wave) {
+      this.#addFoes();
     }
     this.#foes.forEach((figure, index) => {
       figure.sync(

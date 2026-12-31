@@ -80,7 +80,7 @@ export function findRuleProblems(
         use(where, 'shops', line.shopId);
       }
       if (line.op === 'battle') {
-        line.foes.forEach((foe) => {
+        [line.foes, ...(line.more ?? [])].flat().forEach((foe) => {
           use(where, 'enemies', foe);
         });
         checkBackground(where, line.background);
@@ -140,8 +140,8 @@ export function findRuleProblems(
       checkBackground(where, background);
       checkText(where, nears + begins);
     });
-    const { plates, riddles, thief, lesson, yields = '' } = enemy;
-    checkText(where, yields);
+    const { plates, riddles, thief, lesson, rises, heats, yields = '' } = enemy;
+    checkText(where, yields + (rises?.says ?? '') + (heats === undefined ? '' : heats.grows + heats.cools));
     if (lesson !== undefined) {
       checkText(where, lesson.begins + lesson.rounds.map(({ says, how }) => says + how).join(''));
       Object.keys(lesson.bag).forEach((itemId) => {

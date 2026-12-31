@@ -42,7 +42,7 @@ const world = makeContent({
   skills,
   enemies: {
     ...plain.enemies,
-    Copycat: { ...big, id: 'Copycat', name: 'The Copycat', mirrors: true },
+    Copycat: { ...big, id: 'Copycat', name: 'The Copycat', mirrors: 'last' },
     Thief: { ...big, id: 'Thief', name: 'Thief', thief: { every: 2, lasts: 2, words, returns: 'There it is again.' } },
     Smith: { ...big, id: 'Smith', name: 'The Smith', moves: [{ skillId: 'borrow', weight: 1 }] },
     'Old Smith': { ...big, id: 'Old Smith', hp: 1, moves: [{ skillId: 'borrow', weight: 1 }] },

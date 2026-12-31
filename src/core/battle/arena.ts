@@ -8,11 +8,13 @@ import {
   type TemperId,
   type Traits,
 } from '../forge/tempers';
+import { takeFromBag, type Bag } from '../items/bag';
 import { GEAR_SLOTS, type GearPiece, type GearSlot, type HeroContent, type Outfit, type Power } from '../party/hero';
 import type { Dice } from '../rng/rng';
 import {
   stanceIn,
   type BattleEvent,
+  type Heats,
   type Loan,
   type Phase,
   type Phases,
@@ -66,9 +68,21 @@ export interface Fighter {
   readonly scales: number;
   /** The share of all health that grows back every round. */
   readonly regrowth: number;
-  /** Whether fire has touched this one in this round. */
+  /** Whether fire has touched this one in this round, or frost. */
   isScorched: boolean;
+  isChilled: boolean;
+  /** The share of health it gets up with after it has fallen, or 0 if it stays down. */
+  readonly rises: number;
+  hasRisen: boolean;
+  /** How much of all health that its enemies give each other it gets as well. */
+  readonly shares: number;
+  /** How its blows grow, and for how many rounds they have. */
+  readonly heats: Heats | undefined;
+  heat: number;
 }
+
+/** What ends as soon as the enemy who did it is beaten. */
+const HELD = STATUSES.filter((status) => STATUS_RULES[status].isHeld);
 
 /** The way of fighting that somebody has at the moment, if there are several. */
 export const phaseOf = ({ phases, phase }: Pick<Fighter, 'phases' | 'phase'>): Phase | undefined =>
@@ -85,13 +99,21 @@ export function changePhase(fighter: Fighter, { list }: Phases): void {
  */
 export class Arena {
   readonly events: BattleEvent[] = [];
+  /** How much health the heroes have given each other with the skill that is being used. */
+  #given = 0;
 
+  /**
+   * Puts everybody in their places.
+   *
+   * @param bag What the party carries. An enemy may help itself.
+   */
   constructor(
     readonly dice: Dice,
     readonly party: readonly Fighter[],
     readonly foes: readonly Fighter[],
     private readonly items: HeroContent['items'],
     private readonly difficulty: Difficulty = 'normal',
+    public bag: Bag = {},
   ) {}
 
   /** Everyone on a side who still stands. */
@@ -116,7 +138,7 @@ export class Arena {
         didAnything = true;
         continue;
       }
-      let worked = false;
+      let worked = this.#callByName(user, target);
       for (const effect of effects) {
         // Whoever has fallen, even to the first part of this, can only be revived.
         if (target.hp > 0 || effect.type === 'revive') {
@@ -128,7 +150,40 @@ export class Arena {
       }
       didAnything ||= worked;
     }
+    this.#share();
     return didAnything;
+  }
+
+  /** Reminds a friend of who they are. Returns whether anybody had to. */
+  #callByName(user: Fighter, target: Fighter): boolean {
+    const lost =
+      user !== target && user.who.side === target.who.side
+        ? STATUSES.filter(
+            (status) => STATUS_RULES[status].endsWhenHelped && target.conditions[status] !== undefined,
+          )
+        : [];
+    for (const status of lost) {
+      this.#cure(target, status);
+    }
+    return lost.length > 0;
+  }
+
+  /** Lets enemies have their part of the health that the heroes have just given each other. */
+  #share(): void {
+    const given = this.#given;
+    this.#given = 0;
+    for (const foe of given === 0 ? [] : this.living('foes')) {
+      this.#heal(foe, Math.round(given * foe.shares), { by: 'shared' });
+    }
+  }
+
+  /** Lets go of every hero who is held in one of these ways. */
+  letGo(statuses: readonly Status[]): void {
+    for (const hero of this.party) {
+      for (const status of statuses.filter((one) => hero.conditions[one] !== undefined)) {
+        this.#cure(hero, status);
+      }
+    }
   }
 
   /** What poison and fire do at the end of a round, and what grows back in spite of them. */
@@ -154,6 +209,7 @@ export class Arena {
     }
     for (const foe of this.living('foes')) {
       this.#regrow(foe);
+      this.#heatUp(foe);
     }
     for (const hero of this.isOver ? [] : this.living('party')) {
       const { traits, power } = hero;
@@ -178,6 +234,15 @@ export class Arena {
     }
     foe.hp += amount;
     this.events.push({ type: 'regrew', who, amount, hp: foe.hp });
+  }
+
+  /** Lets the blows of somebody grow, unless frost has touched them in this round. */
+  #heatUp(foe: Fighter): void {
+    const { heats, heat, isChilled, who } = foe;
+    if (heats !== undefined && !isChilled && heat < heats.most && !this.isOver) {
+      foe.heat += 1;
+      this.events.push({ type: 'heated', who, heat: foe.heat });
+    }
   }
 
   /** Takes a round off a status, and ends it when none are left. */
@@ -230,7 +295,7 @@ export class Arena {
           return true;
         }
         const isLasting = target.conditions[status] !== undefined && !STATUS_RULES[status].renews;
-        const isSafe = target.immune.includes(status) || isLasting;
+        const isSafe = target.immune.includes(status) || isLasting || !this.#canHold(target, status);
         if (isSafe || !this.dice.chance('battle', chance)) {
           return false;
         }
@@ -260,11 +325,61 @@ export class Arena {
         return true;
       case 'borrow':
         return this.#borrow(user, target);
+      case 'mend':
+        return this.#mend(target);
+      case 'eat':
+        this.#eat(user, effect.times);
+        return true;
       case 'windUp':
         user.prepared = effect.next;
         return true;
       case 'repel':
         return false;
+    }
+  }
+
+  /** Whether a status can be given to somebody that only one can have, and never the last who stands. */
+  #canHold(target: Fighter, status: Status): boolean {
+    const side = this.living(target.who.side);
+    return (
+      !STATUS_RULES[status].isHeld ||
+      (side.length > 1 && side.every(({ conditions }) => conditions[status] === undefined))
+    );
+  }
+
+  /** Puts a plate back in its place. Returns whether one was missing. */
+  #mend(target: Fighter): boolean {
+    const { armour, who } = target;
+    if (armour === null || target.plates >= armour.count) {
+      return false;
+    }
+    target.plates += 1;
+    target.wear = armour.blows;
+    this.events.push({ type: 'plateMended', who, left: target.plates });
+    return true;
+  }
+
+  /** Eats something out of the bag. What is there most often is found most easily. */
+  #eat(user: Fighter, times: number): void {
+    const { who } = user;
+    const food = Object.entries(this.bag).flatMap(([id, weight]) => {
+      const item = this.items[id];
+      return item?.kind === 'potion' ? [{ item, weight }] : [];
+    });
+    if (food.length === 0) {
+      this.events.push({ type: 'ate', who, itemId: null });
+      return;
+    }
+    const { id, effects } = this.dice.weighted('battle', food).item;
+    this.bag = takeFromBag(this.bag, id, 1) as Bag;
+    this.events.push({ type: 'ate', who, itemId: id });
+    const good = effects.filter((effect) => effect.type === 'heal');
+    for (const { amount } of good) {
+      this.#heal(user, amount * times);
+    }
+    if (good.length === 0) {
+      user.conditions.stun = 1;
+      this.events.push({ type: 'afflicted', who, status: 'stun' });
     }
   }
 
@@ -329,13 +444,20 @@ export class Arena {
   }
 
   /** Gives back health. Returns whether any was missing. */
-  #heal(target: Fighter, most: number, why: { readonly by?: 'tide' | 'hearth' } = {}): boolean {
+  #heal(
+    target: Fighter,
+    most: number,
+    why: Pick<Extract<BattleEvent, { type: 'healed' }>, 'by'> = {},
+  ): boolean {
     const amount = Math.min(target.power.maxHp - target.hp, most);
     if (amount === 0) {
       return false;
     }
     target.hp += amount;
     this.events.push({ type: 'healed', who: target.who, amount, hp: target.hp, ...why });
+    if (target.who.side === 'party' && why.by === undefined) {
+      this.#given += amount;
+    }
     return true;
   }
 
@@ -399,9 +521,16 @@ export class Arena {
     const guard = (target.isGuarding ? traits.guard : 1) * (target.cover > 0 ? COVER : 1);
     const ward = element === null ? 1 : traits.ward;
     const level = user.who.side === 'foes' ? HARM[this.difficulty] : 1;
-    const strength = share(user, 'deals') * share(target, 'takes') * level;
+    const heat = 1 + user.heat * (user.heats?.by ?? 0);
+    const strength = share(user, 'deals') * share(target, 'takes') * level * heat;
     const amount = Math.max(1, Math.round(force * factor * spread * guard * ward * strength));
     target.isScorched ||= element === 'fire';
+    if (element !== null && phaseOf(target)?.feeds === element) {
+      if (!this.#heal(target, amount, { by: 'fed' })) {
+        this.events.push({ type: 'unaffected', who: target.who });
+      }
+      return 0;
+    }
     this.#hurt(target, amount, {
       isCritical,
       match: factor > 1 ? 'weak' : factor < 1 ? 'strong' : null,
@@ -412,6 +541,9 @@ export class Arena {
       if (target.conditions[status] !== undefined && (endsWhenHit || (thaws && element === 'fire'))) {
         this.#cure(target, status);
       }
+    }
+    if (element === 'frost') {
+      this.#coolDown(target);
     }
     if (doesBreak) {
       this.#giveBack(target);
@@ -431,6 +563,14 @@ export class Arena {
     return amount;
   }
 
+  #coolDown(target: Fighter): void {
+    target.isChilled = true;
+    if (target.heat > 0 && target.hp > 0) {
+      target.heat = 0;
+      this.events.push({ type: 'cooled', who: target.who });
+    }
+  }
+
   /** Opens scales, or keeps them open for longer. */
   #bare(target: Fighter): void {
     if (target.conditions.bared === undefined) {
@@ -447,6 +587,7 @@ export class Arena {
       target.prepared = null;
       target.conditions.stun = 1;
       this.events.push({ type: 'broughtDown', who: target.who });
+      this.letGo(['carried']);
     }
   }
 
@@ -485,12 +626,22 @@ export class Arena {
       target.wasSaved = true;
       this.events.push({ type: 'endured', who: target.who });
     }
-    if (target.hp === 0) {
-      target.conditions = {};
-      target.prepared = null;
-      target.isGuarding = false;
-      target.cover = 0;
-      this.events.push({ type: 'fell', who: target.who });
+    if (target.hp > 0) {
+      return;
+    }
+    target.conditions = {};
+    target.prepared = null;
+    target.isGuarding = false;
+    target.cover = 0;
+    if (target.rises > 0 && !target.hasRisen) {
+      target.hasRisen = true;
+      target.hp = Math.round(target.power.maxHp * target.rises);
+      this.events.push({ type: 'rose', who: target.who, hp: target.hp });
+      return;
+    }
+    this.events.push({ type: 'fell', who: target.who });
+    if (target.who.side === 'foes') {
+      this.letGo(HELD);
     }
   }
 

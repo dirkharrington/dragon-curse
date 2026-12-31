@@ -42,6 +42,7 @@ const skills: Record<string, Skill> = {
   },
   torch: { ...attack, id: 'torch', effects: [{ type: 'afflict', status: 'burn', chance: 1 }] },
   sweep: { ...attack, id: 'sweep', target: 'all-foes' },
+  'wake-up': { ...attack, id: 'wake-up', target: 'all-allies', effects: [{ type: 'revive', share: 0.5 }] },
 };
 const bramble: Enemy = { ...rat, id: 'Bramble', hp: 1000, regrowth: 0.1 };
 const phase = { background: 'cellar', steel: 1, magic: 1, nears: 'Soon.', begins: 'Now.' };
@@ -63,7 +64,7 @@ const content = makeContent({
   enemies: { ...plain.enemies, Bramble: bramble, Keeper: keeper },
   heroes: {
     rowan: { ...rowan, skills: learns(['stand-fast', 'spark', 'cold-spark', 'torch', 'smash']) },
-    wren: { ...wren, joinsAt: 12, skills: learns(['shelter', 'thorns', 'sweep']) },
+    wren: { ...wren, joinsAt: 12, skills: learns(['shelter', 'thorns', 'sweep', 'wake-up']) },
   },
 });
 
@@ -86,6 +87,24 @@ const wounded = (state: GameState, hp: number) =>
 const hurts = (events: readonly GameEvent[], side: 'party' | 'foes') =>
   eventsOf(events, 'hurt').filter(({ who }) => who.side === side);
 const mean = (amounts: readonly number[]) => amounts.reduce((sum, one) => sum + one, 0) / amounts.length;
+
+describe('a call for everybody', () => {
+  const trio = [{ ...leader, hp: 0 }, friend, { ...leader, hp: 0 }];
+
+  it('wakes everybody who has fallen, and leaves the others alone', () => {
+    const start = battleWith(content, ['Bramble'], { party: trio });
+    const { state, events } = fight(content, start, [GUARD_UP, cast('wake-up'), GUARD_UP]);
+    expect(eventsOf(events, 'revived').map(({ who }) => who.index)).toEqual([0, 2]);
+    expect(eventsOf(events, 'unaffected')).toEqual([]);
+    expect(state.party.every(({ hp }) => hp > 0)).toBe(true);
+  });
+
+  it('does nothing for a party that is up already', () => {
+    const { events } = fight(content, battleWith(content, ['Bramble'], { party }), [GUARD_UP, cast('wake-up')]);
+    expect(eventsOf(events, 'revived')).toEqual([]);
+    expect(eventsOf(events, 'unaffected')).toHaveLength(2);
+  });
+});
 
 describe('somebody who joins', () => {
   const joinScript = (heroId: string) => ({

@@ -1487,7 +1487,7 @@ export const ENEMIES: readonly Enemy[] = [
       { skillId: 'square-up', weight: 0, every: 4 },
       { skillId: 'correct-stance', weight: 0, every: 5 },
     ],
-    mirrors: true,
+    mirrors: 'last',
     yields: 'Captain Morrow lowers his sword. Nobody has shown him what to do now.',
     isBoss: true,
   },

@@ -31,6 +31,8 @@ export const STATUS_WORDS: Readonly<Record<Status, string>> = {
   weakened: 'Weaker',
   exposed: 'Exposed',
   bared: 'Scales open',
+  carried: 'Carried off',
+  unnamed: 'Nameless',
   shielded: 'Shielded',
   roused: 'Stronger',
 };

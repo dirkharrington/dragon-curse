@@ -1,5 +1,5 @@
 import type { GameContent } from '../../content/types';
-import type { Deed, Enemy, OrderWord, Phase, Riddle, Riddler, Thief, Who } from '../../core/battle/battle';
+import type { Deed, Enemy, Heats, OrderWord, Phase, Riddle, Riddler, Riser, Thief, Who } from '../../core/battle/battle';
 import type { Element, Skill, Status } from '../../core/battle/effects';
 import type { GameEvent } from '../../core/state/events';
 import { lookup } from '../../core/state/lookup';
@@ -49,6 +49,8 @@ const FELL_ILL: Readonly<Record<Status, string>> = {
   weakened: 'feels weaker!',
   exposed: 'is wide open!',
   bared: 'has a gap in its scales!',
+  carried: 'is carried off into the air!',
+  unnamed: 'cannot remember who they are!',
   shielded: 'is shielded!',
   roused: 'grows stronger!',
 };
@@ -63,6 +65,8 @@ const GOT_WELL: Readonly<Record<Status, string>> = {
   weakened: 'is as strong as before.',
   exposed: 'is on guard again.',
   bared: 'closes its scales again.',
+  carried: 'is back on the ground.',
+  unnamed: 'has a name again.',
   shielded: 'is no longer shielded.',
   roused: 'calms down.',
 };
@@ -74,6 +78,8 @@ const LOST_TURN: Partial<Readonly<Record<Status, string>>> = {
   sleep: 'is fast asleep.',
   stun: 'is stunned and cannot move.',
   frozen: 'is frozen and cannot move.',
+  carried: 'is high up in the air, and holds on.',
+  unnamed: 'waits for somebody to say a name.',
 };
 
 /** What the menu calls the order that goes with a word. */
@@ -124,13 +130,14 @@ const appearing = (content: GameContent, foes: readonly string[], names: readonl
   if (lesson !== undefined) {
     return lesson.begins;
   }
+  const [name = '', ...others] = names;
+  const all = listed([name, ...others.map(amid)]);
   if (foes.some((id) => lookup(content.enemies, id, 'enemy').isBoss)) {
-    return `${listed(names)} blocks the way!`;
+    return `${all} ${names.length === 1 ? 'blocks' : 'block'} the way!`;
   }
-  const [name = ''] = names;
   return names.length === 1
     ? `${/^[AEIOU]/.test(name) ? 'An' : 'A'} ${name} appears!`
-    : `${listed(names)} appear!`;
+    : `${all} appear!`;
 };
 
 const soundOf = ({ effects }: Skill, blade?: Element): string | null => {
@@ -167,6 +174,8 @@ export function beatOf(
         isNew: true,
         time: 1.5,
       };
+    case 'foesCame':
+      return { ...QUIET, lines: [appearing(content, event.foes, event.names)], isNew: true, time: 1.8 };
     case 'skillUsed': {
       const skill = lookup(content.skills, event.skillId, 'skill');
       const isWarning = skill.effects.some(({ type }) => type === 'windUp');
@@ -304,7 +313,11 @@ export function beatOf(
         lines: [
           event.by === 'tide'
             ? `The tide brings ${amid(nameOf(event.who))} ${event.amount} HP.`
-            : `${nameOf(event.who)} recovers ${event.amount} HP.`,
+            : event.by === 'shared'
+              ? `${nameOf(event.who)} feels better as well: ${event.amount} HP.`
+              : event.by === 'fed'
+                ? `${nameOf(event.who)} likes that, and recovers ${event.amount} HP.`
+                : `${nameOf(event.who)} recovers ${event.amount} HP.`,
         ],
         isNew: false,
         soundId: 'heal',
@@ -409,6 +422,44 @@ export function beatOf(
         look: at(event.who, 'critical'),
         time: 1.2,
       };
+    case 'plateMended':
+      return {
+        lines: [`A plate is back on ${amid(nameOf(event.who))}.`],
+        isNew: false,
+        soundId: 'forge',
+        look: at(event.who, 'guard'),
+        time: 1.2,
+      };
+    case 'ate':
+      return {
+        ...QUIET,
+        lines: [
+          event.itemId === null
+            ? 'There is nothing left to eat.'
+            : `One less in the bag: ${lookup(content.items, event.itemId, 'item').name}.`,
+        ],
+        soundId: event.itemId === null ? 'no-effect' : 'curse',
+        time: 1.4,
+      };
+    case 'rose':
+      return {
+        lines: [(enemyOf(event.who)?.rises as Riser).says],
+        isNew: true,
+        soundId: 'warning',
+        look: at(event.who, 'rise'),
+        time: 2.2,
+      };
+    case 'heated':
+    case 'cooled': {
+      const { grows, cools } = enemyOf(event.who)?.heats as Heats;
+      return {
+        lines: [event.type === 'heated' ? grows : cools],
+        isNew: event.type === 'heated',
+        soundId: event.type === 'heated' ? 'flame' : null,
+        look: at(event.who, event.type === 'heated' ? 'guard' : 'cure'),
+        time: 1.2,
+      };
+    }
     case 'broughtDown':
       return {
         lines: [`${nameOf(event.who)} is brought down, and lies there stunned!`],
@@ -520,9 +571,11 @@ export function beatOf(
         ...QUIET,
         lines: [
           'Everything goes dark...',
-          event.gold > 0
-            ? `Someone carries you back to where you last rested. ${event.gold} gold is missing.`
-            : 'Someone carries you back to where you last rested.',
+          event.isTrial === true
+            ? 'Then it is light again, and nothing is missing.'
+            : event.gold > 0
+              ? `Someone carries you back to where you last rested. ${event.gold} gold is missing.`
+              : 'Someone carries you back to where you last rested.',
         ],
         isNew: true,
         soundId: 'defeat',

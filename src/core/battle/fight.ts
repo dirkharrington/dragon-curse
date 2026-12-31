@@ -1,6 +1,6 @@
 import { lentTraits, NO_TRAITS, traitsOf } from '../forge/tempers';
 import { gainItem } from '../items/gain';
-import { countOf, takeFromBag, type Bag, type Potion } from '../items/bag';
+import { countOf, takeFromBag, type Potion } from '../items/bag';
 import {
   gainXp,
   newHero,
@@ -37,6 +37,7 @@ import {
   type Riddle,
   type Riddler,
   type Thief,
+  type Trial,
   type Who,
   type Words,
 } from './battle';
@@ -59,20 +60,28 @@ export function foeNames(content: Content, foes: readonly string[]): readonly st
 }
 
 /** An enemy that has not done anything yet. */
-const freshFoe = (content: Content, enemyId: string, name: string): Foe => {
+const freshFoe = (content: Content, enemyId: string, name: string, share: number): Foe => {
   const { hp, plates, phases } = lookup(content.enemies, enemyId, 'enemy');
   return {
     enemyId,
     name,
-    hp,
+    hp: Math.round(hp * share),
     conditions: {},
     prepared: null,
     cover: 0,
     plates: plates?.count ?? 0,
     wear: plates?.blows ?? 0,
     loan: null,
+    hasRisen: false,
+    heat: 0,
     ...stanceIn(phases, 0),
   };
+};
+
+/** The foes of one group, with a letter for each when there are several of a kind. */
+const freshFoes = (content: Content, ids: readonly string[], share = 1): readonly Foe[] => {
+  const names = foeNames(content, ids);
+  return ids.map((id, index) => freshFoe(content, id, names[index] as string, share));
 };
 
 /** What can be learned in a battle, if it is a lesson. */
@@ -91,14 +100,19 @@ const attend = (content: Content, state: GameState, { level, bag }: Lesson): Gam
 
 /** Begins a battle. It then waits for orders. */
 export function startBattle(content: Content, state: GameState, plan: Formation): Outcome {
-  const names = foeNames(content, plan.foes);
-  const foes = plan.foes.map((enemyId, index) => freshFoe(content, enemyId, names[index] as string));
+  const foes = freshFoes(content, plan.foes, plan.share);
   const lesson = lessonFor(content, { foes });
-  const ready = lesson === undefined ? state : attend(content, state, lesson);
+  const ready =
+    lesson !== undefined
+      ? attend(content, state, lesson)
+      : plan.trial !== undefined
+        ? { ...state, party: state.party.map((hero) => rested(content, hero)) }
+        : state;
   const formation = lesson === undefined ? plan : { ...plan, rounds: lesson.rounds.length };
   const battle: Battle = {
     formation,
     round: 1,
+    wave: 0,
     foes,
     conditions: ready.party.map(() => ({})),
     used: ready.party.map(() => ({ firstBlow: false, rescue: false })),
@@ -106,13 +120,14 @@ export function startBattle(content: Content, state: GameState, plan: Formation)
     riddle: null,
     asked: [],
     words: ALL_WORDS,
-    ...(lesson === undefined ? {} : { kept: { party: state.party, bag: state.bag } }),
+    ...(ready === state ? {} : { kept: { party: state.party, bag: state.bag } }),
   };
+  const names = foes.map(({ name }) => name);
   return { state: { ...ready, battle }, events: [{ type: 'battleStarted', formation, names }] };
 }
 
-const powerOfEnemy = ({ hp, attack, defence, agility, wisdom }: Enemy): Power => ({
-  maxHp: hp,
+const powerOfEnemy = ({ hp, attack, defence, agility, wisdom }: Enemy, share: number): Power => ({
+  maxHp: Math.round(hp * share),
   maxMp: 0,
   attack,
   defence,
@@ -121,7 +136,10 @@ const powerOfEnemy = ({ hp, attack, defence, agility, wisdom }: Enemy): Power =>
 });
 
 /** What is the same for everybody at the beginning of a round. */
-const READY = { isGuarding: false, isInFront: false, isScorched: false } as const;
+const READY = { isGuarding: false, isInFront: false, isScorched: false, isChilled: false } as const;
+
+/** Nobody in the party does any of this. */
+const PLAIN = { rises: 0, hasRisen: false, shares: 0, heats: undefined, heat: 0 } as const;
 
 const NOTHING_ON: Outfit = { weapon: null, armour: null, shield: null, charm: null };
 
@@ -136,12 +154,18 @@ export function outfitIn(battle: Battle | null, { gear }: Hero, index: number): 
   );
 }
 
-const enterFoe = (content: Content, foe: Foe, who: Who, leastHp: Fighter['leastHp'] = 0): Fighter => {
+const enterFoe = (
+  content: Content,
+  foe: Foe,
+  who: Who,
+  leastHp: Fighter['leastHp'] = 0,
+  share = 1,
+): Fighter => {
   const enemy = lookup(content.enemies, foe.enemyId, 'enemy');
-  const { hp, prepared, cover, plates, wear, phase, left, lift, loan } = foe;
+  const { hp, prepared, cover, plates, wear, phase, left, lift, loan, hasRisen, heat } = foe;
   return {
     who,
-    power: powerOfEnemy(enemy),
+    power: powerOfEnemy(enemy, share),
     leastHp,
     elements: enemy.elements,
     immune: enemy.immune,
@@ -164,6 +188,11 @@ const enterFoe = (content: Content, foe: Foe, who: Who, leastHp: Fighter['leastH
     lift,
     scales: enemy.scales ?? 1,
     regrowth: enemy.regrowth ?? 0,
+    rises: enemy.rises?.share ?? 0,
+    hasRisen,
+    shares: enemy.shares ?? 0,
+    heats: enemy.heats,
+    heat,
     ...READY,
   };
 };
@@ -204,13 +233,14 @@ export function enterArena(
       ...stanceIn(undefined, 0),
       scales: 1,
       regrowth: 0,
+      ...PLAIN,
       ...READY,
     };
   });
   const foes = (battle?.foes ?? []).map((foe, index) =>
-    enterFoe(content, foe, { side: 'foes', index }, isScene && !isFinal ? 1 : 0),
+    enterFoe(content, foe, { side: 'foes', index }, isScene && !isFinal ? 1 : 0, battle?.formation.share),
   );
-  return new Arena(new Dice(state.rng), party, foes, content.items, difficulty);
+  return new Arena(new Dice(state.rng), party, foes, content.items, difficulty, state.bag);
 }
 
 /** The heroes with the health and magic they left the arena with. */
@@ -269,14 +299,13 @@ export function isPossible(
 
 /** Plays one round of a battle. */
 class Round {
-  bag: Bag;
   /** The question that somebody asks after this round. */
   riddle: OpenRiddle | null = null;
   /** The words for orders, as they are after this round. */
   words: Words;
   readonly #arena: Arena;
-  /** What the last hero in the row did in this round, out of those who have done something so far. */
-  #latest: { readonly of: Who; readonly deed: Deed } | null = null;
+  /** What the heroes did in this round so far, with the harm that came of it. */
+  readonly #done: { readonly of: Who; readonly deed: Deed; readonly harm: number }[] = [];
 
   constructor(
     private readonly content: Content,
@@ -284,7 +313,6 @@ class Round {
     private readonly battle: Battle,
     difficulty: Difficulty | undefined,
   ) {
-    this.bag = state.bag;
     this.words = battle.words;
     this.#arena = enterArena(content, state, battle, difficulty);
   }
@@ -335,7 +363,7 @@ class Round {
   }
 
   #mirrors({ who }: Fighter): boolean {
-    return who.side === 'foes' && this.#enemyOf(who).mirrors === true;
+    return who.side === 'foes' && this.#enemyOf(who).mirrors !== undefined;
   }
 
   /** Lets whoever helps one of the sides do something, if it is time. */
@@ -347,12 +375,12 @@ class Round {
     }
     const { enemyId, side } = helper;
     // It is out of reach of everybody. Without health, nothing gets back at it either.
-    const user = { ...enterFoe(this.content, freshFoe(this.content, enemyId, ''), { side, index: -1 }), hp: 0 };
+    const user = { ...enterFoe(this.content, freshFoe(this.content, enemyId, '', 1), { side, index: -1 }), hp: 0 };
     const { moves } = lookup(this.content.enemies, enemyId, 'enemy');
     const { skillId } = arena.dice.weighted('battle', moves);
-    const { target, effects } = lookup(this.content.skills, skillId, 'skill');
+    const skill = lookup(this.content.skills, skillId, 'skill');
     arena.events.push({ type: 'helped', enemyId, side, skillId });
-    arena.use(user, effects, this.#aim(user, target, null));
+    arena.use(user, skill.effects, this.#aim(user, skill, null));
   }
 
   /** Lets somebody take a word away, a round after saying so, and gives it back in time. */
@@ -432,12 +460,22 @@ class Round {
       if (phases === undefined) {
         continue;
       }
-      foe.left -= 1;
-      if (foe.left === 0) {
-        changePhase(foe, phases);
-        events.push({ type: 'phaseBegan', enemyId, phase: foe.phase });
+      const following = { enemyId, phase: (foe.phase + 1) % phases.list.length };
+      const isWaiting = phaseOf(foe)?.until !== undefined;
+      if (isWaiting && !foe.isScorched) {
+        events.push({ type: 'phaseNears', ...following });
+        continue;
       }
-      if (foe.left === 1) {
+      foe.left = isWaiting ? 0 : foe.left - 1;
+      if (foe.left === 0) {
+        const wasHigh = foe.lift > 0;
+        changePhase(foe, phases);
+        events.push({ type: 'phaseBegan', ...following });
+        if (wasHigh && foe.lift === 0) {
+          this.#arena.letGo(['carried']);
+        }
+      }
+      if (foe.left === 1 && phaseOf(foe)?.until === undefined) {
         events.push({ type: 'phaseNears', enemyId, phase: (foe.phase + 1) % phases.list.length });
       }
     }
@@ -462,6 +500,7 @@ class Round {
   #carryOut(hero: Fighter, order: Order): void {
     const { events } = this.#arena;
     const { who } = hero;
+    const before = events.length;
     if (this.battle.words.gone === wordOf(order)) {
       // Only somebody who has just woken up can get here.
       events.push({ type: 'orderFailed', who, why: 'word' });
@@ -470,7 +509,7 @@ class Round {
     if (order.type === 'guard') {
       hero.isGuarding = true;
       events.push({ type: 'guarded', who });
-      this.#remember(who, { type: 'guard' });
+      this.#done.push({ of: who, deed: { type: 'guard' }, harm: 0 });
     }
     if (order.type === 'skill') {
       const skill = lookup(this.content.skills, order.skillId, 'skill');
@@ -478,29 +517,32 @@ class Round {
         events.push({ type: 'orderFailed', who, why: 'silence' });
         return;
       }
-      this.#useSkill(hero, skill, this.#aim(hero, skill.target, order.target));
-      this.#remember(who, { type: 'skill', skillId: skill.id });
+      this.#useSkill(hero, skill, this.#aim(hero, skill, order.target));
+      const harm = events
+        .slice(before)
+        .reduce((sum, event) => (event.type === 'hurt' && event.who.side === 'foes' ? sum + event.amount : sum), 0);
+      this.#done.push({ of: who, deed: { type: 'skill', skillId: skill.id }, harm });
     }
     if (order.type === 'item') {
       const item = lookup(this.content.items, order.itemId, 'item');
-      const bag = takeFromBag(this.bag, order.itemId, 1);
+      const bag = takeFromBag(this.#arena.bag, order.itemId, 1);
       if (bag === null || item.kind !== 'potion') {
         events.push({ type: 'orderFailed', who, why: 'item' });
         return;
       }
       events.push({ type: 'itemUsed', who, itemId: item.id });
-      this.#remember(who, { type: 'item', itemId: item.id });
-      if (this.#arena.use(hero, item.effects, this.#aim(hero, item.target, order.target))) {
-        this.bag = bag;
+      this.#done.push({ of: who, deed: { type: 'item', itemId: item.id }, harm: 0 });
+      if (this.#arena.use(hero, item.effects, this.#aim(hero, item, order.target))) {
+        this.#arena.bag = bag;
       }
     }
   }
 
-  /** Keeps what a hero did for whoever copies it, unless somebody further back in the row has done something. */
-  #remember(of: Who, deed: Deed): void {
-    if (this.#latest === null || of.index >= this.#latest.of.index) {
-      this.#latest = { of, deed };
-    }
+  /** The hero whose deed is worth copying: the last in the row, or whoever did the most harm. */
+  #model({ mirrors }: Enemy): { readonly of: Who; readonly deed: Deed } | undefined {
+    return [...this.#done].sort(
+      (a, b) => (mirrors === 'strongest' ? b.harm - a.harm : 0) || b.of.index - a.of.index,
+    )[0];
   }
 
   #useSkill(user: Fighter, skill: Skill, targets: readonly Fighter[]): void {
@@ -522,11 +564,11 @@ class Round {
 
   /** Does what a hero did, with its own strength and at its own expense. Returns whether it could. */
   #copy(foe: Fighter): boolean {
-    const latest = this.#latest;
-    if (latest === null) {
+    const model = this.#model(this.#enemyOf(foe.who));
+    if (model === undefined) {
       return false;
     }
-    const { deed, of } = latest;
+    const { deed, of } = model;
     const { skills, items } = this.content;
     const what =
       deed.type === 'skill'
@@ -539,7 +581,7 @@ class Round {
     }
     this.#arena.events.push({ type: 'copied', who: foe.who, of, deed });
     if (what !== null) {
-      this.#arena.use(foe, what.effects, this.#aim(foe, what.target, null));
+      this.#arena.use(foe, what.effects, this.#aim(foe, what, null));
     }
     return true;
   }
@@ -575,7 +617,7 @@ class Round {
         due?.skillId ?? (usual.length === 0 ? ATTACK : dice.weighted('battle', usual).skillId),
       );
     }
-    this.#useSkill(foe, skill, this.#aim(foe, skill.target, null));
+    this.#useSkill(foe, skill, this.#aim(foe, skill, null));
   }
 
   #enemyOf({ index }: Who): Enemy {
@@ -583,15 +625,24 @@ class Round {
   }
 
   /** Who a skill lands on. Foes, and heroes whose target is gone, find another one. */
-  #aim(user: Fighter, target: Target, chosen: number | null): readonly Fighter[] {
+  #aim(user: Fighter, { target, effects }: Pick<Skill, 'target' | 'effects'>, chosen: number | null): readonly Fighter[] {
     const arena = this.#arena;
     const allies = user.who.side;
     const foes = allies === 'party' ? 'foes' : 'party';
     switch (target) {
       case 'self':
         return [user];
-      case 'all-allies':
-        return arena.living(allies);
+      case 'all-allies': {
+        // A call to get up is for those who have fallen, as long as there are any. What does
+        // something else as well is for everybody.
+        const isCall = effects.every(({ type }) => type === 'revive');
+        const fallen = arena[allies].filter(({ hp }) => hp === 0);
+        return isCall && fallen.length > 0
+          ? fallen
+          : effects.some(({ type }) => type === 'revive')
+            ? arena[allies]
+            : arena.living(allies);
+      }
       case 'all-foes':
         return arena.living(foes);
       case 'one-ally': {
@@ -626,12 +677,12 @@ const nextRound = (
   state: GameState,
   battle: Battle,
   arena: Arena,
-  { bag, riddle, words }: Round,
+  { riddle, words }: Round,
   escapes: number,
 ): GameState => ({
   ...state,
   rng: arena.dice.state,
-  bag,
+  bag: arena.bag,
   party: leaveArena(state.party, arena),
   battle: {
     ...battle,
@@ -640,10 +691,9 @@ const nextRound = (
     conditions: arena.party.map(({ conditions }) => conditions),
     used: arena.party.map(({ hasStruck, wasSaved }) => ({ firstBlow: hasStruck, rescue: wasSaved })),
     foes: battle.foes.map((foe, index) => {
-      const { hp, conditions, prepared, cover, plates, wear, phase, left, lift, loan } = arena.foes[
-        index
-      ] as Fighter;
-      return { ...foe, hp, conditions, prepared, cover, plates, wear, phase, left, lift, loan };
+      const { hp, conditions, prepared, cover, plates, wear, phase, left, lift, loan, hasRisen, heat } =
+        arena.foes[index] as Fighter;
+      return { ...foe, hp, conditions, prepared, cover, plates, wear, phase, left, lift, loan, hasRisen, heat };
     }),
     riddle,
     words,
@@ -653,9 +703,12 @@ const nextRound = (
 
 const ended = (result: BattleResult): GameEvent => ({ type: 'battleEnded', result });
 
-const win = (content: Content, state: GameState, battle: Battle): Outcome => {
-  const enemies = battle.foes.map(({ enemyId }) => lookup(content.enemies, enemyId, 'enemy'));
-  const xp = enemies.reduce((sum, enemy) => sum + enemy.xp, 0);
+const win = (content: Content, outcome: GameState, { formation, kept }: Battle): Outcome => {
+  const { foes, more = [], share = 1 } = formation;
+  const state = { ...outcome, ...kept };
+  const enemies = [foes, ...more].flat().map((enemyId) => lookup(content.enemies, enemyId, 'enemy'));
+  // Less of them is less to learn from.
+  const xp = Math.round(enemies.reduce((sum, enemy) => sum + enemy.xp, 0) * share);
   const gold = enemies.reduce((sum, enemy) => sum + enemy.gold, 0);
   const events: GameEvent[] = [{ type: 'battleWon', xp, gold }];
 
@@ -719,6 +772,29 @@ const lose = (content: Content, state: GameState): Outcome => {
 /** The end of a scene, or of a lesson, after which everything is as it was before. */
 const dismiss = (state: GameState, { kept }: Battle): GameState => ({ ...state, ...kept, battle: null });
 
+/** The end of a fight that costs nothing, for somebody who did not win it. The script goes another way. */
+const giveUp = (state: GameState, battle: Battle, { otherwise }: Trial): GameState => ({
+  ...dismiss(state, battle),
+  // The script goes on with the line after the one where it is.
+  script: state.script && { ...state.script, line: otherwise - 1 },
+});
+
+/** Lets the next foes in, if there are any. */
+const nextWave = (content: Content, state: GameState, battle: Battle): Outcome | null => {
+  const { more = [], share } = battle.formation;
+  const ids = more[battle.wave];
+  if (ids === undefined || state.battle === null) {
+    return null;
+  }
+  const foes = freshFoes(content, ids, share);
+  const wave = battle.wave + 1;
+  const fresh = { foes, wave, round: 1, riddle: null, asked: [], words: ALL_WORDS };
+  return {
+    state: { ...state, battle: { ...state.battle, ...fresh } },
+    events: [{ type: 'foesCame', foes: ids, names: foes.map(({ name }) => name) }],
+  };
+};
+
 const playRound = (
   content: Content,
   state: GameState,
@@ -742,8 +818,17 @@ const playRound = (
   if (!arena.isOver) {
     return { state: after, events: arena.events };
   }
-  const end =
-    arena.living('foes').length === 0 ? win(content, after, battle) : lose(content, after);
+  const { trial } = battle.formation;
+  // Never both at once: as soon as one side has nobody left, nothing else happens in a round.
+  const isWon = arena.living('foes').length === 0;
+  const end = isWon
+    ? (nextWave(content, after, battle) ?? win(content, after, battle))
+    : trial === undefined
+      ? lose(content, after)
+      : {
+          state: giveUp(after, battle, trial),
+          events: [{ type: 'battleLost', gold: 0, isTrial: true } as const, ended('lost')],
+        };
   return { state: end.state, events: [...arena.events, ...end.events] };
 };
 
@@ -809,6 +894,9 @@ export function flee(content: Content, state: GameState, difficulty?: Difficulty
   const { battle } = state;
   if (battle !== null && dueIn(content, battle)?.due === 'flee') {
     return { state: dismiss(state, battle), events: [ended('fled')] };
+  }
+  if (battle?.formation.trial !== undefined && battle.riddle === null) {
+    return { state: giveUp(state, battle, battle.formation.trial), events: [ended('fled')] };
   }
   if (battle?.formation.canFlee !== true || battle.riddle !== null || battle.kept !== undefined) {
     return { state, events: [] };

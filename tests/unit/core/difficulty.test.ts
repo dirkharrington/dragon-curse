@@ -29,7 +29,7 @@ const world = makeContent({
     Giant: { ...giant, id: 'Giant' },
     Wizard: { ...giant, id: 'Wizard', moves: [{ skillId: 'frost-breath', weight: 1 }] },
     Snake: { ...giant, id: 'Snake', attack: 1, moves: [{ skillId: 'venom', weight: 1 }] },
-    Copycat: { ...giant, id: 'Copycat', mirrors: true },
+    Copycat: { ...giant, id: 'Copycat', mirrors: 'last' },
     Hare: { ...giant, id: 'Hare', agility: 500 },
     Gnat: { ...giant, id: 'Gnat', attack: 1 },
   } satisfies Record<string, Enemy>,

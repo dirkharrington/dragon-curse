@@ -72,7 +72,7 @@ describe('outlook', () => {
   });
 
   it('can forget about somebody who copies', () => {
-    const boss = { ...(small.enemies['Boss'] as Enemy), mirrors: true } as const;
+    const boss = { ...(small.enemies['Boss'] as Enemy), mirrors: 'last' } as const;
     const world = makeContent({ enemies: { ...small.enemies, Boss: boss } });
     const pair = { ...ready, level: 9, party: { rowan: { weapon: 'sword' }, wren: { weapon: 'bow' } } };
     const careful = outlook(world, pair, against('Boss'), 20);

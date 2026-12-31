@@ -35,7 +35,9 @@ describe('beatOf', () => {
     expect(start(['Rat'])).toBe('A Rat appears!');
     expect(start(['Rat'], ['Imp'])).toBe('An Imp appears!');
     expect(start(['Rat', 'Moth'])).toBe('Rat and Moth appear!');
+    expect(start(['Rat', 'Moth'], ['The Rat', 'The Moth'])).toBe('The Rat and the Moth appear!');
     expect(start(['Boss'])).toBe('Boss blocks the way!');
+    expect(start(['Boss', 'Rat'])).toBe('Boss and Rat block the way!');
   });
 
   it('has words for every status', () => {
@@ -54,6 +56,46 @@ describe('beatOf', () => {
     const healed = { type: 'healed', who: rowan, amount: 4, hp: 20 } as const;
     expect(line(healed)).toBe('Rowan recovers 4 HP.');
     expect(tell({ ...healed, by: 'tide' })).toMatchObject({ lines: ['The tide brings Rowan 4 HP.'], isNew: false });
+  });
+
+  it('knows why somebody else feels better', () => {
+    const healed = { type: 'healed', who: rat, amount: 4, hp: 20 } as const;
+    expect(line({ ...healed, by: 'shared' })).toBe('Rat feels better as well: 4 HP.');
+    expect(line({ ...healed, by: 'fed' })).toBe('Rat likes that, and recovers 4 HP.');
+  });
+
+  it('says who comes next', () => {
+    expect(tell({ type: 'foesCame', foes: ['Rat', 'Moth'], names: ['Rat', 'Moth'] })).toMatchObject({
+      lines: ['Rat and Moth appear!'],
+      isNew: true,
+    });
+  });
+
+  it('says what became of plates and of the bag', () => {
+    expect(line({ type: 'plateMended', who: rat, left: 2 })).toBe('A plate is back on Rat.');
+    expect(line({ type: 'ate', who: rat, itemId: 'minor-potion' })).toBe('One less in the bag: Minor Potion.');
+    expect(tell({ type: 'ate', who: rat, itemId: null })).toMatchObject({
+      lines: ['There is nothing left to eat.'],
+      soundId: 'no-effect',
+    });
+  });
+
+  it('lets an enemy have its own words for getting up and getting hot', () => {
+    const smith: Enemy = {
+      ...(content.enemies['Rat'] as Enemy),
+      rises: { share: 0.5, says: 'He gets up.' },
+      heats: { by: 0.5, most: 3, grows: 'It glows.', cools: 'It hisses.' },
+    };
+    const says = (event: GameEvent): Beat => beatOf(content, event, () => 'Smith', () => smith);
+    expect(says({ type: 'rose', who: rat, hp: 9 })).toMatchObject({ lines: ['He gets up.'], isNew: true });
+    expect(says({ type: 'heated', who: rat, heat: 1 })).toMatchObject({ lines: ['It glows.'], isNew: true });
+    expect(says({ type: 'cooled', who: rat })).toMatchObject({ lines: ['It hisses.'], isNew: false });
+  });
+
+  it('sends nobody away after a fight that costs nothing', () => {
+    expect(line({ type: 'battleLost', gold: 0, isTrial: true })).toBe(
+      'Everything goes dark... / Then it is light again, and nothing is missing.',
+    );
   });
 
   it('writes "The" small in the middle of a sentence', () => {

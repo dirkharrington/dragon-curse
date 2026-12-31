@@ -359,6 +359,26 @@ exits:
       'enemy Rat: turns into "Ghost", which nobody has painted',
     ],
     [
+      'somebody who comes next in a fight and does not exist',
+      {
+        ...wild(),
+        ...withScript(
+          '{ battle: [Boss], more: [[Rat], [Ghost]], background: cellar, then: [Good.], else: [Oh.] }\n  - { shop: stall }',
+        ),
+      },
+      'script opening: names the enemy "Ghost", which does not exist',
+    ],
+    [
+      'an enemy that gets up without words',
+      wild({ enemies: { ...pick(base.enemies, 'Boss'), Rat: { ...rat, rises: { share: 0.5, says: 'Up%' } } } }),
+      'enemy Rat: uses letters the font does not have: %',
+    ],
+    [
+      'an enemy that gets hot without words',
+      wild({ enemies: { ...pick(base.enemies, 'Boss'), Rat: { ...rat, heats: { by: 1, most: 2, grows: 'Hot%', cools: 'Oh.' } } } }),
+      'enemy Rat: uses letters the font does not have: %',
+    ],
+    [
       'a thief nobody can read',
       wild({ enemies: { ...pick(base.enemies, 'Boss'), Rat: { ...rat, thief } } }),
       'enemy Rat: uses letters the font does not have: %',

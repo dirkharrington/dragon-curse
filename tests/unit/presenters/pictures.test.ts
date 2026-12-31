@@ -36,6 +36,15 @@ describe('battlePictures', () => {
       ...['enemy/ironmaw', 'enemy/ironmaw-0', 'enemy/ironmaw-1', 'enemy/ironmaw-2', 'enemy/ironmaw-3'],
     ]);
   });
+
+  it('are those of everybody who comes later as well', () => {
+    const more = [['flour-moth'], ['cellar-rat', 'gnawbrand']];
+    const formation = { foes: ['cellar-rat'], more, background: 'cellar', canFlee: false };
+    expect(battlePictures(content, formation)).toEqual([
+      'backdrop/cellar',
+      ...['enemy/cellar-rat', 'enemy/flour-moth', 'enemy/gnawbrand'],
+    ]);
+  });
 });
 
 describe('mapPictures', () => {

@@ -42,6 +42,13 @@ export interface Phase {
    * many of them bring it down before its time.
    */
   readonly high?: number;
+  /**
+   * If set, it does not end by itself, but only when fire touches the enemy. Until then, what is
+   * said before the next way of fighting is said after every round.
+   */
+  readonly until?: 'fire';
+  /** If set, harm of this kind gives health back meanwhile. */
+  readonly feeds?: Element;
   /** What is said a round before it begins. */
   readonly nears: string;
   /** What is said when it begins. */
@@ -131,6 +138,23 @@ export interface Lesson {
   readonly rounds: readonly LessonRound[];
 }
 
+/** An enemy that gets up again once after it has fallen. */
+export interface Riser {
+  /** The share of its health that it has then. */
+  readonly share: number;
+  readonly says: string;
+}
+
+/** An enemy whose blows grow with every round, until frost cools it down. */
+export interface Heats {
+  /** How much harder it hits for every round, as a share of its usual strength. */
+  readonly by: number;
+  /** After so many rounds it does not get any hotter. */
+  readonly most: number;
+  readonly grows: string;
+  readonly cools: string;
+}
+
 /** One kind of enemy. */
 export interface Enemy {
   readonly id: string;
@@ -155,8 +179,15 @@ export interface Enemy {
   /** The share of all harm that its scales let through until a blade has opened them. */
   readonly scales?: number;
   readonly riddles?: Riddler;
-  /** Whether it waits for everybody else, and then does what the last hero in the row did, however quick that one is. */
-  readonly mirrors?: true;
+  /**
+   * Whether it waits for everybody else, and then does what one of the heroes did: the last in the
+   * row, however quick that one is, or whoever did the most harm in this round.
+   */
+  readonly mirrors?: 'last' | 'strongest';
+  /** How much of all health that the heroes give each other it gets as well. */
+  readonly shares?: number;
+  readonly rises?: Riser;
+  readonly heats?: Heats;
   readonly thief?: Thief;
   /** If set, a battle against it is a lesson. */
   readonly lesson?: Lesson;
@@ -205,6 +236,12 @@ export interface Helper {
   readonly nears: string;
 }
 
+/** A fight that costs nothing. */
+export interface Trial {
+  /** The line of the script that whoever does not win goes on with. */
+  readonly otherwise: number;
+}
+
 /** Who fights, and where. */
 export interface Formation {
   readonly foes: readonly string[];
@@ -215,6 +252,15 @@ export interface Formation {
   readonly helper?: Helper;
   /** The song it is fought to, if that is not the usual one. */
   readonly music?: string;
+  /**
+   * If set, the fight costs nothing: everybody begins it rested, and afterwards everything is as
+   * it was before, except for what was learned.
+   */
+  readonly trial?: Trial;
+  /** Who comes next, each group as soon as the one before is beaten. */
+  readonly more?: readonly (readonly string[])[];
+  /** The share of their health that all foes bring along, if that is not all of it. */
+  readonly share?: number;
 }
 
 /** An area with random battles. */
@@ -251,6 +297,10 @@ export interface Foe extends Stance {
   readonly wear: number;
   /** What it has borrowed. */
   readonly loan: Loan | null;
+  /** Whether it has got up again already. */
+  readonly hasRisen: boolean;
+  /** For how many rounds it has been getting hotter. */
+  readonly heat: number;
 }
 
 /** The words that orders are given with, as far as somebody takes them away. */
@@ -281,7 +331,7 @@ export interface OpenRiddle {
   readonly index: number;
 }
 
-/** What is put aside during a lesson. */
+/** What is put aside during a lesson, or a fight that costs nothing. */
 export interface Kept {
   readonly party: readonly Hero[];
   readonly bag: Bag;
@@ -290,8 +340,10 @@ export interface Kept {
 /** A battle between two rounds, waiting for orders. */
 export interface Battle {
   readonly formation: Formation;
-  /** The round that comes next, from 1. */
+  /** The round that comes next, from 1. Everybody who comes later begins with the first. */
   readonly round: number;
+  /** How many groups of foes have been beaten already. */
+  readonly wave: number;
   readonly foes: readonly Foe[];
   /** What each hero suffers from, in the order of the party. */
   readonly conditions: readonly Conditions[];
@@ -303,7 +355,7 @@ export interface Battle {
   /** The riddles that were asked since the last time all of them had been. */
   readonly asked: readonly number[];
   readonly words: Words;
-  /** Set during a lesson. */
+  /** Set during a lesson, or a fight that costs nothing. */
   readonly kept?: Kept;
 }
 
@@ -333,6 +385,8 @@ export type BattleResult = 'won' | 'lost' | 'fled' | 'scene';
 /** Something that happened in a battle. */
 export type BattleEvent =
   | { readonly type: 'battleStarted'; readonly formation: Formation; readonly names: readonly string[] }
+  /** The next foes are there, while everybody else is as they were. */
+  | { readonly type: 'foesCame'; readonly foes: readonly string[]; readonly names: readonly string[] }
   | {
       readonly type: 'skillUsed';
       readonly who: Who;
@@ -391,8 +445,12 @@ export type BattleEvent =
       readonly who: Who;
       readonly amount: number;
       readonly hp: number;
-      /** Set when it came out of a blow with the tide in the blade, or from a hearth in the gear. */
-      readonly by?: 'tide' | 'hearth';
+      /**
+       * Set when it came out of a blow with the tide in the blade, or from a hearth in the gear.
+       * An enemy may have it from what the heroes gave each other, or from the very thing that
+       * was meant to hurt.
+       */
+      readonly by?: 'tide' | 'hearth' | 'shared' | 'fed';
     }
   | {
       readonly type: 'magicRestored';
@@ -419,6 +477,15 @@ export type BattleEvent =
   | { readonly type: 'coverBroken'; readonly who: Who }
   /** A plate of armour came off, and so many are left. */
   | { readonly type: 'plateLost'; readonly who: Who; readonly left: number }
+  /** A plate is back in its place, and so many are there now. */
+  | { readonly type: 'plateMended'; readonly who: Who; readonly left: number }
+  /** An enemy ate something out of the bag, or found nothing there. */
+  | { readonly type: 'ate'; readonly who: Who; readonly itemId: string | null }
+  /** An enemy that had fallen is up again. */
+  | { readonly type: 'rose'; readonly who: Who; readonly hp: number }
+  /** An enemy hits harder than in the round before, or no harder than at first. */
+  | { readonly type: 'heated'; readonly who: Who; readonly heat: number }
+  | { readonly type: 'cooled'; readonly who: Who }
   /** What was in the air is on the ground again, before its time and stunned. */
   | { readonly type: 'broughtDown'; readonly who: Who }
   /** A blow does not get to somebody in the air. */
@@ -445,6 +512,7 @@ export type BattleEvent =
       readonly index: number;
       readonly gain: LevelGain;
     }
-  | { readonly type: 'battleLost'; readonly gold: number }
+  /** Without a loss when the fight costs nothing. Then nobody is carried anywhere, either. */
+  | { readonly type: 'battleLost'; readonly gold: number; readonly isTrial?: true }
   /** Always the last event of a battle. */
   | { readonly type: 'battleEnded'; readonly result: BattleResult };

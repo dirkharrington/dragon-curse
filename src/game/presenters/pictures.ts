@@ -33,7 +33,7 @@ export function looksOf({ id, phases, plates }: Pick<Enemy, 'id' | 'phases' | 'p
 }
 
 /** Every picture that a battle can need from its beginning to its end, except for another light in the middle of it. */
-export function battlePictures({ enemies }: Content, { foes, background }: Formation): readonly string[] {
-  const looks = foes.flatMap((id) => looksOf(lookup(enemies, id, 'enemy')));
+export function battlePictures({ enemies }: Content, { foes, more = [], background }: Formation): readonly string[] {
+  const looks = [foes, ...more].flat().flatMap((id) => looksOf(lookup(enemies, id, 'enemy')));
   return [...new Set([backdropOf(background), ...looks.map(foePicture)])];
 }

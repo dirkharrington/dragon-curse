@@ -68,6 +68,10 @@ export type Step =
       readonly rounds: number | null;
       readonly helper?: Helper;
       readonly music?: string;
+      readonly more?: readonly (readonly string[])[];
+      readonly share?: number;
+      /** With two ways to go on, the battle costs nothing. */
+      readonly ways?: { readonly then: readonly Step[]; readonly otherwise: readonly Step[] };
     };
 
 /** Flattens nested steps into a list of lines with jumps between them. */
@@ -158,8 +162,12 @@ export function compileSteps(steps: readonly Step[]): Script {
         lines.push({ op: 'shop', shopId: step.shopId });
         break;
       case 'battle': {
-        const { kind: op, ...battle } = step;
-        lines.push({ op, ...battle });
+        const { kind: op, ways, ...battle } = step;
+        if (ways === undefined) {
+          lines.push({ op, ...battle });
+        } else {
+          fork((otherwise) => ({ op, ...battle, trial: { otherwise } }), ways.then, ways.otherwise);
+        }
         break;
       }
     }

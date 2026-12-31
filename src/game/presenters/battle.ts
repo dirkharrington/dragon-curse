@@ -7,6 +7,7 @@ import type {
   Order,
   OrderWord,
   Phases,
+  Plates,
   Riddle,
   Who,
 } from '../../core/battle/battle';
@@ -82,6 +83,9 @@ const HURRY = 3;
 /** What stands next to an enemy that has left the ground. */
 const IN_THE_AIR = 'In the air';
 
+/** What stands next to an enemy whose blows grow from round to round, and once they do not any more. */
+const HOT = { grows: 'Hot', most: 'Red hot' } as const;
+
 interface OpenMenu {
   readonly kind: MenuKind;
   readonly model: MenuModel<BattleItem>;
@@ -112,6 +116,8 @@ interface Told {
   isHigh: boolean;
   /** What it has taken from the heroes, or is about to take. */
   holds: string | null;
+  /** How hot it is, in words. */
+  heat: string | null;
   readonly ailments: Set<Status>;
 }
 
@@ -135,6 +141,7 @@ const untold = ({
   phase,
   isHigh: false,
   holds: null,
+  heat: null,
   ailments: new Set(),
 });
 
@@ -161,6 +168,7 @@ const inSentence = (told: Told): readonly string[] => troubles(told).map((word) 
 /** Everything that stands beside somebody in a battle. */
 const words = (told: Told): readonly string[] => [
   ...troubles(told),
+  ...(told.heat === null ? [] : [told.heat]),
   ...(told.holds === null ? [] : [told.holds]),
 ];
 
@@ -173,8 +181,10 @@ const takenWord = ({ type, word }: Extract<GameEvent, { type: 'wordNears' | 'wor
  * in between.
  */
 export class BattleModel {
-  readonly #enemyIds: readonly string[];
-  readonly #foes: readonly Told[];
+  #enemyIds: readonly string[] = [];
+  #foes: readonly Told[] = [];
+  /** How many groups of enemies have come so far. */
+  #wave = 0;
   readonly #heroes: readonly Told[];
   #cards: HeroCard[];
   #background: string;
@@ -209,14 +219,10 @@ export class BattleModel {
   ) {
     const { content, state } = session;
     const battle = this.#battle;
-    this.#enemyIds = battle.foes.map(({ enemyId }) => enemyId);
     this.#cards = state.party.map((hero) => cardOf(content, hero));
-    this.#foes = battle.foes.map(untold);
     this.#heroes = this.#cards.map(untold);
     this.#background = battle.formation.background;
-    battle.foes.forEach(({ phase }, index) => {
-      this.#enter(index, phase);
-    });
+    this.#meet(battle.foes);
     this.#queue = [start];
   }
 
@@ -232,7 +238,7 @@ export class BattleModel {
       const known = this.#knownOf(index);
       const facts = [
         ...sentence([...inSentence(foe), ...stance(foe)]),
-        ...(foe.holds === null ? [] : [`${foe.holds}.`]),
+        ...[foe.heat, foe.holds].flatMap((words) => (words === null ? [] : [`${words}.`])),
         ...(known.length === 0 ? [] : [`${capitalised(known.join(', '))}.`]),
       ];
       return [`Aim at ${amid(foe.name)}?`, ...(facts.length === 0 ? [] : [facts.join(' ')])];
@@ -291,6 +297,11 @@ export class BattleModel {
   /** The party, as far as the story has been told. */
   get heroes(): readonly HeroCard[] {
     return this.#cards;
+  }
+
+  /** Which group of enemies is there, from 0, as far as the story has been told. */
+  get wave(): number {
+    return this.#wave;
   }
 
   /** What is seen behind the fighters, as far as the story has been told. */
@@ -427,6 +438,15 @@ export class BattleModel {
     return picture ?? (this.#enemyIds[index] as string);
   }
 
+  /** Shows enemies who have not done anything yet. */
+  #meet(foes: readonly Pick<Foe, 'enemyId' | 'name' | 'hp' | 'plates' | 'phase'>[]): void {
+    this.#enemyIds = foes.map(({ enemyId }) => enemyId);
+    this.#foes = foes.map(untold);
+    foes.forEach(({ phase }, index) => {
+      this.#enter(index, phase);
+    });
+  }
+
   /** Shows an enemy in one of its ways of fighting, and the light that belongs to it. */
   #enter(index: number, phase: number): void {
     const foe = this.#foes[index] as Told;
@@ -543,7 +563,34 @@ export class BattleModel {
         // Nobody stays up there who is beaten, or keeps what was taken.
         this.#told(event.who).isHigh = false;
         this.#told(event.who).holds = null;
+        this.#told(event.who).heat = null;
         this.#refreshCard(event.who, {});
+        break;
+      case 'rose':
+        // Whatever was planned, or wrong, is over.
+        this.#told(event.who).ailments.clear();
+        this.#told(event.who).isPreparing = false;
+        this.#told(event.who).isCovered = false;
+        break;
+      case 'foesCame': {
+        const { enemies } = this.session.content;
+        this.#wave += 1;
+        this.#background = this.#battle.formation.background;
+        this.#meet(
+          event.foes.map((enemyId, index) => {
+            const { hp, plates, phases } = lookup(enemies, enemyId, 'enemy');
+            const phase = phases === undefined ? -1 : 0;
+            return { enemyId, name: event.names[index] as string, hp, plates: plates?.count ?? 0, phase };
+          }),
+        );
+        break;
+      }
+      case 'heated':
+        this.#told(event.who).heat =
+          event.heat === this.#enemyOf(event.who)?.heats?.most ? HOT.most : HOT.grows;
+        break;
+      case 'cooled':
+        this.#told(event.who).heat = null;
         break;
       case 'coverRaised':
         this.#told(event.who).isCovered = true;
@@ -555,8 +602,9 @@ export class BattleModel {
         this.#told(event.who).ailments.add('stun');
         break;
       case 'plateLost':
+      case 'plateMended':
         this.#told(event.who).plates = event.left;
-        this.#told(event.who).isBattered = true;
+        this.#told(event.who).isBattered = event.left < (this.#enemyOf(event.who)?.plates as Plates).count;
         break;
       case 'skillUsed':
         this.#told(event.who).isPreparing = lookup(
@@ -693,7 +741,7 @@ export class BattleModel {
     const { name } = this.#cards[this.#hero] as HeroCard;
     const due = this.#due;
     const detail = due?.how ?? `What will ${name} do?`;
-    const { canFlee } = this.#battle.formation;
+    const { canFlee, trial } = this.#battle.formation;
     const awake = this.session.state.party.filter((_hero, index) => this.#isAwake(index));
     const isFirst = this.#before < 0 && !this.#isRepeating;
     const canAllAttack = isFirst && awake.length > 1;
@@ -747,11 +795,11 @@ export class BattleModel {
       {
         id: 'flee',
         label: 'Flee',
-        detail,
+        detail: trial === undefined ? detail : 'You can leave at any time. It costs nothing.',
         reason:
           due !== undefined
             ? this.#missing('flee')
-            : canFlee
+            : canFlee || trial !== undefined
               ? undefined
               : 'There is no way out of this fight.',
       },

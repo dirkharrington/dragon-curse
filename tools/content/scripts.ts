@@ -152,15 +152,28 @@ const stepShape: z.ZodType<Step> = z.union([
         .strictObject({ enemy: id, side: z.enum(['party', 'foes']), every: z.int().min(1), nears: id })
         .transform(({ enemy, ...helper }) => ({ enemyId: enemy, ...helper }))
         .optional(),
+      more: z.array(z.array(id).min(1).max(6)).min(1).optional(),
+      share: z.number().gt(0).lt(1).optional(),
+      then: nested.optional(),
+      else: nested.optional(),
+    })
+    .refine((step) => (step.then === undefined) === (step.else === undefined), {
+      error: 'needs a way on for whoever wins, and one for whoever loses',
+    })
+    .refine((step) => step.then !== undefined || (step.more ?? step.share) === undefined, {
+      error: 'can only have more foes, or weaker ones, if it costs nothing',
     })
     .transform(
-      ({ battle, background, rounds, music, helper }): Step => ({
+      ({ battle, background, rounds, music, helper, more, share, then, else: otherwise }): Step => ({
         kind: 'battle',
         foes: battle,
         background,
         rounds: rounds ?? null,
         ...(music === undefined ? {} : { music }),
         ...(helper === undefined ? {} : { helper }),
+        ...(more === undefined ? {} : { more }),
+        ...(share === undefined ? {} : { share }),
+        ...(then === undefined || otherwise === undefined ? {} : { ways: { then, otherwise } }),
       }),
     ),
   speech,

@@ -7,6 +7,7 @@ export type Element = (typeof ELEMENTS)[number];
 /** What can be wrong with a fighter for a few rounds, and the two things that can be right. */
 export const STATUSES = [
   ...(['poison', 'burn', 'sleep', 'silence', 'stun', 'frozen', 'weakened', 'exposed', 'bared'] as const),
+  ...(['carried', 'unnamed'] as const),
   ...(['shielded', 'roused'] as const),
 ] as const;
 
@@ -35,6 +36,13 @@ export interface StatusRule {
   readonly thaws: boolean;
   /** Whether somebody who defends is safe from it. */
   readonly isWarded: boolean;
+  /**
+   * Whether an enemy does it to one hero at a time, and never to the last who stands. It is over
+   * as soon as that enemy is beaten.
+   */
+  readonly isHeld: boolean;
+  /** Whether it ends when a friend does anything at all for whoever has it. */
+  readonly endsWhenHelped: boolean;
 }
 
 const HARMLESS = {
@@ -47,6 +55,8 @@ const HARMLESS = {
   renews: false,
   thaws: false,
   isWarded: false,
+  isHeld: false,
+  endsWhenHelped: false,
 } as const;
 
 /** The rules for every status. */
@@ -61,6 +71,9 @@ export const STATUS_RULES: Readonly<Record<Status, StatusRule>> = {
   exposed: { ...HARMLESS, rounds: [2, 2], takes: 1.5 },
   // What it does is up to the scales, which are open as long as it lasts.
   bared: { ...HARMLESS, rounds: [2, 2], renews: true },
+  // Somebody in the air has got hold of them. They are back as soon as that one is on the ground.
+  carried: { ...HARMLESS, rounds: [6, 6], skipsTurn: true, isHeld: true },
+  unnamed: { ...HARMLESS, rounds: [3, 3], skipsTurn: true, isHeld: true, endsWhenHelped: true },
   shielded: { ...HARMLESS, rounds: [5, 5], takes: 0.75, renews: true },
   roused: { ...HARMLESS, rounds: [3, 3], deals: 1.3, renews: true },
 };
@@ -99,6 +112,13 @@ export type Effect =
   | { readonly type: 'standBefore' }
   /** Takes a temper off the gear of a hero, and uses it until a blow that `breaks` gets it back. */
   | { readonly type: 'borrow' }
+  /** Puts a plate back on that has come off. */
+  | { readonly type: 'mend' }
+  /**
+   * Eats something out of the bag, whatever comes first. If it is good for wounds, it does so many
+   * times as much for the enemy. Anything else does not agree with it, and costs a turn.
+   */
+  | { readonly type: 'eat'; readonly times: number }
   /** Prepares another skill for the next round, as a warning. */
   | { readonly type: 'windUp'; readonly next: string }
   /** Keeps wild creatures away for a number of steps. Only works outside battles. */
