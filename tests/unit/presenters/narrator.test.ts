@@ -20,6 +20,15 @@ describe('the narrator', () => {
     expect(narrator.tell(null, dialogue)).toBe('');
   });
 
+  it('says what was won once the box is gone', () => {
+    const { narrator, dialogue } = make();
+    dialogue.show({ speaker: 'Pip', text: 'Hello.' });
+    narrator.tell(null, dialogue);
+    dialogue.close();
+    expect(narrator.tell('Award: One Coin', dialogue)).toBe('Award: One Coin');
+    expect(narrator.tell(null, dialogue)).toBeNull();
+  });
+
   it('names a new place, together with what is said there', () => {
     const { narrator, dialogue } = make();
     expect(narrator.tell('Hearthmere', dialogue)).toBe('Hearthmere');

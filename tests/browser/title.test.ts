@@ -1,9 +1,13 @@
 import loadContent from 'virtual:content';
+import Phaser from 'phaser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { writeSave } from '../../src/core/save/save';
+import { newGame } from '../../src/core/state/state';
 import { SAVE_LABELS, type Reporter } from '../../src/game/presenters/report';
 import { fromTransfer } from '../../src/game/presenters/saves';
 import { SCENES } from '../../src/game/scenes/keys';
+import { Label } from '../../src/game/ui/label';
 import { Window } from '../../src/game/ui/window';
 import { THEME } from '../../src/game/ui/theme';
 import { ACTIONS } from '../../src/platform/input/actions';
@@ -36,7 +40,8 @@ describe('the title screen', () => {
 
   it('says first how many endings have been seen, and only once', async () => {
     play = await Play.open({ state: { flags: { [content.endings[0]?.seen as string]: true } } });
-    expect(play.spoken[0]).toBe('Endings: 1 of 2. Continue');
+    // The first ending is an award as well.
+    expect(play.spoken[0]).toBe('Awards: 1 of 40. Endings: 1 of 2. Continue');
     expect(play.spoken.filter((text) => text.includes('Endings'))).toHaveLength(1);
   });
 
@@ -223,15 +228,27 @@ describe('own keys', () => {
 
   it('leave the title its place, however many there are', async () => {
     let keyboard: Chosen['keyboard'] = USUAL.keyboard;
+    let gamepad: Chosen['gamepad'] = USUAL.gamepad;
     ACTIONS.forEach((action, index) => {
       keyboard = add(assign(keyboard, action, `Digit${index}`), action, `Numpad${index}`);
+      gamepad = add(gamepad, action, String(index + 20));
     });
-    play = await Play.open({ controls: writeControls({ ...USUAL, keyboard }, new Map()) });
-    expect(play.spoken[0]).toMatch(/^Keyboard: You have chosen your own for Up, .+ and Large text down\. New Game$/);
+    // With an ending there are two notes below them.
+    const flags = { [content.endings[0]?.seen as string]: true as const };
+    const autosave = writeSave({ state: { ...newGame(content, 7), flags }, seconds: 0, savedAt: 0 });
+    play = await Play.open({ controls: writeControls({ keyboard, gamepad }, new Map()), kept: { autosave } });
+    expect(play.spoken[0]).toMatch(
+      /^Awards: 1 of 40\. Endings: 1 of 2\. Keyboard: You have chosen your own for Up, .+ and Large text down\. Gamepad: .+\. Continue$/,
+    );
     const { list } = play.phaser.scene.getScene(SCENES.title).children;
-    const tops = list.filter((part) => part instanceof Window).map((window) => window.y);
-    expect(tops).toHaveLength(2);
-    expect(Math.min(...tops)).toBeGreaterThan(THEME.title.logoY + THEME.title.logoDrop);
+    const windows = list.filter((part) => part instanceof Window);
+    const notes = list.filter((part) => part instanceof Label);
+    expect([windows.length, notes.length]).toEqual([2, 2]);
+    const logo = list.find((part) => part instanceof Phaser.GameObjects.Image && part.frame.name === 'ui/logo');
+    const logoBottom = (logo as Phaser.GameObjects.Image).getBounds().bottom;
+    expect(Math.min(...windows.map(({ y }) => y))).toBeGreaterThan(logoBottom + THEME.space.screen);
+    const keys = windows.find(({ width }) => width === THEME.title.keysWidth) as Window;
+    expect(Math.min(...notes.map(({ y }) => y))).toBeGreaterThanOrEqual(keys.y + keys.height);
   });
 
   it('are taken from something else only when asked, and the title forgets them with the usual ones', async () => {

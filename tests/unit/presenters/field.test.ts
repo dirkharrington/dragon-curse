@@ -57,6 +57,7 @@ describe('walking', () => {
     expect(model.isFree).toBe(true);
     run(16, go('down'));
     expect(model.isFree).toBe(false);
+    expect(model.isQuiet).toBe(true);
     expect(model.hero).toMatchObject({ x: 32, y: 16, facing: 'down', frame: 2 });
     run(STEP_MS / 2, IDLE);
     expect(model.hero).toMatchObject({ x: 32, y: 24, frame: 0 });

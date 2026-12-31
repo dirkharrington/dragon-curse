@@ -17,7 +17,7 @@ export class TitleScene extends Phaser.Scene {
   #isLeaving = false;
   #model!: MenuModel;
   #list!: MenuList;
-  /** What is read out before the menu, once: the note, and which keys are not the usual ones. */
+  /** What is read out before the menu, once: the notes, and which keys are not the usual ones. */
   #news = '';
   #keysNews = '';
   #said = '';
@@ -39,11 +39,13 @@ export class TitleScene extends Phaser.Scene {
     this.services.game = null;
     this.services.playMusic('title');
 
-    const { picture, note } = titleLook(this.services.content, this.services.slots);
+    const { content, slots, awards } = this.services;
+    const { picture, notes } = titleLook(content, slots, awards);
     this.add.image(0, 0, picture).setOrigin(0, 0);
     const { logoY, logoDrop, noteX, noteY } = THEME.title;
-    new Label(this, noteX, noteY, note, 'quiet').setOrigin(1, 0);
-    this.#news = note === '' ? '' : `${note}. `;
+    const topOf = (line: number): number => noteY - (notes.length - 1 - line) * THEME.font.lineHeight;
+    notes.forEach((note, line) => new Label(this, noteX, topOf(line), note, 'quiet').setOrigin(1, 0));
+    this.#news = notes.map((note) => `${note}. `).join('');
     const logo = this.add.image(VIEW.width / 2, logoY, 'sprites', 'ui/logo');
     if (!this.services.isCalm) {
       this.tweens.add({
@@ -54,8 +56,8 @@ export class TitleScene extends Phaser.Scene {
       });
     }
     const menuBottom = this.#showMenu();
-    // Level with the menu, or above the note if there is one.
-    this.#keysBottom = note === '' ? menuBottom : noteY - THEME.space.gap;
+    // Level with the menu, or above the notes if there are any.
+    this.#keysBottom = notes.length === 0 ? menuBottom : topOf(0) - THEME.space.gap;
     this.cameras.main.fadeIn(THEME.time.fade);
   }
 

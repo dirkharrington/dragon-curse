@@ -37,7 +37,7 @@ test('one gets lost in the forest, and two find the way', async ({ page }) => {
   await expect(player.spoken).toContainText('Saved.');
   expect(await player.saved('save-1')).toEqual(player.state);
   await page.reload();
-  await expect(player.spoken).toHaveText('Continue');
+  await expect(player.spoken).toHaveText(/Continue$/);
   await player.press('ArrowDown', 'ArrowDown', 'Enter', 'Enter');
   await expect(player.spoken).toHaveText('Thornwood');
   await page.waitForTimeout(900);

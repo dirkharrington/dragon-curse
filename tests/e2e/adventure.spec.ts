@@ -34,7 +34,7 @@ test('buy, fight, drink, save, and go on after closing the page', async ({ page 
   expect(await player.saved('save-1')).toEqual(player.state);
 
   await page.reload();
-  await expect(player.spoken).toHaveText('Continue');
+  await expect(player.spoken).toHaveText(/Continue$/);
   await player.press('ArrowDown', 'ArrowDown', 'Enter');
   await expect(player.spoken).toContainText('Slot 1');
   await player.press('Enter');

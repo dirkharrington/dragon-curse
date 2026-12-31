@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Ending, Rematch } from '../../../src/core/journal/journal';
 import { writeSave } from '../../../src/core/save/save';
 import type { GameState } from '../../../src/core/state/state';
+import { AwardShelf } from '../../../src/game/presenters/awards';
 import { creditsOf, creditsWords } from '../../../src/game/presenters/credits';
 import { titleLook } from '../../../src/game/presenters/endings';
 import { JournalPage } from '../../../src/game/presenters/pages/journal';
@@ -24,6 +25,14 @@ const ending = (id: string, more: Partial<Ending> = {}): Ending => ({
 const isSet = (flag: string) => ({ flag, isSet: true });
 const content = makeContent({
   endings: [ending('well', { picture: 'morning' }), ending('badly')],
+  awards: ['tea', 'goose'].map((id) => ({
+    id,
+    name: id,
+    kind: 'story' as const,
+    task: 'Go.',
+    about: 'Oh.',
+    proof: { type: 'flags' as const, flags: [id] },
+  })),
   credits: [{ title: 'Thanks to', lines: [{ label: 'Pip', value: 'the tea' }, { label: 'And you.' }] }],
   quests: ['tea', 'goose'].map((id) => ({
     id,
@@ -42,21 +51,30 @@ const slotsWith = (...games: GameState['flags'][]): SaveSlots => {
   return new SaveSlots(content, { read: (name) => kept[names.indexOf(name)] ?? null, write: () => true });
 };
 
+const look = (slots: SaveSlots, awards = new AwardShelf(content)) => titleLook(content, slots, awards);
+
 describe('the title', () => {
+  it('counts the awards above the endings, from the first one on', () => {
+    const shelf = new AwardShelf(content);
+    shelf.add({ state: makeState(content, { flags: { tea: true } }), seconds: 0, savedAt: 0 });
+    expect(look(slotsWith(), shelf).notes).toEqual(['Awards: 1 of 2']);
+    expect(look(slotsWith({ 'seen-well': true }), shelf).notes).toEqual(['Awards: 1 of 2', 'Endings: 1 of 2']);
+  });
+
   it('stays as it is until somebody has seen an ending', () => {
-    expect(titleLook(content, slotsWith())).toEqual({ picture: 'title', note: '' });
-    expect(titleLook(content, slotsWith({ tea: true }))).toEqual({ picture: 'title', note: '' });
+    expect(look(slotsWith())).toEqual({ picture: 'title', notes: [] });
+    expect(look(slotsWith({ tea: true }))).toEqual({ picture: 'title', notes: [] });
   });
 
   it('changes for good after some endings, and not after others', () => {
-    expect(titleLook(content, slotsWith({ 'seen-badly': true }))).toEqual({
+    expect(look(slotsWith({ 'seen-badly': true }))).toEqual({
       picture: 'title',
-      note: 'Endings: 1 of 2',
+      notes: ['Endings: 1 of 2'],
     });
     // A new game does not make it forget.
-    expect(titleLook(content, slotsWith({ 'seen-well': true }, {}, { 'seen-badly': true }))).toEqual({
+    expect(look(slotsWith({ 'seen-well': true }, {}, { 'seen-badly': true }))).toEqual({
       picture: 'morning',
-      note: 'Endings: 2 of 2',
+      notes: ['Endings: 2 of 2'],
     });
   });
 });
@@ -66,9 +84,9 @@ describe('the journal after an ending', () => {
     new JournalPage(new Session(content, makeState(content, { flags })));
 
   it('has a page for the endings, and says nothing of it before', () => {
-    expect(open({}).view.tabs).toEqual(['Quests', 'Creatures', 'Secrets']);
+    expect(open({}).view.tabs).toEqual(['Quests', 'Creatures', 'Secrets', 'Awards']);
     const page = open({ 'seen-badly': true });
-    expect(page.view.tabs).toEqual(['Quests', 'Creatures', 'Secrets', 'Endings', 'Rematches']);
+    expect(page.view.tabs).toEqual(['Quests', 'Creatures', 'Secrets', 'Awards', 'Endings', 'Rematches']);
     press(page, 'left', 'left');
     expect(page.view).toMatchObject({ corner: '1 of 2', detail: 'It could go well.' });
     expect(rows(page.view)).toEqual([

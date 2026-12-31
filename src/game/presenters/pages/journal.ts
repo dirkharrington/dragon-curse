@@ -1,19 +1,39 @@
 import { SECRETS_PLANNED } from '../../../content/secrets';
+import { progressOf } from '../../../core/awards/awards';
 import type { Enemy } from '../../../core/battle/battle';
 import { countFound, knownQuests, lastNote } from '../../../core/journal/journal';
 import { meets } from '../../../core/state/conditions';
 import { lookup } from '../../../core/state/lookup';
+import { openPicture, wonPicture } from '../awards';
 import { elementsOf } from '../creatures';
 import { seenEndings } from '../endings';
 import { STAT_WORDS } from '../party';
 import type { Session } from '../session';
 import { capitalised } from '../text';
-import { Page, sound, UNKNOWN, type Fact, type PageRow, type PageSignal, type SideView } from './page';
+import {
+  Page,
+  sound,
+  UNKNOWN,
+  type Fact,
+  type FramedPicture,
+  type PageRow,
+  type PageSignal,
+  type SideView,
+} from './page';
 
 /** A line of the journal, with what stands at the side about it. */
 interface Entry {
   readonly row: PageRow;
+  readonly picture?: FramedPicture;
   readonly facts: readonly Fact[];
+}
+
+/** One of the lists in it. */
+interface Tab {
+  readonly name: string;
+  /** How far the party has come with it. */
+  readonly corner: string;
+  readonly entries: () => readonly Entry[];
 }
 
 /** What the party has been asked, has beaten and has found. */
@@ -25,29 +45,11 @@ export class JournalPage extends Page {
   }
 
   protected override tabs(): readonly string[] {
-    const isOver = seenEndings(this.session.content, this.session.state.flags).length > 0;
-    return ['Quests', 'Creatures', 'Secrets', ...(isOver ? ['Endings', 'Rematches'] : [])];
+    return this.#tabs.map(({ name }) => name);
   }
 
   protected override corner(): string {
-    const { content, state } = this.session;
-    switch (this.tab) {
-      case 0: {
-        const quests = knownQuests(state.flags, content.quests);
-        const done = quests.filter(({ isDone }) => isDone).length;
-        return quests.length === 0 ? '' : `${done} of ${quests.length} done`;
-      }
-      case 1: {
-        const enemies = this.#listed;
-        return `${enemies.filter((enemy) => this.#timesBeaten(enemy) > 0).length} of ${enemies.length}`;
-      }
-      case 2:
-        return `${countFound(state.flags, content.secrets)} of ${SECRETS_PLANNED}`;
-      case 3:
-        return `${seenEndings(content, state.flags).length} of ${content.endings.length}`;
-      default:
-        return `${content.rematches.filter(({ won }) => state.flags[won] === true).length} of ${content.rematches.length}`;
-    }
+    return this.#open.corner;
   }
 
   protected override empty(): string {
@@ -60,9 +62,11 @@ export class JournalPage extends Page {
 
   protected side(row: PageRow | null): SideView | null {
     const entry = this.#entries.find((one) => one.row.id === row?.id);
-    return entry === undefined
-      ? null
-      : { kind: 'facts', title: entry.row.label, facts: entry.facts };
+    if (entry === undefined) {
+      return null;
+    }
+    const { row: { label }, picture, facts } = entry;
+    return { kind: 'facts', title: label, ...(picture && { picture }), facts };
   }
 
   /** There is nothing to do here but read. */
@@ -71,18 +75,46 @@ export class JournalPage extends Page {
   }
 
   get #entries(): readonly Entry[] {
-    switch (this.tab) {
-      case 0:
-        return this.#quests();
-      case 1:
-        return this.#creatures();
-      case 2:
-        return this.#secrets();
-      case 3:
-        return this.#endings();
-      default:
-        return this.#rematches();
-    }
+    return this.#open.entries();
+  }
+
+  get #open(): Tab {
+    return this.#tabs[this.tab] as Tab;
+  }
+
+  /** What there is to read, from left to right. The last two only make sense to somebody who has seen an ending. */
+  get #tabs(): readonly Tab[] {
+    const { content, state, awards } = this.session;
+    const { flags } = state;
+    const quests = knownQuests(flags, content.quests);
+    const enemies = this.#listed;
+    const beaten = enemies.filter((enemy) => this.#timesBeaten(enemy) > 0);
+    const seen = seenEndings(content, flags);
+    const won = content.rematches.filter((rematch) => flags[rematch.won] === true);
+    return [
+      {
+        name: 'Quests',
+        corner: quests.length === 0 ? '' : `${quests.filter(({ isDone }) => isDone).length} of ${quests.length} done`,
+        entries: () => this.#quests(),
+      },
+      { name: 'Creatures', corner: `${beaten.length} of ${enemies.length}`, entries: () => this.#creatures() },
+      {
+        name: 'Secrets',
+        corner: `${countFound(flags, content.secrets)} of ${SECRETS_PLANNED}`,
+        entries: () => this.#secrets(),
+      },
+      { name: 'Awards', corner: `${awards.won.length} of ${content.awards.length}`, entries: () => this.#awards() },
+      ...(seen.length === 0
+        ? []
+        : [
+            { name: 'Endings', corner: `${seen.length} of ${content.endings.length}`, entries: () => this.#endings() },
+            {
+              name: 'Rematches',
+              corner: `${won.length} of ${content.rematches.length}`,
+              entries: () => this.#rematches(),
+            },
+          ]),
+    ];
   }
 
   #endings(): readonly Entry[] {
@@ -164,6 +196,32 @@ export class JournalPage extends Page {
           detail: isFound ? about : (lastNote(state.flags, clues) ?? 'Nobody has said a word about it.'),
         },
         facts: [{ label: 'Where', value: place }],
+      };
+    });
+  }
+
+  /** They belong to the player, so some of them may have been won in another game. */
+  #awards(): readonly Entry[] {
+    const { content, state, awards } = this.session;
+    return content.awards.map((award) => {
+      const { id, name, kind, task, about, hint, proof } = award;
+      const kindFact = { label: 'Kind', value: capitalised(kind) };
+      if (awards.has(id)) {
+        return {
+          row: { id, label: name, value: 'Won', detail: `${task} ${about}` },
+          picture: wonPicture(award),
+          facts: [kindFact],
+        };
+      }
+      const picture = openPicture(award);
+      if (hint !== undefined) {
+        return { row: { id, label: UNKNOWN, detail: hint }, picture, facts: [] };
+      }
+      const { have, want } = progressOf(content, state, proof);
+      return {
+        row: { id, label: name, detail: task },
+        picture,
+        facts: [kindFact, ...(want > 1 ? [{ label: 'So far', value: `${have} of ${want}` }] : [])],
       };
     });
   }

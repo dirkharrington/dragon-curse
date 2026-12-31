@@ -107,7 +107,7 @@ test('Dawnbrand is mended, worn, and still there after closing the page', async 
   expect(await player.saved('save-1')).toEqual(player.state);
 
   await page.reload();
-  await expect(player.spoken).toHaveText('Continue');
+  await expect(player.spoken).toHaveText(/Continue$/);
   await player.press('ArrowDown', 'ArrowDown', 'Enter', 'Enter');
   await expect(player.spoken).toHaveText('The Royal Forge');
   await page.waitForTimeout(900);

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CHARACTERS } from '../../src/content/characters';
 import { TERRAINS } from '../../src/content/terrains';
 import { STATUS_WORDS } from '../../src/game/presenters/party';
+import { AwardShelf } from '../../src/game/presenters/awards';
 import { EquipmentPage } from '../../src/game/presenters/pages/equipment';
 import { ForgePage } from '../../src/game/presenters/pages/forge';
 import { ItemsPage } from '../../src/game/presenters/pages/items';
@@ -135,7 +136,13 @@ describe('the words of the game', () => {
           : [],
       ),
     );
-    return new Session(content, {
+    // Whoever has done everything has won everything, and whoever has done nothing has won nothing.
+    const shelf = new AwardShelf(content);
+    if (Object.keys(flags).length > 0) {
+      const awards = content.awards.map(({ id }) => id);
+      shelf.add({ state: newGame(content, 1), seconds: 0, savedAt: 0, awards });
+    }
+    const state = {
       ...newGame(content, 1),
       flags,
       gold,
@@ -151,7 +158,8 @@ describe('the words of the game', () => {
       beaten: Object.fromEntries(
         Object.values(content.enemies).map(({ id, isBoss }) => [id, isBoss ? 1 : 9999]),
       ),
-    });
+    };
+    return new Session(content, state, 0, shelf);
   };
 
   /** All that is wrong with what a page shows, whatever line the cursor is on. */
@@ -187,7 +195,11 @@ describe('the words of the game', () => {
         }
         if (side?.kind === 'facts') {
           check(measure(side.title, widths) <= sideRoom, 'title', side.title);
-          check(side.facts.length <= factRoom, 'number of facts', side.title);
+          // The picture of an award is as high as its frame, with some room above and below.
+          const frame = side.picture === undefined ? null : lookup(sprites, side.picture.frameId, 'picture');
+          const pictureRoom = frame === null ? 0 : frame.height + THEME.space.gap * 2;
+          const lines = side.facts.length + pictureRoom / THEME.font.lineHeight;
+          check(lines <= factRoom, 'number of facts', side.title);
           for (const fact of side.facts) {
             const next = fact.next === undefined ? 0 : measure(fact.next, widths) + THEME.space.gap * 4;
             const wide = measure(fact.label, widths) + measure(fact.value, widths) + next + THEME.space.gap;

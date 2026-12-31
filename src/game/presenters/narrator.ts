@@ -14,9 +14,9 @@ export class Narrator {
   /**
    * What to say now, or null when nothing is new.
    *
-   * @param place The name of a place that has just come into view.
+   * @param news What has just slid in at the top: the name of a place, or an award.
    */
-  tell(place: string | null, { speaker, pageText, menu }: DialogueModel): string | null {
+  tell(news: string | null, { speaker, pageText, menu }: DialogueModel): string | null {
     const page = speaker === null || pageText === '' ? pageText : `${speaker}: ${pageText}`;
     const answer = menu?.selected.label ?? null;
     const isNewPage = page !== this.#page;
@@ -25,13 +25,13 @@ export class Narrator {
     this.#page = page;
     this.#answer = answer;
 
-    if (place === null && !isNewPage && !isNewAnswer) {
+    if (news === null && !isNewPage && !isNewAnswer) {
       return null;
     }
     // Listeners may not have heard the end of the question when the answers appear.
     const isWhole = isNewPage || isFirstAnswer;
     const words = isWhole ? [page, answer].filter(Boolean).join(': ') : answer;
     this.#about = isWhole || answer === null ? '' : page;
-    return [place, words].filter(Boolean).join('. ');
+    return [news, words].filter(Boolean).join('. ');
   }
 }

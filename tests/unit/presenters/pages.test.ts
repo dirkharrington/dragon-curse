@@ -562,7 +562,7 @@ describe('saves', () => {
     expect(press(loading, 'confirm')).toContainEqual({ type: 'importing' });
     expect(loading.receive(`  ${text}\n`)).toEqual([
       { type: 'sound', soundId: 'confirm' },
-      { type: 'loaded', save: { state: session.state, seconds: 3720, savedAt: 5 } },
+      { type: 'loaded', save: { state: session.state, seconds: 3720, savedAt: 5, awards: [] } },
     ]);
     expect(sounds(loading.receive('Hello?'))).toEqual(['bump']);
     expect(sounds(loading.receive(text.slice(9)))).toEqual(['bump']);

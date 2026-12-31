@@ -260,12 +260,15 @@ export class FieldModel {
 
   /** Whether the player can walk right now. */
   get isFree(): boolean {
+    return this.isQuiet && this.#step === null && this.#stroll === null;
+  }
+
+  /** Whether nothing goes on but walking, so that something may slide in at the top. */
+  get isQuiet(): boolean {
     return (
       isFree(this.state) &&
       this.#queue.length === 0 &&
       !this.dialogue.isOpen &&
-      this.#step === null &&
-      this.#stroll === null &&
       !this.#travelling &&
       this.#waiting <= 0
     );

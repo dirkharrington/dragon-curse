@@ -14,6 +14,7 @@ import type { Dot } from '../presenters/chart';
 import { isCrowded } from '../presenters/party';
 import { measure, wrap, type FontWidths } from '../presenters/text';
 import { tabsInSight, VIEW } from '../presenters/view';
+import { AwardPicture } from './awardPicture';
 import { ChartView } from './chartView';
 import { HeroRow } from './heroRow';
 import { Label } from './label';
@@ -274,11 +275,18 @@ export class PageBoard extends Phaser.GameObjects.Container {
       this.#addChart(window, side);
       return;
     }
-    side.facts.forEach((fact, index) => {
-      this.#addFact(window, fact, padding + (index + 1) * lineHeight);
-    });
+    let y = padding + lineHeight;
+    if (side.picture !== undefined) {
+      const picture = new AwardPicture(this.scene, 0, y + gap, side.picture);
+      window.add(picture.setX((window.width - picture.width) / 2));
+      y = picture.y + picture.height + gap;
+    }
+    for (const fact of side.facts) {
+      this.#addFact(window, fact, y);
+      y += lineHeight;
+    }
     if (side.table !== undefined) {
-      this.#addTable(window, side.table, padding + (side.facts.length + 1) * lineHeight);
+      this.#addTable(window, side.table, y);
     }
   }
 

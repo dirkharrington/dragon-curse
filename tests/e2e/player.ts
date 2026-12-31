@@ -20,6 +20,7 @@ import { newGame, type GameState } from '../../src/core/state/state';
 import type { Direction } from '../../src/core/world/direction';
 import { currentMap } from '../../src/core/world/explore';
 import { isHere, isTravelOpen, travelPlaces } from '../../src/core/world/travel';
+import { AwardShelf } from '../../src/game/presenters/awards';
 import { beatOf } from '../../src/game/presenters/battleWords';
 import { creditsOf, creditsWords } from '../../src/game/presenters/credits';
 import { LINES_PER_PAGE, type Message } from '../../src/game/presenters/dialogue';
@@ -117,7 +118,7 @@ export class Player {
     });
     await page.goto(address);
     await expect(page.locator('#spoken')).toHaveText(
-      /^((Keyboard: .+\. )?New Game|(Endings: \d of 2\. )?(Keyboard: .+\. )?Continue)$/,
+      /^((Keyboard: .+\. )?New Game|(Awards: \d+ of 40\. )?(Endings: \d of 2\. )?(Keyboard: .+\. )?Continue)$/,
     );
   }
 
@@ -144,9 +145,16 @@ export class Player {
     return player;
   }
 
-  /** Goes on with a saved game in the given state. */
+  /**
+   * Goes on with a saved game in the given state. The awards that it proves have been won
+   * long ago, so that no sign gets in the way of what a journey looks at.
+   */
   static async resume(page: Page, changes: Partial<GameState>, own: OwnKeys = {}): Promise<Player> {
-    const text = writeSave({ state: { ...newGame(content, 7), ...changes }, seconds: 3600, savedAt: 0 });
+    const save = { state: { ...newGame(content, 7), ...changes }, seconds: 3600, savedAt: 0 };
+    const text = writeSave(save);
+    const shelf = new AwardShelf(content);
+    shelf.add(save);
+    await Player.store(page, 'awards', JSON.stringify(shelf.won));
     await Player.store(page, 'settings', '{"textSpeed":"instant"}');
     await Player.store(page, 'autosave', text);
     // The party looks around as soon as the save opens, on the page and here.

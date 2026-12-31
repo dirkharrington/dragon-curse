@@ -255,6 +255,21 @@ test.describe('the screens look as approved', () => {
     await picture(page, 'journal-secrets');
   });
 
+  test('the awards', async ({ page }) => {
+    const player = await Player.resume(page, { ...SMITH, gold: 24_999, flags: { ...SMITH.flags, wished: true } });
+    await page.waitForTimeout(BANNER_MS);
+    await player.press('Escape', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowRight', 'ArrowRight', 'ArrowRight');
+    await expect(player.spoken).toContainText('Awards. Somebody Had To');
+    for (let line = 0; line < 37; line += 1) {
+      await player.press('ArrowDown');
+    }
+    await expect(player.spoken).toContainText('So far');
+    await picture(page, 'journal-awards-open');
+    await player.press('ArrowDown');
+    await expect(player.spoken).toContainText('Won');
+    await picture(page, 'journal-awards');
+  });
+
   test('the map', async ({ page }) => {
     const player = await Player.resume(page, {
       ...SMITH,

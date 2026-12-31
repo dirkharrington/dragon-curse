@@ -67,7 +67,7 @@ test('the game runs in a folder of a site, and goes on without a connection', as
   await expect.poll(() => player.saved('autosave')).toEqual(player.state);
 
   await page.reload();
-  await expect(player.spoken).toHaveText('Continue');
+  await expect(player.spoken).toHaveText(/Continue$/);
   await page.keyboard.press('Enter', { delay: 50 });
   await expect(player.spoken).toHaveText('Hearthmere');
 });

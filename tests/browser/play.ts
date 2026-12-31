@@ -31,6 +31,8 @@ export interface Visit {
   readonly controls?: string;
   /** What is kept about where the buttons on the screen are. Without it, there are no such buttons. */
   readonly places?: string;
+  /** What else the browser has kept, such as games that nobody goes on with. */
+  readonly kept?: Readonly<Record<string, string>>;
   readonly isCalm?: boolean;
   /** Where the pictures are, if not where they should be. */
   readonly assets?: string;
@@ -60,13 +62,13 @@ export class Play {
   guard!: PixelGuard;
   services!: Services;
 
-  constructor({ state, settings = {}, controls, places }: Visit) {
+  constructor({ state, settings = {}, controls, places, kept = {} }: Visit) {
     this.touch = {
       isThere: places !== undefined,
       show: vi.fn<TouchButtons['show']>(),
       move: vi.fn<TouchButtons['move']>(),
     };
-    this.kept = new Map([['settings', JSON.stringify({ ...QUIET, ...settings })]]);
+    this.kept = new Map([['settings', JSON.stringify({ ...QUIET, ...settings })], ...Object.entries(kept)]);
     if (places !== undefined) {
       this.kept.set('touch', places);
     }

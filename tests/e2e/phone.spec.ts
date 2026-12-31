@@ -175,7 +175,7 @@ test('with a saved game to copy, there is still room for a report', async ({ pag
     await page.setViewportSize({ width, height });
     await page.goto('/?seed=7');
     const spoken = page.locator('#spoken');
-    await expect(spoken).toHaveText('Continue');
+    await expect(spoken).toHaveText(/Continue$/);
     await page.getByRole('button', { name: 'Up' }).tap();
     await page.getByRole('button', { name: 'OK' }).tap();
     await page.getByRole('button', { name: 'Up' }).tap();

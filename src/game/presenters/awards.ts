@@ -3,6 +3,7 @@ import { provenBy, type Award } from '../../core/awards/awards';
 import type { FeatId } from '../../core/awards/feats';
 import type { Save } from '../../core/save/save';
 import type { GameState } from '../../core/state/state';
+import type { FramedPicture } from './pages/page';
 import type { TextStore } from './saves';
 
 const STORE_NAME = 'awards';
@@ -18,6 +19,20 @@ export interface AwardSign {
   /** What was won. The sign for a single one shows its picture. */
   readonly awards: readonly Award[];
 }
+
+/** What an award looks like once it is won. */
+export const wonPicture = ({ id, kind }: Award): FramedPicture => ({
+  pictureId: `award/${id}`,
+  frameId: `award/frame-${kind}`,
+  isShape: false,
+});
+
+/** Before that there is only a shape in a plain frame. */
+export const openPicture = ({ id }: Award): FramedPicture => ({
+  pictureId: `award/${id}`,
+  frameId: 'award/frame-none',
+  isShape: true,
+});
 
 const signFor = (awards: readonly Award[]): AwardSign => {
   const [first] = awards;
