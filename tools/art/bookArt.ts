@@ -118,7 +118,9 @@ const stuck = (): Canvas => {
   const [width, height] = [TILE * 9, TILE * 4];
   const canvas = new Canvas(width, height).paint((x, y) => {
     const [right, below] = [width - 1 - x, height - 1 - y];
-    const rim = Math.min(x, y, right, below);
+    // A line of print stands right above it.
+    const rim = Math.min(x, y - 1, right, below);
+    if (rim < 0) return null;
     // One corner has come loose, and is folded over.
     if (right + below < 15) return null;
     if (right + below < 17 || rim === 0) return 'stone1';

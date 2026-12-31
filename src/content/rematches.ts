@@ -15,7 +15,7 @@ const isSet = (flag: string): { readonly flag: string; readonly isSet: true } =>
 const HAS_READ = isSet('read-again');
 
 const clues = (text: string): readonly Note[] => [
-  { when: [], text: 'A book is lying open in the Study, right next to the shrine. It has not been there before.' },
+  { when: [], text: 'A book is lying open in the Study, right next to the shrine. It was not there before.' },
   { when: [HAS_READ], text },
 ];
 
