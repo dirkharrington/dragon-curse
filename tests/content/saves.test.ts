@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { provenBy } from '../../src/core/awards/awards';
 import { GEAR_SLOTS, newPiece, type GearPiece } from '../../src/core/party/hero';
 import { readSave, summarise, type Save } from '../../src/core/save/save';
 import type { GameState } from '../../src/core/state/state';
@@ -43,7 +44,50 @@ const NEIGHBOURS = {
   'version-1-5': 'drawer-six',
 };
 
+const chapters = (last: number): readonly string[] => Array.from({ length: last }, (_none, index) => `chapter-${index + 1}`);
+const MOST_SECRETS = ['secrets-10', 'secrets-25'];
+const EVERY_LETTER = ['by-ear', 'by-name', ...MOST_SECRETS, 'secrets-all', 'letters', 'quests-10', 'quests-all', 'creatures-half'];
+const TO_THE_END = [...chapters(7), 'by-ear', 'creatures-half', 'finished-one', 'steps', 'beaten'];
+const EVERYWHERE = [...chapters(7), ...EVERY_LETTER, 'creatures-all', 'finished-one', 'recipes', 'level', 'uninvited', 'steps', 'beaten', 'wished', 'cabbages'];
+
+/** What each of them proves, although nobody has counted awards yet when it was saved. */
+const PROVES: Readonly<Record<string, readonly string[]>> = {
+  'milestone-2-story': [],
+  'milestone-2-secrets': ['wished'],
+  'milestone-3-story': chapters(1),
+  'milestone-3-secrets': [...chapters(1), 'wished'],
+  'chapter-2-story': chapters(2),
+  'chapter-2-secrets': [...chapters(2), 'secrets-10', 'wished'],
+  'chapter-3-story': chapters(2),
+  'chapter-3-secrets': [...chapters(2), 'secrets-10', 'quests-10', 'wished'],
+  'dunmarrow-story': chapters(3),
+  'dunmarrow-secrets': [...chapters(3), ...MOST_SECRETS, 'quests-10', 'wished'],
+  'chapter-4-story': [...chapters(3), 'creatures-half'],
+  'chapter-4-secrets': [...chapters(3), ...MOST_SECRETS, 'quests-10', 'creatures-half', 'finished-one', 'steps', 'wished'],
+  'chapter-5-story': [...chapters(4), 'creatures-half', 'finished-one'],
+  'chapter-5-secrets': [...chapters(4), ...MOST_SECRETS, 'quests-10', 'creatures-half', 'finished-one', 'steps', 'wished'],
+  'chapter-6-story': [...chapters(5), 'creatures-half', 'finished-one', 'steps'],
+  'chapter-6-secrets': [...chapters(5), ...MOST_SECRETS, 'quests-10', 'creatures-half', 'finished-one', 'steps', 'beaten', 'wished', 'cabbages'],
+  'chapter-7-story': TO_THE_END,
+  'chapter-7-secrets': EVERYWHERE,
+  'release-1-story': TO_THE_END,
+  'release-1-secrets': EVERYWHERE,
+  'version-1-5-story': [...chapters(7), 'by-ear', 'creatures-half', 'places', 'finished-one', 'steps'],
+  'version-1-5-secrets': [...chapters(7), ...EVERY_LETTER, 'places', 'finished-one', 'recipes', 'level', 'uninvited', 'gold', 'steps', 'beaten', 'wished', 'cabbages'],
+};
+
 describe('saves from earlier versions', () => {
+  it('prove something about everybody who comes back with one of them', () => {
+    const proven = kept.map((name) => {
+      const reading = readSave(content, readFileSync(join(folder, name), 'utf8'));
+      return [
+        name.replace('.json', ''),
+        reading.isOk ? provenBy(content, reading.save.state, content.awards).map(({ id }) => id) : null,
+      ] as const;
+    });
+    expect(Object.fromEntries(proven)).toEqual(PROVES);
+  });
+
   it.each(['milestone-2', 'milestone-3', 'chapter-2', 'chapter-3', 'dunmarrow', 'chapter-4', 'chapter-5', 'chapter-6', 'chapter-7', 'release-1', 'version-1-5'])('are kept for %s', (part) => {
     expect(kept).toContain(`${part}-story.json`);
     expect(kept).toContain(`${part}-secrets.json`);

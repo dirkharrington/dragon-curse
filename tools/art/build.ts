@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { REGIONS } from '../../src/content/regions';
 import type { WorldMap } from '../../src/core/world/map';
 import { packAtlas } from './atlas';
+import { buildAwards } from './awardArt';
 import { buildAllEnemies } from './allEnemies';
 import { buildBackdrops } from './backdrops';
 import { buildBookProps } from './bookArt';
@@ -36,14 +37,20 @@ export function drawSprites(): Record<string, Canvas> {
   const named = (group: string, pictures: Record<string, Canvas>): [string, Canvas][] =>
     Object.entries(pictures).map(([name, canvas]) => [`${group}/${name}`, canvas]);
   const enemies = buildAllEnemies();
-  return Object.fromEntries([
+  const world = Object.fromEntries([
     ...named('prop', { ...buildProps(), ...buildBookProps(enemies) }),
     ...named('character', { ...buildCharacters(), ...buildShip() }),
     ...named('enemy', enemies),
-    ...named('backdrop', buildBackdrops()),
-    ...Object.entries(buildUi()),
-    ['ui/logo', carve(LOGO_TEXT, GLYPHS, 2)],
   ]);
+  return {
+    ...world,
+    ...Object.fromEntries([
+      ...named('award', buildAwards(world)),
+      ...named('backdrop', buildBackdrops()),
+      ...Object.entries(buildUi()),
+      ['ui/logo', carve(LOGO_TEXT, GLYPHS, 2)],
+    ]),
+  };
 }
 
 /**

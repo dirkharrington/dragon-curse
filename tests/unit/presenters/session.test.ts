@@ -18,6 +18,6 @@ describe('Session', () => {
     session.pass(700);
     session.pass(700);
     expect(session.seconds).toBe(61);
-    expect(session.toSave(5)).toEqual({ state: session.state, seconds: 61, savedAt: 5 });
+    expect(session.toSave(5)).toEqual({ state: session.state, seconds: 61, savedAt: 5, awards: [] });
   });
 });

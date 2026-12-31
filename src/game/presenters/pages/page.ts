@@ -55,6 +55,14 @@ export interface Table {
   readonly rows: readonly TableRow[];
 }
 
+/** A small picture in a frame, for an award. */
+export interface FramedPicture {
+  readonly pictureId: string;
+  readonly frameId: string;
+  /** Whether there is only a shape to see, because nobody has earned a better look yet. */
+  readonly isShape: boolean;
+}
+
 /** What stands at the side of a page. */
 export type SideView =
   | {
@@ -66,6 +74,8 @@ export type SideView =
   | {
       readonly kind: 'facts';
       readonly title: string;
+      /** Goes between the title and the facts. */
+      readonly picture?: FramedPicture;
       readonly facts: readonly Fact[];
       /** Goes below the facts. */
       readonly table?: Table;

@@ -1,5 +1,6 @@
 import type { ArtFacts } from '../content/validate';
 import { buildAllEnemies } from './allEnemies';
+import { AWARD_NAMES } from './awardArt';
 import { buildBackdrops } from './backdrops';
 import { CHARACTER_NAMES } from './characters';
 import { GLYPHS } from './font';
@@ -11,5 +12,6 @@ export function artFacts(): ArtFacts {
     enemyPictures: new Set(Object.keys(buildAllEnemies())),
     backgrounds: new Set(Object.keys(buildBackdrops())),
     glyphs: new Set(GLYPHS.keys()),
+    awards: new Set(AWARD_NAMES),
   };
 }

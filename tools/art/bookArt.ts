@@ -40,7 +40,7 @@ export const BOOK_TILES: Readonly<Record<string, Drawing>> = {
 };
 
 /** A smaller copy, in which every pixel has the colour that most of its surroundings had. */
-const shrunk = (source: Canvas, scale: number): Canvas =>
+export const shrunk = (source: Canvas, scale: number): Canvas =>
   new Canvas(Math.max(1, Math.floor(source.width * scale)), Math.max(1, Math.floor(source.height * scale))).paint((x, y) => {
     const counts = new Map<Colour | null, number>();
     for (let py = Math.floor(y / scale); py < (y + 1) / scale; py += 1) {

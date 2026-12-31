@@ -9,6 +9,7 @@ import type { Chosen } from '../platform/input/keys';
 import { readPlaces, type TouchPlaces } from '../platform/input/touchLayout';
 import type { TouchButtons } from '../platform/input/touchPad';
 import type { Store } from '../platform/store';
+import { AwardShelf } from './presenters/awards';
 import { DialogueModel } from './presenters/dialogue';
 import { FieldModel } from './presenters/field';
 import { describeGame } from './presenters/keyNames';
@@ -99,6 +100,8 @@ export class Services {
   /** The game being played, from starting it until going back to the title. */
   game: Game | null = null;
   readonly slots: SaveSlots;
+  /** What the player has won, in whichever game. */
+  readonly awards: AwardShelf;
 
   #settings: Settings;
   #places: TouchPlaces;
@@ -109,6 +112,10 @@ export class Services {
     private readonly outside: Outside,
   ) {
     this.slots = new SaveSlots(content, outside.store);
+    this.awards = new AwardShelf(content, outside.store);
+    for (const save of this.slots.games) {
+      this.awards.add(save);
+    }
     this.#settings = parseSettings(outside.store.read(SETTINGS_NAME));
     this.#places = readPlaces(outside.store.read(TOUCH_NAME));
     this.#applySettings();
@@ -185,12 +192,14 @@ export class Services {
   /** Starts a new game. */
   startNew(): void {
     const { state, events } = beginGame(this.content, this.outside.makeSeed());
-    this.#play(new Session(this.content, state), events);
+    this.#play(new Session(this.content, state, 0, this.awards), events);
   }
 
   /** Goes on with a saved game. */
-  startFrom({ state, seconds }: Save): void {
-    this.#play(new Session(this.content, state, seconds), []);
+  startFrom(save: Save): void {
+    // It may come from another device, with everything that was won there.
+    this.awards.add(save);
+    this.#play(new Session(this.content, save.state, save.seconds, this.awards), []);
   }
 
   /** Counts the time that a game has been played. */

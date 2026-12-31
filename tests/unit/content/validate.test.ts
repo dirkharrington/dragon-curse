@@ -9,6 +9,7 @@ const ART: ArtFacts = {
   characterSprites: new Set(['brannoc', 'pip']),
   enemyPictures: new Set(['Rat', 'Moth', 'Boss']),
   backgrounds: new Set(['cellar']),
+  awards: new Set(['cup']),
   glyphs: new Set('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,!?-'),
 };
 
@@ -87,6 +88,10 @@ const secret = (found: string): GameContent['secrets'][number] => ({
   about: 'Here.',
   found,
   clues: [{ when: [], text: 'Look.' }],
+});
+
+const award = (proof: GameContent['awards'][number]['proof'], id = 'cup', hint = 'Look.'): Partial<GameContent> => ({
+  awards: [{ id, name: 'Cup', kind: 'skill', task: 'Go.', about: 'Oh.', hint, proof }],
 });
 
 const [keen] = base.forge.tempers;
@@ -514,6 +519,10 @@ exits:
       { endings: [{ id: 'bad', name: 'Bad', about: 'Oh%', clue: 'No.', seen: 'moon', now: 'found' }] },
       'ending bad: uses letters the font does not have: %\nending bad: asks for the flag "moon"',
     ],
+    ['an award for nothing that happens', award({ type: 'flags', flags: ['moon'] }), 'award cup: asks for the flag "moon", which nothing sets'],
+    ['an award for a chapter that is the last', award({ type: 'chapter', chapter: 2 }), 'award cup: is for chapter 2, after which no other begins'],
+    ['an award that nobody has drawn', award({ type: 'chapter', chapter: 1 }, 'mug'), 'award mug: has no picture'],
+    ['an award with a hint nobody can read', award({ type: 'chapter', chapter: 1 }, 'cup', 'Oh%'), 'award cup: uses letters'],
     ['credits nobody can read', { credits: [{ title: 'By', lines: [{ label: 'Pip' }, { label: 'a', value: '%' }] }] }, 'credits: uses letters'],
     ['a quest that never begins', { quests: [quest('moon', 'Go.')] }, 'quest tea: asks for the flag "moon"'],
     ['a quest nobody can read', { quests: [quest('found', 'Go%')] }, 'quest tea: uses letters'],

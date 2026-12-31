@@ -60,11 +60,15 @@ function checkRegions(content: GameContent, { report, checkText }: Checks): void
   }
 }
 
-/** Checks what the journal and the forge say, and the people who walk in scenes. */
-export function checkStory(content: GameContent, checks: Checks): void {
+/**
+ * Checks what the journal and the forge say, and the people who walk in scenes.
+ *
+ * @param pictures The awards that somebody has drawn.
+ */
+export function checkStory(content: GameContent, pictures: ReadonlySet<string>, checks: Checks): void {
   checkRegions(content, checks);
   const { report, checkText, checkConditions, isEverOpen } = checks;
-  const { quests, secrets, chapters, endings, rematches, credits, forge, maps, scripts, songs } = content;
+  const { quests, secrets, chapters, endings, rematches, awards, credits, forge, maps, scripts, songs } = content;
 
   for (const { id, name, from, notes, done } of quests) {
     const where = `quest ${id}`;
@@ -95,6 +99,19 @@ export function checkStory(content: GameContent, checks: Checks): void {
     }
     if (enemyId !== null && content.enemies[enemyId] === undefined) {
       report(where, `is about "${enemyId}", which does not exist`);
+    }
+  }
+  for (const { id, name, task, about, hint = '', proof } of awards) {
+    const where = `award ${id}`;
+    checkText(where, [name, task, about, hint].join(' '));
+    if (proof.type === 'flags') {
+      checkConditions(where, proof.flags.map((flag) => ({ flag, isSet: true })));
+    }
+    if (proof.type === 'chapter' && !Object.hasOwn(chapters, proof.chapter + 1)) {
+      report(where, `is for chapter ${proof.chapter}, after which no other begins`);
+    }
+    if (!pictures.has(id)) {
+      report(where, 'has no picture');
     }
   }
   for (const { title, lines } of credits) {

@@ -22,6 +22,11 @@ export interface Save {
   readonly seconds: number;
   /** When it was saved, in milliseconds since 1970. */
   readonly savedAt: number;
+  /**
+   * The awards of the player, by ID, so that they come along to another device. They are no
+   * part of the game. Saves from before 1.8 have none.
+   */
+  readonly awards?: readonly string[];
 }
 
 /** A save that was read, or the reason why it could not be. */

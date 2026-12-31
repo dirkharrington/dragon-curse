@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { AWARDS } from '../../src/content/awards';
 import { CHAPTERS } from '../../src/content/chapters';
 import { CREDITS } from '../../src/content/credits';
 import { ENDINGS } from '../../src/content/endings';
@@ -78,6 +79,7 @@ export function buildContent(dir: string = CONTENT_DIR): GameContent {
     chapters: CHAPTERS,
     endings: ENDINGS,
     rematches: REMATCHES,
+    awards: Object.values(indexById(AWARDS, 'awards')),
     credits: CREDITS,
     maps: indexById(readMaps(dir), 'maps'),
     scripts: mergeTables(scripts, 'scripts'),

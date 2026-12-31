@@ -17,6 +17,7 @@ export interface ArtFacts {
   readonly enemyPictures: ReadonlySet<string>;
   readonly backgrounds: ReadonlySet<string>;
   readonly glyphs: ReadonlySet<string>;
+  readonly awards: ReadonlySet<string>;
 }
 
 /** Ground that things can float on. */
@@ -302,7 +303,7 @@ export function findProblems(content: GameContent, art: ArtFacts): readonly stri
   }
 
   problems.push(...findRuleProblems(content, art, checkText));
-  checkStory(content, {
+  checkStory(content, art.awards, {
     report,
     checkText,
     checkConditions,
