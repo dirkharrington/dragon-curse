@@ -62,6 +62,10 @@ const STARTING_GEAR = { weapon: 'smiths-hammer', armour: 'leather-apron' } as co
 /** A boss, with how prepared the party should be when it gets there. */
 export interface BossTrial {
   readonly id: string;
+  /** What the fight is called when it is not about a single enemy. */
+  readonly name?: string;
+  /** Whether it is fought in the second edition, where everybody comes equally prepared. */
+  readonly isRematch?: true;
   readonly ready: Trial;
   /** What a party may not have done that did not prepare. Each of these has to matter. */
   readonly without: readonly { readonly what: string; readonly changes: Partial<Trial> }[];
@@ -124,6 +128,54 @@ const FROM_THE_FIRST_FORGE = {
 
 /** What is in the bag of somebody who has seen the last door. */
 const FOR_THE_LAST_DOOR = { 'great-potion': 7, 'strong-potion': 4, 'waking-salts': 3, salve: 3 } as const;
+
+/** What somebody takes into the second edition who has read what is written next to the pictures. */
+const FOR_THE_BOOK: Trial = {
+  level: MAX_LEVEL,
+  party: FROM_THE_FIRST_FORGE,
+  forged: 3,
+  bag: { 'great-potion': 9, 'waking-salts': 4, salve: 3, 'mana-tonic': 4 },
+};
+
+/** The last page of the book, with everybody on it. */
+const LAST_PAGE = 'everybody';
+
+const rematch = (id: string, what?: string, changes: Partial<Trial> = {}, ready: Partial<Trial> = {}): BossTrial => ({
+  id: `${id}-again`,
+  isRematch: true,
+  ready: { ...FOR_THE_BOOK, ...ready },
+  without: [
+    { what: 'upgrades', changes: { forged: 0 } },
+    ...(what === undefined ? [] : [{ what, changes }]),
+  ],
+});
+
+/** Every boss once more, and all of them in a row. */
+const REMATCH_TRIALS: readonly BossTrial[] = [
+  // It thrives on potions, and salves do not agree with it.
+  rematch('gnawbrand', 'the right bag', { bag: { 'great-potion': 9, 'strong-potion': 9 } }, {
+    bag: { 'great-potion': 5, 'waking-salts': 4, salve: 9, 'mana-tonic': 6 },
+  }),
+  rematch('halvard', 'blows that break a guard', { avoid: 'breaking' }),
+  rematch('mother-bramble', 'fire', { avoid: 'fire' }),
+  rematch('drowned-keeper', 'an eye on the light', { isHeedless: true }),
+  rematch('tallow-ghost', 'an eye on the light', { isHeedless: true }),
+  rematch('ironmaw', 'blows that break plates', { avoid: 'breaking' }),
+  rematch('sphinx', 'the answers', { isGuessing: true }),
+  rematch('isvarra'),
+  rematch('cindermaw', 'Dawnbrand', { avoid: 'piercing' }),
+  rematch('morrow', 'an eye on the strongest', { isHeedless: true }),
+  rematch('vezarin'),
+  rematch('una', 'frost', { avoid: 'frost' }),
+  rematch('nameless', 'an eye on its coats', { isHeedless: true }),
+  {
+    id: LAST_PAGE,
+    name: 'All thirteen in a row',
+    isRematch: true,
+    ready: FOR_THE_BOOK,
+    without: [{ what: 'upgrades', changes: { forged: 0 } }],
+  },
+];
 
 /** Every boss of the game so far. */
 export const BOSS_TRIALS: readonly BossTrial[] = [
@@ -274,6 +326,7 @@ export const BOSS_TRIALS: readonly BossTrial[] = [
     ready: { level: 60, party: FROM_THE_FIRST_FORGE, forged: 3, bag: { 'great-potion': 9, 'waking-salts': 4, salve: 3 } },
     without: [{ what: 'upgrades', changes: { forged: 0 } }],
   },
+  ...REMATCH_TRIALS,
 ];
 
 /** What everyone still wears on the first day in the north. */
@@ -428,9 +481,10 @@ export interface Balance {
 function formationOf(content: Content, bossId: string): Formation {
   for (const script of Object.values(content.scripts)) {
     for (const line of script) {
-      if (line.op === 'battle' && line.foes.includes(bossId)) {
-        const { foes, background, helper } = line;
-        return { foes, background, canFlee: false, ...(helper && { helper }) };
+      // A row begins with one of the others, so it goes by a name of its own.
+      if (line.op === 'battle' && (line.more === undefined ? line.foes.includes(bossId) : bossId === LAST_PAGE)) {
+        const { foes, background, helper, more, share } = line;
+        return { foes, background, canFlee: false, ...(helper && { helper }), ...(more && { more }), ...(share && { share }) };
       }
     }
   }
@@ -450,7 +504,8 @@ export function weigh(
   { bosses, zones }: Trials = { bosses: BOSS_TRIALS, zones: ZONE_TRIALS },
 ): Balance {
   return {
-    bosses: bosses.map(({ id, ready, without }) => {
+    bosses: bosses.map(({ without, ...boss }) => {
+      const { id, ready } = boss;
       const formation = formationOf(content, id);
       const go = (changes: Partial<Trial>): Outlook =>
         outlook(content, { ...ready, ...changes }, formation, fights.boss);
@@ -460,8 +515,7 @@ export function weigh(
           ready.level >= MAX_LEVEL ? null : go({ ...changes, level: ready.level + TARGETS.extraLevels }),
       });
       return {
-        id,
-        ready,
+        ...boss,
         ...goBoth({}),
         unprepared: without.map(({ what, changes }) => ({ what, outlook: go(changes) })),
         elsewhere: onOtherLevels((difficulty) => goBoth({ difficulty })),

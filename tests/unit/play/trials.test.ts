@@ -166,12 +166,19 @@ describe('the report', () => {
     expect(page).toMatch(/\| Gnawbrand( \| \d+%){6} \|/);
     expect(page).toMatch(/\| Hard \| \d+% \| \d+ \| \d+% \|/);
     expect(page).toContain('Captain Morrow is an exception on Hard.');
+    // The fights in the book have a table of their own, with the gear only once.
+    const [before = '', book = ''] = page.split('## The second edition');
+    expect(before).not.toContain('All thirteen in a row');
+    expect(book).toContain('fights are for level\n60');
+    expect(book).toMatch(/\| Gnawbrand( \| \d+%){3} \| \d+ \| \d+% without upgrades, \d+% without the right bag \|/);
+    expect(book).toMatch(/\| All thirteen in a row( \| \d+%){3} \|/);
     expect(page).not.toContain('Whole games');
     const chapter = { level: 5, gold: 70, battles: 9, defeats: 1, rounds: 40, plainRounds: 10, earned: 300, spent: 230, seconds: 600 };
     const played = balancePage(content, { bosses: [], wild: [] }, [
       { route: 'story', difficulty: 'normal', seed: 1, chapters: [chapter] },
     ]);
     expect(played).toContain('## Whole games');
+    expect(played).not.toContain('## The second edition');
     expect(played).toContain('| The story and nothing else | 1 | 5 | 10 |');
     const pair = {
       level: 9,

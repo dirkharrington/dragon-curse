@@ -1,31 +1,18 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { describe, expect, it } from 'vitest';
 
 import { countOf } from '../../../src/core/items/bag';
-import { readSave } from '../../../src/core/save/save';
-import type { GameState } from '../../../src/core/state/state';
 import { buildContent } from '../../../tools/content/build';
 import { Robot } from '../../../tools/play/robot';
 import { follow } from '../../../tools/play/routes';
 import { flagsOfTheBook } from '../../helpers/playthrough';
+import { kept } from '../../helpers/spire';
 
 const content = buildContent();
 const { rematches } = content;
 
-/** A game that somebody has finished. */
-const finished = (name: string): GameState => {
-  const reading = readSave(content, readFileSync(join(import.meta.dirname, `../../saves/${name}.json`), 'utf8'));
-  if (!reading.isOk) {
-    throw new Error(reading.why);
-  }
-  return reading.save.state;
-};
-
 describe('the second edition', () => {
   it('can be read from the first page to the last, and costs nothing', { timeout: 600_000 }, () => {
-    const before = finished('release-1-secrets');
+    const before = kept(content, 'release-1-secrets');
     const robot = new Robot(content, before);
     robot.visit('open-book');
     expect(robot.state.position.mapId).toBe('second-edition');
@@ -47,7 +34,7 @@ describe('the second edition', () => {
   });
 
   it('leaves a page empty for whoever has not been met, and the last one shut', () => {
-    const robot = new Robot(content, finished('version-1-5-story'));
+    const robot = new Robot(content, kept(content, 'version-1-5-story'));
     robot.visit('open-book');
     for (const id of ['tallow-ghost', 'una', 'nameless']) {
       robot.visit(`plate-${id}-empty`);

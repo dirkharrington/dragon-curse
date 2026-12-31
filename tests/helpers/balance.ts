@@ -7,7 +7,7 @@ import { BOSS_TRIALS, complaints, weigh, ZONE_TRIALS } from '../../tools/play/tr
 const LONGEST = 600_000;
 
 /** How many files share the bosses, and how many share the wild creatures. */
-const PARTS = { bosses: 5, wild: 2 } as const;
+const PARTS = { bosses: 8, wild: 2 } as const;
 
 /**
  * Fights many battles against some bosses, or against everything that lives in the wild.

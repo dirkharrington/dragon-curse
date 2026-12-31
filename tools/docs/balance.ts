@@ -6,7 +6,7 @@ import type { Outlook, Trial, Wardrobe } from '../play/balance';
 import { FEWER_GAMES, GAMES, middle, middles, ranges, type Journey } from '../play/journeys';
 import type { ChapterNote } from '../play/robot';
 import { ROUTES } from '../play/routes';
-import { FIGHTS, percent, TARGETS, UNEVEN, type Balance } from '../play/trials';
+import { FIGHTS, percent, TARGETS, UNEVEN, type Balance, type BossOutlook } from '../play/trials';
 import { page, table } from './markdown';
 
 /** The names of the levels, as the settings show them. */
@@ -96,7 +96,8 @@ const changeOf = (difficulty: 'easy' | 'hard'): string =>
   `${percent(Math.abs(HARM[difficulty] - 1))} ${HARM[difficulty] < 1 ? 'less' : 'more'}`;
 
 /** How the same fights go on the other levels. */
-const everyLevel = ({ bosses, wild }: Balance, nameOf: (enemyId: string) => string): string => {
+const everyLevel = ({ bosses: all, wild }: Balance, nameOf: (enemyId: string) => string): string => {
+  const bosses = all.filter(({ isRematch }) => isRematch !== true);
   const { easy, hard } = TARGETS.levels;
   const notes = bosses.filter(({ id }) => UNEVEN.has(id)).map(({ id }) => nameOf(id));
   const wins = (all: readonly Outlook[]): readonly string[] => {
@@ -151,6 +152,41 @@ ${table(
 )}`;
 };
 
+/** How it goes in the book, where everybody comes with the same gear, and only their bags differ. */
+const secondEdition = (
+  all: readonly BossOutlook[],
+  nameOf: (enemyId: string) => string,
+  gearOf: (ready: Trial) => string,
+): string => {
+  const fights = all.filter(({ isRematch }) => isRematch === true);
+  const [first] = fights.slice(-1);
+  if (first === undefined) {
+    return '';
+  }
+  const { hardest, gearIsWorth, levels } = TARGETS;
+  return `
+
+## The second edition
+
+Whoever has seen an ending can fight every boss once more, in a stronger form. These fights are for level
+${first.ready.level} and for the best gear there is, so they have the targets of the hardest fight: ${percent(hardest.least)} to ${percent(hardest.most)} on
+Normal, at least ${percent(levels.easy.hardest.least)} on Easy and ${percent(levels.hard.hardest.least)} on Hard. What each of them asks for has to matter: without it, at least
+${percent(gearIsWorth)} less are won.
+
+Everybody comes with this: ${gearOf(first.ready)}. Only for Gnawbrand there is less to drink
+in the bag, and more salve.
+
+${table(
+  ['Boss', 'Easy', 'Normal', 'Hard', 'Rounds', 'Unprepared'],
+  fights.map(({ id, name = nameOf(id), asPlanned, unprepared, elsewhere }) => [
+    name,
+    ...[elsewhere.easy.asPlanned, asPlanned, elsewhere.hard.asPlanned].map(({ won }) => percent(won)),
+    asPlanned.rounds.toFixed(0),
+    unprepared.map(({ what, outlook: seen }) => `${percent(seen.won)} without ${what}`).join(', '),
+  ]),
+)}`;
+};
+
 /** The report as a page of the documentation. The part about whole games needs some that have been played. */
 export function balancePage(
   content: Content,
@@ -193,7 +229,7 @@ Each number is the share of ${FIGHTS.boss} fights that were won.
 
 ${table(
   ['Boss', 'Level', 'With', 'As planned', 'Rounds', 'Unprepared', 'Stronger'],
-  bosses.map(({ id, ready, asPlanned, unprepared, stronger }) => [
+  bosses.filter(({ isRematch }) => isRematch !== true).map(({ id, ready, asPlanned, unprepared, stronger }) => [
     nameOfEnemy(id),
     String(ready.level),
     gearOf(ready),
@@ -221,6 +257,6 @@ ${table(
   ]),
 )}
 
-${everyLevel(balance, nameOfEnemy)}${journeys.length === 0 ? '' : wholeGames(journeys)}`,
+${everyLevel(balance, nameOfEnemy)}${secondEdition(bosses, nameOfEnemy, gearOf)}${journeys.length === 0 ? '' : wholeGames(journeys)}`,
   );
 }

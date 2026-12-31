@@ -39,86 +39,86 @@ ground: |2
 place:
   - { prop: page-title, at: [4, 3] }
   - { prop: ribbon, at: [22, 28] }
-  - { prop: bookmark, at: [33, 17] }
+  - { prop: bookmark, at: [32, 18] }
   - { prop: lost-comma, at: [17, 29] }
   - { prop: small-cat, at: [41, 30], when: cat-is-cat }
-  - { prop: plate-gnawbrand, at: [5, 8], when: '!mark-gnawbrand' }
-  - { prop: plate-gnawbrand-won, at: [5, 8], when: mark-gnawbrand }
-  - { prop: writing, at: [5, 11] }
-  - { prop: remark-other, at: [10, 8] }
-  - { prop: plate-halvard, at: [15, 8], when: '!mark-halvard' }
-  - { prop: plate-halvard-won, at: [15, 8], when: mark-halvard }
-  - { prop: writing, at: [15, 11] }
-  - { prop: remark, at: [20, 8] }
-  - { prop: plate-mother-bramble, at: [5, 14], when: '!mark-mother-bramble' }
-  - { prop: plate-mother-bramble-won, at: [5, 14], when: mark-mother-bramble }
-  - { prop: writing, at: [5, 17] }
-  - { prop: remark-other, at: [10, 14] }
-  - { prop: plate-drowned-keeper, at: [15, 14], when: '!mark-drowned-keeper' }
-  - { prop: plate-drowned-keeper-won, at: [15, 14], when: mark-drowned-keeper }
-  - { prop: writing, at: [15, 17] }
-  - { prop: remark, at: [20, 14] }
-  - { prop: plate-empty, at: [5, 20], when: '!beat-tallow' }
-  - { prop: plate-tallow-ghost, at: [5, 20], when: [beat-tallow, '!mark-tallow-ghost'] }
-  - { prop: plate-tallow-ghost-won, at: [5, 20], when: mark-tallow-ghost }
-  - { prop: writing, at: [5, 23] }
-  - { prop: remark-other, at: [10, 20] }
-  - { prop: plate-ironmaw, at: [15, 20], when: '!mark-ironmaw' }
-  - { prop: plate-ironmaw-won, at: [15, 20], when: mark-ironmaw }
-  - { prop: writing, at: [15, 23] }
-  - { prop: remark, at: [20, 20] }
-  - { prop: plate-sphinx, at: [5, 26], when: '!mark-sphinx' }
-  - { prop: plate-sphinx-won, at: [5, 26], when: mark-sphinx }
-  - { prop: writing, at: [5, 29] }
-  - { prop: remark-other, at: [10, 26] }
-  - { prop: plate-isvarra, at: [26, 4], when: '!mark-isvarra' }
-  - { prop: plate-isvarra-won, at: [26, 4], when: mark-isvarra }
-  - { prop: writing, at: [26, 7] }
-  - { prop: remark, at: [31, 4] }
-  - { prop: plate-cindermaw, at: [36, 4], when: '!mark-cindermaw' }
-  - { prop: plate-cindermaw-won, at: [36, 4], when: mark-cindermaw }
-  - { prop: writing, at: [36, 7] }
-  - { prop: remark-other, at: [34, 5] }
-  - { prop: plate-morrow, at: [26, 10], when: '!mark-morrow' }
-  - { prop: plate-morrow-won, at: [26, 10], when: mark-morrow }
-  - { prop: writing, at: [26, 13] }
-  - { prop: remark, at: [31, 10] }
-  - { prop: plate-vezarin, at: [36, 10], when: '!mark-vezarin' }
-  - { prop: plate-vezarin-won, at: [36, 10], when: mark-vezarin }
-  - { prop: writing, at: [36, 13] }
-  - { prop: remark-other, at: [34, 11] }
-  - { prop: plate-empty, at: [26, 16], when: '!beat-una' }
-  - { prop: plate-una, at: [26, 16], when: [beat-una, '!mark-una'] }
-  - { prop: plate-una-won, at: [26, 16], when: mark-una }
-  - { prop: writing, at: [26, 19] }
-  - { prop: remark, at: [31, 16] }
-  - { prop: plate-empty, at: [36, 16], when: '!beat-nameless' }
-  - { prop: plate-nameless, at: [36, 16], when: [beat-nameless, '!mark-nameless'] }
-  - { prop: plate-nameless-won, at: [36, 16], when: mark-nameless }
-  - { prop: writing, at: [36, 19] }
-  - { prop: remark-other, at: [34, 17] }
+  - { prop: plate-gnawbrand, at: [4, 8], when: '!mark-gnawbrand' }
+  - { prop: plate-gnawbrand-won, at: [4, 8], when: mark-gnawbrand }
+  - { prop: writing, at: [4, 11] }
+  - { prop: remark-other, at: [9, 8] }
+  - { prop: plate-halvard, at: [13, 8], when: '!mark-halvard' }
+  - { prop: plate-halvard-won, at: [13, 8], when: mark-halvard }
+  - { prop: writing, at: [13, 11] }
+  - { prop: remark, at: [18, 8] }
+  - { prop: plate-mother-bramble, at: [4, 14], when: '!mark-mother-bramble' }
+  - { prop: plate-mother-bramble-won, at: [4, 14], when: mark-mother-bramble }
+  - { prop: writing, at: [4, 17] }
+  - { prop: remark-other, at: [9, 14] }
+  - { prop: plate-drowned-keeper, at: [13, 14], when: '!mark-drowned-keeper' }
+  - { prop: plate-drowned-keeper-won, at: [13, 14], when: mark-drowned-keeper }
+  - { prop: writing, at: [13, 17] }
+  - { prop: remark, at: [18, 14] }
+  - { prop: plate-empty, at: [4, 20], when: '!beat-tallow' }
+  - { prop: plate-tallow-ghost, at: [4, 20], when: [beat-tallow, '!mark-tallow-ghost'] }
+  - { prop: plate-tallow-ghost-won, at: [4, 20], when: mark-tallow-ghost }
+  - { prop: writing, at: [4, 23] }
+  - { prop: remark-other, at: [9, 20] }
+  - { prop: plate-ironmaw, at: [13, 20], when: '!mark-ironmaw' }
+  - { prop: plate-ironmaw-won, at: [13, 20], when: mark-ironmaw }
+  - { prop: writing, at: [13, 23] }
+  - { prop: remark, at: [18, 20] }
+  - { prop: plate-sphinx, at: [4, 26], when: '!mark-sphinx' }
+  - { prop: plate-sphinx-won, at: [4, 26], when: mark-sphinx }
+  - { prop: writing, at: [4, 29] }
+  - { prop: remark-other, at: [9, 26] }
+  - { prop: plate-isvarra, at: [25, 4], when: '!mark-isvarra' }
+  - { prop: plate-isvarra-won, at: [25, 4], when: mark-isvarra }
+  - { prop: writing, at: [25, 7] }
+  - { prop: remark, at: [30, 4] }
+  - { prop: plate-cindermaw, at: [34, 4], when: '!mark-cindermaw' }
+  - { prop: plate-cindermaw-won, at: [34, 4], when: mark-cindermaw }
+  - { prop: writing, at: [34, 7] }
+  - { prop: remark-other, at: [39, 4] }
+  - { prop: plate-morrow, at: [25, 10], when: '!mark-morrow' }
+  - { prop: plate-morrow-won, at: [25, 10], when: mark-morrow }
+  - { prop: writing, at: [25, 13] }
+  - { prop: remark, at: [30, 10] }
+  - { prop: plate-vezarin, at: [34, 10], when: '!mark-vezarin' }
+  - { prop: plate-vezarin-won, at: [34, 10], when: mark-vezarin }
+  - { prop: writing, at: [34, 13] }
+  - { prop: remark-other, at: [39, 10] }
+  - { prop: plate-empty, at: [25, 16], when: '!beat-una' }
+  - { prop: plate-una, at: [25, 16], when: [beat-una, '!mark-una'] }
+  - { prop: plate-una-won, at: [25, 16], when: mark-una }
+  - { prop: writing, at: [25, 19] }
+  - { prop: remark, at: [30, 16] }
+  - { prop: plate-empty, at: [34, 16], when: '!beat-nameless' }
+  - { prop: plate-nameless, at: [34, 16], when: [beat-nameless, '!mark-nameless'] }
+  - { prop: plate-nameless-won, at: [34, 16], when: mark-nameless }
+  - { prop: writing, at: [34, 19] }
+  - { prop: remark-other, at: [39, 16] }
   - { prop: writing-long, at: [30, 22] }
   - { prop: plate-everybody, at: [29, 24], when: '!mark-everybody' }
   - { prop: plate-everybody-won, at: [29, 24], when: mark-everybody }
 spots:
   - { id: ribbon, at: [22, 30], on: touch, script: ribbon }
-  - { id: bookmark, at: [33, 17], on: search, script: bookmark }
+  - { id: bookmark, at: [32, 18], on: search, script: bookmark }
   - { id: lost-comma, at: [17, 29], on: search, script: lost-comma }
   - { id: margin-cat, at: [41, 30], on: search, script: margin-cat, when: cat-is-cat }
-  - { id: plate-gnawbrand, at: [5, 8], size: [4, 3], on: search, script: plate-gnawbrand }
-  - { id: plate-halvard, at: [15, 8], size: [4, 3], on: search, script: plate-halvard }
-  - { id: plate-mother-bramble, at: [5, 14], size: [4, 3], on: search, script: plate-mother-bramble }
-  - { id: plate-drowned-keeper, at: [15, 14], size: [4, 3], on: search, script: plate-drowned-keeper }
-  - { id: plate-tallow-ghost-empty, at: [5, 20], size: [4, 3], on: search, script: plate-empty, when: '!beat-tallow' }
-  - { id: plate-tallow-ghost, at: [5, 20], size: [4, 3], on: search, script: plate-tallow-ghost, when: beat-tallow }
-  - { id: plate-ironmaw, at: [15, 20], size: [4, 3], on: search, script: plate-ironmaw }
-  - { id: plate-sphinx, at: [5, 26], size: [4, 3], on: search, script: plate-sphinx }
-  - { id: plate-isvarra, at: [26, 4], size: [4, 3], on: search, script: plate-isvarra }
-  - { id: plate-cindermaw, at: [36, 4], size: [4, 3], on: search, script: plate-cindermaw }
-  - { id: plate-morrow, at: [26, 10], size: [4, 3], on: search, script: plate-morrow }
-  - { id: plate-vezarin, at: [36, 10], size: [4, 3], on: search, script: plate-vezarin }
-  - { id: plate-una-empty, at: [26, 16], size: [4, 3], on: search, script: plate-empty, when: '!beat-una' }
-  - { id: plate-una, at: [26, 16], size: [4, 3], on: search, script: plate-una, when: beat-una }
-  - { id: plate-nameless-empty, at: [36, 16], size: [4, 3], on: search, script: plate-empty, when: '!beat-nameless' }
-  - { id: plate-nameless, at: [36, 16], size: [4, 3], on: search, script: plate-nameless, when: beat-nameless }
+  - { id: plate-gnawbrand, at: [4, 8], size: [4, 3], on: search, script: plate-gnawbrand }
+  - { id: plate-halvard, at: [13, 8], size: [4, 3], on: search, script: plate-halvard }
+  - { id: plate-mother-bramble, at: [4, 14], size: [4, 3], on: search, script: plate-mother-bramble }
+  - { id: plate-drowned-keeper, at: [13, 14], size: [4, 3], on: search, script: plate-drowned-keeper }
+  - { id: plate-tallow-ghost-empty, at: [4, 20], size: [4, 3], on: search, script: plate-empty, when: '!beat-tallow' }
+  - { id: plate-tallow-ghost, at: [4, 20], size: [4, 3], on: search, script: plate-tallow-ghost, when: beat-tallow }
+  - { id: plate-ironmaw, at: [13, 20], size: [4, 3], on: search, script: plate-ironmaw }
+  - { id: plate-sphinx, at: [4, 26], size: [4, 3], on: search, script: plate-sphinx }
+  - { id: plate-isvarra, at: [25, 4], size: [4, 3], on: search, script: plate-isvarra }
+  - { id: plate-cindermaw, at: [34, 4], size: [4, 3], on: search, script: plate-cindermaw }
+  - { id: plate-morrow, at: [25, 10], size: [4, 3], on: search, script: plate-morrow }
+  - { id: plate-vezarin, at: [34, 10], size: [4, 3], on: search, script: plate-vezarin }
+  - { id: plate-una-empty, at: [25, 16], size: [4, 3], on: search, script: plate-empty, when: '!beat-una' }
+  - { id: plate-una, at: [25, 16], size: [4, 3], on: search, script: plate-una, when: beat-una }
+  - { id: plate-nameless-empty, at: [34, 16], size: [4, 3], on: search, script: plate-empty, when: '!beat-nameless' }
+  - { id: plate-nameless, at: [34, 16], size: [4, 3], on: search, script: plate-nameless, when: beat-nameless }
   - { id: plate-everybody, at: [29, 24], size: [9, 4], on: search, script: plate-everybody }

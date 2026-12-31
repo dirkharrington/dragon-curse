@@ -8,44 +8,61 @@ import { BOSS_TRIALS, FIGHTS, weigh, ZONE_TRIALS, type Balance } from './play/tr
 
 const here = fileURLToPath(import.meta.url);
 
-/** One processor's share of the trials, in turns, so that every share has some of the long ones. */
-const shareOf = <T>(trials: readonly T[], part: number, parts: number): readonly T[] =>
-  trials.filter((_trial, index) => index % parts === part);
+/** One trial of the game: whether it is about a boss, and its place among those. */
+interface Job {
+  readonly isBoss: boolean;
+  readonly index: number;
+}
+
+/** The longest fights come first, so that nobody is left with one of them when all others are done. */
+const JOBS: readonly Job[] = [
+  ...BOSS_TRIALS.map((_trial, index) => ({ isBoss: true, index })).reverse(),
+  ...ZONE_TRIALS.map((_trial, index) => ({ isBoss: false, index })),
+];
 
 /**
- * Fights every trial of the game. The shares are fought in processes of their own, side by
- * side, and give the same numbers as if they had been fought one after the other.
+ * Fights every trial of the game. They are fought in several processes side by side, each of
+ * which gets another one as soon as it is done, and give the same numbers as one after the other.
  */
 export async function weighElsewhere(parts = availableParallelism()): Promise<Balance> {
-  const shares = await Promise.all(
-    Array.from({ length: parts }, async (_none, part) => {
-      const child = fork(here, [String(part), String(parts)]);
-      const heard: Balance[] = [];
+  const queue = [...JOBS];
+  const done = new Map<Job, Balance>();
+  await Promise.all(
+    Array.from({ length: parts }, async () => {
+      const child = fork(here);
+      const ended = once(child, 'exit') as Promise<[number | null]>;
+      let job: Job | undefined;
+      const goOn = (): void => {
+        job = queue.shift();
+        if (job === undefined) {
+          child.disconnect();
+        } else {
+          child.send(job);
+        }
+      };
       child.on('message', (balance) => {
-        heard.push(balance as Balance);
+        done.set(job as Job, balance as Balance);
+        goOn();
       });
-      const [code] = (await once(child, 'exit')) as [number | null];
-      const [share] = heard;
-      if (code !== 0 || share === undefined) {
+      goOn();
+      const [code] = await ended;
+      if (code !== 0) {
         throw new Error('The fights could not be fought to their end');
       }
-      return share;
     }),
   );
+  if (done.size < JOBS.length) {
+    throw new Error('Some fights were never fought');
+  }
   // Back into the order of the story.
-  const inOrder = <T extends { readonly id: string }>(trials: readonly { readonly id: string }[], all: readonly T[]) =>
-    trials.flatMap(({ id }) => all.filter((one) => one.id === id));
-  return {
-    bosses: inOrder(BOSS_TRIALS, shares.flatMap(({ bosses }) => bosses)),
-    wild: inOrder(ZONE_TRIALS, shares.flatMap(({ wild }) => wild)),
-  };
+  const inOrder = [...done].sort(([a], [b]) => a.index - b.index).map(([, balance]) => balance);
+  return { bosses: inOrder.flatMap(({ bosses }) => bosses), wild: inOrder.flatMap(({ wild }) => wild) };
 }
 
 if (process.argv[1] === here && process.send !== undefined) {
-  const [part = 0, parts = 1] = process.argv.slice(2).map(Number);
-  const trials = {
-    bosses: shareOf(BOSS_TRIALS, part, parts),
-    zones: shareOf(ZONE_TRIALS, part, parts),
-  };
-  process.send(weigh(buildContent(), FIGHTS, trials));
+  const content = buildContent();
+  process.on('message', ({ isBoss, index }: Job) => {
+    const only = <T>(trials: readonly T[], isMeant: boolean): readonly T[] => (isMeant ? [trials[index] as T] : []);
+    process.send?.(weigh(content, FIGHTS, { bosses: only(BOSS_TRIALS, isBoss), zones: only(ZONE_TRIALS, !isBoss) }));
+  });
 }
