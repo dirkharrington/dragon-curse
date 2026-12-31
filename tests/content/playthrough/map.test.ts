@@ -16,6 +16,9 @@ const secret = new Set(regions.flatMap((region) => region.secret));
 /** What nobody has to go to, but anybody can see from afar, or walk past, or is told about. */
 const OPTIONAL = ['gull-skerry', 'bell-rock', 'seal-islet'];
 
+/** What is not one of the 50 secrets, because it is only there once the story has ended. */
+const AFTER_THE_END = ['second-edition'];
+
 /** One line of the window is for the name of the region. */
 const QUESTS_THAT_FIT = 7;
 
@@ -50,12 +53,26 @@ describe('the places that no map tells of', () => {
     return next === undefined ? known : together(mapId, [...known, next]);
   };
 
-  it.each([...secret])('%s belongs to one of the 50 secrets', (mapId) => {
+  it.each([...secret].filter((mapId) => !AFTER_THE_END.includes(mapId)))('%s belongs to one of the 50 secrets', (mapId) => {
     const places = together(mapId);
     const leadsThere = (steps: readonly Instruction[]): boolean =>
       steps.some((step) => step.op === 'warp' && places.includes(step.to.mapId));
     const doors = scriptsOn(Object.keys(maps)).filter(leadsThere);
     expect([...scriptsOn(places), ...doors].some(finds)).toBe(true);
+  });
+
+  it.each(AFTER_THE_END)('%s can only be entered after an ending', (mapId) => {
+    const leadsThere = (steps: readonly Instruction[]): boolean =>
+      steps.some((step) => step.op === 'warp' && step.to.mapId === mapId);
+    const elsewhere = Object.values(maps).filter(({ id }) => id !== mapId);
+    expect(elsewhere.flatMap(({ exits }) => exits).filter(({ to }) => to.mapId === mapId)).toEqual([]);
+    const doors = elsewhere
+      .flatMap(({ actors, spots }) => [...actors, ...spots])
+      .filter(({ script }) => leadsThere(content.scripts[script] as Script));
+    expect(doors.length).toBeGreaterThan(0);
+    for (const { when } of doors) {
+      expect(when).toContainEqual({ flag: 'saw-an-ending', isSet: true });
+    }
   });
 
   it('are all the places that one gets to by finding a secret', () => {

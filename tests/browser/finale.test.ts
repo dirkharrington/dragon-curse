@@ -97,6 +97,9 @@ describe('the finale', () => {
     await play.until(() => play.isActive(SCENES.field) && !play.isActive(SCENES.credits));
     await play.hears('The last shrine.');
     await play.press('confirm');
+    // The first thing that is new since the end.
+    await play.hears("Next to the shrine there's a book on a stand.");
+    await play.press('confirm');
     await play.until(() => play.game.field.isFree);
     const { position, flags } = play.game.field.state;
     expect(position).toMatchObject({ mapId: 'spire-five' });
