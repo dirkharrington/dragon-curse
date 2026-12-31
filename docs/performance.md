@@ -25,7 +25,7 @@ Everything that a first visit downloads is still 1.4 MB. It is only divided in a
 | Longest frame, 26 awards that fill the screen | 33 ms |
 | Longest frame, opening the menu for the first time, on the same day | 35 ms |
 
-While a show moves, every picture is drawn. The rays of a big one come to rest after five seconds, and from then on only the small arrow blinks, which takes two pictures a second.
+While a show moves, every picture is drawn. The rays of a big one come to rest after five seconds, and from then on only the small arrow blinks, which takes five pictures a second.
 
 ## What version 1.3 has changed
 
@@ -69,6 +69,7 @@ The browser asks for a new picture with `requestAnimationFrame`, 60 times a seco
 
 - **When in doubt, it draws.** That goes for fades, shakes, a window of another size, a page that comes back to the front, and for every kind of thing it does not know.
 - **While something moves, it stops looking at the first difference.** The picture has to be drawn anyway.
+- **It draws the last picture twice.** WebKit is sometimes one picture behind. While something moves, nobody can tell, but once everything rests, the screen would stay as it was just before the end: a title that is still a little dark, or a cursor on the line above.
 - **It cannot see inside a picture.** Whoever fills one with something else calls `FrugalGame.redraw()`.
 
 A window that is being resized tells about it many times between two pictures. The game remembers that and fits the picture once, in the next frame.
@@ -110,7 +111,7 @@ Phones take the graphics memory away from pages that nobody looks at. Then the f
 | What | Limit |
 |---|---|
 | Pictures drawn on the title screen, in a house or with the menu open, while nothing moves | None |
-| Pictures drawn in a second beside water | 5 of 60 |
+| Pictures drawn in a second beside water | 8 of 60 |
 | Pictures in the memory of the graphics card, walking and in a battle | 10 MB |
 | The program, packed for the way to the player | 450 KB |
 

@@ -140,19 +140,19 @@ describe('a game that draws only what changes', () => {
     ['another size', () => game.scale.setZoom(2)],
     ['coming back to the page', () => game.events.emit(Phaser.Core.Events.VISIBLE)],
     ['pictures that were lost', () => game.renderer.emit(Phaser.Renderer.Events.RESTORE_WEBGL)],
-  ])('shows %s once', async (_what, change) => {
-    expect(await drawnAfter(change)).toBe(1);
+  ])('shows %s, and draws that twice for browsers that are one picture behind', async (_what, change) => {
+    expect(await drawnAfter(change)).toBe(2);
   });
 
   it('does not draw again for what nobody can see', async () => {
     stage.image.setVisible(false);
     expect(await drawnAfter(() => stage.image.setX(20))).toBe(0);
     expect(await drawnAfter(() => { tileAt(3, 3).index = 1; })).toBe(0);
-    expect(await drawnAfter(() => stage.image.setX(21).setVisible(true))).toBe(1);
+    expect(await drawnAfter(() => stage.image.setX(21).setVisible(true))).toBe(2);
     expect(await drawnAfter(() => stage.lines.clear().fillStyle(0xff0000).fillRect(1, 1, 4, 4))).toBe(0);
   });
 
-  it('draws every frame while the camera fades, shakes or flashes, and once more after it', async () => {
+  it('draws every frame while the camera fades, shakes or flashes, and rests after it', async () => {
     const { main } = stage.cameras;
     for (const effect of [() => main.fadeOut(60), () => main.fadeIn(60), () => main.shake(60), () => main.flash(60)]) {
       expect(await drawnAfter(effect)).toBeGreaterThan(2);
@@ -161,7 +161,7 @@ describe('a game that draws only what changes', () => {
     }
   });
 
-  it('draws at most one picture too many after something has moved for a while', async () => {
+  it('draws at most two pictures too many after something has moved for a while', async () => {
     let steps = 0;
     const walk = (): void => {
       steps += 1;
@@ -172,8 +172,8 @@ describe('a game that draws only what changes', () => {
     game.events.off(Phaser.Core.Events.STEP, walk);
     count.drawn = 0;
     await frames(6);
-    expect(count.drawn).toBeLessThanOrEqual(1);
-    expect(await drawnAfter(() => stage.image.setX(3))).toBe(1);
+    expect(count.drawn).toBeLessThanOrEqual(2);
+    expect(await drawnAfter(() => stage.image.setX(3))).toBe(2);
     expect(await drawnAfter(() => undefined)).toBe(0);
   });
 
@@ -192,7 +192,7 @@ describe('a game that draws only what changes', () => {
     await frames(3);
     expect(await drawnAfter(() => stage.image.setX(12))).toBe(0);
     game.resume();
-    await frames(2);
-    expect(count.drawn).toBe(1);
+    await frames(3);
+    expect(count.drawn).toBe(2);
   });
 });

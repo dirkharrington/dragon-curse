@@ -10,10 +10,15 @@ const { POST_RENDER, POST_STEP, PRE_RENDER, PRE_STEP, STEP, VISIBLE } = Phaser.C
 /**
  * A game that thinks in every frame, but only draws if the picture has changed. The browser
  * goes on showing the last picture until there is a new one.
+ *
+ * WebKit is sometimes one picture behind. While something moves, nobody can tell, but the
+ * very last picture would never be seen. So that one is drawn twice.
  */
 export class FrugalGame extends Phaser.Game {
   readonly #changes = new Changes();
   #isOver = false;
+  /** Whether the last picture was drawn because it is a new one. */
+  #wasNew = false;
 
   constructor(config: Phaser.Types.Core.GameConfig) {
     super(config);
@@ -49,7 +54,9 @@ export class FrugalGame extends Phaser.Game {
     this.events.emit(STEP, time, delta);
     this.scene.update(time, delta);
     this.events.emit(POST_STEP, time, delta);
-    if (this.#changes.look(this.scene.scenes)) {
+    const isNew = this.#changes.look(this.scene.scenes);
+    if (isNew || this.#wasNew) {
+      this.#wasNew = isNew;
       this.draw(time, delta);
     } else {
       // Otherwise the scenes would wait for the end of a picture that never comes.

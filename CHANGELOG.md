@@ -11,6 +11,7 @@ Milestones are listed newest first.
 - With gentle effects, or if your device asks for less motion, the shows stand still. No show ever makes the whole screen flash.
 - **Awards**, a new tab of the Journal, says what each is for, and how far you are. The title screen says how many you have.
 - They make nobody stronger, none of them asks for Hard, and none can be missed for good.
+- **Fixed:** In browsers with the engine of Safari, the screen could stay as it was just before the end of a movement, until something else moved.
 - **Fixed:** Two secrets in the glacier could be missed for good if you finished the story without them. The wall there goes on answering after the end.
 
 ## Version 1.7: once more, harder
