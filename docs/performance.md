@@ -17,6 +17,16 @@ How the game stays light: on the processor, on memory, and on the way to the pla
 
 Everything that a first visit downloads is still 1.4 MB. It is only divided in another way. The times are those of a slow phone, [as explained below](#what-version-13-has-changed). The last two lines are the same within what one measurement differs from the next, although there is something to unpack behind that door now: the screen needs 180 ms to go dark, and that is enough. All other times are as they were.
 
+## What an award costs
+
+| On a slow phone | 1.8 |
+|---|---|
+| Longest frame, an award at the top of the map | 26 ms |
+| Longest frame, 26 awards that fill the screen | 33 ms |
+| Longest frame, opening the menu for the first time, on the same day | 35 ms |
+
+While a show moves, every picture is drawn. The rays of a big one come to rest after five seconds, and from then on only the small arrow blinks, which takes two pictures a second.
+
 ## What version 1.3 has changed
 
 | On a slow phone | 1.2 | 1.3 |

@@ -195,6 +195,7 @@ What proves it is one of four:
 | `count` | Something that a game counts, such as secrets, creatures, places or steps. What can be counted is in `src/core/awards/awards.ts` |
 | `feat` | Somebody seeing it happen, because no game remembers it. What can be seen is in `src/core/awards/feats.ts` |
 
+- `isGrand` gives an award the whole screen, and the game stops for it. Keep it for the ends of long ways: a test holds the list of those that have it.
 - Prefer the first three. A saved game proves them years later, but a feat only counts from the version on that knows it.
 - Every award needs a picture in `tools/art/awardArt.ts`. Most show something that stands or lives in the world already. Until it is won, only its shape is seen, so look at that as well: gaps in it say more than colours.
 - Every award needs two tests in `tests/content/awards.test.ts`: one that wins it with real commands, and one that just misses it. The test counts them.

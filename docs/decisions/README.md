@@ -164,6 +164,12 @@ Each entry says what was decided, why, and what it costs.
 **Why:** Whoever begins again should not lose anything, and whoever has played for ten hours should not begin at nothing. An award that made somebody stronger, or that could be missed, would turn a joke into a duty.
 **Cost:** Nine of the forty leave no trace in a game, so they only count from the version on that brought them. An ID can never change, and a version with more things to do needs awards of its own, or a full page would no longer be full.
 
+## Few awards stop the game
+
+**Decided:** Twelve of the forty fill the screen and wait for OK. The others burst in at the top while the hero walks on.
+**Why:** A reward that comes in quietly is no reward. One that stops the game every time is an interruption, and the twelve would mean no more than the rest.
+**Cost:** There are two shows instead of one. They share a timetable and everything that is drawn, so that they stay alike.
+
 ## TypeScript 6, not 7
 
 **Decided:** TypeScript stays at 6.0.

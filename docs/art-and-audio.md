@@ -52,6 +52,10 @@ All but the first are in `others.bin`, one file behind the other. `pictures.json
 
 `tools/art/sheets.ts` finds out from the maps where a thing stands, so nobody has to say it. If you put a thing on a map while `npm run dev` is running, run `npm run assets` as well: it may have to go on another sheet.
 
+## Drawn while the game runs
+
+Snow, ash, and what flies and shines when somebody wins an award are not pictures. The game draws them itself: `src/game/ui/weatherLayer.ts` and `src/game/ui/awardShow.ts`. It draws everything on a screen of 384 by 216 dots and enlarges that, so their dots are as large as those of the pictures. An award needs no picture for its show. The rays and sparks have the colour of its frame.
+
 ## Replacing a picture
 
 Save a PNG in `art/overrides`, named after the picture with `__` instead of `/`. For example, `prop__oak.png` replaces `prop/oak`, and `character__rowan__down__0.png` replaces one frame of Rowan. Colours are matched to the palette. A name that fits nothing stops the build.

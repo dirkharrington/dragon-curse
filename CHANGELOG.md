@@ -7,7 +7,9 @@ Milestones are listed newest first.
 - **Forty awards**, for the story, for what you find, for skill, and for nonsense. Every one has a picture, and a few of them say no more than a hint. [How it works](docs/player-guide.md#awards).
 - **They belong to you and not to a saved game.** A new game takes none of them away, and an exported save brings them along to another device.
 - **What you have done already counts.** Your older saves are looked through when the game opens. Nine awards are for things that no save remembers, so those count from now on.
-- **Awards**, a new tab of the Journal, says what each is for, and how far you are. When you win one, a sign tells you as soon as you are back on the map. The title screen says how many you have.
+- **Winning one is an event.** Most drop in at the top as a dark shape, burst into colour with a ring, sparks and a fanfare, and leave again while you walk on. Twelve are worth stopping for, such as the end of a chapter: they fill the whole screen until you go on. An older save that has earned many of them gets a shower of pictures. [How it works](docs/player-guide.md#when-you-win-one).
+- With gentle effects, or if your device asks for less motion, the shows stand still. No show ever makes the whole screen flash.
+- **Awards**, a new tab of the Journal, says what each is for, and how far you are. The title screen says how many you have.
 - They make nobody stronger, none of them asks for Hard, and none can be missed for good.
 - **Fixed:** Two secrets in the glacier could be missed for good if you finished the story without them. The wall there goes on answering after the end.
 

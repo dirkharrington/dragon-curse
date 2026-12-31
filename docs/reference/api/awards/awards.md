@@ -13,6 +13,7 @@ Something to be proud of. It is worth nothing at all.
 | <a id="property-about"></a> `about` | `readonly` | `string` | What there is to say once it is won. |
 | <a id="property-hint"></a> `hint?` | `readonly` | `string` | What to say instead of the name and the task, if they would give something away. |
 | <a id="property-id"></a> `id` | `readonly` | `string` | - |
+| <a id="property-isgrand"></a> `isGrand?` | `readonly` | `boolean` | Whether winning it is worth stopping for. |
 | <a id="property-kind"></a> `kind` | `readonly` | [`AwardKind`](#awardkind) | - |
 | <a id="property-name"></a> `name` | `readonly` | `string` | - |
 | <a id="property-proof"></a> `proof` | `readonly` | [`Proof`](#proof) | - |

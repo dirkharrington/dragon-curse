@@ -199,8 +199,18 @@ There are forty of them, under **Awards** in the Journal: for the story, for wha
 - **They belong to you, not to a saved game.** You keep them when you begin again, in every slot. If something has to be counted, it has to come together in one game.
 - **What your saves prove counts by itself**, also in those from older versions. Nine awards leave no trace in a save, such as winning against a boss with nobody falling. They count from version 1.8 on.
 - **None of them can be missed for good**, and none asks for Hard.
-- When you win one, a sign says so, once you are back on the map. If there are more than three at once, one sign speaks for all of them.
 - To take them to another device, [export a save](#saving) and bring it along. The awards travel with it, and those you have there already stay.
+
+### When you win one
+
+The game waits until you are back on the map, so nothing covers a battle or a conversation.
+
+- **Most** drop in at the top, burst into colour, and leave after four seconds. You can walk on all the time.
+- **Twelve fill the whole screen:** the seven chapters, the two endings, and those for all secrets, all side quests and all creatures. OK, Back or a tap leads to the end of the show, and once more closes it. A key that you are still holding from walking does nothing.
+- **More than three at once** share one big show. That happens when you open an older save for the first time.
+- **If you close the page too early**, the show comes again at the next visit.
+
+If this is too much for you, choose gentle [effects](#making-it-comfortable).
 
 ## Saving
 
@@ -232,14 +242,14 @@ You can also keep it like an app:
 | Battle speed | How quickly battles go by. Holding OK makes them quicker still |
 | Battles | Fewer or more wild creatures |
 | Difficulty | How hard enemies hit. [More about it](#easier-or-harder) |
-| Effects | Gentle keeps the screen from shaking and flashing, and snow and ash from falling |
+| Effects | Gentle keeps the screen from shaking and flashing, snow and ash from falling, and sparks from flying when you win an award |
 | Large text | What is said also stands in large letters below the picture. [More about it](#larger-letters) |
 | Music, Sounds | How loud they are, from off to 10 |
 | Keys | Which keys and buttons do what. [More about it](#your-own-keys) |
 | Touch buttons | How large the buttons on the screen are, and where. Only on devices with a touch screen. [More about it](#your-own-touch-buttons) |
 | Report a problem | Tells the makers what is wrong. [More about it](reporting-mistakes.md) |
 
-The game reads out what it shows to screen readers. If your device asks for less motion, water, arrows, snow and ash stand still, and nothing shakes or flashes.
+The game reads out what it shows to screen readers. If your device asks for less motion, water, arrows, snow and ash stand still, nothing shakes or flashes, and an award is simply there.
 
 ### Easier or harder
 
