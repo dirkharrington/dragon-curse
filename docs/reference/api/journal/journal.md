@@ -95,7 +95,7 @@ A fight that can be fought once more after the story, and the mark that it leave
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
 | <a id="property-about-1"></a> `about` | `readonly` | `string` | What is different this time. |
-| <a id="property-clue-1"></a> `clue` | `readonly` | `string` | What to say about it while it cannot be fought yet. |
+| <a id="property-clues"></a> `clues` | `readonly` | readonly [`Note`](#note)[] | What to say about it while it cannot be fought yet. The last one that fits counts. |
 | <a id="property-enemyid"></a> `enemyId` | `readonly` | `string` \| `null` | The enemy, unless it is about more than one. |
 | <a id="property-id-2"></a> `id` | `readonly` | `string` | - |
 | <a id="property-name-2"></a> `name` | `readonly` | `string` | - |
@@ -113,7 +113,7 @@ Something hidden.
 | Property | Modifier | Type | Description |
 | ------ | ------ | ------ | ------ |
 | <a id="property-about-2"></a> `about` | `readonly` | `string` | What it was, once it is found. |
-| <a id="property-clues"></a> `clues` | `readonly` | readonly [`Note`](#note)[] | What people or books say about it. The last one that was heard counts. |
+| <a id="property-clues-1"></a> `clues` | `readonly` | readonly [`Note`](#note)[] | What people or books say about it. The last one that was heard counts. |
 | <a id="property-found"></a> `found` | `readonly` | `string` | The story flag that is set when it is found. |
 | <a id="property-id-3"></a> `id` | `readonly` | `string` | - |
 | <a id="property-name-3"></a> `name` | `readonly` | `string` | - |

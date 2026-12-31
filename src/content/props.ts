@@ -512,6 +512,7 @@ export const PROPS: readonly PropEntry[] = [
     { ...SOLID, id: `plate-${name}-won`, ...plate(4, 3) },
   ]),
   { ...SOLID, id: 'plate-empty', ...plate(4, 3) },
+  { ...SOLID, id: 'plate-everybody-shut', ...plate(9, 4) },
   { ...SOLID, id: 'plate-everybody', ...plate(9, 4) },
   { ...SOLID, id: 'plate-everybody-won', ...plate(9, 4) },
   { ...OPEN, id: 'page-title', width: 16, height: 3, solid: ['................', '................', '................'] },

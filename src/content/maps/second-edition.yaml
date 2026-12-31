@@ -98,7 +98,9 @@ place:
   - { prop: writing, at: [34, 19] }
   - { prop: remark-other, at: [39, 16] }
   - { prop: writing-long, at: [30, 22] }
-  - { prop: plate-everybody, at: [29, 24], when: '!mark-everybody' }
+  # Until everybody has their mark, nobody can see who is on the last page. What is there then covers this one.
+  - { prop: plate-everybody-shut, at: [29, 24] }
+  - { prop: plate-everybody, at: [29, 24], when: [mark-gnawbrand, mark-halvard, mark-mother-bramble, mark-drowned-keeper, mark-tallow-ghost, mark-ironmaw, mark-sphinx, mark-isvarra, mark-cindermaw, mark-morrow, mark-vezarin, mark-una, mark-nameless, '!mark-everybody'] }
   - { prop: plate-everybody-won, at: [29, 24], when: mark-everybody }
 spots:
   - { id: ribbon, at: [22, 30], on: touch, script: ribbon }

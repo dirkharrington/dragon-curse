@@ -1,4 +1,4 @@
-import type { Rematch } from '../core/journal/journal';
+import type { Note, Rematch } from '../core/journal/journal';
 import { PLATES } from './props';
 import { SECOND_ENEMIES } from './secondEdition';
 
@@ -11,6 +11,14 @@ const MET: Readonly<Record<string, string>> = {
 
 const isSet = (flag: string): { readonly flag: string; readonly isSet: true } => ({ flag, isSet: true });
 
+/** Whether somebody has been in the book. Until then, the journal only says where it is. */
+const HAS_READ = isSet('read-again');
+
+const clues = (text: string): readonly Note[] => [
+  { when: [], text: 'A book is lying open in the Study, right next to the shrine. It has not been there before.' },
+  { when: [HAS_READ], text },
+];
+
 /** What is won in the second edition, page by page, and last of all from cover to cover. */
 export const REMATCHES: readonly Rematch[] = [
   ...PLATES.map((plate): Rematch => {
@@ -20,9 +28,9 @@ export const REMATCHES: readonly Rematch[] = [
       id: plate,
       name,
       about,
-      clue: 'There is an empty frame in the book. Somebody has written "To follow" in it.',
+      clues: clues('There is an empty frame in the book. Somebody has written "To follow" in it.'),
       enemyId: id,
-      open: met === undefined ? [] : [isSet(met)],
+      open: [HAS_READ, ...(met === undefined ? [] : [isSet(met)])],
       won: `mark-${plate}`,
     };
   }),
@@ -30,9 +38,9 @@ export const REMATCHES: readonly Rematch[] = [
     id: 'everybody',
     name: 'From Cover to Cover',
     about: 'All thirteen, one after the other, and no rest in between. Abridged, he says.',
-    clue: 'The last page is stuck to the cover. It wants the others to be finished first.',
+    clues: clues('The last page is stuck to the cover. It wants the others to be finished first.'),
     enemyId: null,
-    open: PLATES.map((plate) => isSet(`mark-${plate}`)),
+    open: [HAS_READ, ...PLATES.map((plate) => isSet(`mark-${plate}`))],
     won: 'mark-everybody',
   },
 ];

@@ -98,9 +98,9 @@ export class JournalPage extends Page {
 
   #rematches(): readonly Entry[] {
     const { content, state } = this.session;
-    return content.rematches.map(({ id, name, about, clue, enemyId, open, won }) => {
+    return content.rematches.map(({ id, name, about, clues, enemyId, open, won }) => {
       if (!meets(state.flags, open)) {
-        return { row: { id, label: UNKNOWN, detail: clue }, facts: [] };
+        return { row: { id, label: UNKNOWN, detail: lastNote(state.flags, clues) as string }, facts: [] };
       }
       const isWon = state.flags[won] === true;
       return {

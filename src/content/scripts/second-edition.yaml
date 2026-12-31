@@ -8,7 +8,7 @@ open-book:
       - A large book, open on a small stand. The ink is still wet.
       - '"On Being Beaten", it says. "Second, revised edition."'
       - Tamsin: "That's his writing. He's never been able to leave a mistake alone."
-      - Osric turns a page. There's a rat on it, as big as a cow, and in front of the rat there's somebody with a hammer.
+      - Osric turns a page. There's a rat on it, as big as a cart, and in front of the rat there's somebody with a hammer.
       - Rowan: "I don't hold it like that."
       - Wren: "You do."
       - wait: 900
@@ -63,9 +63,9 @@ plate-empty:
 plate-gnawbrand:
   - if: mark-gnawbrand
     then:
-      - Page one, in colour. The rat has turned round, and is looking for something in the grass.
+      - Page one, in colour. The rat has turned round, and is looking for something in the straw.
     else:
-      - Page one. A cellar, a great many barrels, and Gnawbrand on top of them.
+      - Page one. A cave, a heap of straw and silver spoons, and Gnawbrand on top of it.
   - 'In red: "Corrected: it has found out what a bag is. It thrives on whatever is good for wounds. Everything else disagrees with it."'
   - ask: The straw in the picture is moving.
     options:
@@ -81,7 +81,7 @@ plate-gnawbrand:
                   - You're standing on the page again. Brown runs into the drawing, from the tail to the teeth.
                   - Osric counts what's in his bag. It's all still there. He counts it again.
                 else:
-                  - You're standing on the page again. The rat is back on its barrels, and pretends that it was never away.
+                  - You're standing on the page again. The rat is back on its spoons, and pretends that it was never away.
             else:
               - You're standing on the page again, all of you. Nothing hurts. Something in the picture burps.
       - label: Read on
@@ -221,7 +221,7 @@ plate-ironmaw:
                   - You're standing on the page again. The fire box turns red, and then all the rest follows.
                   - Tamsin picks up a screw. It's drawn, but it fits.
                 else:
-                  - You're standing on the page again. The engine in the picture is already looking for its plates.
+                  - You're standing on the page again. The engine in the picture is already looking for her plates.
             else:
               - You're standing on the page again. You've got the print of a rivet on your forehead.
       - label: Read on
@@ -321,7 +321,7 @@ plate-morrow:
       - Page ten, in colour. He's writing something in a small book of his own. He holds it so that you can't read it.
     else:
       - Page ten. Captain Morrow, exactly in the middle, with the same distance on all four sides.
-  - 'In red: "Corrected: he no longer copies the last in the row. He copies the best. He has been reading at night, so nobody should show him a spell that they would not like to meet."'
+  - 'In red: "Corrected: he took the last in the row for the best. He has looked again. He has been reading at night, too, so nobody should show him a spell that they would not like to meet."'
   - ask: He puts his hand to his sword. You haven't moved yet.
     options:
       - label: Go in
@@ -350,7 +350,7 @@ plate-vezarin:
       - Page eleven, in colour. He's drawn himself with rather more hair.
     else:
       - Page eleven. Vezarin, by Vezarin. It has been rubbed out and drawn again a good many times.
-  - 'In red: "Corrected: I took words. I ought to have begun with names. Whoever has lost theirs only has to be told by a friend. I have never had that looked up."'
+  - 'In red: "Corrected: I took words from you. Names would have been simpler. Whoever has lost theirs only has to be told by a friend. I was not aware of that."'
   - ask: He's holding a piece of chalk. It isn't drawn. It's a real one.
     options:
       - label: Go in
@@ -379,7 +379,7 @@ plate-una:
       - Page twelve, in colour. She's leaning on the frame. It has bent a little.
     else:
       - Page twelve. Una, with her sleeves rolled up. She doesn't quite fit on the page.
-  - 'In red: "Corrected: she was only warming up. She gets hotter with every blow. Any smith knows what one does about that."'
+  - 'In red: "Corrected: she was only warming up. The longer she works, the hotter she gets. Any smith knows what one does about that."'
   - ask: Something is ringing in there, slowly and very evenly.
     options:
       - label: Go in

@@ -218,7 +218,11 @@ describe('the words of the game', () => {
         ...clues.flatMap(({ when }) => when),
       ]),
       ...content.endings.map(({ seen }) => ({ flag: seen })),
-      ...content.rematches.flatMap(({ open, won }) => [...open, { flag: won }]),
+      ...content.rematches.flatMap(({ clues, open, won }) => [
+        ...clues.flatMap(({ when }) => when),
+        ...open,
+        { flag: won },
+      ]),
     ].map(({ flag }) => [flag, true] as const),
   );
 
@@ -302,12 +306,20 @@ describe('the words of the game', () => {
   it('fit for every step of a quest and every clue', () => {
     const { quests, secrets, enemies, rematches } = content;
     const texts = [
-      ...rematches.flatMap(({ about, clue }) => [about, clue]),
+      ...rematches.flatMap(({ about, clues }) => [about, ...clues.map(({ text }) => text)]),
       ...quests.flatMap(({ notes }) => notes.map(({ text }) => text)),
       ...secrets.flatMap(({ about, clues }) => [about, ...clues.map(({ text }) => text)]),
       ...Object.values(enemies).map(({ about }) => about),
     ];
     expect(texts.filter((text) => linesOf(text, page.detail.width) > 3)).toEqual([]);
+  });
+
+  it('say the same about a rematch in the journal as in the book', () => {
+    const said = ({ id }: { readonly id: string }): string => JSON.stringify(content.scripts[`plate-${id}`]);
+    const different = content.rematches
+      .filter(({ enemyId }) => enemyId !== null)
+      .filter((one) => !said(one).includes(JSON.stringify(`"${one.about}"`).slice(1, -1)));
+    expect(different.map(({ id }) => id)).toEqual([]);
   });
 
   it('fit onto the card between chapters', () => {

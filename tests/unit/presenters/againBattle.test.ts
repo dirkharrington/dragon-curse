@@ -41,6 +41,24 @@ const world = makeContent({
       plates: { count: 2, blows: 1, blocks: 0.1, hastens: 0 },
       moves: [{ skillId: 'rivet', weight: 1 }],
     },
+    Lamp: {
+      ...big,
+      id: 'Lamp',
+      name: 'The Lamp',
+      moves: [],
+      phases: {
+        rounds: 9,
+        list: ['lit', 'dark'].map((light) => ({
+          background: `lamp-${light}`,
+          picture: `Lamp-${light}`,
+          steel: 1,
+          magic: 1,
+          nears: 'Soon.',
+          begins: 'Now.',
+          moves: [{ skillId: 'rest', weight: 1 }],
+        })),
+      },
+    },
     Eraser: { ...big, id: 'Eraser', moves: [{ skillId: 'forget', weight: 1 }] },
   } satisfies Record<string, Enemy>,
   heroes: {
@@ -148,7 +166,7 @@ describe('a hero without a name', () => {
     pick('guard');
     pick('guard');
     listen();
-    const nameless = model.heroes.findIndex(({ ailments }) => ailments.includes('Nameless'));
+    const nameless = model.heroes.findIndex(({ ailments }) => ailments.includes('No name'));
     expect(nameless).toBeGreaterThanOrEqual(0);
     expect(model.activeHero).toBe(1 - nameless);
   });
@@ -162,6 +180,11 @@ describe('a fight that costs nothing', () => {
     const flee = model.menu?.items.find(({ id }) => id === 'flee');
     expect(flee).toMatchObject({ detail: 'You can leave at any time. It costs nothing.' });
     expect(flee?.reason).toBeUndefined();
+    // Whoever cannot see the screen hears it as well.
+    for (let turn = 0; turn < 20 && model.menu?.selected !== flee; turn += 1) {
+      model.update(16, { ...IDLE, cursor: 'down' }, 100);
+    }
+    expect(model.words).toBe('Flee. You can leave at any time. It costs nothing.');
     pick('flee');
     expect(session.state.battle).toBeNull();
   });
@@ -177,5 +200,12 @@ describe('a fight that costs nothing', () => {
     ]);
     // Whoever knows what to do does not have to say it again.
     expect(model.menu?.items[0]).toMatchObject({ id: 'same-again', detail: 'Rowan: Storm.' });
+  });
+
+  it('shows somebody who fights in several ways as they begin', () => {
+    const { model, cast } = start({ more: [['Lamp']], trial });
+    cast('storm');
+    expect(model.foes).toMatchObject([{ enemyId: 'Lamp', picture: 'Lamp-lit' }]);
+    expect(model.background).toBe('lamp-lit');
   });
 });

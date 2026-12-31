@@ -28,6 +28,8 @@ const BAR_TEXT_Y = 7;
 /** Between a value, the arrow behind it and what it becomes. */
 const TREND_GAP = 4;
 const ARROW_REACH = 12;
+/** How far beside a label a finger still hits it. */
+const TAB_REACH = THEME.space.cursor / 2;
 /** From the middle of a dialog to the middle of each of two answers next to each other. */
 const ANSWER_REACH = 32;
 
@@ -153,8 +155,8 @@ export class PageBoard extends Phaser.GameObjects.Container {
 
   /** Makes a label react to a mouse or a finger. */
   #listen(label: Label, onTap: () => void): Phaser.GameObjects.Zone {
-    const left = label.x - label.width * label.originX - THEME.space.cursor / 2;
-    return this.#button(left, label.width + THEME.space.cursor, label.y, onTap);
+    const left = label.x - label.width * label.originX - TAB_REACH;
+    return this.#button(left, label.width + TAB_REACH * 2, label.y, onTap);
   }
 
   #pointingAt(part: PagePart): Pointing {
@@ -177,7 +179,7 @@ export class PageBoard extends Phaser.GameObjects.Container {
       back.setOrigin(0, 0),
       name,
       // From the edge of the bar, so that the arrow belongs to it.
-      this.#button(0, name.x + name.width + THEME.space.cursor / 2, BAR_TEXT_Y, () => {
+      this.#button(0, name.x + name.width + TAB_REACH, BAR_TEXT_Y, () => {
         this.handlers.onTap('back', 0);
       }),
     ]);
@@ -194,19 +196,20 @@ export class PageBoard extends Phaser.GameObjects.Container {
     const { tabGap } = THEME.page;
     const lengths = tabs.map((text) => Math.ceil(measure(text, this.widths)));
     const { first, end } = tabsInSight(lengths, tab, { room: right - left, gap: tabGap, arrow: ARROW_REACH });
-    const addArrow = (x: number, isRight: boolean, to: number): void => {
+    // An arrow can be hit right up to where the tab beside it begins, and as far away on the other side.
+    const addArrow = (x: number, reach: number, isRight: boolean, to: number): void => {
       const arrow = new Phaser.GameObjects.Image(this.scene, x, BAR_TEXT_Y + 1, 'sprites', 'ui/back');
       bar.add([
         arrow.setOrigin(0, 0).setFlipX(isRight),
-        this.#button(x + arrow.width / 2 - ARROW_REACH, ARROW_REACH * 2, BAR_TEXT_Y, () => {
+        this.#button(reach, ARROW_REACH * 2, BAR_TEXT_Y, () => {
           this.handlers.onTap('tab', to);
         }),
       ]);
     };
     let x = left;
     if (first > 0) {
-      addArrow(x, false, first - 1);
       x += ARROW_REACH;
+      addArrow(left, x - TAB_REACH - ARROW_REACH * 2, false, first - 1);
     }
     tabs.slice(first, end).forEach((text, place) => {
       const index = first + place;
@@ -224,7 +227,7 @@ export class PageBoard extends Phaser.GameObjects.Container {
       x += Math.ceil(label.width) + tabGap;
     });
     if (end < tabs.length) {
-      addArrow(x - tabGap / 2, true, end);
+      addArrow(x - tabGap / 2, x - tabGap + TAB_REACH, true, end);
     }
   }
 

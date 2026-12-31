@@ -183,7 +183,7 @@ After an ending, a book stands open next to the last shrine. Step onto its page,
 - They are made for **level 60** and for the best gear there is, upgraded as far as it goes. They are as hard as the hardest fight of the story.
 - **Each has learned something new.** What it is stands next to the picture, in red. Read it, and think about what you wear and what is in your bag before you go in.
 - **Nothing can go wrong.** Everybody begins rested. Afterwards your bag, your gold and your health are as they were, whether you have won, lost or fled. You keep the experience of a victory.
-- An empty frame stands for somebody you have not met yet.
+- An empty frame stands for somebody you have not met yet, and it does not say whom.
 - **The last page** opens when you have beaten each of them once. They are all on it, one after the other, and there is no rest in between. They are a good deal weaker there than on their own pages, so save your magic more than your potions.
 - **Rematches** in the Journal says whom you have beaten in there.
 - The ribbon at the bottom leads out again.

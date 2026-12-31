@@ -237,7 +237,10 @@ describe('ordersFor', () => {
       const lit = { rounds: 2, list: [...dark.list].reverse() };
       expect(ordersIn(worldWith({ phases: lit }))).toEqual(['smash', 'smash']);
       // Nobody can light anything without magic.
-      expect(ordersIn(worldWith({ phases: dark }), null, 0)).not.toContain('torch');
+      const inTheDark = worldWith({ phases: dark });
+      expect(ordersIn(inTheDark, null, 0)).not.toContain('torch');
+      const silent = suffering(battleWith(inTheDark, ['Boss']), { silence: 2 });
+      expect(ordersFor(inTheDark, silent)).toEqual([HIT]);
     });
 
     it('does not feed anybody', () => {

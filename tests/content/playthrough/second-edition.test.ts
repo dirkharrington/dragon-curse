@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { countOf } from '../../../src/core/items/bag';
+import { visibleProps } from '../../../src/core/world/explore';
+import type { WorldMap } from '../../../src/core/world/map';
 import { buildContent } from '../../../tools/content/build';
 import { Robot } from '../../../tools/play/robot';
 import { follow } from '../../../tools/play/routes';
@@ -36,6 +38,9 @@ describe('the second edition', () => {
   it('leaves a page empty for whoever has not been met, and the last one shut', () => {
     const robot = new Robot(content, kept(content, 'version-1-5-story'));
     robot.visit('open-book');
+    // Nothing shows them, either: not even the picture on the last page, which has everybody on it.
+    const shown = visibleProps(content.maps['second-edition'] as WorldMap, robot.state.flags).map(({ prop }) => prop);
+    expect(shown.filter((id) => /tallow-ghost|una|nameless|everybody/.test(id))).toEqual(['plate-everybody-shut']);
     for (const id of ['tallow-ghost', 'una', 'nameless']) {
       robot.visit(`plate-${id}-empty`);
     }

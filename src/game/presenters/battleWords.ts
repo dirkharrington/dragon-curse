@@ -50,7 +50,7 @@ const FELL_ILL: Readonly<Record<Status, string>> = {
   exposed: 'is wide open!',
   bared: 'has a gap in its scales!',
   carried: 'is carried off into the air!',
-  unnamed: 'cannot remember who they are!',
+  unnamed: 'has no name any more!',
   shielded: 'is shielded!',
   roused: 'grows stronger!',
 };
@@ -457,7 +457,7 @@ export function beatOf(
         isNew: event.type === 'heated',
         soundId: event.type === 'heated' ? 'flame' : null,
         look: at(event.who, event.type === 'heated' ? 'guard' : 'cure'),
-        time: 1.2,
+        time: 1.8,
       };
     }
     case 'broughtDown':

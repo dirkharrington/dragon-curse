@@ -59,8 +59,8 @@ export interface Rematch {
   readonly name: string;
   /** What is different this time. */
   readonly about: string;
-  /** What to say about it while it cannot be fought yet. */
-  readonly clue: string;
+  /** What to say about it while it cannot be fought yet. The last one that fits counts. */
+  readonly clues: readonly Note[];
   /** The enemy, unless it is about more than one. */
   readonly enemyId: string | null;
   /** What has to have happened before it can be fought. */

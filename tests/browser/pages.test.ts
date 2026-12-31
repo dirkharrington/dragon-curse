@@ -360,12 +360,25 @@ describe('the journal', () => {
       const { centerX, centerY } = arrows[place] as Phaser.Geom.Rectangle;
       await play.click(centerX, centerY);
     };
+    /** Where a finger can hit something in the bar, from left to right. */
+    const reaches = (): readonly Phaser.Geom.Rectangle[] =>
+      [...parts()]
+        .filter((part) => part instanceof Phaser.GameObjects.Zone)
+        .map((zone) => zone.getBounds())
+        .filter(({ y }) => y < 20)
+        .sort((a, b) => a.x - b.x);
+    const overlaps = (): readonly unknown[] =>
+      reaches().filter(({ left }, index, all) => index > 0 && left < (all[index - 1] as Phaser.Geom.Rectangle).right - 0.01);
     await openMenu({ flags: { 'has-blade': true, 'saw-an-ending': true, 'seen-tune': true } });
     await play.press('down', 'down', 'down', 'confirm');
     await play.hears('Quests.');
+    // Nobody hits the arrow who means the tab next to it.
+    expect(reaches()).toHaveLength(6);
+    expect(overlaps()).toEqual([]);
     // All that fits is in sight. The arrow turns to the first tab that does not.
     await tapArrow(1);
     await play.hears('Rematches.');
+    expect(overlaps()).toEqual([]);
     await tapArrow(1);
     await play.hears('Quests.');
     await tapArrow(0);

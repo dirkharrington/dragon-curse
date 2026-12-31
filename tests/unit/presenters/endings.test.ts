@@ -85,7 +85,10 @@ describe('the rematches in the journal', () => {
     id,
     name: `${id} again`,
     about: `${id} has learned something.`,
-    clue: `There is no ${id} yet.`,
+    clues: [
+      { when: [], text: `Somebody has heard of ${id}.` },
+      { when: [isSet('book')], text: `There is no ${id} yet.` },
+    ],
     enemyId,
     open,
     won: `won-${id}`,
@@ -108,7 +111,11 @@ describe('the rematches in the journal', () => {
     // How strong it is remains to be found out.
     expect(facts(page.view)).toEqual([]);
     press(page, 'down');
-    expect(page.view.detail).toBe('There is no Moth yet.');
+    // The last thing that is known counts, as with secrets.
+    expect(page.view.detail).toBe('Somebody has heard of Moth.');
+    const later = open({ book: true });
+    press(later, 'down');
+    expect(later.view.detail).toBe('There is no Moth yet.');
   });
 
   it('keep a mark of everything that was won, and what is known about it since', () => {

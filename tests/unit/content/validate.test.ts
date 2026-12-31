@@ -501,12 +501,12 @@ exits:
     ],
     [
       'a rematch with nobody',
-      { rematches: [{ id: 'rat', name: 'Rat', about: 'Oh%', clue: 'No.', enemyId: 'Rats', open: [], won: 'moon' }] },
-      'rematch rat: uses letters the font does not have: %\nrematch rat: asks for the flag "moon"',
+      { rematches: [{ id: 'rat', name: 'Rat', about: 'Oh%', clues: [], enemyId: 'Rats', open: [], won: 'moon' }] },
+      'rematch rat: uses letters the font does not have: %\nrematch rat: asks for the flag "moon", which nothing sets\nrematch rat: has no clue',
     ],
     [
       'a rematch with an enemy that is gone',
-      { rematches: [{ id: 'rat', name: 'Rat', about: 'Oh.', clue: 'No.', enemyId: 'Rats', open: [], won: 'found' }] },
+      { rematches: [{ id: 'rat', name: 'Rat', about: 'Oh.', clues: [{ when: [], text: 'No.' }], enemyId: 'Rats', open: [], won: 'found' }] },
       'rematch rat: is about "Rats", which does not exist',
     ],
     [

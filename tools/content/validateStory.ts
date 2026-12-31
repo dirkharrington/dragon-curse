@@ -86,10 +86,13 @@ export function checkStory(content: GameContent, checks: Checks): void {
     checkText(`ending ${id}`, [name, about, clue].join(' '));
     checkConditions(`ending ${id}`, [seen, now].map((flag) => ({ flag, isSet: true })));
   }
-  for (const { id, name, about, clue, enemyId, open, won } of rematches) {
+  for (const { id, name, about, clues, enemyId, open, won } of rematches) {
     const where = `rematch ${id}`;
-    checkText(where, [name, about, clue].join(' '));
-    checkConditions(where, [...open, { flag: won, isSet: true }]);
+    checkText(where, [name, about, ...clues.map(({ text }) => text)].join(' '));
+    checkConditions(where, [...clues.flatMap(({ when }) => when), ...open, { flag: won, isSet: true }]);
+    if (!clues.some(({ when }) => when.length === 0)) {
+      report(where, 'has no clue');
+    }
     if (enemyId !== null && content.enemies[enemyId] === undefined) {
       report(where, `is about "${enemyId}", which does not exist`);
     }

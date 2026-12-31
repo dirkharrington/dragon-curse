@@ -113,6 +113,26 @@ const everybody = (enemies: readonly Canvas[], isInColour: boolean): Canvas => {
   return canvas;
 };
 
+/** The last page, seen from behind. It sticks to the cover, and the ink is coming through. */
+const stuck = (): Canvas => {
+  const [width, height] = [TILE * 9, TILE * 4];
+  const canvas = new Canvas(width, height).paint((x, y) => {
+    const [right, below] = [width - 1 - x, height - 1 - y];
+    const rim = Math.min(x, y, right, below);
+    // One corner has come loose, and is folded over.
+    if (right + below < 15) return null;
+    if (right + below < 17 || rim === 0) return 'stone1';
+    const fold = Math.max(right, below);
+    if (fold < 16) return fold === 15 ? 'stone1' : dither(x, y) > 0.6 ? 'stone2' : 'stone3';
+    if (rim === 1) return 'stone2';
+    // Wet ink on the other side, and nobody can say of what
+    const wet = smooth(x / 13, y / 9, 3530) * 0.7 + smooth(x / 5, y / 4, 3531) * 0.3 - Math.max(0, 9 - rim) * 0.05;
+    if (wet > 0.54) return dither(x, y) < (wet - 0.6) * 4 ? 'stone2' : 'stone3';
+    return paperAt(x, y, 2);
+  });
+  return canvas.draw(remark(2), 57, 18);
+};
+
 /** Words that somebody has printed, and nobody can read from up here. */
 const writing = (width: number, lines: number, seed: number): Canvas =>
   new Canvas(width, lines * 5 + 1).paint((x, y) => {
@@ -203,6 +223,7 @@ export function buildBookProps(enemies: Readonly<Record<string, Canvas>>): Recor
       ]),
     ),
     'plate-empty': toFollow(),
+    'plate-everybody-shut': stuck(),
     'plate-everybody': everybody(cast, false),
     'plate-everybody-won': everybody(cast, true),
     'page-title': pageTitle(),

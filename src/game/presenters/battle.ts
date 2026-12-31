@@ -346,8 +346,9 @@ export class BattleModel {
     // Whose turn it is comes last, right before what they can do.
     const others = this.#isRoundNew ? this.#cards.filter((_card, index) => index !== this.#hero) : [];
     const cards = this.#isIntroduced ? [] : [...others, this.#cards[this.#hero] as HeroCard];
-    const more = id === SAME_AGAIN ? [detail] : reason === undefined ? [] : [reason];
-    return [...cards.map((card) => cardWords(card)), ...task, line, ...more].join('. ');
+    const isOwn = id === SAME_AGAIN || (id === 'flee' && this.#battle.formation.trial !== undefined);
+    const more = reason ?? (isOwn ? detail : null);
+    return [...cards.map((card) => cardWords(card)), ...task, line, ...(more === null ? [] : [more])].join('. ');
   }
 
   /** What the new words belong to, for whoever reads them: a riddle, or the hero who is waiting for an order. */
