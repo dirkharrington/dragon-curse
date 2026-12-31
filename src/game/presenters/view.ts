@@ -1,3 +1,5 @@
+import type { Point } from '../../core/world/direction';
+
 /** The size of the game's own screen in pixels, before it is enlarged. */
 export const VIEW = { width: 384, height: 216 } as const;
 
@@ -72,6 +74,34 @@ export function spreadOut(widths: readonly number[], room: number, gap: number):
     left += width + between;
     return Math.round(middle);
   });
+}
+
+/** How pictures of the same size stand next to and below each other. */
+interface Rows {
+  /** The middle of all of them. */
+  readonly y: number;
+  readonly gap: number;
+  /** How many there are in a row, and how many rows. */
+  readonly perRow: number;
+  readonly rows: number;
+}
+
+/**
+ * Where the middles of several pictures of the same size go, row by row from the lowest one
+ * up, so that whatever falls into its place never passes one that is there. The rows are as
+ * equally long as they can be, and stand in the middle.
+ *
+ * @returns No more places than there is room for.
+ */
+export function inRows(count: number, side: number, { y, gap, perRow, rows: most }: Rows): readonly Point[] {
+  const all = Math.min(count, perRow * most);
+  const rows = Math.ceil(all / perRow);
+  const inRow = Math.ceil(all / rows);
+  return Array.from({ length: rows }, (_none, row) => {
+    const here = Array.from({ length: Math.min(inRow, all - row * inRow) }, () => side);
+    const middle = y - (row - (rows - 1) / 2) * (side + gap);
+    return spreadOut(here, VIEW.width, gap).map((x) => ({ x, y: middle }));
+  }).flat();
 }
 
 /**

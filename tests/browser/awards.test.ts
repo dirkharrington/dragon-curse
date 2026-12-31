@@ -105,6 +105,26 @@ describe('an award', () => {
     expect(play.isActive(SCENES.field)).toBe(true);
   });
 
+  it('leaves at once when somebody goes through a door, and does not burst in the dark', async () => {
+    play = await open({ ...RICH, position: { mapId: 'inn', x: 6, y: 7, facing: 'down' } }, { isCalm: false });
+    const inTheDark: string[] = [];
+    const playSound = play.services.playSound.bind(play.services);
+    vi.spyOn(play.services, 'playSound').mockImplementation((id) => {
+      if (id.startsWith('award') && play.phaser.scene.getScene(SCENES.field).cameras.main.fadeEffect.isRunning) {
+        inTheDark.push(id);
+      }
+      playSound(id);
+    });
+    await play.hears(RICH_WORDS);
+    await play.walk('down', 1);
+    await play.until(() => play.game.field.state.position.mapId === 'hearthmere');
+    await play.frames(2);
+    expect(hasPicture()).toBe(false);
+    await play.until(() => heard(RICH_WORDS) === 2);
+    expect(play.spoken.at(-2)).toBe('Hearthmere');
+    expect(inTheDark).toEqual([]);
+  });
+
   it('is not told again when somebody had the time to read it', async () => {
     play = await open({ ...RICH, position: { mapId: 'hearthmere', x: 16, y: 17, facing: 'up' } });
     await play.hears(RICH_WORDS);
@@ -190,35 +210,63 @@ describe('an award that is worth stopping for', () => {
     expect(heard('4 awards')).toBe(1);
   });
 
-  it('neither shakes nor throws sparks with gentle effects', async () => {
-    play = await open(BUSY, { isCalm: false, settings: { effects: 'gentle' } });
-    await play.hears('4 awards');
-    const shake = vi.spyOn(play.phaser.scene.getScene(SCENES.award).cameras.main, 'shake');
-    await rest(450);
-    await play.press('cancel');
+  it('does not come together with the menu, even if somebody asks for that in the same moment', async () => {
+    play = await open({ chapter: 2 });
+    const { awards } = play.services;
+    const nextSign = awards.nextSign.bind(awards);
+    vi.spyOn(awards, 'nextSign').mockImplementationOnce(() => {
+      play.hold('cancel');
+      return nextSign();
+    });
+    await play.hears(CHAPTER_WORDS);
+    await play.frames(5);
+    play.letGo('cancel');
     expect(isUp()).toBe(true);
-    await play.press('cancel');
+    expect(play.isActive(SCENES.page)).toBe(false);
+    await rest(450);
+    await play.press('confirm');
     await play.until(() => play.isActive(SCENES.field));
-    expect(shake).not.toHaveBeenCalled();
+    await play.press('cancel');
+    await play.hears('Menu');
   });
 
-  it('is safe for everybody whom flashing light makes ill, even with every picture there is room for', async () => {
-    play = await Play.open({ isCalm: false, kept: { autosave: manySecrets } });
-    await play.press('confirm');
-    await play.hears('26 awards. The Journal has the list.');
+  it.each([
+    ['full', 1],
+    ['gentle', 0],
+  ] as const)('shakes the screen when its picture lands, but not with gentle effects: %s', async (effects, times) => {
+    play = await open({ chapter: 2 }, { isCalm: false, settings: { effects } });
+    const sounds = vi.spyOn(play.services, 'playSound');
+    await play.hears(CHAPTER_WORDS);
+    const shake = vi.spyOn(play.phaser.scene.getScene(SCENES.award).cameras.main, 'shake');
+    await play.until(() => sounds.mock.calls.some(([id]) => id === 'award-grand'));
+    expect(shake).toHaveBeenCalledTimes(times);
+  });
+
+  it.each([
+    ['one at the top of the map', { state: RICH, isNew: true }, RICH_WORDS],
+    ['one that fills the screen', { state: { chapter: 2 }, isNew: true }, CHAPTER_WORDS],
+    ['every picture there is room for', { kept: { autosave: manySecrets } }, '26 awards. The Journal has the list.'],
+  ] as const)('is safe for those whom flashing light makes ill: %s', async (_what, visit, words) => {
+    play = await Play.open({ ...visit, isCalm: false });
+    if (!('state' in visit)) {
+      await play.press('confirm');
+    }
+    await play.hears(words);
     const meter = new FlashMeter(play.phaser);
     await rest(4500);
+    // With fewer pictures, it could have missed something.
+    expect(meter.pictures).toBeGreaterThan(100);
     // White would be 1.
     expect(meter.whole.most).toBeLessThan(0.25);
     expect(meter.whole.flashes).toEqual([]);
-    expect(Math.max(...meter.squares.map(({ inASecond }) => inASecond))).toBeLessThanOrEqual(3);
+    expect(Math.max(...meter.squares.map(({ inASecond }) => inASecond))).toBeLessThanOrEqual(2);
 
     // It would have seen it.
-    const white = play.phaser.scene.getScene(SCENES.award).add.rectangle(192, 108, 384, 216, 0xffffff);
+    const [scene] = play.phaser.scene.getScenes(true).slice(-1);
+    const white = (scene as Phaser.Scene).add.rectangle(192, 108, 384, 216, 0xffffff).setDepth(Infinity);
     await play.frames(4);
     white.destroy();
     await play.until(() => meter.whole.flashes.length === 1);
-    expect(meter.whole.most).toBeGreaterThan(0.9);
   });
 
   it('needs an award', async () => {

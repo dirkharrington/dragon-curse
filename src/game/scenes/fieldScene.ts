@@ -58,6 +58,8 @@ export class FieldScene extends Phaser.Scene {
   #sheets: readonly string[] = [];
   /** Whether a picture is still missing. Nothing moves until it is there. */
   #isWaiting = false;
+  /** Whether another screen is about to lie over the map. It only comes with the next frame, and until then no key counts here. */
+  #isLeaving = false;
   /** How often this screen has opened, closed or waited, so that nobody waits for an old one. */
   #waits = 0;
 
@@ -71,6 +73,7 @@ export class FieldScene extends Phaser.Scene {
       throw new Error('The field needs a game to be started first');
     }
     this.#model = game.field;
+    this.#isLeaving = false;
     this.#ground = null;
     this.#map = null;
     this.#props = [];
@@ -118,7 +121,7 @@ export class FieldScene extends Phaser.Scene {
   }
 
   override update(time: number, delta: number): void {
-    if (this.#isWaiting) {
+    if (this.#isWaiting || this.#isLeaving) {
       return;
     }
     const { actions, settings } = this.services;
@@ -222,6 +225,7 @@ export class FieldScene extends Phaser.Scene {
 
   /** Goes on after another screen has lain over the map. Most of the time, nothing has changed on it. */
   #comeBack(): void {
+    this.#isLeaving = false;
     this.scene.wake(SCENES.hud);
     this.services.actions.stopRepeating();
     // A battle that was lost ends somewhere else, and one that was won may have changed something.
@@ -232,8 +236,14 @@ export class FieldScene extends Phaser.Scene {
     this.#leaveFor(SCENES.page, { page, from: SCENES.field } satisfies PageOpening);
   }
 
+  /** Lets awards that are worth stopping for lie over the map until somebody has seen them. */
+  showAwards(): void {
+    this.#leaveFor(SCENES.award);
+  }
+
   /** Lets another screen lie over the map until it closes. */
   #leaveFor(key: string, data?: object): void {
+    this.#isLeaving = true;
     this.scene.sleep(SCENES.hud);
     this.scene.pause();
     this.scene.launch(key, data);

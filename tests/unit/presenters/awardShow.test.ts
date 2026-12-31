@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { AwardShow, type Motion, type ShowLook } from '../../../src/game/presenters/awardShow';
+import { THEME } from '../../../src/game/ui/theme';
 
 const FRAME_MS = 16;
 
@@ -34,8 +35,11 @@ describe('the show at the top of the screen', () => {
     const landed = away.findIndex((height) => height < 0.03);
     expect(landed * FRAME_MS).toBeLessThan(300);
     const bounce = Math.max(...away.slice(landed, 40));
-    expect(bounce).toBeGreaterThan(0.05);
-    expect(bounce).toBeLessThan(0.3);
+    // From beyond the edge it has further to go than it is high, and it must not bounce out of the screen again.
+    const { small: reach, sign } = THEME.award;
+    const way = reach.rays + sign.space * 2 + 40 + THEME.space.screen;
+    expect(bounce * way).toBeGreaterThan(5);
+    expect(bounce * way).toBeLessThanOrEqual(THEME.space.screen);
     expect(away.slice(40, 230).every((height) => height === 0)).toBe(true);
     expect(away.at(-1)).toBe(1);
     expect(show.isOver).toBe(true);
@@ -228,5 +232,19 @@ describe('a show for people who like it quiet', () => {
     expect(show.isOver).toBe(true);
     expect(show.look.away).toBe(1);
     expect(heard(watch(big(5, 'none'), 1000))).toEqual(['award-grand']);
+  });
+});
+
+describe('the map behind a big show', () => {
+  it('becomes dark before the first picture lands, or is dark at once', () => {
+    const veils = watch(big(), 600).map(({ veil }) => veil);
+    expect(veils[0]).toBeLessThan(0.2);
+    expect(veils.findIndex((veil) => veil === 1) * FRAME_MS).toBeLessThan(250);
+    expect(big(1, 'none').look.veil).toBe(1);
+  });
+
+  it('only shakes for a single picture, and never with gentle effects or no motion', () => {
+    expect(big().isHeavy).toBe(true);
+    expect([big(2), big(1, 'gentle'), big(1, 'none'), small()].map(({ isHeavy }) => isHeavy)).toEqual([false, false, false, false]);
   });
 });

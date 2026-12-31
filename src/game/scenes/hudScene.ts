@@ -10,6 +10,7 @@ import { DialogueBox } from '../ui/dialogueBox';
 import { Label } from '../ui/label';
 import { THEME } from '../ui/theme';
 import { Window } from '../ui/window';
+import type { FieldScene } from './fieldScene';
 import { SCENES } from './keys';
 
 /** From the edges of the banner to the name in it. */
@@ -84,15 +85,13 @@ export class HudScene extends Phaser.Scene {
     } else if (this.#isTimeForSigns) {
       const sign = this.services.awards.nextSign() as AwardSign;
       if (sign.isGrand) {
-        this.scene.pause(SCENES.field);
-        this.scene.launch(SCENES.award);
-        this.scene.sleep();
+        this.#field.showAwards();
         return;
       }
       this.#showSign(sign, game.field.isSignBelow);
       news = sign.words;
     }
-    if (dialogue.isOpen && (this.#isOnTop || this.#prize !== null)) {
+    if ((dialogue.isOpen && this.#isOnTop) || (this.#prize !== null && !this.#hasRoom)) {
       // The name must not hang out from behind the box, and an award can wait.
       this.#takeDown();
     }
@@ -103,16 +102,18 @@ export class HudScene extends Phaser.Scene {
     }
   }
 
-  /** Whether there is something to tell, and nothing in the way of it. */
+  get #field(): FieldScene {
+    return this.scene.get<FieldScene>(SCENES.field);
+  }
+
+  /** Whether the map is there, and nothing goes on that an award would be in the way of. */
+  get #hasRoom(): boolean {
+    return this.services.game?.field.hasTimeForSigns === true && !this.#field.cameras.main.fadeEffect.isRunning;
+  }
+
+  /** Whether there is something to tell, and room for it. */
   get #isTimeForSigns(): boolean {
-    const { awards, game } = this.services;
-    return (
-      awards.hasNews &&
-      this.#banner === null &&
-      this.#prize === null &&
-      game?.field.hasTimeForSigns === true &&
-      !this.scene.get(SCENES.field).cameras.main.fadeEffect.isRunning
-    );
+    return this.services.awards.hasNews && this.#banner === null && this.#prize === null && this.#hasRoom;
   }
 
   #showName(name: string): void {
@@ -151,7 +152,7 @@ export class HudScene extends Phaser.Scene {
     const reach = THEME.award.small.rays;
     const [away, there] = isBelow ? [VIEW.height + reach, VIEW.height - height - screen] : [-height - reach, screen];
     const window = new Window(this, Math.round((VIEW.width - width) / 2), away, { width, height });
-    window.addAt(figure.back, 0).add([...figure.pictures, title, name, figure.front]);
+    window.addAt(figure.back, 0).add([...figure.pictures, figure.front, title, name]);
     this.#prize = { sign, window, show, figure, name, away, there, isTold: false };
     this.#goOn(0);
   }

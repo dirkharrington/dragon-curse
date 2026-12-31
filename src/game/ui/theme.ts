@@ -132,7 +132,7 @@ export const THEME = {
     gold: tint('fire4'),
     /** How many rays there are, and how long each of their layers is. Where they lie above each other, it is brighter. */
     rays: { count: 12, layers: [1, 0.72, 0.46] },
-    glint: { width: 5, alpha: 0.7 },
+    glint: { width: 5, alpha: 0.5 },
     /**
      * How far everything reaches, on the map and on the whole screen. `alpha` is how strong
      * the rays are, `dot` how much larger than usual the sparks are, and `haste` how much
@@ -142,21 +142,19 @@ export const THEME = {
     big: { rays: 250, alpha: 0.2, ring: 220, line: 5, sparks: 60, dot: 2, haste: 1.9 },
     /**
      * The big show: how dark the map behind it is, where the middle of the pictures is, and
-     * where the lines below them are, with something darker behind them from `bandY` on. A picture that lands
-     * shakes the screen by `shake` for so many milliseconds. One picture is twice as large as several. No more than
-     * `rows` of them stand below each other, and they come from `fall` above their place.
+     * where the lines below them are. Behind those it becomes darker still, in steps from
+     * `bandY` on. A picture that lands shakes the screen by `shake` for so many milliseconds.
+     * They come from `fall` above their place, and a few of them are larger than many.
      */
     stage: {
       veil: 0.84,
-      bandY: 121,
-      band: 0.62,
+      bandY: 112,
+      band: [0.2, 0.4, 0.55, 0.7],
+      bandStep: 4,
       shake: { by: 3, ms: 110 },
-      y: 76,
       fall: 150,
-      one: 2,
-      gap: 2,
-      perRow: 9,
-      rows: 2,
+      few: { y: 76, scale: 2, gap: 8, perRow: 4, rows: 1 },
+      many: { y: 76, scale: 1, gap: 1, perRow: 9, rows: 2 },
       nameY: 128,
       aboutY: 156,
       totalY: 190,

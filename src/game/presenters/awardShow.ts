@@ -20,6 +20,8 @@ export interface MedalLook {
 
 /** What a show looks like at a moment. Where nothing else is said, everything goes from 0 to 1. */
 export interface ShowLook {
+  /** How dark the map behind a big show has become. */
+  veil: number;
   /** How far the sign is from its place: 1 before it comes, and after it has gone. */
   away: number;
   readonly medals: readonly MedalLook[];
@@ -52,6 +54,8 @@ interface Times {
 
 /** How long everything takes, in milliseconds. */
 const MS = {
+  /** The map behind a big show becomes dark. */
+  veil: 180,
   /** The sign comes in and leaves. */
   arrive: 320,
   leave: 200,
@@ -80,8 +84,8 @@ const EARLY_MS = 400;
 const TURN = 1.4;
 const TREMBLE = [1, 0, -1, 0] as const;
 const TREMBLE_MS = 32;
-/** How long the first fall takes, and how high the sign bounces after it. */
-const [FIRST_FALL, BOUNCE] = [0.6, 0.16];
+/** How long the first fall takes, and how high the sign bounces after it. More than this, and it would bounce out of the screen. */
+const [FIRST_FALL, BOUNCE] = [0.6, 0.05];
 const NOTHING: readonly string[] = [];
 
 /** How much of something has passed at a moment, from 0 to 1. */
@@ -135,6 +139,7 @@ export class AwardShow {
   ) {
     this.#times = isBig ? timesFor(count) : SMALL;
     this.look = {
+      veil: 0,
       away: 1,
       medals: Array.from({ length: count }, () => ({ height: 0, aside: 0, width: 1, colour: 0, light: 0 })),
       letters: 0,
@@ -153,6 +158,11 @@ export class AwardShow {
   /** Whether the sign has gone. */
   get isOver(): boolean {
     return this.#ms >= this.#times.over;
+  }
+
+  /** Whether a picture shakes the screen when it lands. One after the other, they would shake it for a second and a half. */
+  get isHeavy(): boolean {
+    return this.motion === 'full' && this.isBig && this.look.medals.length === 1;
   }
 
   /** Whether everything there is to read is there. */
@@ -232,6 +242,7 @@ export class AwardShow {
     const ms = this.#ms;
     const { burst, standing, rest, over } = this.#times;
     const isFull = motion === 'full';
+    look.veil = motion === 'none' ? 1 : passed(ms, 0, MS.veil);
     look.away = this.#away(ms);
     look.letters = motion === 'none' ? 1 : passed(ms, burst + MS.turn, standing - burst - MS.turn);
     look.rays = motion === 'none' ? 1 : passed(ms, burst, MS.rays) * (1 - passed(ms, over - MS.leave * 2, MS.leave));

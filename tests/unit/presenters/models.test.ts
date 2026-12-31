@@ -13,7 +13,7 @@ import {
   parseSettings,
 } from '../../../src/game/presenters/settings';
 import { measure, paginate, shortened, wrap } from '../../../src/game/presenters/text';
-import { cameraScroll, fitZoom, isBoxOnTop, isSignBelow, spreadOut, tabsInSight } from '../../../src/game/presenters/view';
+import { cameraScroll, fitZoom, inRows, isBoxOnTop, isSignBelow, spreadOut, tabsInSight } from '../../../src/game/presenters/view';
 
 const WIDTHS = Object.fromEntries(Array.from('abcdefghijklmnopqrstuvwxyz ', (letter) => [letter, 1]));
 
@@ -302,5 +302,35 @@ describe('view', () => {
     // A sign is not as wide, so it only makes way for somebody who stands right at the top.
     expect(isSignBelow(40)).toBe(true);
     expect(isSignBelow(100)).toBe(false);
+  });
+});
+
+describe('pictures in rows', () => {
+  const ROWS = { y: 76, gap: 1, perRow: 9, rows: 2 };
+
+  it('stand in the middle of the screen', () => {
+    expect(inRows(1, 80, ROWS)).toEqual([{ x: 192, y: 76 }]);
+    expect(inRows(3, 40, ROWS)).toEqual([
+      { x: 151, y: 76 },
+      { x: 192, y: 76 },
+      { x: 233, y: 76 },
+    ]);
+  });
+
+  it('are divided equally when there are too many for one row', () => {
+    const places = inRows(11, 40, ROWS);
+    // The lowest row comes first, or the others would have to fall past those that are there.
+    expect(places.map(({ y }) => y)).toEqual([...Array<number>(6).fill(96.5), ...Array<number>(5).fill(55.5)]);
+    // The shorter row stands in the middle as well.
+    const upper = places.slice(6).map(({ x }) => x);
+    expect((Math.min(...upper) + Math.max(...upper)) / 2).toBe(192);
+  });
+
+  it('never leave the screen, and there are no more than fit', () => {
+    const places = inRows(26, 40, ROWS);
+    expect(places).toHaveLength(18);
+    expect(Math.min(...places.map(({ x }) => x)) - 20).toBeGreaterThanOrEqual(8);
+    expect(Math.max(...places.map(({ x }) => x)) + 20).toBeLessThanOrEqual(384 - 8);
+    expect(new Set(places.map(({ x, y }) => `${x} ${y}`)).size).toBe(18);
   });
 });

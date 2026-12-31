@@ -112,6 +112,9 @@ test('a chapter ends with a show that leaves when somebody has seen it', async (
   // The rays come to rest, and then only the arrow blinks.
   await page.waitForTimeout(REST_MS);
   expect(await picturesAtRest(page)).toBeLessThanOrEqual(4);
+  // The arrow blinks in the lowest part of the picture.
+  const { x, y, width, height } = (await page.locator('canvas').boundingBox()) as { x: number; y: number; width: number; height: number };
+  await expect(page).toHaveScreenshot('award-grand.png', { clip: { x, y, width, height: height * 0.9 } });
   await player.press('Enter');
   await expect(player.spoken).toHaveText('');
   // The hero can walk on, as far as the next part of the world.

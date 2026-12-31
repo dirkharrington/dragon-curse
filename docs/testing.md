@@ -103,7 +103,7 @@ The game [does not draw a picture](performance.md#draw-only-what-changes) that w
 
 ## Light that flashes
 
-Quick flashes can make people ill, so an award may not flash. `FlashMeter` in `tests/browser/flashes.ts` measures how bright every picture of the largest show is, as a whole and in squares, and counts like [WCAG 2.3.1](https://www.w3.org/TR/WCAG22/#three-flashes-or-below-threshold). The whole screen may never flash, and no square more than three times in a second. In the end, the test turns the screen white for a moment, to show that the meter sees it.
+Quick flashes can make people ill, so an award may not flash. `FlashMeter` in `tests/browser/flashes.ts` measures how bright every picture of a small, a big and the largest show is, as a whole and in squares, and counts like [WCAG 2.3.1](https://www.w3.org/TR/WCAG22/#three-flashes-or-below-threshold). The whole screen may never flash, and no square more than twice in a second. The guideline allows three times. In the end, the test turns the screen white for a moment, to show that the meter sees it.
 
 ## Pictures that are not there
 

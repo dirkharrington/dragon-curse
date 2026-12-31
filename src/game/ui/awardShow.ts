@@ -25,6 +25,9 @@ interface Places {
   readonly fall: number;
 }
 
+/** What lies in the middle between the smallest and the largest of several numbers. */
+const midway = (numbers: readonly number[]): number => (Math.min(...numbers) + Math.max(...numbers)) / 2;
+
 /** How a line of light that leans to one side moves on from row to row. */
 const LEAN = 0.5;
 
@@ -69,8 +72,7 @@ export class AwardFigure {
     const { glow, light, gold } = THEME.award;
     const kinds = new Set(awards.map(({ kind }) => kind));
     this.#colours = [gold, light, ...[...kinds].flatMap((kind) => glow[kind])];
-    const [first, last] = [places.at[0] as Point, places.at.at(-1) as Point];
-    this.#middle = { x: (first.x + last.x) / 2, y: (first.y + last.y) / 2 };
+    this.#middle = { x: midway(places.at.map(({ x }) => x)), y: midway(places.at.map(({ y }) => y)) };
     this.draw();
   }
 
