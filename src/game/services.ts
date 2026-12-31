@@ -10,6 +10,7 @@ import { readPlaces, type TouchPlaces } from '../platform/input/touchLayout';
 import type { TouchButtons } from '../platform/input/touchPad';
 import type { Store } from '../platform/store';
 import { AwardShelf } from './presenters/awards';
+import type { Motion } from './presenters/awardShow';
 import { DialogueModel } from './presenters/dialogue';
 import { FieldModel } from './presenters/field';
 import { describeGame } from './presenters/keyNames';
@@ -143,6 +144,11 @@ export class Services {
   /** Whether the screen must not shake or flash. */
   get isGentle(): boolean {
     return this.isCalm || this.#settings.effects === 'gentle';
+  }
+
+  /** How much of a show may move. */
+  get motion(): Motion {
+    return this.isCalm ? 'none' : this.isGentle ? 'gentle' : 'full';
   }
 
   get settings(): Settings {

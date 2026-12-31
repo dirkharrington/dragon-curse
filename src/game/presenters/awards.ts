@@ -5,6 +5,7 @@ import type { Save } from '../../core/save/save';
 import type { GameState } from '../../core/state/state';
 import type { FramedPicture } from './pages/page';
 import type { TextStore } from './saves';
+import { listed } from './text';
 
 const STORE_NAME = 'awards';
 /** Those that no sign has told about yet. */
@@ -16,12 +17,17 @@ const MOST_SIGNS = 3;
 
 /** What tells the player that something was won. */
 export interface AwardSign {
-  readonly title: string;
-  readonly text: string;
-  /** Both together, for people who cannot see them. */
-  readonly words: string;
-  /** What was won. The sign for a single one shows its picture. */
+  /** What was won: one, or several that share a big sign. */
   readonly awards: readonly Award[];
+  /** Whether it fills the screen until somebody closes it. */
+  readonly isGrand: boolean;
+  /** The name of the only one, or how many there are. */
+  readonly name: string;
+  readonly about: string;
+  /** What to tell people who cannot see it. */
+  readonly words: string;
+  /** How many the player has by now. */
+  readonly total: string;
 }
 
 /** What an award looks like once it is won. */
@@ -38,13 +44,15 @@ export const openPicture = ({ id }: Award): FramedPicture => ({
   isShape: true,
 });
 
-const signFor = (awards: readonly Award[]): AwardSign => {
+const signFor = (awards: readonly Award[], total: string): AwardSign => {
   const [first] = awards;
   if (first !== undefined && awards.length === 1) {
-    return { title: 'Award', text: first.name, words: `Award: ${first.name}`, awards };
+    const { name, about, isGrand = false } = first;
+    return { awards, isGrand, name, about, words: `Award: ${name}${isGrand ? `. ${about}` : ''}`, total };
   }
-  const [title, text] = [`${awards.length} awards`, 'The Journal has the list.'];
-  return { title, text, words: `${title}. ${text}`, awards };
+  const name = `${awards.length} awards`;
+  const about = awards.length > MOST_SIGNS ? 'The Journal has the list.' : listed(awards.map((award) => award.name));
+  return { awards, isGrand: true, name, about, words: `${name}. ${about}`, total };
 };
 
 /** The names in a list that may have been written by anybody. */
@@ -87,7 +95,11 @@ export class AwardShelf {
 
   /** How many there are of all, or nothing before the first one. */
   get note(): string {
-    return this.won.length === 0 ? '' : `Awards: ${this.won.length} of ${this.content.awards.length}`;
+    return this.won.length === 0 ? '' : `Awards: ${this.#total}`;
+  }
+
+  get #total(): string {
+    return `${this.won.length} of ${this.content.awards.length}`;
   }
 
   /** Whether an award was won. */
@@ -111,9 +123,13 @@ export class AwardShelf {
     return this.#news.length > 0;
   }
 
-  /** The next thing to tell the player about, or null when there is nothing. It stays the next one until it was shown. */
+  /**
+   * The next thing to tell the player about, or null when there is nothing. It stays the next
+   * one until it was shown. Whatever would come together with something big shares its sign.
+   */
   nextSign(): AwardSign | null {
-    return this.hasNews ? signFor(this.#news.length > MOST_SIGNS ? this.#news : this.#news.slice(0, 1)) : null;
+    const isShared = this.#news.length > MOST_SIGNS || this.#news.some(({ isGrand }) => isGrand);
+    return this.hasNews ? signFor(isShared ? this.#news : this.#news.slice(0, 1), this.#total) : null;
   }
 
   /**

@@ -4,6 +4,7 @@ import { PALETTE } from '../content/palette';
 import type { GameContent } from '../content/types';
 import { Gamepads } from '../platform/input/gamepads';
 import { fitZoom, VIEW } from './presenters/view';
+import { AwardScene } from './scenes/awardScene';
 import { BattleScene } from './scenes/battleScene';
 import { BootScene } from './scenes/bootScene';
 import { ChapterScene } from './scenes/chapterScene';
@@ -50,6 +51,7 @@ export function startGame(host: Host): FrugalGame {
     game.scene.add(SCENES.page, new PageScene(services));
     game.scene.add(SCENES.chapter, new ChapterScene(services));
     game.scene.add(SCENES.credits, new CreditsScene(services));
+    game.scene.add(SCENES.award, new AwardScene(services));
     host.onReady?.(services);
     game.scene.start(SCENES.title);
     game.scene.stop(SCENES.boot);

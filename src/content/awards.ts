@@ -13,6 +13,8 @@ interface Words {
   readonly task: string;
   readonly about: string;
   readonly hint?: string;
+  /** Whether it gets the whole screen when somebody wins it. */
+  readonly isGrand?: boolean;
 }
 
 const RECIPES = FORGE.tempers.flatMap(({ recipe }) => (recipe === null ? [] : [recipe]));
@@ -32,6 +34,7 @@ const chapter = (number: number, words: Omit<Words, 'task'>): Award => ({
   id: `chapter-${number}`,
   kind: 'story',
   task: `Finish chapter ${number}.`,
+  isGrand: true,
   ...words,
   proof: { type: 'chapter', chapter: number },
 });
@@ -65,18 +68,21 @@ export const AWARDS: readonly Award[] = [
     name: 'Back to Work',
     task: 'Finish the story.',
     about: 'After all that, the king still needed a sword.',
+    isGrand: true,
   }),
   flags('story', 'by-ear', ['seen-tune'], {
     name: 'By Ear',
     task: 'See the ending "The Right Tune".',
     about: 'It sang its line right through. You know it by heart now.',
     hint: 'This waits at the end of the story. It takes nothing but courage.',
+    isGrand: true,
   }),
   flags('story', 'by-name', ['seen-name'], {
     name: 'By Name',
     task: 'See the ending "The Right Word".',
     about: 'Nobody had called it that for a long time.',
     hint: 'This waits at the end of the story as well. It takes more than courage.',
+    isGrand: true,
   }),
 
   count('finding', 'secrets-10', 'secrets', 10, {
@@ -93,6 +99,7 @@ export const AWARDS: readonly Award[] = [
     name: 'Nothing Left to Find',
     task: `Find all ${SECRETS.length} secrets.`,
     about: 'You have looked behind everything. Something has looked back.',
+    isGrand: true,
   }),
   flags('finding', 'letters', LETTERS, {
     name: 'You Have Post',
@@ -108,6 +115,7 @@ export const AWARDS: readonly Award[] = [
     name: 'Anything Else?',
     task: `Finish all ${QUESTS.length} quests.`,
     about: 'No, thank you. That was everything.',
+    isGrand: true,
   }),
   count('finding', 'creatures-half', 'creatures', CREATURES / 2, {
     name: 'We Have Met',
@@ -118,6 +126,7 @@ export const AWARDS: readonly Award[] = [
     name: 'Even the Straw One',
     task: `Beat all ${CREATURES} creatures in the Journal.`,
     about: 'The farmers would like a word about the one made of straw.',
+    isGrand: true,
   }),
   count('finding', 'places', 'places', 50, {
     name: 'Been There',

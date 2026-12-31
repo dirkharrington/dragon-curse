@@ -256,7 +256,8 @@ test.describe('the screens look as approved', () => {
   });
 
   test('the awards', async ({ page }) => {
-    const player = await Player.resume(page, { ...SMITH, gold: 24_999, flags: { ...SMITH.flags, wished: true } });
+    const state = { ...SMITH, gold: 24_999, flags: { ...SMITH.flags, wished: true } } as const;
+    const player = await Player.resume(page, state, {}, 'proven');
     await page.waitForTimeout(BANNER_MS);
     await player.press('Escape', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter', 'ArrowRight', 'ArrowRight', 'ArrowRight');
     await expect(player.spoken).toContainText('Awards. Somebody Had To');

@@ -34,6 +34,8 @@ export interface Visit {
   /** What else the browser has kept, such as games that nobody goes on with. */
   readonly kept?: Readonly<Record<string, string>>;
   readonly isCalm?: boolean;
+  /** Whether nobody has won an award yet. Usually all of them have been won, so that no show gets in the way. */
+  readonly isNew?: boolean;
   /** Where the pictures are, if not where they should be. */
   readonly assets?: string;
 }
@@ -62,7 +64,7 @@ export class Play {
   guard!: PixelGuard;
   services!: Services;
 
-  constructor({ state, settings = {}, controls, places, kept = {} }: Visit) {
+  constructor({ state, settings = {}, controls, places, isNew = false, kept = {} }: Visit) {
     this.touch = {
       isThere: places !== undefined,
       show: vi.fn<TouchButtons['show']>(),
@@ -74,6 +76,9 @@ export class Play {
     }
     if (controls !== undefined) {
       this.kept.set('controls', controls);
+    }
+    if (state !== undefined && !isNew) {
+      this.kept.set('awards', JSON.stringify(content.awards.map(({ id }) => id)));
     }
     if (state !== undefined) {
       const whole = { ...newGame(content, 7), ...state };

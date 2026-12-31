@@ -2,6 +2,18 @@ import Phaser from 'phaser';
 
 import { STILL, type FrugalGame } from '../../src/game/ui/frugalGame';
 
+/** What the last picture looks like, one number for each dot. */
+export const readPixels = ({ renderer }: FrugalGame): Uint32Array<ArrayBuffer> => {
+  if (renderer instanceof Phaser.Renderer.Canvas.CanvasRenderer) {
+    const { data } = renderer.gameContext.getImageData(0, 0, renderer.width, renderer.height);
+    return new Uint32Array(data.buffer);
+  }
+  const { gl, width, height } = renderer;
+  const pixels = new Uint32Array(width * height);
+  gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(pixels.buffer));
+  return pixels;
+};
+
 /**
  * Makes sure that a picture is only left out if it would have been the same. In every frame
  * that the game skips, it has it drawn all the same, and compares every pixel.
@@ -16,7 +28,7 @@ export class PixelGuard {
 
   constructor(game: FrugalGame, where: () => string) {
     game.events.on(Phaser.Core.Events.POST_RENDER, () => {
-      const next = this.#read(game);
+      const next = readPixels(game);
       if (this.#isExtra) {
         this.#compare(next, game.scale.width, where());
       }
@@ -30,17 +42,6 @@ export class PixelGuard {
         this.#isExtra = false;
       }
     });
-  }
-
-  #read({ renderer }: FrugalGame): Uint32Array<ArrayBuffer> {
-    if (renderer instanceof Phaser.Renderer.Canvas.CanvasRenderer) {
-      const { data } = renderer.gameContext.getImageData(0, 0, renderer.width, renderer.height);
-      return new Uint32Array(data.buffer);
-    }
-    const { gl, width, height } = renderer;
-    const pixels = new Uint32Array(width * height);
-    gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(pixels.buffer));
-    return pixels;
   }
 
   #compare(next: Uint32Array, width: number, where: string): void {

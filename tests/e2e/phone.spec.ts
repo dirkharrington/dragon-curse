@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { VIEW } from '../../src/game/presenters/view';
-import { content, Player } from './player';
+import { Player } from './player';
 
 const boxOf = async (locator: Locator): Promise<{ x: number; y: number; width: number; height: number }> => {
   const box = await locator.boundingBox();
@@ -207,7 +207,7 @@ for (const [width, height] of [[390, 664], [740, 320]] as const) {
     await page.setViewportSize({ width, height });
     await Player.store(page, 'settings', '{"textSpeed":"instant","largeText":"on"}');
     // With everything won, the words are at their longest.
-    await Player.store(page, 'awards', JSON.stringify(content.awards.map(({ id }) => id)));
+    await Player.award(page);
     await Player.store(page, 'autosave', readFileSync('tests/saves/version-1-5-story.json', 'utf8'));
     await Player.open(page);
     const spoken = page.locator('#spoken');
@@ -233,6 +233,30 @@ for (const [width, height] of [[390, 664], [740, 320]] as const) {
       await page.waitForTimeout(60);
     }
     expect(read.size).toBe(40);
+  });
+}
+
+for (const [width, height] of [[390, 664], [740, 320]] as const) {
+  test(`a thumb closes the show at the end of a chapter, on ${width} x ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const position = { mapId: 'vale', x: 52, y: 22, facing: 'right' } as const;
+    const flags = { 'king-cursed': true, 'sent-east': true } as const;
+    const player = await Player.resume(page, { position, flags }, {}, 'proven');
+    player.hasThumbs = true;
+    await player.step('right');
+    const words = 'Award: Somebody Had To. It was only supposed to be a delivery.';
+    await expect(player.spoken).toHaveText(words);
+    await page.waitForTimeout(700);
+    // One tap on the picture leads to the end, and one on the button closes it.
+    const { x, y, width: across, height: down } = await boxOf(page.locator('#game canvas'));
+    await page.touchscreen.tap(x + across / 2, y + down / 2);
+    await page.waitForTimeout(300);
+    await expect(player.spoken).toHaveText(words);
+    await player.press('Enter');
+    await expect(player.spoken).toHaveText('');
+    // The hero can walk on, as far as the next part of the world.
+    await player.walkTo('thornwood');
   });
 }
 

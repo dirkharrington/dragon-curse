@@ -36,6 +36,25 @@ secret:
   voices:
     - { wave: square, volume: 0.32, notes: 'A4:1 C5:1 E5:1 G#5:1 A5:1 C6:1 E6:3' }
     - { wave: soft, volume: 0.3, notes: '-:2 A4:1 C5:1 E5:1 G#5:1 A5:3' }
+# An award: a picture lands, and the fanfares for a small one and a big one.
+award-lands:
+  tempo: 700
+  voices:
+    - { wave: noise, volume: 0.32, notes: 'C4:1 G3:1' }
+    - { wave: triangle, volume: 0.6, notes: 'G3:1 C3:2' }
+award:
+  tempo: 420
+  voices:
+    - { wave: square, volume: 0.3, notes: 'G4:1 C5:1 E5:1 G5:2 E5:1 G5:1 C6:6' }
+    - { wave: soft, volume: 0.3, notes: '-:2 C5:1 E5:3 C5:1 E5:1 G5:5' }
+    - { wave: triangle, volume: 0.5, notes: 'C3:3 G3:4 C4:6' }
+award-grand:
+  tempo: 300
+  voices:
+    - { wave: square, volume: 0.34, notes: 'C5:1 C5:1 C5:1 F5:3 C5:1 F5:1 A5:3 G5:1 A5:1 A#5:1 C6:8' }
+    - { wave: square, volume: 0.2, notes: 'A4:1 A4:1 A4:1 C5:3 A4:1 C5:1 F5:3 E5:1 F5:1 G5:1 A5:8' }
+    - { wave: triangle, volume: 0.6, notes: 'F3:3 F3:3 F3:2 D3:3 C3:3 F2:8' }
+    - { wave: noise, volume: 0.16, notes: 'C6:1 -:2 C6:1 -:7 C6:1 C6:1 C6:1 G6:6' }
 coin:
   tempo: 420
   voices: [{ wave: square, volume: 0.28, notes: 'B5:1 E6:3' }]

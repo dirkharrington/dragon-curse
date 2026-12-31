@@ -377,10 +377,16 @@ describe('the journal', () => {
     expect(overlaps()).toEqual([]);
     // All that fits is in sight. The arrow turns to the first tab that does not.
     await tapArrow(1);
+    await play.hears('Endings.');
+    expect(overlaps()).toEqual([]);
+    // Now there are more of them on both sides.
+    await tapArrow(2);
     await play.hears('Rematches.');
     expect(overlaps()).toEqual([]);
     await tapArrow(1);
-    await play.hears('Quests.');
+    // From here on, the first tab is in sight again.
+    await play.hears('Creatures.');
+    expect(overlaps()).toEqual([]);
     await tapArrow(0);
     await play.hears('Menu');
   });

@@ -326,6 +326,17 @@ describe('the forty awards', () => {
     expect(awards.filter(({ hint }) => hint !== undefined)).toHaveLength(4);
   });
 
+  it('stop the game only for the twelve that are worth it', () => {
+    expect(awards.filter(({ isGrand }) => isGrand).map(({ id }) => id)).toEqual([
+      ...[1, 2, 3, 4, 5, 6, 7].map((number) => `chapter-${number}`),
+      'by-ear',
+      'by-name',
+      'secrets-all',
+      'quests-all',
+      'creatures-all',
+    ]);
+  });
+
   it('can all be won, and each of them has a test', () => {
     expect([...Object.keys(LAST_BIT), ...Object.keys(FEATS)].sort()).toEqual(awards.map(({ id }) => id).sort());
   });

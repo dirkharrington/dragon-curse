@@ -8,4 +8,5 @@ export const SCENES = {
   page: 'page',
   chapter: 'chapter',
   credits: 'credits',
+  award: 'award',
 } as const;

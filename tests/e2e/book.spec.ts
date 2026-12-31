@@ -28,8 +28,6 @@ test('the book in the Study opens after an ending, and whoever loses in it loses
 
 test('a boss is beaten once more, and leaves a mark in the picture and in the journal', async ({ page }) => {
   test.setTimeout(420_000);
-  // With every award won there is no sign in front of the page.
-  await Player.store(page, 'awards', JSON.stringify(content.awards.map(({ id }) => id)));
   const player = await Player.resume(page, kept(content, 'release-1-secrets'));
   await player.visit('open-book');
   while (player.state.flags['mark-isvarra'] !== true) {

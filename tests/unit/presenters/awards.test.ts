@@ -27,7 +27,7 @@ const AWARDS = [
   award('rich', { type: 'count', of: 'gold', least: 100 }),
   award('walked', { type: 'count', of: 'steps', least: 2 }),
   award('fists', { type: 'feat', feat: 'bare-hands' }),
-  award('second', { type: 'chapter', chapter: 1 }),
+  award('second', { type: 'chapter', chapter: 1 }, { isGrand: true }),
 ];
 
 const content: GameContent = makeContent({ awards: AWARDS });
@@ -138,18 +138,44 @@ describe('the signs', () => {
     const shelf = new AwardShelf(content, browser());
     shelf.see(makeState(content, { gold: 100, flags: { found: true } }), ['bare-hands']);
     shelf.see(makeState(content, { gold: 100, flags: { found: true } }), ['bare-hands']);
-    expect(shelf.nextSign()).toMatchObject({ title: 'Award', text: 'FOUND', awards: [{ id: 'found' }] });
+    expect(shelf.nextSign()).toMatchObject({ name: 'FOUND', awards: [{ id: 'found' }], isGrand: false });
     expect(texts(shelf)).toEqual(['Award: FOUND', 'Award: RICH', 'Award: FISTS']);
     expect(shelf.nextSign()).toBeNull();
   });
 
-  it('are one sign when there are more than three', () => {
+  it('are one big one when there are more than three', () => {
     const shelf = new AwardShelf(content, browser());
-    shelf.add(save({ gold: 100, steps: 2, chapter: 2, flags: { found: true } }));
+    shelf.add(save({ gold: 100, steps: 2, flags: { found: true } }, ['fists']));
     expect(shelf.nextSign()).toMatchObject({
-      title: '4 awards',
-      text: 'The Journal has the list.',
+      name: '4 awards',
+      about: 'The Journal has the list.',
       words: '4 awards. The Journal has the list.',
+      total: '4 of 5',
+      isGrand: true,
+    });
+    expect(texts(shelf)).toHaveLength(1);
+  });
+
+  it('are big for some awards even when they are alone', () => {
+    const shelf = new AwardShelf(content, browser());
+    shelf.add(save({ chapter: 2 }));
+    expect(shelf.nextSign()).toMatchObject({
+      name: 'SECOND',
+      about: 'Oh.',
+      words: 'Award: SECOND. Oh.',
+      total: '1 of 5',
+      isGrand: true,
+    });
+  });
+
+  it('take the small ones along when there is a big one among them', () => {
+    const shelf = new AwardShelf(content, browser());
+    shelf.add(save({ gold: 100, chapter: 2, flags: { found: true } }));
+    expect(shelf.nextSign()).toMatchObject({
+      name: '3 awards',
+      about: 'FOUND, RICH and SECOND',
+      words: '3 awards. FOUND, RICH and SECOND',
+      isGrand: true,
     });
     expect(texts(shelf)).toHaveLength(1);
   });

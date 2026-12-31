@@ -118,7 +118,7 @@ export class Player {
     });
     await page.goto(address);
     await expect(page.locator('#spoken')).toHaveText(
-      /^((Keyboard: .+\. )?New Game|(Awards: \d+ of 40\. )?(Endings: \d of 2\. )?(Keyboard: .+\. )?Continue)$/,
+      /^((Awards: 40 of 40\. )?(Keyboard: .+\. )?New Game|(Awards: \d+ of 40\. )?(Endings: \d of 2\. )?(Keyboard: .+\. )?Continue)$/,
     );
   }
 
@@ -134,8 +134,14 @@ export class Player {
     );
   }
 
+  /** Puts awards on the shelf before the page opens. With all of them, no show gets in the way of what a journey looks at. */
+  static async award(page: Page, won: readonly string[] = content.awards.map(({ id }) => id)): Promise<void> {
+    await Player.store(page, 'awards', JSON.stringify(won));
+  }
+
   /** Starts a new game from the title and reads the opening, with text that appears at once. */
   static async begin(page: Page, address?: string): Promise<Player> {
+    await Player.award(page);
     await Player.store(page, 'settings', '{"textSpeed":"instant"}');
     await Player.open(page, address);
     await page.keyboard.press('Enter', { delay: 50 });
@@ -146,15 +152,20 @@ export class Player {
   }
 
   /**
-   * Goes on with a saved game in the given state. The awards that it proves have been won
-   * long ago, so that no sign gets in the way of what a journey looks at.
+   * Goes on with a saved game in the given state. All awards have been won long ago. If a
+   * journey is about them, `awards` leaves only those that this state proves.
    */
-  static async resume(page: Page, changes: Partial<GameState>, own: OwnKeys = {}): Promise<Player> {
+  static async resume(
+    page: Page,
+    changes: Partial<GameState>,
+    own: OwnKeys = {},
+    awards: 'all' | 'proven' = 'all',
+  ): Promise<Player> {
     const save = { state: { ...newGame(content, 7), ...changes }, seconds: 3600, savedAt: 0 };
     const text = writeSave(save);
     const shelf = new AwardShelf(content);
     shelf.add(save);
-    await Player.store(page, 'awards', JSON.stringify(shelf.won));
+    await Player.award(page, awards === 'all' ? undefined : shelf.won);
     await Player.store(page, 'settings', '{"textSpeed":"instant"}');
     await Player.store(page, 'autosave', text);
     // The party looks around as soon as the save opens, on the page and here.

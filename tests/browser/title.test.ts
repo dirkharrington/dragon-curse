@@ -39,7 +39,7 @@ describe('the title screen', () => {
   });
 
   it('says first how many endings have been seen, and only once', async () => {
-    play = await Play.open({ state: { flags: { [content.endings[0]?.seen as string]: true } } });
+    play = await Play.open({ isNew: true, state: { flags: { [content.endings[0]?.seen as string]: true } } });
     // The first ending is an award as well.
     expect(play.spoken[0]).toBe('Awards: 1 of 40. Endings: 1 of 2. Continue');
     expect(play.spoken.filter((text) => text.includes('Endings'))).toHaveLength(1);

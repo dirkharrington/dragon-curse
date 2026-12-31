@@ -46,6 +46,8 @@ export interface Award {
   readonly about: string;
   /** What to say instead of the name and the task, if they would give something away. */
   readonly hint?: string;
+  /** Whether winning it is worth stopping for. */
+  readonly isGrand?: boolean;
   readonly proof: Proof;
 }
 

@@ -116,8 +116,53 @@ export const THEME = {
     /** How far a number floats up, from an enemy and from a hero, who must not be mistaken for the one above. */
     rise: { foes: 14, party: 5 },
   },
-  /** What an award looks like before it is won, and the sign that says so: from its edge to what is in it, and from the picture to the words. */
-  award: { shape: tint('stone2'), sign: { space: 6, gap: 8 } },
+  award: {
+    /** What an award looks like before it is won. */
+    shape: tint('stone2'),
+    /** The sign that says it was won: from its edge to what is in it, and from the picture to the words. */
+    sign: { space: 6, gap: 8 },
+    /** The rays, the ring and the sparks have the colour of its frame, and a brighter one. */
+    glow: {
+      story: [tint('sky2'), tint('sky3')],
+      finding: [tint('leaf3'), tint('leaf4')],
+      skill: [tint('fire2'), tint('fire3')],
+      nonsense: [tint('plum1'), tint('plum2')],
+    },
+    light: tint('stone4'),
+    gold: tint('fire4'),
+    /** How many rays there are, and how long each of their layers is. Where they lie above each other, it is brighter. */
+    rays: { count: 12, layers: [1, 0.72, 0.46] },
+    glint: { width: 5, alpha: 0.7 },
+    /**
+     * How far everything reaches, on the map and on the whole screen. `alpha` is how strong
+     * the rays are, `dot` how much larger than usual the sparks are, and `haste` how much
+     * faster they fly.
+     */
+    small: { rays: 78, alpha: 0.3, ring: 90, line: 3, sparks: 24, dot: 1, haste: 1.3 },
+    big: { rays: 250, alpha: 0.2, ring: 220, line: 5, sparks: 60, dot: 2, haste: 1.9 },
+    /**
+     * The big show: how dark the map behind it is, where the middle of the pictures is, and
+     * where the lines below them are, with something darker behind them from `bandY` on. A picture that lands
+     * shakes the screen by `shake` for so many milliseconds. One picture is twice as large as several. No more than
+     * `rows` of them stand below each other, and they come from `fall` above their place.
+     */
+    stage: {
+      veil: 0.84,
+      bandY: 121,
+      band: 0.62,
+      shake: { by: 3, ms: 110 },
+      y: 76,
+      fall: 150,
+      one: 2,
+      gap: 2,
+      perRow: 9,
+      rows: 2,
+      nameY: 128,
+      aboutY: 156,
+      totalY: 190,
+      width: 344,
+    },
+  },
   /** The last note stands at `noteY`, and the others above it. The keys of both devices together stay below the logo. */
   title: { logoY: 27, logoDrop: 60, menuX: 150, menuY: 170, noteX: 376, noteY: 198, keysWidth: 176, keysLetters: 120 },
   /** The two lines on the card between chapters. */
